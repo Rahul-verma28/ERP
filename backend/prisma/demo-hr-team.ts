@@ -22,12 +22,18 @@ async function seed(tenantId: string) {
   const priyaEmail = `priya.verma.${short}@example.test`;
   if (await run(() => prisma.user.count({ where: { email: priyaEmail } }))) return console.log('  · team logins already there, skipped');
 
-  const emp = async (code: string) => run(() => prisma.employee.findFirstOrThrow({ where: { tenantId, code } }));
-  const [rakesh, priya, amit, anil, nehaJ, pooja] = await Promise.all(['EMP-0001', 'EMP-0002', 'EMP-0003', 'EMP-0010', 'EMP-0009', 'EMP-0012'].map(emp));
+  const emp = async (code: string) => run(() => prisma.employee.findFirst({ where: { tenantId, code } }));
+  const rakesh = await emp('EMP-0001');
+  const priya = await emp('EMP-0002');
+  const amit = await emp('EMP-0003');
+  const anil = await emp('EMP-0010');
+  const nehaJ = await emp('EMP-0009');
+  const pooja = (await emp('EMP-0012')) ?? (await emp('EMP-0004'))!;
+  if (!rakesh || !priya || !amit || !anil || !nehaJ) return console.log('  · required employees not found, skipped');
   // The reporting line: Priya under Rakesh, the sales team under Priya
   await run(() => prisma.employee.update({ where: { id: priya.id }, data: { managerId: rakesh.id } }));
   await run(() => prisma.employee.updateMany({ where: { id: { in: [amit.id, anil.id, nehaJ.id, pooja.id] } }, data: { managerId: priya.id } }));
-  console.log('  ✔ Amit, Anil, Neha Joshi and Pooja now report to Priya; Priya reports to Rakesh');
+  console.log(`  ✔ Amit, Anil, Neha Joshi and ${pooja.name} now report to Priya; Priya reports to Rakesh`);
 
   const role = async (key: string) => run(() => prisma.role.findFirstOrThrow({ where: { key, tenantId: null } }));
   const [manager, self] = await Promise.all([role('team_manager'), role('employee')]);

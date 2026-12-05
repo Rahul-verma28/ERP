@@ -124,17 +124,25 @@ async function computeSlip(ctx: TenantCtx, cfg: HrConfig, month: string, e: Empl
     const amt = it.calc === 'percent' ? pct(basic, Number(it.amount)) : it.amount;
     if (amt > 0n) deductions.push({ name: it.name, code: 'other', amountPaise: n(amt) });
   }
-  // Loan and advance instalments, never more than what is still owed
+  // Loan and advance instalments, never more than what is still owed and capped to remaining wage capacity
+  let currentDed = deductions.reduce((s, x) => s + BigInt(x.amountPaise), 0n);
   const loans = await db().hrLoan.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id, status: 'active', startsMonth: { lte: month } } });
   for (const l of loans) {
     const left = l.amountPaise - (await recovered(ctx, l.id));
-    const emi = left < l.emiPaise ? left : l.emiPaise;
-    if (emi > 0n) deductions.push({ name: `${l.title} instalment`, code: 'loan', loanId: l.id, amountPaise: n(emi) });
+    let emi = left < l.emiPaise ? left : l.emiPaise;
+    const available = gross > currentDed ? gross - currentDed : 0n;
+    if (emi > available) emi = available;
+    if (emi > 0n) {
+      deductions.push({ name: `${l.title} instalment`, code: 'loan', loanId: l.id, amountPaise: n(emi) });
+      currentDed += emi;
+    }
   }
   const totalDed = deductions.reduce((s, x) => s + BigInt(x.amountPaise), 0n);
+  const safeDed = totalDed > gross ? gross : totalDed;
+  const netPaise = gross - safeDed;
   return {
     employeeId: e.id, daysInMonth: r.days, payableDays: payable, lopDays: att.lop, basicPaise: basic,
-    earnings, deductions, employer, grossPaise: gross, deductionsPaise: totalDed, netPaise: gross - totalDed, employerPaise: employer.reduce((s, x) => s + BigInt(x.amountPaise), 0n),
+    earnings, deductions, employer, grossPaise: gross, deductionsPaise: safeDed, netPaise: netPaise >= 0n ? netPaise : 0n, employerPaise: employer.reduce((s, x) => s + BigInt(x.amountPaise), 0n),
     overtimeIds: ot.map((o) => o.id),
     snapshot: {
       name: e.name, code: e.code, designation: e.designationId ? lookup.desig.get(e.designationId) ?? null : null, department: e.departmentId ? lookup.dept.get(e.departmentId) ?? null : null,

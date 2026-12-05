@@ -12,6 +12,7 @@ import * as time from '../src/modules/hr/time';
 import * as pay from '../src/modules/hr/payroll';
 import * as people from '../src/modules/hr/people';
 import * as rec from '../src/modules/hr/records';
+import { todayIST } from '../src/kernel/gst';
 
 const step = <T>(label: string, fn: () => Promise<T>) => {
   const t = Date.now();
@@ -31,6 +32,7 @@ async function seed(tenantId: string) {
   if (existing) return console.log(`  · already has ${existing} employees, skipped`);
   const member = await withPlatform(() => prisma.tenantMember.findFirstOrThrow({ where: { tenantId, userId: t.ownerUserId! } }));
   const ctx: TenantCtx = { kind: 'tenant', tenantId, userId: t.ownerUserId!, memberId: member.id, roleId: member.roleId, sessionId: randomUUID(), branchIds: [], scope: 'all' };
+  const today = todayIST();
 
   // ── Setup: departments, designations, shifts, holidays ──
   const ids = await step('departments, designations, shifts, holidays', async () => {
@@ -267,16 +269,16 @@ async function seed(tenantId: string) {
     await as({ candidateId: C.rohit.id, title: 'Aptitude test', onDate: '2026-11-18', maxScore: 20 });
     await as({ candidateId: C.ritu.id, title: 'Technical test', onDate: '2026-11-19', maxScore: 50, remarks: 'Tally and GST questions' });
     const offer = (b: Record<string, unknown>) => rec.createRecord(ctx, 'offer', b);
-    const o1 = await offer({ candidateId: C.pooja.id, position: 'Sales Executive', departmentId: ids.dept.Sales, designationId: ids.desig['Sales Executive'], salaryPaise: 1_400_000, joiningOn: '2026-11-20', expiresOn: '2026-11-17', benefits: 'PF, ESI, Diwali bonus' });
+    const o1 = await offer({ candidateId: C.pooja.id, position: 'Sales Executive', departmentId: ids.dept.Sales, designationId: ids.desig['Sales Executive'], salaryPaise: 1_400_000, joiningOn: addDays(today, 7), expiresOn: addDays(today, 3), benefits: 'PF, ESI, Diwali bonus' });
     await rec.setRecordStatus(ctx, o1.id, 'sent');
     await rec.setRecordStatus(ctx, o1.id, 'accepted');
     await rec.convertOffer(ctx, o1.id);
-    const o2 = await offer({ candidateId: C.kavya.id, position: 'Senior Sales Executive', departmentId: ids.dept.Sales, designationId: ids.desig['Senior Sales Executive'], salaryPaise: 1_750_000, joiningOn: '2026-12-01', expiresOn: '2026-11-22', benefits: 'PF, ESI, sales incentive' });
+    const o2 = await offer({ candidateId: C.kavya.id, position: 'Senior Sales Executive', departmentId: ids.dept.Sales, designationId: ids.desig['Senior Sales Executive'], salaryPaise: 1_750_000, joiningOn: addDays(today, 14), expiresOn: addDays(today, 5), benefits: 'PF, ESI, sales incentive' });
     await rec.setRecordStatus(ctx, o2.id, 'sent');
-    const o3 = await offer({ candidateId: C.farhan.id, position: 'Delivery Executive', departmentId: ids.dept.Delivery, designationId: ids.desig['Delivery Executive'], salaryPaise: 1_200_000, joiningOn: '2026-11-25', benefits: 'ESI, fuel allowance' });
+    const o3 = await offer({ candidateId: C.farhan.id, position: 'Delivery Executive', departmentId: ids.dept.Delivery, designationId: ids.desig['Delivery Executive'], salaryPaise: 1_200_000, joiningOn: addDays(today, 10), benefits: 'ESI, fuel allowance' });
     await rec.setRecordStatus(ctx, o3.id, 'sent');
     await rec.setRecordStatus(ctx, o3.id, 'declined');
-    await offer({ candidateId: C.shreya.id, position: 'Sales Executive', departmentId: ids.dept.Sales, salaryPaise: 1_300_000, joiningOn: '2026-12-05', notes: 'Waiting for manager to approve' });
+    await offer({ candidateId: C.shreya.id, position: 'Sales Executive', departmentId: ids.dept.Sales, salaryPaise: 1_300_000, joiningOn: addDays(today, 20), notes: 'Waiting for manager to approve' });
     const list = await rec.createRecord(ctx, 'checklist', { name: 'Shop staff joining', isDefault: true, items: [
       { task: 'Collect PAN, Aadhaar and bank details', category: 'Documents', dueDay: 0 },
       { task: 'Give uniform and ID card', category: 'Workplace', dueDay: 0 },

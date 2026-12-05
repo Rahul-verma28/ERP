@@ -51,4 +51,19 @@ describe('licence', () => {
     expect(licenceLapsed(ended)).toBe(false);
     expect(licenceLapsed(new Date(Date.now() - 8 * 86_400_000))).toBe(true);
   });
+
+  it('normalizes URI paths and query strings for signed HMAC calls', async () => {
+    const { checkSignedCall, normalizePath, signedHeaders } = await import('../contracts/signedCall');
+    const secret = 'test-secret-key-12345678901234567890';
+    const body = JSON.stringify({ ping: 'pong' });
+
+    // Different query order and URI encodings normalize identically
+    expect(normalizePath('/api/v1/tenants?b=2&a=1')).toBe('/api/v1/tenants?a=1&b=2');
+    expect(normalizePath('/api%20test/path?q=hello%20world')).toBe('/api test/path?q=hello+world');
+
+    // Headers signed with one query order match verification with re-ordered query
+    const headers = signedHeaders(secret, 'GET', '/internal/v1/tenants?sort=name&page=1&limit=20', body);
+    const result = checkSignedCall(secret, headers.Authorization, 'GET', '/internal/v1/tenants?limit=20&page=1&sort=name', Buffer.from(body));
+    expect('nonce' in result).toBe(true);
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeDocument, computeLine, financialYear } from '../kernel/gst';
+import { computeDocument, computeLine, financialYear, isUnionTerritory, stateTaxLabel, getTaxBreakdownLabels, UT_STATE_CODES } from '../kernel/gst';
 
 describe('GST calculation (LLD §7.3)', () => {
   it('splits CGST/SGST equally for intra-state supply', () => {
@@ -9,6 +9,36 @@ describe('GST calculation (LLD §7.3)', () => {
     expect(l.sgstPaise).toBe(9000n);
     expect(l.igstPaise).toBe(0n);
     expect(l.totalPaise).toBe(118000n);
+  });
+
+  it('labels UTGST for Union Territories without a legislature (04, 26, 31, 35, 38)', () => {
+    for (const code of ['04', '26', '31', '35', '38']) {
+      expect(isUnionTerritory(code)).toBe(true);
+      expect(stateTaxLabel(code)).toBe('UTGST');
+      const labels = getTaxBreakdownLabels(true, code);
+      expect(labels.stateLabel).toBe('UTGST');
+      expect(labels.taxLabel).toBe('CGST + UTGST');
+      expect(labels.isUT).toBe(true);
+
+      const doc = computeDocument([{ quantity: 1, unitPricePaise: 100000, gstRateBp: 1800 }], true, code);
+      expect(doc.stateTaxLabel).toBe('UTGST');
+      expect(doc.taxLabel).toBe('CGST + UTGST');
+      expect(doc.isUT).toBe(true);
+      expect(doc.totals.cgstPaise).toBe(9000n);
+      expect(doc.totals.sgstPaise).toBe(9000n);
+    }
+
+    // Regular state and UTs with legislature remain SGST
+    for (const code of ['07', '09', '27', '34']) {
+      expect(isUnionTerritory(code)).toBe(false);
+      expect(stateTaxLabel(code)).toBe('SGST');
+      const doc = computeDocument([{ quantity: 1, unitPricePaise: 100000, gstRateBp: 1800 }], true, code);
+      expect(doc.stateTaxLabel).toBe('SGST');
+      expect(doc.taxLabel).toBe('CGST + SGST');
+      expect(doc.isUT).toBe(false);
+      expect(doc.totals.cgstPaise).toBe(9000n);
+      expect(doc.totals.sgstPaise).toBe(9000n);
+    }
   });
 
   it('charges IGST for inter-state supply', () => {

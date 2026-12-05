@@ -190,9 +190,10 @@ function SiteHeader() {
 
 function SiteFooter() {
   const year = new Date().getFullYear()
+  const consoleBase = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? CONSOLE_WEB_URL).replace(/\/$/, "")
   const cols = [
     { title: "Product", links: [["Features", "#product"], ["Modules", "#modules"], ["Industries", "#industries"], ["FAQ", "#faq"]] },
-    { title: "Get started", links: [["Start free trial", "/signup"], ["Sign in", "/login"], ["Become a partner", `${CONSOLE_WEB_URL}/apply?type=partner`], ["Become a vendor", `${CONSOLE_WEB_URL}/apply`]] },
+    { title: "Get started", links: [["Start free trial", "/signup"], ["Sign in", "/login"], ["Become a partner", `${consoleBase}/apply?type=partner`], ["Become a vendor", `${consoleBase}/apply`]] },
     {
       title: "Built for",
       links: [["Salons & spas", "#industries"], ["Retail shops", "#industries"], ["Pharmacies", "#industries"], ["Gyms & studios", "#industries"], ["Coaching & schools", "#industries"], ["Service companies", "#industries"]],
@@ -223,7 +224,11 @@ function SiteFooter() {
         ))}
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-mk-line px-4 py-6 text-xs text-mk-soft sm:px-6">
-        <span>© {year} AHEAD ERP. All rights reserved.</span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>© {year} AHEAD ERP. All rights reserved.</span>
+          <Link href="/terms" className="transition hover:text-mk-ink">Terms</Link>
+          <Link href="/privacy" className="transition hover:text-mk-ink">Privacy</Link>
+        </div>
         <span>Made in India 🇮🇳 for Indian businesses</span>
       </div>
     </footer>

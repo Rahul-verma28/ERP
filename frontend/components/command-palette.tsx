@@ -8,13 +8,15 @@ import { SETTINGS_GROUPS } from "@/components/settings-shell"
 import { api } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { MODULE_NAV } from "@/lib/nav"
+import { useApi } from "@/lib/use-api"
+import type { AskStatus, SmartHit } from "@/lib/ai"
 import { cn } from "@/lib/utils"
 
 // Ctrl + K (wireframe 5.8-D): records, then actions and pages. Keyboard first: ↑ ↓ Enter, Esc.
 // Results follow the person's permissions and field access (the API decides).
 
 interface Hit {
-  group: "Records" | "Actions and pages"
+  group: "Records" | "By meaning" | "Actions and pages"
   title: string
   detail?: string
   href: string
@@ -70,6 +72,26 @@ function Palette({ onClose }: { onClose: () => void }) {
   const [loading, setLoading] = React.useState(false)
   const [active, setActive] = React.useState(0)
   const query = q.trim()
+  // Smart search (AI): records by meaning, when the business has it on
+  const { me } = useAuth()
+  const smartOn = useApi<AskStatus>(can("ai.assistant.view") && me?.modules?.ai?.status === "active" ? "/ai/status" : null).data?.search ?? false
+  const [meaning, setMeaning] = React.useState<{ q: string; hits: Hit[] } | null>(null)
+  React.useEffect(() => {
+    if (!smartOn || query.length < 3) return
+    let live = true
+    const t = setTimeout(() => {
+      api
+        .get<{ data: SmartHit[] }>(`/search/smart?q=${encodeURIComponent(query)}&limit=8`)
+        .then((r) => live && setMeaning({ q: query, hits: r.data.map((h) => ({ group: "By meaning" as const, title: h.label, detail: [h.typeLabel, h.sub].filter(Boolean).join(" · "), href: h.link })) }))
+        .catch(() => live && setMeaning({ q: query, hits: [] }))
+    }, 500)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [query, smartOn])
+  const byMeaning = meaning && meaning.q === query ? meaning.hits.filter((h) => !records.some((r) => r.href === h.href)) : []
+  const meaningPending = smartOn && query.length >= 3 && meaning?.q !== query
 
   React.useEffect(() => {
     if (query.length < 2) return
@@ -104,7 +126,7 @@ function Palette({ onClose }: { onClose: () => void }) {
     ...ACTIONS.filter((a) => can(a.permission)).map((a) => ({ group: "Actions and pages" as const, title: a.title, href: a.href })),
   ]
   const matching = (h: Hit) => !lower || h.title.toLowerCase().includes(lower)
-  const hits: Hit[] = [...(query.length >= 2 ? records : []), ...actions.filter(matching).slice(0, 4), ...pages.filter(matching).slice(0, lower ? 6 : 4)]
+  const hits: Hit[] = [...(query.length >= 2 ? records : []), ...(query.length >= 3 ? byMeaning : []), ...actions.filter(matching).slice(0, 4), ...pages.filter(matching).slice(0, lower ? 6 : 4)]
   const safeActive = Math.min(active, Math.max(0, hits.length - 1))
 
   const go = (h: Hit) => {
@@ -146,13 +168,13 @@ function Palette({ onClose }: { onClose: () => void }) {
             aria-activedescendant={hits[safeActive] ? `hit-${safeActive}` : undefined}
             className="h-12 flex-1 bg-transparent text-sm outline-none"
           />
-          {loading && <span className="text-xs text-muted-foreground">Searching…</span>}
+          {(loading || meaningPending) && <span className="text-xs text-muted-foreground">{loading ? "Searching…" : "Searching by meaning…"}</span>}
         </div>
         <ul id="palette-results" role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
-          {query.length >= 2 && !loading && !records.length && <li className="px-2.5 py-2 text-xs text-muted-foreground">No records match “{query}”.</li>}
+          {query.length >= 2 && !loading && !meaningPending && !records.length && !byMeaning.length && <li className="px-2.5 py-2 text-xs text-muted-foreground">No records match “{query}”.</li>}
           {hits.map((h, i) => (
             <React.Fragment key={`${h.group}-${h.href}-${h.title}`}>
-              {(i === 0 || hits[i - 1].group !== h.group) && <li className="px-2.5 pt-2 pb-1 text-xs font-semibold text-muted-foreground">{h.group}</li>}
+              {(i === 0 || hits[i - 1].group !== h.group) && <li className="px-2.5 pt-2 pb-1 text-xs font-semibold text-muted-foreground">{h.group === "By meaning" ? "✦ By meaning" : h.group}</li>}
               <li
                 id={`hit-${i}`}
                 role="option"

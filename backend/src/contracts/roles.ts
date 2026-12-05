@@ -179,6 +179,17 @@ export const ROLES: RoleDef[] = [
   },
 ];
 
+// AI for everyone who works in the app (AI & Automation design, "Default grants"): the assistant
+// and their own AI usage. Owner and Admin have it all through "*"; settings stay with them.
+const NO_AI = ['owner', 'admin', 'employee', 'viewer'];
+// Module managers build their own automations on what they can see (rules check each trigger)
+const RULE_BUILDERS = ['sales_manager', 'finance_manager', 'ar_manager', 'ap_manager', 'warehouse_manager', 'procurement_manager', 'hr_manager', 'payroll_manager', 'team_manager', 'support_manager'];
+for (const role of ROLES) {
+  if (!NO_AI.includes(role.key)) role.grants.push(['ai.assistant.view', 'own'], ['ai.assistant.create', 'own'], ['ai.usage.view', 'own']);
+  if (role.grants.some(([p]) => p === '*.view')) role.deny = [...(role.deny ?? []), 'ai.settings.view'];
+  if (RULE_BUILDERS.includes(role.key)) role.grants.push(['automation.rule.view', 'own'], ['automation.rule.create', 'own'], ['automation.rule.edit', 'own'], ['automation.rule.delete', 'own']);
+}
+
 const matches = (pattern: string, key: string) => {
   if (pattern === '*') return true;
   const p = pattern.split('.');

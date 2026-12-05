@@ -58,3 +58,24 @@ export function readLicence(token: string, publicKey: KeyObject): LicencePayload
   if (bad) throw new LicenceError(bad);
   return payload as LicencePayload;
 }
+
+const DOC_HEADER = b64url(JSON.stringify({ alg: 'EdDSA', typ: 'JWT', kid: 'ahead-doc-1' }));
+
+/** Sign any other document the Console sends the ERP (the AI routing config) with the licence key */
+export function signDoc(payload: object, privateKey: KeyObject): string {
+  const body = `${DOC_HEADER}.${b64url(JSON.stringify(payload))}`;
+  return `${body}.${b64url(sign(null, Buffer.from(body), privateKey))}`;
+}
+
+/** Check a signed document and return its payload; the caller checks its shape */
+export function readDoc(token: string, publicKey: KeyObject): unknown {
+  const parts = token.trim().split('.');
+  if (parts.length !== 3) throw new LicenceError('This is not a signed AHEAD document.');
+  const [head, body, sig] = parts;
+  if (!verify(null, Buffer.from(`${head}.${body}`), publicKey, Buffer.from(sig, 'base64url'))) throw new LicenceError('This document was not issued by AHEAD, or it was changed.');
+  try {
+    return JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+  } catch {
+    throw new LicenceError('This document cannot be read.');
+  }
+}

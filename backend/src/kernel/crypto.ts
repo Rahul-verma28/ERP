@@ -18,10 +18,11 @@ export const verifyPassword = (passwordHash: string, password: string) =>
 
 export const normaliseEmail = (email: string) => email.trim().toLowerCase();
 
-/** Normalise to E.164; bare 10-digit numbers are treated as Indian (+91). */
+/** Normalise to E.164; bare 10-digit numbers or leading 0s are treated as Indian (+91). */
 export function normaliseMobile(input: string): string {
-  const digits = input.replace(/[\s\-()]/g, '');
-  if (/^[6-9]\d{9}$/.test(digits)) return `+91${digits}`;
-  if (/^91[6-9]\d{9}$/.test(digits)) return `+${digits}`;
+  const digits = input.replace(/[\s\-().]/g, '');
+  const m = /^(?:\+?91|0)?([6-9]\d{9})$/.exec(digits);
+  if (m) return `+91${m[1]}`;
+  if (/^\+[1-9]\d{7,14}$/.test(digits)) return digits;
   return digits;
 }

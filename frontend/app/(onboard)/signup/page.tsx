@@ -594,20 +594,31 @@ function AccountStep({ form }: { form: SignupForm }) {
           </div>
         </Field>
       </div>
-      <label className="flex items-start gap-3 text-sm">
-        <Checkbox name="terms" checked={v.terms} onCheckedChange={(c) => form.set("terms", !!c)} aria-invalid={!!form.errors.terms || undefined} className="mt-0.5" />
-        <span>
-          I agree to the{" "}
-          <Link href="/terms" target="_blank" className="font-medium underline underline-offset-2">
+      <div className="flex items-start gap-3 text-sm">
+        <Checkbox
+          id="terms-checkbox"
+          name="terms"
+          checked={v.terms}
+          onCheckedChange={(c) => form.set("terms", !!c)}
+          aria-invalid={!!form.errors.terms || undefined}
+          className="mt-0.5"
+        />
+        <div>
+          <label htmlFor="terms-checkbox" className="cursor-pointer select-none">
+            I agree to the{" "}
+          </label>
+          <Link href="/terms" target="_blank" className="font-medium underline underline-offset-2 hover:text-foreground">
             Terms of Service
           </Link>{" "}
-          and{" "}
-          <Link href="/privacy" target="_blank" className="font-medium underline underline-offset-2">
+          <label htmlFor="terms-checkbox" className="cursor-pointer select-none">
+            and{" "}
+          </label>
+          <Link href="/privacy" target="_blank" className="font-medium underline underline-offset-2 hover:text-foreground">
             Privacy Policy
           </Link>
           {form.errors.terms && <span className="mt-1 block text-xs text-destructive">{form.errors.terms}</span>}
-        </span>
-      </label>
+        </div>
+      </div>
     </>
   )
 }

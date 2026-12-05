@@ -11,6 +11,7 @@ import { getRolePermissions } from '../access/service';
 import { notify } from '../notifications/service';
 import { audit } from '../audit/service';
 import { zFileRef } from '../../kernel/zodRules';
+import { publish } from '../events/outbox';
 import { withDefaults } from '../../contracts/workspace';
 
 // Tasks & Projects: tasks with checklists, subtasks, labels, repeats and comments; projects with a
@@ -229,6 +230,7 @@ export async function createTask(ctx: TenantCtx, b: TaskInput) {
     },
   });
   await event(ctx, task.id, 'created');
+  await publish('task.created', { taskId: task.id });
   if (task.assigneeId && task.assigneeId !== ctx.userId) await notify(task.assigneeId, `New task: ${listTitle(task)}`, undefined, `/app/m/tasks/${task.id}`);
   return task;
 }

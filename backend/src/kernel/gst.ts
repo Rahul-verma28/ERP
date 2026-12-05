@@ -4,6 +4,41 @@
 
 export const GST_RATES_BP = [0, 25, 300, 500, 1200, 1800, 2800] as const;
 
+/**
+ * Union Territories without a state legislature levy UTGST instead of SGST under Section 7 of the UTGST Act, 2017:
+ * 04 - Chandigarh
+ * 26 - Dadra and Nagar Haveli and Daman and Diu
+ * 31 - Lakshadweep
+ * 35 - Andaman and Nicobar Islands
+ * 38 - Ladakh
+ */
+export const UT_STATE_CODES = new Set(['04', '26', '31', '35', '38']);
+
+/** True if the given 2-digit GST state code belongs to a Union Territory without legislature */
+export const isUnionTerritory = (stateCode?: string | null): boolean =>
+  !!stateCode && UT_STATE_CODES.has(stateCode);
+
+/** Returns the state/UT tax label: 'UTGST' for UTs without legislature, 'SGST' for states and UTs with legislature */
+export function stateTaxLabel(stateCode?: string | null): 'UTGST' | 'SGST' {
+  return isUnionTerritory(stateCode) ? 'UTGST' : 'SGST';
+}
+
+/** Determines tax component breakdown labels and whether UTGST applies for a supply */
+export function getTaxBreakdownLabels(intraState: boolean, stateCode?: string | null): {
+  centralLabel: 'CGST' | 'IGST';
+  stateLabel: 'UTGST' | 'SGST';
+  isUT: boolean;
+  taxLabel: 'CGST + SGST' | 'CGST + UTGST' | 'IGST';
+} {
+  const isUT = intraState && isUnionTerritory(stateCode);
+  return {
+    centralLabel: intraState ? 'CGST' : 'IGST',
+    stateLabel: isUT ? 'UTGST' : 'SGST',
+    isUT,
+    taxLabel: !intraState ? 'IGST' : isUT ? 'CGST + UTGST' : 'CGST + SGST',
+  };
+}
+
 export interface LineInput {
   quantity: number; // up to 3 decimals
   unitPricePaise: number;
@@ -48,12 +83,27 @@ export function computeLine(line: LineInput, intraState: boolean): LineTotals {
   } else {
     igst = divRound(taxable * rate, 10_000n);
   }
-  return { quantityMilli, taxablePaise: taxable, cgstPaise: cgst, sgstPaise: sgst, igstPaise: igst, totalPaise: taxable + cgst + sgst + igst };
+  return {
+    quantityMilli,
+    taxablePaise: taxable,
+    cgstPaise: cgst,
+    sgstPaise: sgst,
+    igstPaise: igst,
+    totalPaise: taxable + cgst + sgst + igst,
+  };
 }
 
-export function computeDocument<T extends LineInput>(lines: T[], intraState: boolean) {
+export function computeDocument<T extends LineInput>(lines: T[], intraState: boolean, stateCode?: string | null) {
   const computed = lines.map((l) => ({ ...l, ...computeLine(l, intraState) }));
-  const totals: DocTotals = { subtotalPaise: 0n, discountPaise: 0n, taxablePaise: 0n, cgstPaise: 0n, sgstPaise: 0n, igstPaise: 0n, totalPaise: 0n };
+  const totals: DocTotals = {
+    subtotalPaise: 0n,
+    discountPaise: 0n,
+    taxablePaise: 0n,
+    cgstPaise: 0n,
+    sgstPaise: 0n,
+    igstPaise: 0n,
+    totalPaise: 0n,
+  };
   for (const c of computed) {
     totals.subtotalPaise += c.taxablePaise + BigInt(c.discountPaise ?? 0);
     totals.discountPaise += BigInt(c.discountPaise ?? 0);
@@ -63,7 +113,10 @@ export function computeDocument<T extends LineInput>(lines: T[], intraState: boo
     totals.igstPaise += c.igstPaise;
     totals.totalPaise += c.totalPaise;
   }
-  return { lines: computed, totals };
+  const isUT = intraState && isUnionTerritory(stateCode);
+  const stateLabel = isUT ? 'UTGST' : 'SGST';
+  const taxLabel = !intraState ? 'IGST' : isUT ? 'CGST + UTGST' : 'CGST + SGST';
+  return { lines: computed, totals, stateTaxLabel: stateLabel, taxLabel, isUT };
 }
 
 /** Indian financial-year label for a date, e.g. 2026-10-22 with April start → "26-27". */

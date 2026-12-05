@@ -11,6 +11,7 @@ import { todayIST } from '../../kernel/gst';
 import { getRolePermissions } from '../access/service';
 import { notify } from '../notifications/service';
 import { audit } from '../audit/service';
+import { publish } from '../events/outbox';
 import { publicLink } from '../../kernel/storage';
 
 // Customer Service (SUP-01…SUP-06): tickets with a conversation, SLA timers per priority, warranty
@@ -166,6 +167,7 @@ export async function createTicket(ctx: TenantCtx, b: TicketInput, opts: { by?: 
   });
   await event(opts.by === 'customer' ? { tenantId: ctx.tenantId } : ctx, t.id, opts.by === 'customer' ? 'raised' : 'created', { channel: b.channel, assigneeId });
   if (assigneeId && assigneeId !== ctx.userId) await notify(assigneeId, `New ticket ${t.number}: ${t.subject}`, undefined, `/app/m/support/${t.id}`);
+  await publish('ticket.created', { ticketId: t.id }, { tenantId: ctx.tenantId });
   await audit({ action: 'support.ticket.create', entity: 'support_ticket', entityId: t.id, after: { number: t.number, subject: t.subject, priority: t.priority, by: opts.by ?? 'staff' } });
   return t;
 }

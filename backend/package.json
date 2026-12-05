@@ -12,7 +12,8 @@
     "db:generate": "prisma generate",
     "test": "vitest run",
     "files:move-images": "tsx scripts/move-images-to-storage.ts",
-    "files:to-s3": "tsx scripts/files-to-s3.ts"
+    "files:to-s3": "tsx scripts/files-to-s3.ts",
+    "ai:eval": "tsx scripts/ai-eval.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",

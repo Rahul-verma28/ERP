@@ -1,5 +1,6 @@
 import { prisma, currentCtx, db, withPlatform, withTenant } from '../../kernel/db';
 import type { Prisma } from '@prisma/client';
+import { automationScope } from '../../kernel/automationScope';
 
 // Transactional outbox (LLD §9). Producers call publish() inside their transaction;
 // the relay below claims unpublished rows and runs registered consumers idempotently.
@@ -17,7 +18,12 @@ export type EventType =
   | 'invoice.issued'
   | 'payment.received'
   | 'credit_note.issued'
-  | 'credit_note.cancelled';
+  | 'credit_note.cancelled'
+  // Automation triggers (contracts/automation.ts EVENT_TRIGGERS)
+  | 'lead.created'
+  | 'ticket.created'
+  | 'task.created'
+  | 'appointment.booked';
 
 export interface EventEnvelope<P = Record<string, unknown>> {
   id: string;
@@ -33,8 +39,11 @@ export async function publish(type: EventType, payload: Record<string, unknown>,
   const ctx = currentCtx();
   const tenantId = opts.tenantId !== undefined ? opts.tenantId : (ctx?.tenantId ?? null);
   const actor = ctx?.kind === 'tenant' ? { kind: 'user', id: ctx.userId } : { kind: ctx?.kind ?? 'system', id: ctx?.userId };
+  // Caused by an automation step: the next rule sees how deep the chain is and who started it
+  const auto = automationScope.getStore();
+  const body = auto ? { ...payload, _automation: { depth: auto.depth + 1, ruleId: auto.ruleId } } : payload;
   await db().outboxEvent.create({
-    data: { type, tenantId, payload: payload as Prisma.InputJsonValue, actor },
+    data: { type, tenantId, payload: body as Prisma.InputJsonValue, actor },
   });
 }
 

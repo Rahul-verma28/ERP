@@ -9,6 +9,7 @@ import { readSetup } from '../tenancy/workspace';
 import { createAccessLink } from '../identity/accessLinks';
 import { applyLicence } from './service';
 import { ProvisionInput, provisionWorkspace } from './provision';
+import { applyRouting } from '../ai/routing';
 
 // Provisioning API: the only way the Console changes or reads anything in this ERP. Every call is
 // signed (kernel/signedCalls.ts). Mounted at /api/v1/internal/v1. See docs/architecture/console-erp-split.md.
@@ -28,6 +29,11 @@ router.post('/tenants', validate(ProvisionInput), async (req, res) => {
 router.put('/tenants/:id/licence', validate(Id, 'params'), validate(z.object({ licence: z.string().min(50).max(20_000) })), async (req, res) => {
   const out = await withPlatform(() => applyLicence(req.body.licence, { tenantId: String(req.params.id), source: 'console' }));
   res.json({ applied: out.applied, status: out.licence.status, seq: out.licence.seq });
+});
+
+/** A newer signed AI routing config (providers, models, task profiles) for this installation */
+router.put('/ai-routing', validate(z.object({ token: z.string().min(50).max(200_000) })), async (req, res) => {
+  res.json(await applyRouting(req.body.token));
 });
 
 /** A fresh one-use setup link for the owner (handover, lost access); older ones stop working */

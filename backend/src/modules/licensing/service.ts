@@ -20,7 +20,7 @@ export function devKeys() {
 }
 
 let publicKey: ReturnType<typeof publicKeyFrom> | null = null;
-function licencePublicKey() {
+export function licencePublicKey() {
   if (publicKey) return publicKey;
   const pem = env.LICENCE_PUBLIC_KEY ?? devKeys()?.publicKey;
   if (!pem) throw new AppError('INTERNAL', 'This ERP has no licence public key (LICENCE_PUBLIC_KEY).');

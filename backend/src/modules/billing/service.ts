@@ -148,7 +148,7 @@ async function prepare(ctx: TenantCtx, input: DocInput, existing?: SalesDocument
   // Goods sent elsewhere: tax follows where they go. A CA should confirm this for each case.
   const placeOfSupply = input.shipTo?.stateCode ?? buyer.stateCode ?? tenant.billingStateCode ?? null;
   const intraState = !tenant.billingStateCode || !placeOfSupply || placeOfSupply === tenant.billingStateCode;
-  const { lines: computed, totals } = computeDocument(lines, intraState);
+  const { lines: computed, totals } = computeDocument(lines, intraState, placeOfSupply ?? tenant.billingStateCode);
   const roundOffPaise = input.roundOff ? divRound(totals.totalPaise, 100n) * 100n - totals.totalPaise : 0n;
   const custom = await validateCustom(ctx.tenantId, 'invoice', input.custom, (existing?.custom as Record<string, unknown>) ?? {});
   const locationId = await resolveLocation(ctx, input.locationId ?? existing?.locationId ?? null);
@@ -357,8 +357,8 @@ export async function cancelInvoice(ctx: TenantCtx, id: string, reason: string) 
   if (doc.status === 'draft') throw new AppError('CONFLICT', 'Delete the draft instead of cancelling it.');
   if (doc.status === 'cancelled') throw new AppError('CONFLICT', 'This invoice is already cancelled.');
   if (doc.paidPaise > 0n) throw new AppError('CONFLICT', 'This invoice has payments recorded. Issue a credit note instead (paid plans).');
-  if (await db().salesDocument.count({ where: { kind: 'debit_note', sourceId: id, status: { not: 'cancelled' } } })) {
-    throw new AppError('CONFLICT', 'This invoice has a debit note. Cancel the debit note first.');
+  if (await db().salesDocument.count({ where: { kind: { in: ['debit_note', 'credit_note'] }, sourceId: id, status: { not: 'cancelled' } } })) {
+    throw new AppError('CONFLICT', 'This invoice has active credit or debit notes. Cancel them first.');
   }
   await db().salesDocument.update({ where: { id }, data: { status: 'cancelled', cancelledAt: new Date(), cancelReason: reason, version: { increment: 1 } } });
   if (doc.sourceType === 'sales_order' && doc.sourceId) await refreshOrderStatus(doc.sourceId);

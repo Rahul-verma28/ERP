@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as v from '../contracts/validation';
 import { zGstin, zMobileIN, zPhone, zReason } from '../kernel/zodRules';
 import { TenantPatch } from '../modules/tenancy/service';
+import { normaliseMobile } from '../kernel/crypto';
 
 describe('shared field rules (Phase 0 checklist)', () => {
   it('accepts real GSTINs and rejects a wrong check digit', () => {
@@ -19,6 +20,12 @@ describe('shared field rules (Phase 0 checklist)', () => {
   });
 
   it('normalises Indian mobiles and keeps international numbers', () => {
+    expect(normaliseMobile('9876543210')).toBe('+919876543210');
+    expect(normaliseMobile('09876543210')).toBe('+919876543210');
+    expect(normaliseMobile('+91 98765-43210')).toBe('+919876543210');
+    expect(normaliseMobile('919876543210')).toBe('+919876543210');
+    expect(normaliseMobile('+44 20 7946 0958')).toBe('+442079460958');
+
     expect(zMobileIN.parse('+91 98765-43210')).toBe('+919876543210');
     expect(zMobileIN.parse('09876543210')).toBe('+919876543210');
     expect(zMobileIN.safeParse('5432109876').success).toBe(false);

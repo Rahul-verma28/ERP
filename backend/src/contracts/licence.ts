@@ -3,6 +3,7 @@
 // Dependency-free so the Console, the ERP and the web app can all read it.
 
 import { MODULE_KEYS, type ModuleKey } from './modules';
+import type { LicenceAi } from './ai';
 
 export const LICENCE_VERSION = 1;
 
@@ -39,6 +40,8 @@ export interface LicencePayload {
   trialEndsAt: string | null;
   periodEnd: string | null;
   graceEndsAt: string | null;
+  /** What the plan allows in AI; absent on older licences (then limits.aiCredits, Economy, all features) */
+  ai?: LicenceAi;
   /** Seconds since 1970 */
   iat: number;
   exp: number;

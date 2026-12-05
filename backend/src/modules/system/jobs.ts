@@ -4,6 +4,8 @@ import { runCleanup } from './cleanup';
 import { runSupportAutoClose } from '../support/jobs';
 import { runTaskReminders } from '../tasks/jobs';
 import { runConsoleSync } from '../licensing/consoleSync';
+import { runAiSweep } from '../ai/jobs';
+import { runAutomationScan } from '../automation/engine';
 
 // The ERP's scheduled jobs and their last run. Trials, renewals and billing belong to the Console
 // (docs/architecture/console-erp-split.md). The worker runs these hourly; an Admin can run one now. Each job is safe to run again: it only acts on what is due, and each
@@ -13,6 +15,8 @@ export const JOBS = {
   support_auto_close: { label: 'Close solved tickets', text: 'Closes resolved tickets the customer did not reopen, after the days set in Customer Service', run: () => runSupportAutoClose() },
   task_reminders: { label: 'Task reminders', text: 'Tells people their task is due, on the day each business chose in Settings › Tasks', run: () => runTaskReminders() },
   console_sync: { label: 'Console sync', text: 'Picks up licences from the AHEAD Console and sends it each business’s usage', run: () => runConsoleSync() },
+  automation_scan: { label: 'Automation dates and schedules', text: 'Starts automation rules whose date or schedule has come (due reminders, weekly lists)', run: () => runAutomationScan() },
+  ai_sweep: { label: 'AI clean-up', text: 'Gives back AI credits held by answers that never finished, and deletes chats older than each business keeps them', run: () => runAiSweep() },
   cleanup: { label: 'Clean-up', text: 'Removes files nobody kept, used sign-in codes, old sessions and old background events', run: () => runCleanup() },
 } as const satisfies Record<string, { label: string; text: string; run: () => Promise<JobTally> }>;
 export type JobKey = keyof typeof JOBS;

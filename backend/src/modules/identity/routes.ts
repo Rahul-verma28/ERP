@@ -340,6 +340,11 @@ router.post('/switch-tenant', authenticate, validate(z.object({ tenantId: z.stri
   const { tenantId } = req.body;
   const member = await getMember(tenantId, req.auth!.sub);
   if (!member || member.status !== 'active') throw new AppError('TENANT_FORBIDDEN', 'You are not a member of this business.');
+  const t = await db().tenant.findUnique({ where: { id: tenantId }, select: { status: true, ownerUserId: true } });
+  if (!t || t.status === 'purged') throw new AppError('TENANT_FORBIDDEN', 'This business account is closed.');
+  if (t.status === 'closed' && t.ownerUserId !== req.auth!.sub) {
+    throw new AppError('TENANT_FORBIDDEN', 'This business was closed by its owner.');
+  }
   await withPlatform(async () => {
     await db().userSession.update({ where: { id: req.auth!.sid }, data: { tenantId } });
     await db().user.update({ where: { id: req.auth!.sub }, data: { lastTenantId: tenantId } });
@@ -395,15 +400,16 @@ router.post(
   validate(z.object({ resetToken: z.string().min(20), password: Password })),
   async (req, res) => {
     const { resetToken, password } = req.body;
-    await withPlatform(async () => {
+    const out = await withPlatform(async () => {
       const proof = verifyPurposeToken<{ userId: string; since: string }>('password_reset', resetToken);
       const user = await db().user.findUnique({ where: { id: proof.userId } });
       if (!user || resetStamp(user) !== proof.since) throw new AppError('OTP_TOKEN_INVALID', 'This reset has already been used or has run out. Ask for a new code.');
       await applyNewPassword(user.id, password);
-      await db().userSession.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+      const revoked = await db().userSession.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
       await audit({ tenantId: null, actorId: user.id, action: 'auth.password_reset' });
+      return { sessionsRevoked: revoked.count };
     });
-    res.json({ reset: true });
+    res.json({ reset: true, ...out });
   },
 );
 

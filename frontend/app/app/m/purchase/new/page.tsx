@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeft, CalendarDays, Package, Trash2 } from "lucide-react"
+import { ArrowLeft, CalendarDays, Package, Sparkles, Trash2 } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -25,6 +25,7 @@ import { useApi } from "@/lib/use-api"
 import { todayInIndia } from "@contracts/validation"
 import { PageLoading, NoAccessPage } from "@/components/page-states"
 import { FileField } from "@/components/file-field"
+import type { Capture } from "@/lib/ai"
 
 // One screen for a purchase invoice, order or goods receipt: details and items on the left, the
 // money on the right. A receipt or invoice can start from an order, an invoice from a receipt; the
@@ -68,7 +69,7 @@ const gross = (l: Line) => Math.round(lineQty(l) * (l.unitPricePaise ?? 0))
 const discount = (l: Line) => Math.min(gross(l), Math.round((gross(l) * (Number(l.discountPct) || 0)) / 100))
 const taxableOf = (l: Line) => gross(l) - discount(l)
 
-function PurchaseForm({ kind, editId, fromId, supplierId }: { kind: FormKind; editId: string | null; fromId: string | null; supplierId: string | null }) {
+function PurchaseForm({ kind, editId, fromId, supplierId, captureId }: { kind: FormKind; editId: string | null; fromId: string | null; supplierId: string | null; captureId: string | null }) {
   const router = useRouter()
   const { can } = useAuth()
   const locations = useApi<{ data: StockLocation[] }>("/stock-locations")
@@ -90,6 +91,41 @@ function PurchaseForm({ kind, editId, fromId, supplierId }: { kind: FormKind; ed
   const [error, setError] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
   const loaded = React.useRef(false)
+  // Filled from a bill AI read (Purchase › Read a bill): which fields it was unsure of
+  const capture = useApi<Capture>(captureId && kind === "purchase_bill" && !editId && !fromId ? `/ai/capture/${captureId}` : null)
+  const [unsure, setUnsure] = React.useState<string[]>([])
+  const captured = React.useRef(false)
+
+  React.useEffect(() => {
+    const c = capture.data
+    const d = c?.draft
+    if (!c || !d || captured.current) return
+    captured.current = true
+    if (d.contactId) api.get<{ id: string; name: string; companyName: string | null; gstin: string | null; phone: string | null }>(`/suppliers/${d.contactId}`).then((s) => setSupplier({ id: s.id, name: s.companyName || s.name, gstin: s.gstin, phone: s.phone })).catch(() => undefined)
+    const ids = [...new Set(d.lines.map((l) => l.itemId).filter(Boolean))] as string[]
+    Promise.all(ids.map((id) => api.get<ItemOption & { tracking?: Tracking; altUnit?: string | null; altFactor?: number | null }>(`/items/${id}`).catch(() => null))).then((items) => {
+      const byId = new Map(items.filter(Boolean).map((i) => [i!.id, i!]))
+      setUnsure(c.extracted?.unsure ?? [])
+      if (d.supplierDate) setIssueDate(d.supplierDate > todayInIndia() ? todayInIndia() : d.supplierDate)
+      if (d.dueDate) setDueDate(d.dueDate)
+      if (d.supplierRef) setSupplierRef(d.supplierRef)
+      setBillFile(d.attachmentUrl)
+      if (d.chargesPaise) {
+        setChargesPaise(d.chargesPaise)
+        setShowMore(true)
+      }
+      setLines(d.lines.map((l, i) => {
+        const it = l.itemId ? byId.get(l.itemId) : undefined
+        const base = l.quantity * l.unitPricePaise
+        return {
+          key: `cap-${i}`, itemId: it ? l.itemId : null, description: it?.name ?? l.description, hsnSac: l.hsnSac ?? it?.hsnSac ?? null, unit: it?.unit ?? l.unit ?? "pcs", baseUnit: it?.unit ?? l.unit ?? "pcs",
+          altUnit: it?.altUnit ?? null, altFactor: it?.altFactor ?? null, tracking: it?.tracking ?? "none", isProduct: it?.type === "product", quantity: String(l.quantity), max: null,
+          unitPricePaise: l.unitPricePaise, discountPct: l.discountPaise && base ? String(Math.round((l.discountPaise / base) * 10_000) / 100) : "", gstRateBp: l.gstRateBp,
+          sourceLineId: null, batchNo: "", mfgDate: "", expiryDate: "", serialText: "",
+        }
+      }))
+    })
+  }, [capture.data])
 
   // Started from a supplier's page or row: that supplier is already chosen
   React.useEffect(() => {
@@ -135,7 +171,7 @@ function PurchaseForm({ kind, editId, fromId, supplierId }: { kind: FormKind; ed
   }, [source.data, editId, kind])
 
   if (!can(editId && kind === "purchase_order" ? "inventory.purchase_order.edit" : PERM[kind])) return <NoAccessPage title={KIND_LABEL[kind]} permission={editId && kind === "purchase_order" ? "inventory.purchase_order.edit" : PERM[kind]} />
-  if (!locations.data || ((fromId || editId) && !source.data)) return <PageLoading />
+  if (!locations.data || ((fromId || editId) && !source.data) || (captureId && capture.loading)) return <PageLoading />
 
   const fromDoc = fromId ? source.data : null
   const invoice = kind === "purchase_bill"
@@ -194,6 +230,7 @@ function PurchaseForm({ kind, editId, fromId, supplierId }: { kind: FormKind; ed
         : editId
           ? await api.put<PurchaseDoc>(`/purchases/${editId}`, { ...body, sourceId: null, version: source.data!.version })
           : await api.post<PurchaseDoc>("/purchases", { kind, ...body, ...(invoice ? { draft } : {}) })
+      if (capture.data && !editId) await api.post(`/ai/capture/${capture.data.id}/used`, { billId: doc.id }).catch(() => undefined)
       toast.success(invoice ? `${doc.number} ${draft ? "saved as draft" : "posted"}` : `${KIND_LABEL[kind]} ${doc.number} saved`)
       router.push(`/app/m/purchase/${doc.id}`)
     } catch (err) {
@@ -209,6 +246,14 @@ function PurchaseForm({ kind, editId, fromId, supplierId }: { kind: FormKind; ed
   return (
     <>
       <PageHeader title={title} description={HINT[kind]} actions={<Link href={backHref} className={buttonVariants({ variant: "outline" })}><ArrowLeft /> Back</Link>} />
+      {capture.data?.draft && (
+        <p className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 px-4 py-2.5 text-sm">
+          <Sparkles className="size-4 text-primary" /> Filled by AI from the supplier&apos;s bill. Check every field before saving.
+          {unsure.length > 0 && <span className="text-amber-700 dark:text-amber-400">Not clearly readable: {unsure.join(", ")}.</span>}
+          {!capture.data.draft.contactId && capture.data.draft.newSupplier?.name && <span className="text-muted-foreground">New supplier: {capture.data.draft.newSupplier.name}{capture.data.draft.newSupplier.gstin ? ` (${capture.data.draft.newSupplier.gstin})` : ""} — add it in Supplier.</span>}
+          <Link href={`/app/m/purchase/capture/${capture.data.id}`} className="font-medium text-primary hover:underline">See the checks</Link>
+        </p>
+      )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-5">
           <section className="ui-surface overflow-hidden">
@@ -330,7 +375,7 @@ function Keyed() {
   const kind = params.get("kind") ?? "purchase_bill"
   if (kind === "purchase_return") return <PurchaseReturnForm key={`${fromId}-${editId}`} fromId={fromId} editId={editId} />
   const formKind = (["purchase_order", "goods_receipt"].includes(kind) ? kind : "purchase_bill") as FormKind
-  return <PurchaseForm key={`${formKind}-${fromId}-${editId}`} kind={formKind} editId={editId} fromId={fromId} supplierId={params.get("supplier")} />
+  return <PurchaseForm key={`${formKind}-${fromId}-${editId}-${params.get("capture")}`} kind={formKind} editId={editId} fromId={fromId} supplierId={params.get("supplier")} captureId={params.get("capture")} />
 }
 
 export default function NewPurchasePage() {

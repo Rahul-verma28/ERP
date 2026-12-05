@@ -44,8 +44,8 @@ export const MODULE_NAV: ModuleNav[] = [
   { key: "hr", label: "HR & Payroll", icon: UserCog, description: "Employees, attendance, leave, payroll, career and hiring", phase: 2 },
   { key: "support", label: "Customer Service", icon: LifeBuoy, description: "Tickets, SLAs and complaints", phase: 3 },
   { key: "reports", label: "Reports", icon: BarChart3, description: "Dashboards and standard reports", phase: 3 },
-  { key: "ai", label: "AI Assistant", icon: Sparkles, description: "Ask questions about your business in plain language", phase: 3 },
-  { key: "automation", label: "Automation", icon: Bell, description: "Notifications, reminders and rules", phase: 3 },
+  { key: "ai", label: "AI", icon: Sparkles, description: "Ask about your business, read bills, find things by meaning", phase: 3 },
+  { key: "automation", label: "Auto reminders", icon: Bell, description: "Payment, stock and appointment reminders that go out by themselves", phase: 3 },
 ]
 
 export interface SubNav {
@@ -61,6 +61,14 @@ export interface SubNav {
 
 /** Sub-modules shown under a module in the menu. The longest matching link is the active one. */
 export const MODULE_SUBS: Partial<Record<ModuleKey, SubNav[]>> = {
+  automation: [
+    { label: "Reminders", href: "/app/m/automation", permission: "automation.rule.view" },
+    { label: "What was sent", href: "/app/m/automation/sent", permission: "automation.rule.view" },
+  ],
+  ai: [
+    { label: "Ask AHEAD", href: "/app/m/ai/assistant", permission: "ai.assistant.view" },
+    { label: "AI settings and usage", href: "/app/settings/ai", permission: "ai.settings.view" },
+  ],
   catalog: [
     { label: "Items", href: "/app/m/catalog" },
     { label: "Price Lists", href: "/app/m/catalog/price-lists" },

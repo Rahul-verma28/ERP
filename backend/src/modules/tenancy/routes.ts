@@ -29,11 +29,10 @@ import * as users from './users';
 
 // Platform routes for the signed-in tenant (LLD §10.2, §10.3) plus a few public lookups.
 
-const router = Router();
-const id = z.object({ id: z.string().uuid() });
+export const publicTenancy = Router();
 
 // ── Public lookups ──
-router.get('/public/industries', publicRoute, publicLimiter, (_req, res) => {
+publicTenancy.get('/public/industries', publicRoute, publicLimiter, (_req, res) => {
   const fieldLabels = (t: (typeof TEMPLATES)[number]) => t.fields.map((f) => f.label);
   res.json({
     // Templates with what a new business gets (signup "You'll get" panel)
@@ -46,7 +45,7 @@ router.get('/public/industries', publicRoute, publicLimiter, (_req, res) => {
 });
 
 // Signup step 1: tell people early that they already have an account
-router.get(
+publicTenancy.get(
   '/public/signup/check',
   publicRoute,
   lookupLimiter,
@@ -61,13 +60,16 @@ router.get(
   },
 );
 
-router.get('/invitations/:token', publicRoute, publicLimiter, async (req, res) => {
+publicTenancy.get('/invitations/:token', publicRoute, publicLimiter, async (req, res) => {
   res.json(await tenancy.invitationPreview(String(req.params.token)));
 });
 
-router.post('/invitations/:token/accept', publicRoute, publicLimiter, validate(tenancy.AcceptInput), async (req, res) => {
+publicTenancy.post('/invitations/:token/accept', publicRoute, publicLimiter, validate(tenancy.AcceptInput), async (req, res) => {
   res.json(await tenancy.acceptInvitation(String(req.params.token), req.body));
 });
+
+const router = Router();
+const id = z.object({ id: z.string().uuid() });
 
 // Everything below needs a signed-in member of the tenant
 router.use(tenantAuth);

@@ -17,6 +17,7 @@ import { formatDate, formatPaise, initials } from "@/lib/format"
 import { KIND_PLURAL, invoiceStatus, returnStatus, type PurchaseDoc, type PurchaseKind } from "@/lib/purchase"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
+import { ReadBillButton } from "@/components/ai/read-bill"
 
 // One list for invoices, returns, orders and goods receipts. One request brings the rows, the
 // counts on the tabs and the totals on the cards. What each row can do depends on its status.
@@ -203,7 +204,7 @@ function List({ kind }: { kind: PurchaseKind }) {
         id={`purchase-${kind}`}
         path="/purchases"
         params={{ kind, v: String(version) }}
-        header={{ title: `Manage ${KIND_PLURAL[kind]}`, primary: create, more }}
+        header={{ title: `Manage ${KIND_PLURAL[kind]}`, primary: create, more, actions: kind === "purchase_bill" ? <ReadBillButton /> : undefined }}
         columns={columns}
         searchPlaceholder={bill ? "Search invoice no., their no., supplier or GSTIN" : "Search number, supplier or invoice no."}
         presets={PRESETS[kind]}

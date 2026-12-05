@@ -2679,3 +2679,266 @@ model StoredFile {
   @@index([tenantId, entityType, entityId])
   @@map("files")
 }
+
+// ─────────────────────── AI (phase 1 foundation) ───────────────────────
+
+/// The providers, models and task profiles this installation uses, signed by the Console (one row)
+model AiRouting {
+  id         String   @id @default("current")
+  version    Int
+  token      String?
+  config     Json
+  receivedAt DateTime @default(now()) @map("received_at") @db.Timestamptz
+
+  @@map("ai_routing")
+}
+
+/// Settings → AI for one business. AI starts off; switching it on records the owner's agreement.
+model AiSettings {
+  tenantId        String    @id @map("tenant_id") @db.Uuid
+  enabled         Boolean   @default(false)
+  consentedAt     DateTime? @map("consented_at") @db.Timestamptz
+  consentedBy     String?   @map("consented_by") @db.Uuid
+  features        Json      @default("{}")
+  quality         String    @default("economy")
+  allowFreeModels Boolean   @default(false) @map("allow_free_models")
+  hideAmounts     Boolean   @default(true) @map("hide_amounts")
+  indiaOnly       Boolean   @default(false) @map("india_only")
+  historyDays     Int       @default(90) @map("history_days")
+  personCapPct    Int       @default(20) @map("person_cap_pct")
+  alerts          Boolean   @default(true)
+  version         Int       @default(1)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("ai_settings")
+}
+
+/// A monthly AI credit cap for a role (whole role, or each person in it) or for one person
+model AiQuotaRule {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  roleId     String?  @map("role_id") @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  perPerson  Boolean  @default(false) @map("per_person")
+  monthlyCap Int      @map("monthly_cap")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId])
+  @@map("ai_quota_rules")
+}
+
+/// One business's allowance and use of a meter (ai_credits now) for one period
+model UsageWallet {
+  tenantId    String   @map("tenant_id") @db.Uuid
+  meter       String
+  periodStart DateTime @map("period_start") @db.Date
+  allowance   Int
+  used        Int      @default(0)
+  reserved    Int      @default(0)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@id([tenantId, meter, periodStart])
+  @@map("usage_wallets")
+}
+
+/// Append-only record of every reserve, settle, release and grant on a wallet
+model UsageLedger {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  meter       String
+  periodStart DateTime @map("period_start") @db.Date
+  kind        String
+  amount      Int
+  userId      String?  @map("user_id") @db.Uuid
+  requestId   String?  @map("request_id") @db.Uuid
+  note        String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, meter, periodStart, createdAt(sort: Desc)])
+  @@map("usage_ledger")
+}
+
+/// One AI call: who, which feature and model, tokens, credits, time and outcome (never the text)
+model AiRequest {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  userId          String?   @map("user_id") @db.Uuid
+  roleId          String?   @map("role_id") @db.Uuid
+  feature         String
+  profile         String
+  quality         String
+  modelKey        String?   @map("model_key")
+  promptVersion   String    @map("prompt_version")
+  traceId         String    @map("trace_id")
+  status          String    @default("running")
+  periodStart     DateTime  @map("period_start") @db.Date
+  tokensIn        Int       @default(0) @map("tokens_in")
+  tokensOut       Int       @default(0) @map("tokens_out")
+  creditsReserved Int       @default(0) @map("credits_reserved")
+  credits         Int       @default(0)
+  costUsd         Decimal   @default(0) @map("cost_usd") @db.Decimal(12, 6)
+  ms              Int?
+  firstTokenMs    Int?      @map("first_token_ms")
+  attempts        Int       @default(0)
+  error           String?
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, periodStart, userId])
+  @@map("ai_requests")
+}
+
+// ─────────────────────── Automation (phase 2) ───────────────────────
+
+/// A rule: one trigger → conditions → up to 10 steps (contracts/automation.ts)
+model AutomationRule {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  name          String
+  description   String?
+  ownerUserId   String    @map("owner_user_id") @db.Uuid
+  trigger       Json
+  triggerType   String    @map("trigger_type")
+  triggerEvent  String?   @map("trigger_event")
+  conditions    Json      @default("{\"match\":\"all\",\"items\":[]}")
+  steps         Json
+  status        String    @default("active")
+  templateKey   String?   @map("template_key")
+  webhookToken  String?   @map("webhook_token")
+  webhookSecret String?   @map("webhook_secret")
+  state         Json      @default("{}")
+  failStreak    Int       @default(0) @map("fail_streak")
+  lastRunAt     DateTime? @map("last_run_at") @db.Timestamptz
+  version       Int       @default(1)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, triggerEvent])
+  @@map("automation_rules")
+}
+
+/// One run of a rule for one trigger (event id, record and date, schedule hour, webhook call)
+model AutomationRun {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  ruleId      String    @map("rule_id") @db.Uuid
+  ruleVersion Int       @map("rule_version")
+  triggerKey  String    @map("trigger_key")
+  recordType  String?   @map("record_type")
+  recordId    String?   @map("record_id") @db.Uuid
+  status      String    @default("queued")
+  depth       Int       @default(0)
+  stepIndex   Int       @default(0) @map("step_index")
+  attempts    Int       @default(0)
+  nextAt      DateTime  @default(now()) @map("next_at") @db.Timestamptz
+  lockedUntil DateTime? @map("locked_until") @db.Timestamptz
+  payload     Json      @default("{}")
+  error       String?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz
+
+  @@unique([ruleId, triggerKey])
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@map("automation_runs")
+}
+
+/// What one step of a run did
+model AutomationRunStep {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  tenantId String   @map("tenant_id") @db.Uuid
+  runId    String   @map("run_id") @db.Uuid
+  stepNo   Int      @map("step_no")
+  type     String
+  status   String
+  attempt  Int      @default(1)
+  output   Json?
+  error    String?
+  at       DateTime @default(now()) @db.Timestamptz
+
+  @@index([runId, stepNo])
+  @@map("automation_run_steps")
+}
+
+/// "Pause all automations" for one business
+model AutomationSettings {
+  tenantId String    @id @map("tenant_id") @db.Uuid
+  paused   Boolean   @default(false)
+  pausedAt DateTime? @map("paused_at") @db.Timestamptz
+  pausedBy String?   @map("paused_by") @db.Uuid
+
+  @@map("automation_settings")
+}
+
+/// One person's Ask AHEAD chat
+model AiConversation {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  title     String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, userId, updatedAt(sort: Desc)])
+  @@map("ai_conversations")
+}
+
+/// A question or an answer in a chat; answers carry their sources and whether the numbers checked out
+model AiMessage {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  role           String
+  content        String
+  sources        Json     @default("[]")
+  tools          Json     @default("[]")
+  verified       Boolean?
+  unverified     Json     @default("[]")
+  credits        Int      @default(0)
+  modelKey       String?  @map("model_key")
+  feedback       String?
+  feedbackNote   String?  @map("feedback_note")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+/// A record's smart-search vector (unit length; dot product = cosine)
+model AiEmbedding {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id") @db.Uuid
+  modelKey    String   @map("model_key")
+  contentHash String   @map("content_hash")
+  label       String
+  sub         String?
+  ownerId     String?  @map("owner_id") @db.Uuid
+  /// The words that were embedded, for word matches
+  content     String   @default("")
+  vector      Float[]  @db.Real
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@unique([tenantId, entityType, entityId])
+  @@map("ai_embeddings")
+}
+
+/// A supplier bill read by AI: what it found, the checks and the suggested supplier and items
+model AiCapture {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  fileId    String   @map("file_id") @db.Uuid
+  status    String
+  extracted Json?
+  checks    Json     @default("[]")
+  draft     Json?
+  requestId String?  @map("request_id") @db.Uuid
+  error     String?
+  billId    String?  @map("bill_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@map("ai_captures")
+}

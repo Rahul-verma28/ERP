@@ -114,10 +114,14 @@ export const PERMISSION_CATALOG: Record<PermissionModule, ResourceDef[]> = {
     { resource: 'report', label: 'Reports', actions: ['view', 'export'] },
     { resource: 'builder', label: 'Report builder', actions: ['view', 'create'], tier: 'full' },
   ],
-  ai: [{ resource: 'assistant', label: 'AI assistant', actions: ['view', 'create'] }],
+  ai: [
+    { resource: 'assistant', label: 'AI assistant', actions: ['view', 'create'] },
+    { resource: 'usage', label: 'AI usage', actions: ['view'] },
+    { resource: 'settings', label: 'AI settings and credit split', actions: ['view', 'edit'] },
+  ],
   automation: [
     { resource: 'notification', label: 'Notifications', actions: ['view'] },
-    { resource: 'rule', label: 'Automation rules', actions: CRUD, tier: 'full' },
+    { resource: 'rule', label: 'Automation rules', actions: CRUD },
   ],
 };
 

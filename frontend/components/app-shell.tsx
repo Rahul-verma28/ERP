@@ -21,6 +21,7 @@ import { useAuth } from "@/lib/auth"
 import { DASHBOARD_NAV, HRM_NAV, MODULE_NAV, MODULE_SUBS, NAV_SECTIONS, PERFORMANCE_NAV, POS_NAV, PURCHASE_NAV, RECRUITMENT_NAV, SALES_NAV, USER_NAV, type NavEntry, type SubNav } from "@/lib/nav"
 import { ReadOnlyBanner, ViewOnlyTag } from "@/components/page-states"
 import { CommandPalette } from "@/components/command-palette"
+import { AskButton } from "@/components/ai/ask-panel"
 import { SidePanel } from "@/components/side-panel"
 import { ThemeSwitch } from "@/components/workspace-branding"
 import type { ModuleKey } from "@/lib/types"
@@ -516,6 +517,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Button>
             <CommandPalette />
             <div className="flex-1" />
+            <AskButton />
             <ThemeSwitch />
             <Notifications />
             <UserMenu />

@@ -47,8 +47,8 @@ export const MODULES: ModuleDef[] = [
   { key: 'bookings', name: 'Calendar & Bookings', category: 'Operations & Productivity', description: 'Team calendar, appointments and resources', freeTier: false, dependsOn: [] },
   { key: 'support', name: 'Customer Service', category: 'Customer Service', description: 'Tickets, SLAs and complaints', freeTier: false, dependsOn: ['crm'] },
   { key: 'reports', name: 'Reports & Analytics', category: 'Business Intelligence', description: 'Dashboards and reports', freeTier: false, dependsOn: [] },
-  { key: 'ai', name: 'AI Business Assistant', category: 'AI & Automation', description: 'Ask questions about your business', freeTier: false, dependsOn: [], usageBased: true },
-  { key: 'automation', name: 'Automation & Notifications', category: 'AI & Automation', description: 'Notifications, reminders and rules', freeTier: false, dependsOn: [] },
+  { key: 'ai', name: 'AI Business Assistant', category: 'AI & Automation', description: 'Ask questions about your business', freeTier: true, dependsOn: [], usageBased: true },
+  { key: 'automation', name: 'Automation & Notifications', category: 'AI & Automation', description: 'Notifications, reminders and rules', freeTier: true, dependsOn: [] },
 ];
 
 export const FREE_MODULES = MODULES.filter((m) => m.freeTier).map((m) => m.key);

@@ -19,6 +19,7 @@ import * as crm from './pipeline';
 import { DateStr } from '../../kernel/query';
 import { listCustomers } from '../billing/lists';
 import * as crmLists from './lists';
+import { publish } from '../events/outbox';
 import { dateOnly, todayIST } from '../../kernel/gst';
 
 // CRM basic (CRM-01..04): customers, leads → convert, timeline, CSV import with de-duplication.
@@ -178,6 +179,7 @@ function registerContactRoutes(kind: Kind, base: string) {
         custom: custom as Prisma.InputJsonValue,
       },
     });
+    if (kind === 'lead') await publish('lead.created', { contactId: contact.id });
     if (kind === 'customer') await markOnboarding(ctx, 'firstCustomer');
     if (kind === 'customer' && opening) await setOpeningBalance(ctx, contact.id, opening);
     if (contact.ownerId && contact.ownerId !== ctx.userId) await notify(contact.ownerId, `New ${kind} assigned: ${contact.name}`, undefined, `/app/m/crm/${contact.id}`);

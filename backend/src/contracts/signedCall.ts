@@ -6,9 +6,28 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto
 
 export const SIGNED_WINDOW_S = 300;
 
+/**
+ * Canonicalizes path and query string before HMAC generation/verification.
+ * Decodes URI pathname and sorts query parameters deterministically so reverse proxies
+ * (e.g. Caddy, Nginx) or HTTP client variations cannot cause false signature mismatches.
+ */
+export function normalizePath(path: string): string {
+  try {
+    const [pathname, search] = path.split('?');
+    const decodedPath = decodeURI(pathname);
+    if (!search) return decodedPath;
+    const params = new URLSearchParams(search);
+    params.sort();
+    const query = params.toString();
+    return query ? `${decodedPath}?${query}` : decodedPath;
+  } catch {
+    return path;
+  }
+}
+
 const bodyHash = (body: string | Buffer) => createHash('sha256').update(body).digest('hex');
 export const signCall = (key: string, ts: number, nonce: string, method: string, path: string, body: string | Buffer) =>
-  createHmac('sha256', key).update(`${ts}\n${nonce}\n${method.toUpperCase()}\n${path}\n${bodyHash(body)}`).digest('hex');
+  createHmac('sha256', key).update(`${ts}\n${nonce}\n${method.toUpperCase()}\n${normalizePath(path)}\n${bodyHash(body)}`).digest('hex');
 
 /** Headers for a signed call; `path` is the path and query as the receiver sees it */
 export function signedHeaders(key: string, method: string, path: string, body = ''): Record<string, string> {

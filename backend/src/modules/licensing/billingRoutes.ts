@@ -19,7 +19,7 @@ publicPlans.get('/public/coupons/:code', publicRoute, publicLimiter, validate(z.
 });
 
 const router = Router();
-router.use(...tenantAuth);
+router.use('/billing', ...tenantAuth);
 
 const Order = z.object({
   planKey: z.string().min(1, 'Choose a plan').max(40),

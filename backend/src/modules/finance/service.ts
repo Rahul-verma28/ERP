@@ -277,6 +277,9 @@ export async function renameCategory(ctx: TenantCtx, id: string, name: string) {
   // Entries keep their category by name: rename them too
   if (c.kind === 'expense') await db().expense.updateMany({ where: { tenantId: ctx.tenantId, category: c.name }, data: { category: name } });
   else await db().income.updateMany({ where: { tenantId: ctx.tenantId, category: c.name }, data: { category: name } });
+  const oldKey = `${c.kind === 'expense' ? 'exp' : 'inc'}:${c.name}`;
+  const newKey = `${c.kind === 'expense' ? 'exp' : 'inc'}:${name}`;
+  await db().journalLine.updateMany({ where: { tenantId: ctx.tenantId, ledgerKey: oldKey }, data: { ledgerKey: newKey } });
   return db().finCategory.update({ where: { id }, data: { name } });
 }
 
@@ -285,6 +288,9 @@ export async function deleteCategory(ctx: TenantCtx, id: string) {
   if (!c) throw notFound('Category');
   const used = c.kind === 'expense' ? await db().expense.count({ where: { tenantId: ctx.tenantId, category: c.name } }) : await db().income.count({ where: { tenantId: ctx.tenantId, category: c.name } });
   if (used) throw new AppError('CONFLICT', `${used} entr${used === 1 ? 'y uses' : 'ies use'} this category. Rename it instead.`);
+  const key = `${c.kind === 'expense' ? 'exp' : 'inc'}:${c.name}`;
+  const journalUsed = await db().journalLine.count({ where: { tenantId: ctx.tenantId, ledgerKey: key } });
+  if (journalUsed) throw new AppError('CONFLICT', `${journalUsed} journal entr${journalUsed === 1 ? 'y uses' : 'ies use'} this category. Rename it instead.`);
   await db().finCategory.delete({ where: { id } });
 }
 

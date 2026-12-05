@@ -11,6 +11,7 @@ import { zPhone, zFileRef } from '../../kernel/zodRules';
 import { notify } from '../notifications/service';
 import { audit } from '../audit/service';
 import { createDocument } from '../billing/service';
+import { publish } from '../events/outbox';
 import { publicLink } from '../../kernel/storage';
 
 // Calendar & Bookings: appointments with customer, service, staff and room; services with length,
@@ -246,6 +247,7 @@ export async function createAppointment(ctx: TenantCtx, b: AppointmentInput) {
         notes: b.notes ?? null, attachmentUrl: b.attachmentUrl ?? null, tenantId: ctx.tenantId, createdBy: ctx.userId, branchId: b.branchId ?? ctx.branchIds[0] ?? null,
       },
     });
+    if (b.kind === 'appointment') await publish('appointment.booked', { appointmentId: a.id });
     if (staffId && staffId !== ctx.userId) await notify(staffId, `New ${b.kind}: ${r.title}`, `${istDay(r.startAt)} ${hhmm(istMinutes(r.startAt))}`, '/app/m/bookings');
     return a;
   } catch (e) { return conflict(e); }
@@ -657,6 +659,7 @@ export async function publicBook(slug: string, b: z.infer<typeof PublicBookInput
         source: 'online', pricePaise: free.service.pricePaise, notes: b.notes ?? null,
       },
     });
+    await publish('appointment.booked', { appointmentId: a.id }, { tenantId: s.tenantId });
     await notify(staffId, `Booked online: ${a.title}`, `${date} ${slot.time}`, '/app/m/bookings');
     return { id: a.id, service: free.service.name, date, time: slot.time, staff: slot.staff.find((x) => x.id === staffId)?.name ?? null, status: a.status };
   } catch (e) { return conflict(e); }
