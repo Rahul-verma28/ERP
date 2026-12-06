@@ -5,6 +5,8 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { AuthProvider } from "@/lib/auth"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { AutoTips } from "@/components/ui/auto-tips"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
@@ -74,7 +76,8 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <TooltipProvider><AuthProvider>{children}</AuthProvider></TooltipProvider>
+          <AutoTips />
           <Toaster richColors position="top-right" />
         </ThemeProvider>
       </body>

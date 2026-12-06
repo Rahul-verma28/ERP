@@ -23,6 +23,7 @@ export interface ChatCall {
   tools?: ToolSpec[];
   needsTools?: boolean;
   needsVision?: boolean;
+  needsAudio?: boolean;
   /** Streaming: called with each piece of text as it arrives */
   onToken?: (t: string) => void;
   /** The user pressed Stop or left */
@@ -52,7 +53,7 @@ const adapterFor = (c: Candidate): ChatAdapter => (adapterOverride ? adapterOver
 /** A picture or PDF page counts as this many tokens when holding credits */
 const PART_TOKENS = 1800;
 const contentTokens = (c: ChatMessage['content']) =>
-  typeof c === 'string' || c === null ? Math.ceil((c ?? '').length / 3) : c.reduce((n, p) => n + (p.type === 'text' ? Math.ceil(p.text.length / 3) : PART_TOKENS), 0);
+  typeof c === 'string' || c === null ? Math.ceil((c ?? '').length / 3) : c.reduce((n, p) => n + (p.type === 'text' ? Math.ceil(p.text.length / 3) : p.type === 'input_audio' ? Math.ceil((p.input_audio.data.length * 0.75) / 1000) + 50 : PART_TOKENS), 0);
 export const estimateTokens = (messages: ChatMessage[], tools: ToolSpec[] = []) =>
   messages.reduce((n, m) => n + contentTokens(m.content) + ('tool_calls' in m && m.tool_calls ? Math.ceil(JSON.stringify(m.tool_calls).length / 3) : 0) + 8, 0) + Math.ceil(JSON.stringify(tools).length / 3);
 
@@ -60,7 +61,7 @@ export async function chat(ctx: TenantCtx, call: ChatCall): Promise<ChatOutcome>
   const started = Date.now();
   const { plan, settings, quality, period } = await withTenant(ctx, () => aiGuard(ctx, call.caller));
   const cfg = await routing();
-  const list = candidates(cfg, call.profile, { quality, allowFreeModels: settings.allowFreeModels, indiaOnly: settings.indiaOnly, needsTools: call.needsTools || !!call.tools?.length, needsVision: call.needsVision });
+  const list = candidates(cfg, call.profile, { quality, allowFreeModels: settings.allowFreeModels, indiaOnly: settings.indiaOnly, needsTools: call.needsTools || !!call.tools?.length, needsVision: call.needsVision, needsAudio: call.needsAudio });
   if (!list.length) throw new AppError('PROVIDER_UNAVAILABLE', 'No AI model is available for this right now. Try again in a few minutes.');
 
   // Hold enough for the most expensive model that might answer, at the longest answer allowed

@@ -1,4 +1,4 @@
-import { Router, type Request, type Response } from 'express';
+import express, { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { db, withTenant } from '../../kernel/db';
 import { AppError } from '../../kernel/errors';
@@ -13,6 +13,9 @@ import { walletSummary } from './wallet';
 import { ask, deleteConversation, getConversation, listConversations, rate } from './assistant';
 import { captureBill, getCapture, markUsed } from './capture';
 import { smartSearch } from './search';
+import { MAX_AUDIO_BYTES, serverVoice, transcribe } from './voice';
+import { DigestInput, getDigest, saveDigest, sendDigest } from './digest';
+import { WriteInput, writeDraft } from './writing';
 
 // AI phase 1: Settings → AI, the credit split, the wallet and usage table, and a streamed
 // "Test AI" call that goes through the gateway like every later feature will.
@@ -156,8 +159,10 @@ router.get('/ai/status', requirePermission('ai.assistant.view'), tx(async (req, 
   const inPlan = plan.features.includes('assistant');
   const on = settings.enabled && featureOn(settings, 'assistant');
   const wallet = await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, currentPeriod(plan.anchorDay), plan.creditsPerMonth, settings.personCapPct);
-  const usable = (f: 'capture' | 'search') => settings.enabled && plan.features.includes(f) && featureOn(settings, f);
-  res.json({ available: inPlan && on, inPlan, enabled: settings.enabled, featureOn: featureOn(settings, 'assistant'), capture: usable('capture'), search: usable('search'), left: Math.min(wallet.left, Math.max(0, wallet.mine.cap - wallet.mine.used)), businessLeft: wallet.left });
+  const usable = (f: 'capture' | 'search' | 'voice' | 'insights' | 'drafting') => settings.enabled && plan.features.includes(f) && featureOn(settings, f);
+  // Voice: "server" when a model that hears audio is open at this AI level, else the browser's own speech
+  const voice = !usable('voice') ? null : (await serverVoice(effectiveQuality(settings.quality, plan.qualities), settings)) ? 'server' : 'browser';
+  res.json({ voice, summary: usable('insights'), writing: usable('drafting'),  available: inPlan && on, inPlan, enabled: settings.enabled, featureOn: featureOn(settings, 'assistant'), capture: usable('capture'), search: usable('search'), left: Math.min(wallet.left, Math.max(0, wallet.mine.cap - wallet.mine.used)), businessLeft: wallet.left });
 }));
 
 /**
@@ -224,6 +229,34 @@ router.post('/ai/capture/:id/used', requirePermission('inventory.supplier_bill.c
 /** Find records by meaning; only what the person may open */
 router.get('/search/smart', requirePermission('ai.assistant.view'), validate(z.object({ q: z.string().trim().min(2, 'Type at least 2 letters').max(200), limit: z.coerce.number().int().min(1).max(30).default(20) }), 'query'), async (req: Request, res: Response) => {
   res.json(await smartSearch(req.ctx!, String(req.query.q), Number(req.query.limit ?? 20)));
+});
+
+/** A short spoken question (WAV, up to 60 seconds) written out as text; the recording is not kept */
+router.post('/ai/voice', requirePermission('ai.assistant.view'), express.raw({ type: ['audio/wav', 'audio/x-wav', 'audio/wave'], limit: MAX_AUDIO_BYTES }), async (req: Request, res: Response) => {
+  if (!Buffer.isBuffer(req.body)) throw new AppError('BAD_REQUEST', 'Send the recording as audio/wav.');
+  res.json(await transcribe(req.ctx!, req.body));
+});
+
+// ── Morning summary and writing help ──
+
+/** My morning summary: switch, hour and the latest one */
+router.get('/ai/digest', requirePermission('ai.assistant.view'), tx(async (req, res) => {
+  res.json(await getDigest(req.ctx!));
+}));
+
+router.put('/ai/digest', requirePermission('ai.assistant.view'), validate(DigestInput), tx(async (req, res) => {
+  res.json(await saveDigest(req.ctx!, req.body));
+}));
+
+/** Make today's summary now and email it to me */
+router.post('/ai/digest/now', requirePermission('ai.assistant.view'), async (req: Request, res: Response) => {
+  await sendDigest(req.ctx!);
+  res.json(await withTenant(req.ctx!, () => getDigest(req.ctx!)));
+});
+
+/** A draft message to check and edit; nothing is sent */
+router.post('/ai/write', requirePermission('ai.assistant.view'), validate(WriteInput), async (req: Request, res: Response) => {
+  res.json(await writeDraft(req.ctx!, req.body));
 });
 
 /** Server-sent events that open on the first event, so an early refusal can still be plain JSON */

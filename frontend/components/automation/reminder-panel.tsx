@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Field, NativeSelect } from "@/components/form"
 import { Segmented } from "@/components/settings-parts"
 import { SidePanel } from "@/components/side-panel"
+import { AiTextHelp } from "@/components/ai/ai-text-help"
 import { hourText, type ReminderChannel, type ReminderPreview, type ReminderRow, type ReminderSettings } from "@/lib/automation"
 import { ApiError, api, errorMessage } from "@/lib/api"
 import { useDirty } from "@/lib/use-dirty"
@@ -173,6 +174,7 @@ export function ReminderPanel({ row, sms, me, roles, canEdit, onClose, onSaved }
                 <Field label="Email message" required error={errors.message} hint="Click a word below to add it. It is filled in for each customer.">
                   <Textarea rows={7} placeholder="Write the message your customer will get" maxLength={3000} {...textBox("message")} />
                 </Field>
+                {canEdit && <AiTextHelp value={s.message ?? ""} onChange={(message) => set({ message })} channel="email" />}
               </>
             )}
             {smsOn && (

@@ -40,6 +40,8 @@ export interface AiModelDef {
   kind: (typeof AI_MODEL_KINDS)[number];
   tools: boolean;
   vision: boolean;
+  /** Takes spoken audio in (speech to text) */
+  audio?: boolean;
   contextTokens: number;
   maxOutput: number;
   /** US$ per 1M tokens */
@@ -177,8 +179,8 @@ export const DEFAULT_ROUTING: AiRoutingConfig = {
     { key: 'or/nemotron-lightning-free', provider: 'openrouter', model: 'nvidia/nemotron-3.5-lightning:free', kind: 'llm', tools: true, vision: false, contextTokens: 1_000_000, maxOutput: 8192, costIn: 0, costOut: 0, markup: 2, free: true, mayTrain: true, dataRegion: 'global', active: true },
     { key: 'or/gpt-oss-120b', provider: 'openrouter', model: 'openai/gpt-oss-120b', kind: 'llm', tools: true, vision: false, contextTokens: 131_072, maxOutput: 8192, costIn: 0.05, costOut: 0.25, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
     { key: 'or/deepseek-flash', provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1017', kind: 'llm', tools: true, vision: false, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.02, costOut: 0.2, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
-    { key: 'or/gemini-2.5-flash-lite', provider: 'openrouter', model: 'google/gemini-2.5-flash-lite', kind: 'vision', tools: true, vision: true, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.1, costOut: 0.4, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
-    { key: 'or/gemini-2.5-flash', provider: 'openrouter', model: 'google/gemini-2.5-flash', kind: 'llm', tools: true, vision: true, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.3, costOut: 2.5, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
+    { key: 'or/gemini-2.5-flash-lite', provider: 'openrouter', model: 'google/gemini-2.5-flash-lite', kind: 'vision', tools: true, vision: true, audio: true, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.1, costOut: 0.4, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
+    { key: 'or/gemini-2.5-flash', provider: 'openrouter', model: 'google/gemini-2.5-flash', kind: 'llm', tools: true, vision: true, audio: true, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.3, costOut: 2.5, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
     { key: 'or/bge-m3', provider: 'openrouter', model: 'baai/bge-m3', kind: 'embedding', tools: false, vision: false, contextTokens: 8192, maxOutput: 1, costIn: 0.01, costOut: 0, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true, dims: 1024 },
     { key: 'or/claude-haiku-4.5', provider: 'openrouter', model: 'anthropic/claude-haiku-4.5', kind: 'llm', tools: true, vision: true, contextTokens: 200_000, maxOutput: 8192, costIn: 1, costOut: 5, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
   ],
@@ -187,6 +189,8 @@ export const DEFAULT_ROUTING: AiRoutingConfig = {
     'chat.smart': { free: ['or/gemma-4-31b-free', 'or/nemotron-lightning-free'], economy: ['or/gpt-oss-120b', 'or/deepseek-flash'], balanced: ['or/gemini-2.5-flash', 'or/gpt-oss-120b'], best: ['or/claude-haiku-4.5', 'or/gemini-2.5-flash'] },
     // One embedding model for every level: vectors from two models can't be compared (D-AI5)
     'embed.default': { free: [], economy: ['or/bge-m3'], balanced: ['or/bge-m3'], best: ['or/bge-m3'] },
+    // Speech to text: models that take audio in; none of the free ones do
+    'stt.default': { free: [], economy: ['or/gemini-2.5-flash-lite'], balanced: ['or/gemini-2.5-flash', 'or/gemini-2.5-flash-lite'], best: ['or/gemini-2.5-flash'] },
     'extract.document': { free: ['or/gemma-4-31b-free'], economy: ['or/gemini-2.5-flash-lite'], balanced: ['or/gemini-2.5-flash', 'or/gemini-2.5-flash-lite'], best: ['or/claude-haiku-4.5', 'or/gemini-2.5-flash'] },
   },
 };

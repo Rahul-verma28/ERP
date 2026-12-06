@@ -47,6 +47,7 @@ export interface RouteRules {
   indiaOnly: boolean;
   needsTools?: boolean;
   needsVision?: boolean;
+  needsAudio?: boolean;
 }
 
 /**
@@ -69,6 +70,7 @@ export function candidates(cfg: AiRoutingConfig, profile: AiProfile, rules: Rout
     if (model.mayTrain && rules.quality !== 'free' && !rules.allowFreeModels) continue;
     if (rules.needsTools && !model.tools) continue;
     if (rules.needsVision && !model.vision) continue;
+    if (rules.needsAudio && !model.audio) continue;
     if (resting(model.key)) continue;
     out.push({ model, provider });
   }

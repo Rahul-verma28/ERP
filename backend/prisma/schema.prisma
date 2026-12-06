@@ -2942,3 +2942,31 @@ model AiCapture {
   @@index([tenantId, createdAt(sort: Desc)])
   @@map("ai_captures")
 }
+
+/// Someone who gets the morning summary by email, at an hour they chose (India time)
+model AiDigestPerson {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  hour      Int      @default(8)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@id([tenantId, userId])
+  @@map("ai_digest_people")
+}
+
+/// One morning summary: the facts counted in code and the words sent (AI, or plain when AI was not used)
+model AiDigest {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  forDate   DateTime @map("for_date") @db.Date
+  facts     Json     @default("[]")
+  text      String
+  byAi      Boolean  @default(false) @map("by_ai")
+  credits   Int      @default(0)
+  emailedTo String?  @map("emailed_to")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([tenantId, userId, forDate], map: "ai_digests_day_key")
+  @@map("ai_digests")
+}

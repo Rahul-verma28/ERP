@@ -211,13 +211,16 @@ export async function listSent(ctx: TenantCtx, q: z.infer<typeof SentQuery>) {
     where: { tenantId: ctx.tenantId, ...(ctx.scope === 'all' ? {} : { ownerUserId: ctx.userId }), templateKey: q.key ?? { in: REMINDERS.map((d) => d.key) } },
     select: { id: true, name: true, templateKey: true },
   });
-  const notSentRuns = (await db().automationRunStep.findMany({ where: { tenantId: ctx.tenantId, status: 'skipped', at: { gt: since } }, select: { runId: true }, distinct: ['runId'] })).map((s) => s.runId);
+  // A list with nothing on it (no stock low today) is not a failure: it shows as "Nothing due"
+  const skippedSteps = await db().automationRunStep.findMany({ where: { tenantId: ctx.tenantId, status: 'skipped', at: { gt: since } }, select: { runId: true, type: true, output: true } });
+  const quietRuns = [...new Set(skippedSteps.filter(isQuiet).map((s) => s.runId))];
+  const notSentRuns = [...new Set(skippedSteps.filter((s) => !isQuiet(s)).map((s) => s.runId))];
   const where: Prisma.AutomationRunWhereInput = {
     tenantId: ctx.tenantId,
     ruleId: { in: rules.map((r) => r.id) },
     createdAt: { gt: since },
     ...(q.result === 'not_sent' ? { OR: [{ status: 'failed' }, { status: 'done', id: { in: notSentRuns } }] }
-      : q.result === 'sent' ? { status: 'done', id: { notIn: notSentRuns } }
+      : q.result === 'sent' ? { status: 'done', id: { notIn: [...notSentRuns, ...quietRuns] } }
       : { status: { in: ['done', 'failed'] } }),
     ...(q.q ? { recordId: { in: await matchingRecords(q.q) } } : {}),
   };
@@ -235,7 +238,8 @@ export async function listSent(ctx: TenantCtx, q: z.infer<typeof SentQuery>) {
     data: rows.map((r) => {
       const rule = rules.find((x) => x.id === r.ruleId);
       const own = steps.filter((s) => s.runId === r.id);
-      const skipped = own.find((s) => s.status === 'skipped');
+      const skipped = own.find((s) => s.status === 'skipped' && !isQuiet(s));
+      const quiet = !skipped && r.status !== 'failed' && own.some((s) => s.status === 'skipped' && isQuiet(s));
       const sentStep = own.find((s) => s.status === 'done' && s.output && typeof s.output === 'object' && 'to' in (s.output as object));
       const toOut = (sentStep?.output as { to?: string | string[] } | undefined)?.to;
       const rec = r.recordId ? info.get(r.recordId) : undefined;
@@ -246,8 +250,10 @@ export async function listSent(ctx: TenantCtx, q: z.infer<typeof SentQuery>) {
         what: REMINDERS.find((d) => d.key === rule?.templateKey)?.title ?? rule?.name ?? 'Reminder',
         record: rec?.label ?? null,
         to: Array.isArray(toOut) ? (toOut.length ? toOut.join(', ') : null) : (toOut ?? null),
-        sent: !reason,
-        reason,
+        sent: !reason && !quiet,
+        /** Ran, but there was nothing to send today */
+        quiet,
+        reason: quiet ? 'Nothing due today, so nothing was sent.' : reason,
         fix: reason && /no email|no mobile/i.test(reason) && rec?.contactId ? { label: /email/i.test(reason) ? 'Add email' : 'Add mobile', href: `/app/m/crm/${rec.contactId}` } : null,
       };
     }),
@@ -256,6 +262,9 @@ export async function listSent(ctx: TenantCtx, q: z.infer<typeof SentQuery>) {
     pageSize: q.pageSize,
   };
 }
+
+/** A list step that found nothing to list */
+const isQuiet = (s: { type: string; output: unknown }) => s.type === 'report' && (s.output as { rows?: number } | null)?.rows === 0;
 
 /** Engine words → what an owner understands */
 function plain(why: string | null | undefined, none = 'Could not send. It was tried again 3 times.'): string {

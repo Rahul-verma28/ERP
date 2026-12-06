@@ -173,6 +173,11 @@ export interface AskStatus {
   /** Bill capture and smart search are on for this business */
   capture: boolean
   search: boolean
+  /** Voice: AHEAD's speech model ("server"), the browser's own speech ("browser"), or off */
+  voice: "server" | "browser" | null
+  /** Morning summary and writing help are on for this business */
+  summary: boolean
+  writing: boolean
   /** Credits this person can still use this month */
   left: number
   businessLeft: number
@@ -290,4 +295,34 @@ export interface SmartHit {
   sub: string | null
   link: string
   score: number
+}
+
+/** My morning summary (GET/PUT /ai/digest) */
+export interface DigestFact {
+  key: string
+  line: string
+  link: string
+  level: "good" | "info" | "watch"
+}
+export interface DigestState {
+  on: boolean
+  hour: number
+  email: string | null
+  latest: { date: string; text: string; facts: DigestFact[]; byAi: boolean; emailedTo: string | null; credits: number } | null
+}
+
+/** Writing help (POST /ai/write) */
+export type WritePurpose = "payment_reminder" | "payment_thanks" | "quote_followup" | "reply" | "improve"
+export interface WriteRequest {
+  purpose: WritePurpose
+  recordId?: string
+  text?: string
+  tone?: "polite" | "friendly" | "firm"
+  language?: "english" | "hinglish" | "hindi"
+  channel?: "email" | "sms" | "chat"
+}
+export interface WriteResult {
+  subject?: string
+  message: string
+  credits: number
 }

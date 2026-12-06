@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ShieldCheck, Sparkles, SplitSquareHorizontal, Trash2, Users, Wand2 } from "lucide-react"
+import { Plus, ShieldCheck, Sparkles, SplitSquareHorizontal, Trash2, Users, Wand2 } from "lucide-react"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { InlineSave } from "@/components/save-bar"
 import { SearchSelect } from "@/components/search-select"
+import { NativeSelect } from "@/components/form"
 import { ErrorState, NoAccess } from "@/components/page-states"
 import { SettingsPage } from "@/components/settings-shell"
 import { Segmented, SettingRow, SettingsCard } from "@/components/settings-parts"
@@ -188,7 +189,7 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
 
       <CreditSplit draft={draft} set={set} errors={errors} editable={can} allowance={plan.creditsPerMonth} />
 
-      <UsedBy />
+      <UsedBy allowance={plan.creditsPerMonth} />
 
       <SettingsCard id="data-rules" icon={ShieldCheck} title="Privacy" description="Bank, PAN, Aadhaar and card numbers are never sent to AI.">
         <details className="group">
@@ -228,30 +229,50 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
 }
 
 /** The features built today, in plain words with an example */
-const SHOWN_FEATURES = ["assistant", "capture", "search"] as const
+const SHOWN_FEATURES = ["assistant", "capture", "search", "voice", "insights", "drafting"] as const
 const FEATURE_PLAIN: Record<(typeof SHOWN_FEATURES)[number], { label: string; hint: string }> = {
   assistant: { label: "Ask AHEAD", hint: "Ask in Hindi or English: “Who owes me money?”, “Aaj ki sale?”. Answers only from your own data." },
   capture: { label: "Read supplier bills", hint: "Take a photo of a bill and the purchase form fills itself. You check, then save." },
   search: { label: "Smart search", hint: "Ctrl+K finds things by meaning, like “ticket about refund”. Uses no credits." },
+  voice: { label: "Speak instead of typing", hint: "A mic in Ask AHEAD. English, Hindi or Hinglish. Nothing is recorded or kept." },
+  insights: { label: "Morning summary", hint: "Each person can get a short email every morning: money owed, low stock, urgent complaints." },
+  drafting: { label: "Writing help", hint: "Drafts payment reminders, follow-ups and replies. You check and send; it never sends by itself." },
 }
 
-function UsedBy() {
+function UsedBy({ allowance }: { allowance: number }) {
   const used = useApi<{ data: { name: string; credits: number }[] }>("/ai/usage/people")
   const rows = used.data?.data ?? []
+  const top = Math.max(1, ...rows.map((r) => r.credits))
   return (
     <SettingsCard id="used-by" icon={Users} title="Who used how much this month" description="Only counts are kept, never what was asked.">
       {!used.data ? (
         <Skeleton className="h-16 rounded-lg" />
       ) : !rows.length ? (
-        <p className="text-xs text-muted-foreground">Nobody has used AI yet this month.</p>
+        <p className="rounded-xl border border-dashed px-4 py-6 text-center text-xs text-muted-foreground">Nobody has used AI yet this month.</p>
       ) : (
-        <div className="grid">
-          {rows.map((r) => (
-            <div key={r.name} className="flex items-center justify-between gap-3 border-t py-2 text-sm first:border-t-0">
-              <span className="truncate">{r.name}</span>
-              <span className="tabular-nums text-muted-foreground">{formatNumber(r.credits)} credits</span>
-            </div>
-          ))}
+        <div className="overflow-hidden rounded-xl border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2 font-medium">Person</th>
+                <th className="hidden px-3 py-2 font-medium sm:table-cell">Share of use</th>
+                <th className="px-3 py-2 text-right font-medium">Credits used</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.name} className="border-t">
+                  <td className="px-3 py-2.5 font-medium">{r.name}</td>
+                  <td className="hidden w-1/2 px-3 py-2.5 sm:table-cell">
+                    <span className="block h-1.5 overflow-hidden rounded-full bg-muted" title={`${Math.round((r.credits / Math.max(1, allowance)) * 100)}% of this month's credits`}>
+                      <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(2, (r.credits / top) * 100)}%` }} />
+                    </span>
+                  </td>
+                  <td className="px-3 py-2.5 text-right tabular-nums">{formatNumber(r.credits)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </SettingsCard>
@@ -281,46 +302,48 @@ function CreditSplit({ draft, set, errors, editable, allowance }: { draft: Draft
       <details className="mt-3" open={draft.rules.length > 0}>
       <summary className="cursor-pointer text-sm font-medium text-primary">Set a different limit for a role or a person</summary>
       <div className="mt-3 grid gap-2">
-        {draft.rules.length === 0 && <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">No different limits yet. Everyone uses the share above.</p>}
-        {draft.rules.map((r, i) => (
-          <div key={i} className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[minmax(0,1fr)_180px_130px_auto] sm:items-center">
-            <SearchSelect
-              aria-label="Role or person"
-              value={r.roleId ? `r:${r.roleId}` : r.userId ? `u:${r.userId}` : ""}
-              onChange={(v) => update(i, v.startsWith("r:") ? { roleId: v.slice(2), userId: null } : { userId: v.slice(2), roleId: null, perPerson: false })}
-              options={options}
-              placeholder={nameOf(r) ?? "Pick a role or a person"}
-              searchable
-              disabled={!editable}
-            />
-            {r.roleId ? (
-              <Segmented
-                label="Applies to"
-                value={r.perPerson ? "each" : "all"}
-                onChange={(v) => update(i, { perPerson: v === "each" })}
-                options={[
-                  ["each", "Each person"],
-                  ["all", "Whole role"],
-                ]}
-                disabled={!editable}
-              />
-            ) : (
-              <span className="text-xs text-muted-foreground">{r.userId ? "One person" : ""}</span>
-            )}
-            <div className="flex items-center gap-2">
-              <Input aria-label="Monthly credits" inputMode="numeric" className="text-right tabular-nums" value={String(r.monthlyCap)} onChange={(e) => update(i, { monthlyCap: Number(e.target.value.replace(/\D/g, "").slice(0, 8) || 0) })} disabled={!editable} />
-              <span className="text-xs text-muted-foreground">credits</span>
+        {draft.rules.length === 0 ? (
+          <p className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">No different limits yet. Everyone uses the share above.</p>
+        ) : (
+          <div className="overflow-hidden rounded-xl border">
+            <div className="hidden grid-cols-[minmax(0,1fr)_10rem_9rem_2.5rem] gap-3 bg-muted/50 px-3 py-2 text-xs font-medium text-muted-foreground sm:grid">
+              <span>Role or person</span>
+              <span>Limit applies to</span>
+              <span className="text-right">Credits a month</span>
+              <span className="sr-only">Remove</span>
             </div>
-            <Button type="button" variant="ghost" size="icon" aria-label="Remove this limit" onClick={() => set({ rules: draft.rules.filter((_, j) => j !== i) })} disabled={!editable}>
-              <Trash2 />
-            </Button>
-            {errors[`rule${i}`] && <p className="text-xs text-destructive sm:col-span-4">{errors[`rule${i}`]}</p>}
+            {draft.rules.map((r, i) => (
+              <div key={i} className="grid gap-2 border-t px-3 py-2.5 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_10rem_9rem_2.5rem] sm:items-center sm:gap-3 sm:first:border-t">
+                <SearchSelect
+                  aria-label="Role or person"
+                  value={r.roleId ? `r:${r.roleId}` : r.userId ? `u:${r.userId}` : ""}
+                  onChange={(v) => update(i, v.startsWith("r:") ? { roleId: v.slice(2), userId: null } : { userId: v.slice(2), roleId: null, perPerson: false })}
+                  options={options}
+                  placeholder={nameOf(r) ?? "Pick a role or a person"}
+                  searchable
+                  disabled={!editable}
+                />
+                {r.roleId ? (
+                  <NativeSelect aria-label="Limit applies to" value={r.perPerson ? "each" : "all"} onChange={(e) => update(i, { perPerson: e.target.value === "each" })} disabled={!editable}>
+                    <option value="each">Each person in it</option>
+                    <option value="all">The whole role together</option>
+                  </NativeSelect>
+                ) : (
+                  <span className="text-xs text-muted-foreground">{r.userId ? "This person only" : "Pick who first"}</span>
+                )}
+                <Input aria-label="Credits a month" inputMode="numeric" className="text-right tabular-nums" value={String(r.monthlyCap)} onChange={(e) => update(i, { monthlyCap: Number(e.target.value.replace(/\D/g, "").slice(0, 8) || 0) })} disabled={!editable} />
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove this limit" onClick={() => set({ rules: draft.rules.filter((_, j) => j !== i) })} disabled={!editable}>
+                  <Trash2 />
+                </Button>
+                {errors[`rule${i}`] && <p className="text-xs text-destructive sm:col-span-4">{errors[`rule${i}`]}</p>}
+              </div>
+            ))}
           </div>
-        ))}
+        )}
         {editable && (
           <div>
             <Button type="button" variant="outline" size="sm" onClick={() => set({ rules: [...draft.rules, { roleId: null, userId: null, perPerson: true, monthlyCap: share }] })} disabled={draft.rules.length >= 200}>
-              Add a limit
+              <Plus /> Add a limit
             </Button>
           </div>
         )}

@@ -50,9 +50,10 @@ export function AskButton() {
         onOpenChange={setOpen}
         eyebrow="AI assistant"
         title="Ask AHEAD"
+        wide
         action={
           <>
-            <Link href="/app/m/ai/assistant" onClick={() => setOpen(false)} className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Chat history" title="Chat history"><History className="size-4" /></Link>
+            <Link href="/app/m/ai/assistant" onClick={() => setOpen(false)} className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="All chats" title="All chats"><History className="size-4" /></Link>
             <Button variant="ghost" size="icon" aria-label="New chat" title="New chat" onClick={() => setChat((c) => c + 1)}><Plus className="size-4" /></Button>
           </>
         }

@@ -10,7 +10,7 @@ export interface ToolCall {
 }
 
 /** A picture or a PDF sent with a question (bill capture) */
-export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } } | { type: 'file'; file: { filename: string; file_data: string } };
+export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } } | { type: 'file'; file: { filename: string; file_data: string } } | { type: 'input_audio'; input_audio: { data: string; format: 'wav' | 'mp3' } };
 
 export type ChatMessage =
   | { role: 'system'; content: string }

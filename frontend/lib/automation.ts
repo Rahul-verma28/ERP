@@ -210,6 +210,8 @@ export interface SentRow {
   record: string | null
   to: string | null
   sent: boolean
+  /** Ran, but there was nothing to send that day */
+  quiet?: boolean
   reason: string | null
   fix: { label: string; href: string } | null
 }

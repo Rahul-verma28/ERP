@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { AlarmClock, BookOpen, CheckCircle2, Clock, Copy, Lock, Mail, MessageCircle, Pencil, Phone, RotateCcw, Send, ShieldCheck, ShieldX, Star, Trash2, UserCheck } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { AiTextHelp } from "@/components/ai/ai-text-help"
 import { ConfirmDialog, Spinner } from "@/components/common"
 import { NativeSelect } from "@/components/form"
 import { ActionMenu, Avatar, BackLink, DetailHeader, DetailList, Pill, Section, StatGrid, Steps, Tabs } from "@/components/page-parts"
@@ -70,6 +71,8 @@ function ReplyBox({ t, onSent }: { t: Ticket; onSent: () => void }) {
   const [busy, setBusy] = React.useState(false)
   const replies = useApi<{ data: Article[] }>(can("support.kb.view") ? "/support/articles?kind=reply" : null)
   const name = t.customer.person ?? t.customer.name ?? ""
+  // The customer's latest words, for "Write reply"
+  const lastAsk = [...t.messages].reverse().find((m) => m.kind === "customer")?.body ?? t.description
   if (t.status === "closed") return <p className="rounded-2xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">This ticket is closed. Reopen it to reply.</p>
 
   async function send(channel: "portal" | "whatsapp" | "email") {
@@ -100,6 +103,8 @@ function ReplyBox({ t, onSent }: { t: Ticket; onSent: () => void }) {
           <div className="ml-auto w-56"><NativeSelect value="" aria-label="Saved reply" onChange={(e) => { const a = replies.data!.data.find((r) => r.id === e.target.value); if (a) { setBody((b) => `${b}${b ? "\n" : ""}${a.body.replace(/\{name\}/g, name)}`); setArticleId(a.id) } }}><option value="">Insert a saved reply…</option>{replies.data.data.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}</NativeSelect></div>
         )}
       </div>
+      {kind === "reply" && <AiTextHelp value={body} onChange={setBody} replyTo={lastAsk ? `Subject: ${t.subject}
+${lastAsk}` : null} disabled={busy} />}
       <Textarea rows={4} maxLength={5000} value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "note" ? "Only your team sees this" : `Write to ${name || "the customer"}…`} aria-label="Message" />
       <div className="flex flex-wrap items-center gap-2">
         {kind === "reply" && (
@@ -133,7 +138,9 @@ function TicketPage() {
   if (!t) return <PageLoading />
   const canEdit = can("support.ticket.edit")
   const open = OPEN_STATUSES.includes(t.status)
-  const cat = categoryOf(settings?.categories, t.category)
+  // The ticket API sends the category with its label and colour; older code sent only the key
+  const catKey = typeof t.category === "string" ? t.category : (t.category as { key: string }).key
+  const cat = categoryOf(settings?.categories, catKey)
   const agent = (aid: string | null) => (aid ? agents?.data.find((a) => a.id === aid)?.name ?? "someone" : "nobody")
   const me = agents?.me
   const first = slaText(t.firstResponseDue, t.firstResponseAt, now)
@@ -221,7 +228,7 @@ function TicketPage() {
                   ["Status", <NativeSelect key="s" disabled={!canEdit || busy} value={t.status} onChange={(e) => { const v = e.target.value as TicketStatus; if (v === "resolved" || v === "closed") setResolving(v); else void patch({ status: v }, `Status: ${STATUS[v].label}`) }} aria-label="Status">{(Object.keys(STATUS) as TicketStatus[]).map((s) => <option key={s} value={s}>{STATUS[s].label}</option>)}</NativeSelect>],
                   ["Priority", <NativeSelect key="p" disabled={!canEdit || busy || !open} value={t.priority} onChange={(e) => void patch({ priority: e.target.value }, "Priority changed; SLA times updated")} aria-label="Priority">{(Object.keys(PRIORITY) as TicketPriority[]).map((p) => <option key={p} value={p}>{PRIORITY[p].label}</option>)}</NativeSelect>],
                   ["Handled by", <NativeSelect key="a" disabled={!canEdit || busy || !open} value={t.assigneeId ?? ""} onChange={(e) => void patch({ assigneeId: e.target.value || null }, e.target.value ? `Given to ${agent(e.target.value)}` : "Taken off")} aria-label="Handled by"><option value="">Not assigned</option>{(agents?.data ?? []).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</NativeSelect>],
-                  ["Category", <NativeSelect key="c" disabled={!canEdit || busy || !open} value={t.category} onChange={(e) => void patch({ category: e.target.value }, "Category changed")} aria-label="Category">{(settings?.categories ?? [cat]).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</NativeSelect>],
+                  ["Category", <NativeSelect key="c" disabled={!canEdit || busy || !open} value={catKey} onChange={(e) => void patch({ category: e.target.value }, "Category changed")} aria-label="Category">{(settings?.categories ?? [cat]).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</NativeSelect>],
                 ] as [string, React.ReactNode][]).map(([k, v]) => <label key={k} className="grid gap-1"><span className="text-xs text-muted-foreground">{k}</span>{v}</label>)}
               </div>
             </Section>

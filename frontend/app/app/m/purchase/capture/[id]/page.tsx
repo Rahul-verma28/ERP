@@ -117,15 +117,17 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
                 <section className="ui-surface overflow-hidden">
                   <h2 className="border-b px-5 py-3 font-semibold">Lines</h2>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[620px] text-sm">
+                    <table className="w-full min-w-[480px] text-sm">
                       <thead className="bg-muted/50 text-left text-[12px] text-muted-foreground">
-                        <tr><th className="py-2.5 pr-3 pl-5 font-semibold">On the bill</th><th className="px-2 font-semibold">Your item</th><th className="px-2 font-semibold">HSN</th><th className="px-2 text-right font-semibold">Qty</th><th className="px-2 text-right font-semibold">Rate</th><th className="pr-5 pl-2 text-right font-semibold">GST</th></tr>
+                        <tr><th className="py-2.5 pr-3 pl-5 font-semibold">On the bill → your item</th><th className="px-2 font-semibold">HSN</th><th className="px-2 text-right font-semibold">Qty</th><th className="px-2 text-right font-semibold">Rate</th><th className="pr-5 pl-2 text-right font-semibold">GST</th></tr>
                       </thead>
                       <tbody>
                         {d.lines.map((l, i) => (
                           <tr key={i} className="border-t">
-                            <td className="py-2.5 pr-3 pl-5">{l.description}</td>
-                            <td className="px-2">{l.matchedItem ? <span className="rounded-full border border-emerald-500/50 px-2 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-400">{l.matchedItem}</span> : <span className="text-xs text-muted-foreground">Pick in the form</span>}</td>
+                            <td className="py-2.5 pr-3 pl-5">
+                              <span className="block">{l.description}</span>
+                              {l.matchedItem ? <span className="mt-1 inline-flex rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">Matched: {l.matchedItem}</span> : <span className="mt-1 block text-[11px] text-amber-700 dark:text-amber-400">New item, pick it in the form</span>}
+                            </td>
                             <td className="px-2 font-mono text-xs">{l.hsnSac ?? "—"}</td>
                             <td className="px-2 text-right tabular-nums">{l.quantity}</td>
                             <td className="px-2 text-right tabular-nums">{formatPaise(l.unitPricePaise)}</td>

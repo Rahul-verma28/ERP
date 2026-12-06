@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { PageHeader } from "@/components/app-shell"
+import { WriteWithAi } from "@/components/ai/write-with-ai"
 import { ConfirmDialog, EmptyState, Spinner } from "@/components/common"
 import { DataList, HeaderLink, periodFilter, type Column, type ViewPreset } from "@/components/data-list"
 import { todayInIndia } from "@contracts/validation"
@@ -586,6 +587,9 @@ export function SalesDocDetail({ kind, id }: { kind: Kind; id: string }) {
           {doc.status !== "draft" && <a href={`/print/${kind}/${id}`} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline" })}><Printer /> Print</a>}
           {(kind === "invoice" || kind === "delivery_challan") && <EwayBillButton doc={doc} onSaved={(d) => setData({ ...doc, ...(d as Partial<SalesDoc>) })} />}
           {kind === "invoice" && <EInvoiceButton doc={doc} onSaved={(d) => setData({ ...doc, ...(d as Partial<SalesDoc>) })} />}
+          {open && balance > 0 && <WriteWithAi purpose="payment_reminder" recordId={id} label="Write reminder" to={doc.buyer} link={shareUrl} />}
+          {kind === "invoice" && doc.status === "paid" && <WriteWithAi purpose="payment_thanks" recordId={id} label="Write thank-you" to={doc.buyer} link={null} />}
+          {kind === "quotation" && ["draft", "sent"].includes(doc.status) && <WriteWithAi purpose="quote_followup" recordId={id} label="Write follow-up" to={doc.buyer} link={shareUrl} />}
           {primary}
           <ActionMenu items={[
             open && can("billing.payment.create") && spendable > 0 && { label: `Use advance or credit (${formatPaise(spendable)})`, icon: IndianRupee, onClick: () => setUsingAdvance(true) },

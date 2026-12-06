@@ -5,6 +5,7 @@ import { runSupportAutoClose } from '../support/jobs';
 import { runTaskReminders } from '../tasks/jobs';
 import { runConsoleSync } from '../licensing/consoleSync';
 import { runAiSweep } from '../ai/jobs';
+import { runDigests } from '../ai/digest';
 import { runAutomationScan } from '../automation/engine';
 
 // The ERP's scheduled jobs and their last run. Trials, renewals and billing belong to the Console
@@ -17,6 +18,7 @@ export const JOBS = {
   console_sync: { label: 'Console sync', text: 'Picks up licences from the AHEAD Console and sends it each business’s usage', run: () => runConsoleSync() },
   automation_scan: { label: 'Automation dates and schedules', text: 'Starts automation rules whose date or schedule has come (due reminders, weekly lists)', run: () => runAutomationScan() },
   ai_sweep: { label: 'AI clean-up', text: 'Gives back AI credits held by answers that never finished, and deletes chats older than each business keeps them', run: () => runAiSweep() },
+  ai_digest: { label: 'Morning summaries', text: 'Emails each person who asked for it a short summary of their business, at the hour they chose', run: () => runDigests() },
   cleanup: { label: 'Clean-up', text: 'Removes files nobody kept, used sign-in codes, old sessions and old background events', run: () => runCleanup() },
 } as const satisfies Record<string, { label: string; text: string; run: () => Promise<JobTally> }>;
 export type JobKey = keyof typeof JOBS;

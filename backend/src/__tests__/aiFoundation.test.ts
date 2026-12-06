@@ -7,6 +7,9 @@ import { creditsFor, costOf, DEFAULT_ROUTING, periodStart, routingError } from '
 import { candidates, recordFailure, resetHealth } from '../modules/ai/routing';
 import { parseSseLine } from '../modules/ai/providers/openaiCompatible';
 import { estimateTokens } from '../modules/ai/gateway';
+import { wavSeconds } from '../modules/ai/voice';
+import { WriteInput, readDraft } from '../modules/ai/writing';
+import { DigestInput } from '../modules/ai/digest';
 import { reserve, settle, walletSummary } from '../modules/ai/wallet';
 import { effectiveQuality, featureOn } from '../modules/ai/settings';
 import { expandGrants, ROLES } from '../contracts/roles';
@@ -55,7 +58,45 @@ describe('AI credits and routing', () => {
     expect(candidates(DEFAULT_ROUTING, 'chat.fast', { ...base, quality: 'free' }).every((c) => c.model.free)).toBe(true);
     expect(candidates(DEFAULT_ROUTING, 'chat.fast', { ...base, quality: 'economy', allowFreeModels: true }).at(-1)!.model.free).toBe(true);
     expect(candidates(DEFAULT_ROUTING, 'chat.fast', { ...base, quality: 'economy', indiaOnly: true })).toEqual([]);
-    expect(candidates(DEFAULT_ROUTING, 'stt.default', { ...base, quality: 'economy' })).toEqual([]);
+    // Speech: only models that hear audio, and none at the free level
+    expect(candidates(DEFAULT_ROUTING, 'stt.default', { ...base, quality: 'economy', needsAudio: true }).map((c) => c.model.key)).toEqual(['or/gemini-2.5-flash-lite']);
+    expect(candidates(DEFAULT_ROUTING, 'stt.default', { ...base, quality: 'free', needsAudio: true })).toEqual([]);
+    expect(candidates(DEFAULT_ROUTING, 'chat.fast', { ...base, quality: 'economy', needsAudio: true })).toEqual([]);
+  });
+
+  it('writing help needs a record or text, and the summary hour stays in the morning', () => {
+    expect(WriteInput.safeParse({ purpose: 'payment_reminder' }).success).toBe(false);
+    expect(WriteInput.safeParse({ purpose: 'improve' }).success).toBe(false);
+    expect(WriteInput.parse({ purpose: 'reply', text: 'Kab aayega?' })).toMatchObject({ tone: 'polite', language: 'english', channel: 'email' });
+    expect(DigestInput.safeParse({ on: true, hour: 14 }).success).toBe(false);
+    expect(DigestInput.parse({ on: true })).toEqual({ on: true, hour: 8 });
+  });
+
+  it('reads AI drafts in the shapes models send', () => {
+    expect(readDraft('{"subject":"Hi","message":"Line 1\\nLine 2"}')).toEqual({ subject: 'Hi', message: 'Line 1\nLine 2' });
+    expect(readDraft('```json\n{"message":"ok"}\n```')).toEqual({ subject: undefined, message: 'ok' });
+    // A raw line break inside the JSON string
+    expect(readDraft('Sure:\n{"message":"a\nb"}')?.message).toBe('a\nb');
+    // Bad JSON with the fields still readable
+    expect(readDraft('{"subject":"Hi", "message":"Pay \\"now\\"\\nThanks",}')).toEqual({ subject: 'Hi', message: 'Pay "now"\nThanks' });
+    expect(readDraft('{"subject":"Hi","message":"cut off here')).toBeNull();
+    expect(readDraft('Namaste, payment pending hai.')).toEqual({ message: 'Namaste, payment pending hai.' });
+  });
+
+  it('voice: reads WAV length and counts audio tokens by size', () => {
+    const wav = (seconds: number) => {
+      const data = 32_000 * seconds;
+      const b = Buffer.alloc(44 + data);
+      b.write('RIFF', 0, 'ascii'); b.writeUInt32LE(36 + data, 4); b.write('WAVE', 8, 'ascii');
+      b.write('fmt ', 12, 'ascii'); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(16_000, 24); b.writeUInt32LE(32_000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34);
+      b.write('data', 36, 'ascii'); b.writeUInt32LE(data, 40);
+      return b;
+    };
+    expect(wavSeconds(wav(3))).toBe(3);
+    expect(wavSeconds(Buffer.from('not a wav file at all, just some text here....'))).toBeNull();
+    const t = estimateTokens([{ role: 'user', content: [{ type: 'input_audio', input_audio: { data: wav(10).toString('base64'), format: 'wav' } }] }]);
+    expect(t).toBeGreaterThan(300);
+    expect(t).toBeLessThan(500);
   });
 
   it('rests a model after 5 failures in a minute', () => {
