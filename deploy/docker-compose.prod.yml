@@ -1,7 +1,8 @@
 # AHEAD in production on one server: PostgreSQL, the ERP (API + web) and the Console (API + web),
-# with Caddy serving both over HTTPS. Run from the repository root:
-#   cp deploy/.env.prod.example .env      # fill in every value
-#   docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build
+# with Caddy serving both over HTTPS. The two products are two repositories, checked out side by
+# side (ERP and ERP-console); only their `prod` branches go live — deploy/ship.sh sends them.
+# On the server (/opt/ahead), with the filled-in .env next to the two folders:
+#   docker compose -f ERP/deploy/docker-compose.prod.yml --env-file .env up -d --build
 # Each API creates its database, applies migrations and syncs reference data on every start.
 # Only Caddy is reachable from outside (80/443); everything else talks on the private network.
 name: ahead
@@ -49,6 +50,8 @@ services:
       PEPPER: ${ERP_PEPPER:?Set ERP_PEPPER}
       APP_URL: https://${ERP_DOMAIN}
       TEXTBEE_API_KEY: ${TEXTBEE_API_KEY:-}
+      # The AI gateway's provider (Ask AHEAD, bill capture, smart search); AI is off without it
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       LICENCE_PUBLIC_KEY: ${LICENCE_PUBLIC_KEY:?Set LICENCE_PUBLIC_KEY}
       PROVISION_KEY: ${PROVISION_KEY:?Set PROVISION_KEY}
       CONSOLE_URL: http://console-api:5100
@@ -62,13 +65,15 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         BACKEND_URL: http://backend:5000
+        SITE_URL: https://${ERP_DOMAIN}
     restart: unless-stopped
     depends_on:
       - backend
 
   console-api:
     build:
-      context: ..
+      # The Console repository, beside this one
+      context: ${CONSOLE_REPO:-../../ERP-console}
       dockerfile: console-api/Dockerfile
     restart: unless-stopped
     depends_on:
@@ -97,7 +102,7 @@ services:
 
   console-web:
     build:
-      context: ..
+      context: ${CONSOLE_REPO:-../../ERP-console}
       dockerfile: console-web/Dockerfile
       args:
         CONSOLE_API_URL: http://console-api:5100

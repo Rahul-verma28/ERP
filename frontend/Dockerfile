@@ -13,7 +13,9 @@ RUN cd frontend && npm ci
 COPY frontend frontend
 # Where the API is, as the browser's /api/v1 requests are passed to it by the web server
 ARG BACKEND_URL=http://backend:5000
-ENV BACKEND_URL=$BACKEND_URL NEXT_TELEMETRY_DISABLED=1
+# The site's public address: canonical links, the sitemap and share images are built from it
+ARG SITE_URL=http://localhost:3000
+ENV BACKEND_URL=$BACKEND_URL NEXT_PUBLIC_SITE_URL=$SITE_URL NEXT_TELEMETRY_DISABLED=1
 RUN cd frontend && npm run build
 
 FROM node:22-alpine
