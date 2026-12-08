@@ -6,6 +6,7 @@ import { GST_RATES_BP, financialYear } from '../../kernel/gst';
 import * as rules from '../../contracts/validation';
 import {
   BRANCH_BANDS,
+  DEFAULT_INDUSTRY,
   GOALS,
   SETUP_STEPS,
   TEAM_SIZES,
@@ -53,22 +54,29 @@ export const ProfileInput = z.object({
   weekStart: z.enum(['monday', 'sunday']).optional(),
 });
 
-/** Signup steps 2–4 (also "Add another business" for a signed-in user). */
+/** PAN 4th letter → business type, so signup never has to ask */
+const PAN_TO_TYPE: Partial<Record<string, rules.BusinessType>> = { P: 'proprietor', F: 'partnership', C: 'private_ltd', T: 'trust' };
+
+/**
+ * The business half of signup (also "Add another business" for a signed-in user). Only the
+ * name, GST status and state are asked; everything else has a default and is set later in
+ * Settings. Every new business starts on the plain setup (Customers, Items…), whatever it does.
+ */
 export const BusinessSignup = z
   .object({
     businessName: z.string().trim().min(2, 'Use at least 2 characters').max(100, 'Keep it under 100 characters'),
-    businessType: z.enum(BUSINESS_TYPES, { errorMap: () => ({ message: 'Choose your business type' }) }),
+    businessType: z.enum(BUSINESS_TYPES).optional(),
     gstRegistered: z.boolean(),
     gstin: optionalText(zGstin),
     composition: z.boolean().default(false),
     legalName: optionalText(z.string().trim().max(160)),
     stateCode: zStateCode,
-    teamSize: z.enum(TEAM_SIZES, { errorMap: () => ({ message: 'Choose your team size' }) }),
-    branches: z.enum(BRANCH_BANDS, { errorMap: () => ({ message: 'Choose how many locations you have' }) }),
-    industryKey: z.string().refine((k) => !!industryByKey(k), 'Choose your industry'),
+    teamSize: z.enum(TEAM_SIZES).optional(),
+    branches: z.enum(BRANCH_BANDS).optional(),
+    industryKey: z.string().refine((k) => !!industryByKey(k), 'Choose your industry').default(DEFAULT_INDUSTRY),
     subIndustry: optionalText(z.string().trim().max(60)),
     industryRequested: optionalText(z.string().trim().max(80)),
-    goals: z.array(z.enum(GOALS.map((g) => g.key) as [string, ...string[]])).min(1, 'Pick at least one').max(GOALS.length),
+    goals: z.array(z.enum(GOALS.map((g) => g.key) as [string, ...string[]])).max(GOALS.length).default([]),
     modules: z.array(MODULE_KEY).max(20).default([]),
     heardFrom: optionalText(z.string().trim().max(60)),
     couponCode: optionalText(z.string().trim().toUpperCase().max(20)),
@@ -81,23 +89,23 @@ export const BusinessSignup = z
   })
   .superRefine((b, c) => {
     if (b.gstRegistered && !b.gstin) c.addIssue({ code: z.ZodIssueCode.custom, path: ['gstin'], message: 'Enter your GSTIN' });
-    const mismatch = rules.gstinStateMismatch(b.gstin, b.stateCode) ?? (b.gstin ? rules.panTypeMismatch(b.gstin.slice(2, 12), b.businessType) : null);
+    const mismatch = rules.gstinStateMismatch(b.gstin, b.stateCode) ?? (b.gstin && b.businessType ? rules.panTypeMismatch(b.gstin.slice(2, 12), b.businessType) : null);
     if (mismatch) c.addIssue({ code: z.ZodIssueCode.custom, path: ['gstin'], message: mismatch });
-    if (b.industryKey === 'other' && (b.industryRequested ?? '').length < 3) c.addIssue({ code: z.ZodIssueCode.custom, path: ['industryRequested'], message: 'Tell us what your business does' });
   });
 export type BusinessSignup = z.infer<typeof BusinessSignup>;
 
 /** Map the signup answers onto createTenant() input. */
 export function signupToTenant(b: BusinessSignup) {
   const industry = industryByKey(b.industryKey)!;
+  const gstin = b.gstRegistered ? (b.gstin ?? undefined) : undefined;
   const profile: WorkspaceProfile = {
-    businessType: b.businessType,
+    businessType: b.businessType ?? (gstin ? PAN_TO_TYPE[gstin[5]] : undefined),
     gstRegistered: b.gstRegistered,
-    pan: b.gstin ? b.gstin.slice(2, 12) : null,
+    pan: gstin ? gstin.slice(2, 12) : null,
     teamSize: b.teamSize,
     branches: b.branches,
     subIndustry: b.subIndustry ?? null,
-    industryRequested: industry.ready && b.industryKey !== 'other' ? null : (b.industryRequested ?? industry.name),
+    industryRequested: b.industryRequested ?? null,
     goals: b.goals as WorkspaceProfile['goals'],
     modules: b.modules,
     heardFrom: b.heardFrom ?? null,
@@ -105,10 +113,10 @@ export function signupToTenant(b: BusinessSignup) {
   return {
     businessName: b.businessName,
     industryKey: storedIndustryKey(b.industryKey, b.subIndustry),
-    gstin: b.gstRegistered ? (b.gstin ?? undefined) : undefined,
+    gstin,
     billingStateCode: b.stateCode,
     legalName: b.legalName ?? null,
-    profile: { ...profile, industry: industry.key, composition: b.composition, marketingOptIn: b.marketingOptIn },
+    profile: { ...profile, industry: industry.key, composition: !!gstin && b.composition, marketingOptIn: b.marketingOptIn },
   };
 }
 

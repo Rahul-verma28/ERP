@@ -1,13 +1,10 @@
 "use client"
 
-import { IndustrySelect, StateSelect } from "@/components/search-select"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { captureReferral, referralFields } from "@/lib/referral"
-import { ArrowLeft, Loader2, Sparkles } from "lucide-react"
+import { ArrowLeft, Check, CircleHelp, Loader2, MessageSquareText, ShieldCheck } from "lucide-react"
 import {
-  BUSINESS_TYPES,
   cleanMobile,
   email as emailRule,
   emailSuggestion,
@@ -15,6 +12,7 @@ import {
   gstinStateMismatch,
   length,
   mobileIN,
+  BUSINESS_TYPES,
   panTypeMismatch,
   type BusinessType,
   password as passwordRule,
@@ -24,111 +22,63 @@ import {
   stateName,
   upperNoSpaces,
 } from "@contracts/validation"
-import { BRANCH_BANDS, BRANCH_BAND_LABEL, GOALS, HEARD_FROM, TEAM_SIZES, TEAM_SIZE_LABEL, industryByKey, type Industry } from "@contracts/workspace"
+import { BRANCH_BANDS, BRANCH_BAND_LABEL, GOALS, TEAM_SIZES, TEAM_SIZE_LABEL, industryName } from "@contracts/workspace"
+import { AuthShell, AuthTitle } from "@/components/auth/auth-shell"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { ErrorSummary, Field, FormError, NativeSelect } from "@/components/form"
-import { ChoiceChip, OtpInput, SignupRail, StepProgress, type RailStep } from "@/components/onboarding"
+import { Tip } from "@/components/ui/tooltip"
+import { Field, FormError } from "@/components/form"
+import { ChoiceChip, OnboardProgress, OtpInput } from "@/components/onboarding"
+import { IndustrySelect, SearchSelect, StateSelect } from "@/components/search-select"
 import { api, ApiError } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { MODULE_NAV } from "@/lib/nav"
-import { useApi } from "@/lib/use-api"
+import { captureReferral, referralFields } from "@/lib/referral"
 import { useForm } from "@/lib/use-form"
 import { cn } from "@/lib/utils"
 
-// Signup v2 (Phase 1 wireframes 1.1–1.6): Account → Business → Industry → Goals → Verify,
-// with a resumable draft, live checks, and the "already registered" / "duplicate trial" exits.
+// Signup v3. No step counter before the mobile is verified, so the first screen stays short:
+//   You      name, email, mobile, password
+//   Code     the SMS code proves the mobile (nothing is created yet)
+// then three counted steps:
+//   1 Business  name, GST yes/no (GSTIN fills the state and hints the business type)
+//   2 About     business type, what you sell, team size, locations
+//   3 Needs     what you'll use AHEAD for, coupon; this one makes the workspace
+// What you sell is kept for us (industryRequested); every business still starts on the default
+// names (Customers, Items…) until industry names come back.
+// ?mode=business (signed in) shows steps 1–3 only and adds a business to the same login.
 
-interface TemplateInfo {
-  key: string
-  name: string
-  modules: string[]
-  terms: Record<string, string>
-  fields: string[]
-  dashboard: string[]
-  starterItems: number
-}
-interface IndustriesResponse {
-  data: TemplateInfo[]
-  industries: Industry[]
-}
-
-type StepKey = "account" | "business" | "industry" | "goals" | "verify"
-const DRAFT_KEY = "ahead:signup-draft"
-const DRAFT_DAYS = 7
+type Screen = "you" | "code" | "business" | "about" | "needs" | "duplicate"
 
 const EMPTY = {
   name: "",
-  email: "",
   mobile: "",
+  email: "",
   password: "",
-  terms: false,
   businessName: "",
-  businessType: "",
-  gstRegistered: "",
+  gst: "" as "" | "yes" | "no",
   gstin: "",
   composition: false,
   stateCode: "",
+  couponCode: "",
+  terms: false,
+  businessType: "",
+  industry: "",
   teamSize: "",
   branches: "",
-  industryKey: "",
-  subIndustry: "",
-  industryRequested: "",
   goals: [] as string[],
-  modules: [] as string[],
-  heardFrom: "",
-  couponCode: "",
-  marketingOptIn: true,
-  otp: "",
 }
 type Values = typeof EMPTY
 
-const STEP_FIELDS: Record<StepKey, (keyof Values)[]> = {
-  account: ["name", "email", "mobile", "password", "terms"],
-  business: ["businessName", "businessType", "gstRegistered", "gstin", "stateCode", "teamSize", "branches"],
-  industry: ["industryKey", "industryRequested"],
-  goals: ["goals", "couponCode"],
-  verify: ["otp"],
-}
-const STEP_LABELS: Partial<Record<keyof Values, string>> = {
-  name: "Full name", email: "Email", mobile: "Mobile", password: "Password", terms: "Terms", businessName: "Business name", businessType: "Business type",
-  gstRegistered: "GST registration", gstin: "GSTIN", stateCode: "State", teamSize: "Team size", branches: "Locations", industryKey: "Industry",
-  industryRequested: "What your business does", goals: "What you want to manage", otp: "Code",
-}
-/** Marks an email or mobile the account check found in use; AccountStep shows it with sign-in links. */
+const YOU: (keyof Values)[] = ["name", "email", "mobile", "password", "terms"]
+const BUSINESS: (keyof Values)[] = ["businessName", "gst", "gstin", "stateCode"]
+const ABOUT: (keyof Values)[] = ["businessType", "industry", "teamSize", "branches"]
+const NEEDS: (keyof Values)[] = ["goals"]
+/** The PAN's 4th letter tells most business types (P person, F firm, C company, T trust) */
+const PAN_TYPE: Record<string, string> = { P: "proprietor", F: "partnership", C: "private_ltd", T: "trust" }
+/** Marks an email or mobile the account check found in use; shown with a sign-in link */
 const TAKEN = "taken"
-const SERVER_FIELD: Partial<Record<string, keyof Values>> = { termsAccepted: "terms", mobileVerificationToken: "otp" }
-
-/** Modules that are built and can be picked (others show "Soon"). */
-const LIVE_MODULES = MODULE_NAV.filter((m) => m.phase === 1).map((m) => m.key as string)
-const NEEDS: Record<string, string[]> = { billing: ["catalog"], sales: ["catalog"] }
-
-function recommendModules(goals: string[], template?: TemplateInfo) {
-  const fromGoals = GOALS.filter((g) => goals.includes(g.key)).flatMap((g) => g.modules as readonly string[])
-  const order = [...new Set([...fromGoals, ...(template?.modules ?? [])])]
-  const withDeps = [...new Set(order.flatMap((m) => [m, ...(NEEDS[m] ?? [])]))]
-  return withDeps.filter((m) => LIVE_MODULES.includes(m))
-}
-
-function readDraft(): (Partial<Values> & { savedAt?: number; step?: StepKey }) | null {
-  try {
-    const raw = localStorage.getItem(DRAFT_KEY)
-    if (!raw) return null
-    const d = JSON.parse(raw)
-    if (!d.savedAt || Date.now() - d.savedAt > DRAFT_DAYS * 86_400_000) return null
-    return d
-  } catch {
-    return null
-  }
-}
-const clearDraft = () => {
-  try {
-    localStorage.removeItem(DRAFT_KEY)
-  } catch {
-    // ignore
-  }
-}
+const DRAFT_KEY = "ahead:signup"
 
 export default function SignupPage() {
   return (
@@ -141,353 +91,232 @@ export default function SignupPage() {
 function SignupFlow() {
   const router = useRouter()
   const params = useSearchParams()
-  const { status, me, signIn } = useAuth()
+  const { status, signIn } = useAuth()
   const addBusiness = params.get("mode") === "business"
-  const catalog = useApi<IndustriesResponse>("/public/industries")
+  const [screen, setScreen] = React.useState<Screen>(addBusiness ? "business" : "you")
+  const [busy, setBusy] = React.useState(false)
+  /** Proof that the mobile was verified, from screen 2; lasts 30 minutes */
+  const [proof, setProof] = React.useState<string | null>(null)
+
   // A vendor's referral link credits them, even if the visitor signs up days later
   React.useEffect(() => captureReferral(), [])
-  const steps: StepKey[] = addBusiness ? ["business", "industry", "goals", "verify"] : ["account", "business", "industry", "goals", "verify"]
-  const [stepIndex, setStepIndex] = React.useState(0)
-  const [returnToReview, setReturnToReview] = React.useState(false)
-  const [screen, setScreen] = React.useState<"form" | "resume" | "duplicate">("form")
-  const [draftChecked, setDraftChecked] = React.useState(false)
-  const step = steps[stepIndex]
 
-  // Signed-in user on plain /signup → their workspace; "add business" needs a session.
+  // Signed in on plain /signup → their workspace; "add business" needs a session.
   // Not right after creating one here: that goes to the loading screen instead.
   const createdRef = React.useRef(false)
   React.useEffect(() => {
     if (!addBusiness && status === "authenticated" && !createdRef.current) router.replace("/app")
     if (addBusiness && status === "anonymous") router.replace(`/login?next=${encodeURIComponent("/signup?mode=business")}`)
-  }, [addBusiness, status, me, router])
+  }, [addBusiness, status, router])
 
   const form = useForm<Values>({
     initial: EMPTY,
-    labels: STEP_LABELS,
-    clean: { name: squish, email: (v) => v.trim().toLowerCase(), mobile: cleanMobile, businessName: squish, gstin: upperNoSpaces, couponCode: (v) => v.trim().toUpperCase(), industryRequested: squish },
-    fromServer: (path) => SERVER_FIELD[path] ?? (path in EMPTY ? (path as keyof Values) : path === "stateCode" ? "stateCode" : undefined),
+    labels: { name: "Full name", mobile: "Mobile", email: "Email", password: "Password", terms: "Terms", businessName: "Business name", gst: "GST registration", gstin: "GSTIN", stateCode: "State", businessType: "Business type", industry: "What you sell", teamSize: "Team size", branches: "Locations", goals: "What you need" },
+    clean: { name: squish, email: (v) => v.trim().toLowerCase(), mobile: cleanMobile, businessName: squish, gstin: upperNoSpaces, couponCode: (v) => v.trim().toUpperCase() },
     rules: {
       name: (v) => (!v.trim() ? "Enter your name" : personName(v)),
-      email: (v) => (!v.trim() ? "Enter your email" : emailRule(v)),
       mobile: (v) => (!v.trim() ? "Enter your mobile number" : mobileIN(v)),
+      email: (v) => (!v.trim() ? "Enter your email" : emailRule(v)),
       password: (v) => (!v ? "Choose a password" : passwordRule(v)),
-      terms: (v) => (v ? null : "Please accept the Terms and Privacy Policy"),
+      terms: (v) => (v ? null : "Please accept the terms to continue"),
       businessName: (v) => (!v.trim() ? "Enter your business name" : length(2, 100, "Business name")(v)),
-      businessType: (v) => (v ? null : "Choose your business type"),
-      gstRegistered: (v) => (v ? null : "Tell us if you're registered for GST"),
-      gstin: (v, all) => (all.gstRegistered !== "yes" ? null : !v ? "Enter your GSTIN" : gstinRule(v) ?? gstinStateMismatch(v, all.stateCode) ?? panTypeMismatch(upperNoSpaces(v).slice(2, 12), (all.businessType || null) as BusinessType | null)),
-      stateCode: (v) => (v ? null : "Choose your state — it decides CGST + SGST or IGST"),
+      gst: (v) => (v ? null : "Tell us if you're registered for GST"),
+      gstin: (v, all) => (all.gst !== "yes" ? null : !v ? "Enter your GSTIN" : gstinRule(v) ?? gstinStateMismatch(v, all.stateCode)),
+      stateCode: (v, all) => (all.gst === "yes" || v ? null : "Choose your state"),
+      businessType: (v, all) => (!v ? "Choose your business type" : all.gst === "yes" && all.gstin.length === 15 ? panTypeMismatch(all.gstin.slice(2, 12), v as BusinessType) : null),
+      industry: (v) => (v ? null : "Choose what you sell"),
       teamSize: (v) => (v ? null : "Choose your team size"),
-      branches: (v) => (v ? null : "Choose how many locations you have"),
-      industryKey: (v) => (v ? null : "Choose your industry"),
-      industryRequested: (v, all) => (all.industryKey === "other" && squish(v).length < 3 ? "Tell us what your business does (3+ characters)" : null),
+      branches: (v) => (v ? null : "Choose how many locations"),
       goals: (v) => (v.length ? null : "Pick at least one"),
-      otp: (v) => (step === "verify" && !addBusiness && v.length !== 6 ? "Enter the 6-digit code" : null),
     },
     onSubmit: async () => undefined,
   })
   const v = form.values
+  const mobile = cleanMobile(v.mobile)
 
-  // Resume an unfinished signup (never the password)
+  // A refresh or a slip of the back button keeps what was typed in this tab (never the password)
+  const restored = React.useRef(false)
   React.useEffect(() => {
-    if (draftChecked || addBusiness) return
-    // After mount: the draft lives only in this browser, so the server render can't know it
-    const t = setTimeout(() => {
-      const d = readDraft()
-      setDraftChecked(true)
-      if (d && (d.name || d.businessName)) setScreen("resume")
-    }, 0)
-    return () => clearTimeout(t)
-  }, [draftChecked, addBusiness])
-  React.useEffect(() => {
-    if (!draftChecked || addBusiness || screen !== "form") return
-    const { password: _p, otp: _o, ...rest } = v
-    void _p
-    void _o
-    if (!rest.name && !rest.email && !rest.businessName) return
+    if (restored.current || addBusiness) return
+    restored.current = true
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...rest, step, savedAt: Date.now() }))
+      const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Partial<Values> | null
+      if (saved) form.reset({ ...EMPTY, ...saved, password: "" })
+    } catch {
+      // storage blocked: start empty
+    }
+  }, [addBusiness, form])
+  React.useEffect(() => {
+    if (!restored.current || addBusiness) return
+    const { password: _p, ...keep } = v
+    void _p
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(keep))
     } catch {
       // ignore
     }
-  }, [v, step, draftChecked, addBusiness, screen])
+  }, [v, addBusiness])
 
-  const templates = catalog.data?.data ?? []
-  const industry = v.industryKey ? industryByKey(v.industryKey) : undefined
-  const template = templates.find((t) => t.key === (industry?.subTemplates?.[v.subIndustry] ?? industry?.template))
-
-  const [submitting, setSubmitting] = React.useState(false)
-  const goTo = (key: StepKey) => setStepIndex(Math.max(0, steps.indexOf(key)))
-  const next = async () => {
-    if (!form.check(STEP_FIELDS[step])) return
-    // One check when leaving the step: is this email or mobile already an AHEAD account?
-    if (step === "account") {
-      const email = v.email.trim().toLowerCase()
-      const mobile = cleanMobile(v.mobile)
-      setSubmitting(true)
-      try {
-        const taken = await api.get<{ email: boolean; mobile: boolean }>(`/public/signup/check?email=${encodeURIComponent(email)}&mobile=${mobile}`)
-        if (taken.email || taken.mobile) return form.setServerErrors({ ...(taken.email ? { email: TAKEN } : {}), ...(taken.mobile ? { mobile: TAKEN } : {}) })
-      } catch {
-        // A failed check never blocks signup; the API checks again when the account is created
-      } finally {
-        setSubmitting(false)
-      }
-    }
-    if (step === "goals" && !v.modules.length) form.set("modules", recommendModules(v.goals, template))
-    if (returnToReview) {
-      setReturnToReview(false)
-      goTo("verify")
-      return
-    }
-    setStepIndex((i) => Math.min(steps.length - 1, i + 1))
-    window.scrollTo({ top: 0, behavior: "smooth" })
+  // ── Screen 1 → 2: check the email and mobile are free, then text the code ──
+  const sendCode = async () => {
+    await api.post("/auth/otp/send", { target: mobile, purpose: "signup" })
   }
-  const back = () => setStepIndex((i) => Math.max(0, i - 1))
-  const editFromReview = (key: StepKey) => {
-    setReturnToReview(true)
-    goTo(key)
-  }
-
-  const businessBody = () => ({
-    businessName: v.businessName,
-    businessType: v.businessType,
-    gstRegistered: v.gstRegistered === "yes",
-    gstin: v.gstRegistered === "yes" ? v.gstin : "",
-    composition: v.gstRegistered === "yes" && v.composition,
-    stateCode: v.stateCode,
-    teamSize: v.teamSize,
-    branches: v.branches,
-    industryKey: v.industryKey,
-    subIndustry: v.subIndustry,
-    industryRequested: v.industryRequested,
-    goals: v.goals,
-    modules: v.modules.length ? v.modules : recommendModules(v.goals, template),
-    heardFrom: v.heardFrom,
-    couponCode: v.couponCode,
-    ...referralFields(),
-    marketingOptIn: v.marketingOptIn,
-    termsAccepted: addBusiness ? true : v.terms,
-  })
-
-  /** Send the API's field errors back to the step that owns the first one. */
-  const showServerErrors = (err: ApiError) => {
-    const mapped: Partial<Record<keyof Values, string>> = {}
-    for (const [path, msg] of Object.entries(err.fields)) {
-      const key = SERVER_FIELD[path] ?? (path in EMPTY ? (path as keyof Values) : undefined)
-      if (key) mapped[key] = msg
-    }
-    const first = steps.find((s) => STEP_FIELDS[s].some((k) => mapped[k]))
-    if (first) goTo(first)
-    form.setServerErrors(mapped)
-    if (!first) form.setFormError(err.message)
-  }
-
-  const create = async (code?: string) => {
-    if (submitting) return
-    if (!addBusiness && (code ?? v.otp).length !== 6) return form.check(["otp"])
-    setSubmitting(true)
+  const submitYou = async () => {
+    if (!form.check(YOU)) return
+    setBusy(true)
     form.setFormError(null)
     try {
-      let token: string
-      if (addBusiness) {
-        token = (await api.post<{ accessToken: string }>("/auth/businesses", businessBody())).accessToken
-      } else {
-        const mobile = cleanMobile(v.mobile)
-        const { verificationToken } = await api.post<{ verificationToken: string }>("/auth/otp/verify", { target: mobile, purpose: "signup", code: code ?? v.otp })
-        token = (
-          await api.post<{ accessToken: string }>("/auth/signup", {
-            name: v.name, email: v.email, mobile, password: v.password, mobileVerificationToken: verificationToken, ...businessBody(),
-          })
-        ).accessToken
+      try {
+        const taken = await api.get<{ email: boolean; mobile: boolean }>(`/public/signup/check?email=${encodeURIComponent(v.email.trim().toLowerCase())}&mobile=${mobile}`)
+        if (taken.email || taken.mobile) return form.setServerErrors({ ...(taken.email ? { email: TAKEN } : {}), ...(taken.mobile ? { mobile: TAKEN } : {}) })
+      } catch {
+        // A failed check never blocks signup; the API checks again when the account is made
       }
-      clearDraft()
+      await sendCode()
+      setProof(null)
+      setScreen("code")
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "MOBILE_TAKEN") form.setServerErrors({ mobile: TAKEN })
+      else form.setFormError(err instanceof ApiError && err.code === "RATE_LIMITED" ? "Too many codes asked for. Please wait a few minutes and try again." : err instanceof Error ? err.message : "Couldn't send the code. Please try again.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // ── Screen 3: make the workspace ──
+  const businessBody = () => ({
+    businessName: v.businessName,
+    gstRegistered: v.gst === "yes",
+    gstin: v.gst === "yes" ? v.gstin : "",
+    composition: v.gst === "yes" && v.composition,
+    stateCode: v.stateCode,
+    businessType: v.businessType || undefined,
+    industryRequested: industryName(v.industry) ?? undefined,
+    teamSize: v.teamSize || undefined,
+    branches: v.branches || undefined,
+    goals: v.goals,
+    couponCode: v.couponCode,
+    ...referralFields(),
+    termsAccepted: v.terms || addBusiness,
+  })
+  const create = async () => {
+    if (busy || !form.check([...BUSINESS, ...ABOUT, ...NEEDS])) return
+    setBusy(true)
+    form.setFormError(null)
+    try {
+      const make = async () =>
+        addBusiness
+          ? (await api.post<{ accessToken: string }>("/auth/businesses", businessBody())).accessToken
+          : (await api.post<{ accessToken: string }>("/auth/signup", { name: v.name, email: v.email, mobile, password: v.password, mobileVerificationToken: proof, ...businessBody() })).accessToken
+      // Our licence service may blink for a moment: try once more by itself before saying anything
+      const token = await make().catch(async (err) => {
+        if (!(err instanceof ApiError && err.code === "PROVIDER_UNAVAILABLE")) throw err
+        await new Promise((r) => setTimeout(r, 2500))
+        return make()
+      })
       createdRef.current = true
+      try {
+        sessionStorage.removeItem(DRAFT_KEY)
+      } catch {
+        // ignore
+      }
       await signIn(token)
       router.replace("/app/welcome")
     } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.code === "DUPLICATE_TRIAL") setScreen("duplicate")
-        else if (err.code === "EMAIL_TAKEN") {
-          goTo("account")
-          form.setServerErrors({ email: err.message })
-        } else if (err.code === "MOBILE_TAKEN") {
-          goTo("account")
-          form.setServerErrors({ mobile: err.message })
-        } else if (err.code === "OTP_INVALID") {
-          const left = err.details?.attemptsLeft
-          form.setServerErrors({ otp: typeof left === "number" ? `${err.message} ${left} ${left === 1 ? "try" : "tries"} left.` : err.message })
-        } else if (err.code === "VALIDATION_FAILED") showServerErrors(err)
-        else form.setFormError(err.requestId ? `${err.message} (reference ${err.requestId.slice(-8).toUpperCase()})` : err.message)
-      } else form.setFormError("Something went wrong. Please try again.")
+      if (!(err instanceof ApiError)) return form.setFormError("Something went wrong. Please try again.")
+      if (err.code === "DUPLICATE_TRIAL") setScreen("duplicate")
+      else if (err.code === "PROVIDER_UNAVAILABLE") form.setFormError("We couldn't finish setting up your workspace just now. Your details are kept, so press the button again in a minute.")
+      else if (err.code === "EMAIL_TAKEN" || err.code === "MOBILE_TAKEN") {
+        setScreen("you")
+        form.setServerErrors(err.code === "EMAIL_TAKEN" ? { email: TAKEN } : { mobile: TAKEN })
+      } else if (err.code === "OTP_TOKEN_INVALID") {
+        // The verified mobile ran out (30 minutes): one new code, then back here with the answers kept
+        setProof(null)
+        setScreen("code")
+        void sendCode().catch(() => undefined)
+      } else if (err.code === "VALIDATION_FAILED") {
+        const mine = Object.fromEntries(Object.entries(err.fields).filter(([k]) => k in EMPTY)) as Partial<Record<keyof Values, string>>
+        const keys = Object.keys(mine) as (keyof Values)[]
+        if (keys.some((k) => YOU.includes(k))) setScreen("you")
+        else if (keys.some((k) => BUSINESS.includes(k))) setScreen("business")
+        else if (keys.some((k) => ABOUT.includes(k))) setScreen("about")
+        if (Object.keys(mine).length) form.setServerErrors(mine)
+        else form.setFormError(err.message)
+      } else form.setFormError(err.requestId ? `${err.message} (reference ${err.requestId.slice(-8).toUpperCase()})` : err.message)
     } finally {
-      setSubmitting(false)
+      setBusy(false)
     }
   }
 
-  if (screen === "resume") {
-    const d = readDraft()
-    return (
-      <EdgeScreen title="Continue where you left off?">
-        <p>
-          You started signing up {d?.businessName ? <strong>{d.businessName}</strong> : "a business"} on this device. Your details are saved here (not your password).
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            onClick={() => {
-              const { savedAt: _s, step: savedStep, ...rest } = d ?? {}
-              void _s
-              form.reset({ ...EMPTY, ...rest })
-              setStepIndex(savedStep && savedStep !== "account" && savedStep !== "verify" ? steps.indexOf(savedStep) : 0)
-              setScreen("form")
-            }}
-          >
-            Continue
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => {
-              clearDraft()
-              setScreen("form")
-            }}
-          >
-            Start again
-          </Button>
-        </div>
-      </EdgeScreen>
-    )
+  /**
+   * Tell AHEAD how far this signup got, so someone can call if it stops before the workspace is
+   * made. Only after the mobile is verified; never waited for and never shown when it fails.
+   */
+  const report = (stage: "verified" | "business" | "about", token = proof) => {
+    if (addBusiness || !token) return
+    const answers =
+      stage === "business"
+        ? { businessName: v.businessName, gstin: v.gst === "yes" ? v.gstin : null, stateCode: v.gst === "yes" ? v.gstin.slice(0, 2) : v.stateCode || null }
+        : stage === "about"
+          ? { businessType: v.businessType, industry: industryName(v.industry) ?? null, teamSize: v.teamSize, branches: v.branches }
+          : {}
+    void api
+      .post("/auth/signup/progress", { mobileVerificationToken: token, name: v.name, email: v.email, stage, ...answers, referralCode: referralFields().referralCode ?? null })
+      .catch(() => undefined)
   }
 
-  if (screen === "duplicate") {
-    return (
-      <EdgeScreen title="A free trial was already used">
-        <p>These details were used for an AHEAD trial before, so we can&apos;t start another one. You can still start right away on a paid plan — your answers are saved.</p>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/#pricing" className="inline-flex h-9 items-center rounded-4xl bg-primary px-4 text-sm font-medium text-primary-foreground">
-            Choose a plan
-          </Link>
-          <a href="mailto:sales@ahead.software?subject=Start%20AHEAD%20on%20a%20paid%20plan" className="inline-flex h-9 items-center rounded-4xl border px-4 text-sm font-medium">
-            Talk to sales
-          </a>
-        </div>
-        <button className="text-sm text-muted-foreground underline-offset-4 hover:underline" onClick={() => setScreen("form")}>
-          ← Back to my details
-        </button>
-      </EdgeScreen>
-    )
+  const toAbout = () => {
+    if (!form.check(BUSINESS)) return
+    // A valid GSTIN tells the business type; the owner can still change it
+    const hint = v.gst === "yes" && v.gstin.length === 15 ? PAN_TYPE[v.gstin[5]] : undefined
+    if (!v.businessType && hint) form.set("businessType", hint)
+    report("business")
+    setScreen("about")
+  }
+  const toNeeds = () => {
+    if (!form.check(ABOUT)) return
+    report("about")
+    setScreen("needs")
   }
 
-  const rail: RailStep[] = steps.map((s, i) => ({
-    key: s,
-    label: { account: "Account", business: "Business", industry: "Industry", goals: "What you manage", verify: addBusiness ? "Review" : "Verify" }[s],
-    state: i < stepIndex ? "done" : i === stepIndex ? "current" : "todo",
-    summary:
-      i < stepIndex
-        ? {
-            account: `${v.name} · ${v.email}`,
-            business: [v.businessName, stateName(v.stateCode)].filter(Boolean).join(" · "),
-            industry: [industry?.name, v.subIndustry].filter(Boolean).join(" · "),
-            goals: `${v.goals.length} picked`,
-            verify: "",
-          }[s]
-        : undefined,
-  }))
+  const signInLink = (
+    <>
+      Already on AHEAD?{" "}
+      <Link href="/login" className="font-semibold text-primary hover:underline">
+        Sign in
+      </Link>
+    </>
+  )
 
   return (
-    <div className="flex min-h-svh bg-[#f8f9fc] dark:bg-background">
-      <SignupRail
-        steps={rail}
-        narrow={step === "industry" || step === "goals" || step === "verify"}
-        footer={addBusiness ? "Adds a new business to your login. Switch between businesses from the top bar." : "15-day free trial · every module unlocked · no card needed. Your data stays if you don't upgrade."}
-      />
-      <main className="flex flex-1 justify-center px-4 py-8 sm:px-10">
-        <form
-          {...form.formProps}
-          className={cn("grid w-full content-start gap-3.5", step === "account" ? "max-w-[480px]" : step === "business" ? "max-w-[560px]" : "max-w-5xl")}
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (step === "verify") void create()
-            else void next()
-          }}
-        >
-          <div className="flex items-center justify-between lg:hidden">
-            <Link href="/" className="font-extrabold tracking-wider">
-              AHEAD
-            </Link>
-          </div>
-          <StepProgress
-            index={stepIndex}
-            total={steps.length}
-            right={
-              !addBusiness && (
-                <span>
-                  Already have an account?{" "}
-                  <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
-                    Sign in
-                  </Link>
-                </span>
-              )
-            }
+    <AuthShell variant="signup" back={addBusiness ? { href: "/app", label: "Back to AHEAD" } : { href: "/", label: "Back to home" }} corner={addBusiness ? undefined : signInLink}>
+      <div className="[&_[data-slot=input]]:h-11">
+        {screen === "you" && <YouScreen form={form} busy={busy} onSubmit={() => void submitYou()} />}
+        {screen === "code" && (
+          <CodeScreen
+            mobile={mobile}
+            onResend={sendCode}
+            onBack={() => setScreen("you")}
+            onVerified={(token) => {
+              setProof(token)
+              report("verified", token)
+              setScreen("business")
+            }}
           />
-          <ErrorSummary fields={STEP_FIELDS[step].filter((k) => form.errors[k]).map((k) => STEP_LABELS[k] ?? k)} show action="continue" />
-
-          {step === "account" && <AccountStep form={form} />}
-          {step === "business" && <BusinessStep form={form} />}
-          {step === "industry" && <IndustryStep form={form} loading={!catalog.data && !catalog.error} template={template} />}
-          {step === "goals" && <GoalsStep form={form} template={template} />}
-          {step === "verify" && (
-            <VerifyStep form={form} addBusiness={addBusiness} template={template} onEdit={editFromReview} onCodeComplete={(c) => void create(c)} submitting={submitting} onChangeNumber={() => editFromReview("account")} />
-          )}
-
-          <FormError message={form.formError} />
-          {step === "account" && (
-            <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-              {returnToReview ? "Save & back to review" : "Continue"}
-            </Button>
-          )}
-          {step !== "account" && step !== "verify" && (
-          <div className="mt-1.5 flex items-center justify-between gap-3">
-            {stepIndex > 0 ? (
-              <Button type="button" variant="outline" onClick={back} disabled={submitting}>
-                <ArrowLeft /> Back
-              </Button>
-            ) : (
-              <span />
-            )}
-            <Button type="submit" size="lg" disabled={submitting}>
-              {returnToReview ? "Save & back to review" : "Continue"}
-            </Button>
-          </div>
-          )}
-        </form>
-      </main>
-    </div>
+        )}
+        {screen === "business" && <BusinessScreen form={form} addBusiness={addBusiness} onSubmit={toAbout} />}
+        {screen === "about" && <AboutScreen form={form} onBack={() => setScreen("business")} onSubmit={toNeeds} />}
+        {screen === "needs" && <NeedsScreen form={form} busy={busy} addBusiness={addBusiness} onBack={() => setScreen("about")} onSubmit={() => void create()} />}
+        {screen === "duplicate" && <DuplicateScreen onBack={() => setScreen("needs")} />}
+      </div>
+    </AuthShell>
   )
 }
 
 type SignupForm = ReturnType<typeof useForm<Values>>
 
-function EdgeScreen({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="grid min-h-svh place-items-center bg-muted/40 px-4">
-      <div className="grid w-full max-w-lg gap-4 rounded-4xl bg-card p-8 text-sm leading-relaxed shadow-md ring-1 ring-foreground/5">
-        <Link href="/" className="font-extrabold tracking-wider">
-          AHEAD
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {children}
-      </div>
-    </div>
-  )
-}
-
-function StepTitle({ title, description }: { title: string; description?: string }) {
-  return (
-    <div>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-      {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-    </div>
-  )
+function Spinner() {
+  return <Loader2 className="animate-spin" />
 }
 
 const STRENGTH = [
@@ -498,57 +327,65 @@ const STRENGTH = [
   { label: "Strong", tone: "bg-emerald-600" },
 ]
 
-function AccountStep({ form }: { form: SignupForm }) {
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden>
+      <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z" />
+      <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z" />
+      <path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z" />
+      <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z" />
+    </svg>
+  )
+}
+
+function YouScreen({ form, busy, onSubmit }: { form: SignupForm; busy: boolean; onSubmit: () => void }) {
   const v = form.values
   const [show, setShow] = React.useState(false)
-  const emailOk = !!v.email && !emailRule(v.email)
   const strength = passwordStrength(v.password)
-  const suggestion = emailOk ? emailSuggestion(v.email) : null
-  const takenNote = (what: string) => (
+  const suggestion = v.email && !emailRule(v.email) ? emailSuggestion(v.email) : null
+  const taken = (what: string, value: string) => (
     <>
       This {what} already has an AHEAD account.{" "}
-      <Link href="/login" className="font-medium underline underline-offset-2">
+      <Link href={`/login?for=${encodeURIComponent(value.trim())}`} className="font-medium underline underline-offset-2">
         Sign in
-      </Link>{" "}
-      or{" "}
-      <Link href={`/login?next=${encodeURIComponent("/signup?mode=business")}`} className="font-medium underline underline-offset-2">
-        add another business
       </Link>
     </>
   )
-
   return (
     <>
-      <StepTitle title="Create your account" />
-      {/* Google sign-up needs an OAuth client (TASKS: Phase 1 "Not built yet"); shown as drawn, not active */}
-      <Button type="button" variant="outline" size="lg" className="w-full" disabled title="Google sign-up is coming soon">
-        <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden>
-          <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z" />
-          <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z" />
-          <path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z" />
-          <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z" />
-        </svg>
-        Continue with Google
-        <span className="ml-1 rounded-full bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">Soon</span>
-      </Button>
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
-        or with email
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      <div className="grid gap-3.5">
+      <AuthTitle title="Create your account" subtitle="15 days free with every module. No card needed." />
+      <form
+        className="grid gap-4"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit()
+        }}
+      >
+        {/* Google sign-up needs an OAuth client; drawn, not active yet */}
+        <Button type="button" variant="outline" size="lg" className="h-11 w-full bg-background" disabled title="Google sign-up is coming soon">
+          <GoogleMark />
+          Continue with Google
+          <span className="ml-1 rounded-full bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">Soon</span>
+        </Button>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          or with email
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <div className="grid gap-4">
         <Field label="Full name" required error={form.errors.name}>
-          <Input mask="name" {...form.field("name")} autoComplete="name" autoFocus />
+          <Input mask="name" {...form.field("name")} autoComplete="name" autoFocus placeholder="Your name" />
         </Field>
         <Field
           label="Work email"
           required
-          error={form.errors.email === TAKEN ? takenNote("email") : form.errors.email}
+          error={form.errors.email === TAKEN ? taken("email", v.email) : form.errors.email}
           hint={
             suggestion ? (
               <>
                 Did you mean{" "}
-                <button type="button" className="font-medium text-primary underline-offset-2 hover:underline" onClick={() => form.set("email", suggestion)}>
+                <button type="button" className="font-medium text-primary hover:underline" onClick={() => form.set("email", suggestion)}>
                   {suggestion}
                 </button>
                 ?
@@ -556,17 +393,12 @@ function AccountStep({ form }: { form: SignupForm }) {
             ) : undefined
           }
         >
-          <Input mask="email" {...form.field("email")} type="email" autoComplete="email" />
+          <Input mask="email" {...form.field("email")} type="email" autoComplete="email" placeholder="you@business.com" />
         </Field>
-        <Field
-          label="Mobile"
-          required
-          error={form.errors.mobile === TAKEN ? takenNote("mobile number") : form.errors.mobile}
-          hint="We'll send a code to verify it at the last step"
-        >
+        <Field label="Mobile" required error={form.errors.mobile === TAKEN ? taken("mobile number", v.mobile) : form.errors.mobile} hint="We'll text you a code to verify it next">
           <div className="flex gap-2">
-            <span className="grid h-9 w-14 shrink-0 place-items-center rounded-3xl bg-muted text-sm text-muted-foreground">+91</span>
-            <Input mask="mobile" {...form.field("mobile")} autoComplete="tel-national" placeholder="98765 43210" />
+            <span className="grid h-11 w-14 shrink-0 place-items-center rounded-3xl bg-muted text-sm text-muted-foreground">+91</span>
+            <Input mask="mobile" {...form.field("mobile")} autoComplete="tel-national" inputMode="numeric" placeholder="98765 43210" />
           </div>
         </Field>
         <Field
@@ -577,58 +409,140 @@ function AccountStep({ form }: { form: SignupForm }) {
         >
           <div className="grid gap-2">
             <div className="relative">
-              <Input {...form.field("password")} type={show ? "text" : "password"} autoComplete="new-password" className="pr-14" />
+              <Input {...form.field("password")} type={show ? "text" : "password"} autoComplete="new-password" placeholder="Create a password" className="pr-14" />
               <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-primary hover:underline" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"}>
                 {show ? "Hide" : "Show"}
               </button>
             </div>
             {v.password && (
-              <div className="flex items-center gap-2" aria-live="polite">
-                <div className="flex flex-1 gap-1">
-                  {[1, 2, 3, 4].map((i) => (
-                    <span key={i} className={cn("h-1 flex-1 rounded-full", i <= strength ? STRENGTH[strength].tone : "bg-muted")} />
-                  ))}
-                </div>
+              <div className="flex gap-1" aria-live="polite">
+                {[1, 2, 3, 4].map((i) => (
+                  <span key={i} className={cn("h-1 flex-1 rounded-full", i <= strength ? STRENGTH[strength].tone : "bg-muted")} />
+                ))}
               </div>
             )}
           </div>
         </Field>
-      </div>
-      <div className="flex items-start gap-3 text-sm">
-        <Checkbox
-          id="terms-checkbox"
-          name="terms"
-          checked={v.terms}
-          onCheckedChange={(c) => form.set("terms", !!c)}
-          aria-invalid={!!form.errors.terms || undefined}
-          className="mt-0.5"
-        />
-        <div>
-          <label htmlFor="terms-checkbox" className="cursor-pointer select-none">
-            I agree to the{" "}
-          </label>
-          <Link href="/terms" target="_blank" className="font-medium underline underline-offset-2 hover:text-foreground">
-            Terms of Service
-          </Link>{" "}
-          <label htmlFor="terms-checkbox" className="cursor-pointer select-none">
-            and{" "}
-          </label>
-          <Link href="/privacy" target="_blank" className="font-medium underline underline-offset-2 hover:text-foreground">
-            Privacy Policy
-          </Link>
-          {form.errors.terms && <span className="mt-1 block text-xs text-destructive">{form.errors.terms}</span>}
         </div>
-      </div>
+        <div className="flex items-start gap-3 text-sm">
+          <Checkbox id="terms-checkbox" name="terms" checked={v.terms} onCheckedChange={(c) => form.set("terms", !!c)} aria-invalid={!!form.errors.terms || undefined} className="mt-0.5" />
+          <div>
+            <label htmlFor="terms-checkbox" className="cursor-pointer select-none">
+              I agree to the{" "}
+            </label>
+            <Link href="/terms" target="_blank" className="font-medium underline underline-offset-2 hover:text-foreground">
+              Terms of Service
+            </Link>{" "}
+            <label htmlFor="terms-checkbox" className="cursor-pointer select-none">
+              and{" "}
+            </label>
+            <Link href="/privacy" target="_blank" className="font-medium underline underline-offset-2 hover:text-foreground">
+              Privacy Policy
+            </Link>
+            {form.errors.terms && <span className="mt-1 block text-xs text-destructive">{form.errors.terms}</span>}
+          </div>
+        </div>
+        <FormError message={form.formError} />
+        <Button type="submit" size="lg" className="mt-1 h-11 w-full shadow-[0_8px_20px_-8px] shadow-primary/60" disabled={busy}>
+          {busy && <Spinner />} {busy ? "Sending code…" : "Continue"}
+        </Button>
+      </form>
     </>
   )
 }
 
-/** 4th PAN letter → holder type */
-const PAN_HOLDER_LABEL: Record<string, string> = { P: "Individual / proprietor", F: "Firm / LLP", C: "Company", H: "HUF", T: "Trust", A: "Association of persons", B: "Body of individuals", G: "Government", L: "Local authority", J: "Artificial juridical person" }
+function CodeScreen({ mobile, onResend, onBack, onVerified }: { mobile: string; onResend: () => Promise<void>; onBack: () => void; onVerified: (token: string) => void }) {
+  const [code, setCode] = React.useState("")
+  const [error, setError] = React.useState<string | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const [wait, setWait] = React.useState(30)
+  React.useEffect(() => {
+    if (wait <= 0) return
+    const t = setTimeout(() => setWait((w) => w - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
 
-function BusinessStep({ form }: { form: SignupForm }) {
+  const verify = async (c = code) => {
+    if (!/^\d{6}$/.test(c)) return setError("Enter the 6-digit code")
+    setBusy(true)
+    setError(null)
+    try {
+      const { verificationToken } = await api.post<{ verificationToken: string }>("/auth/otp/verify", { target: mobile, purpose: "signup", code: c })
+      onVerified(verificationToken)
+    } catch (err) {
+      setCode("")
+      const left = err instanceof ApiError ? err.details?.attemptsLeft : undefined
+      setError(err instanceof ApiError ? (typeof left === "number" ? `${err.message} ${left} ${left === 1 ? "try" : "tries"} left.` : err.message) : "Couldn't check the code. Please try again.")
+    } finally {
+      setBusy(false)
+    }
+  }
+  const resend = async () => {
+    setError(null)
+    setCode("")
+    try {
+      await onResend()
+      setWait(30)
+    } catch (err) {
+      setError(err instanceof ApiError && err.code === "RATE_LIMITED" ? "Too many codes asked for. Please wait a few minutes." : "Couldn't send the code. Please try again.")
+    }
+  }
+
+  return (
+    <div className="grid gap-7 text-center">
+      <div className="grid justify-items-center gap-4">
+        <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary ring-8 ring-primary/5">
+          <MessageSquareText className="size-6" />
+        </span>
+        <div className="grid gap-2">
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight">Check your phone</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            We sent a 6-digit code to
+            <br />
+            <strong className="font-semibold text-foreground tabular-nums">+91 {mobile.replace(/(\d{5})(\d{5})/, "$1 $2")}</strong>{" "}
+            <button type="button" className="font-medium text-primary hover:underline" onClick={onBack}>
+              Change
+            </button>
+          </p>
+        </div>
+      </div>
+      <form
+        className="grid gap-5"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          void verify()
+        }}
+      >
+        <div className="grid gap-2">
+          <OtpInput size="fill" value={code} onChange={setCode} onComplete={(c) => void verify(c)} invalid={!!error} disabled={busy} />
+          {error && <p className="text-sm text-destructive">{error}</p>}
+        </div>
+        <Button type="submit" size="lg" className="h-11 w-full shadow-[0_8px_20px_-8px] shadow-primary/60" disabled={busy || code.length !== 6}>
+          {busy && <Spinner />} {busy ? "Checking…" : "Verify mobile"}
+        </Button>
+        <p className="text-sm text-muted-foreground">
+          Didn&apos;t get the code?{" "}
+          {wait > 0 ? (
+            <span className="tabular-nums">Resend in 0:{String(wait).padStart(2, "0")}</span>
+          ) : (
+            <button type="button" className="font-medium text-primary hover:underline" onClick={() => void resend()}>
+              Resend code
+            </button>
+          )}
+        </p>
+      </form>
+    </div>
+  )
+}
+
+/** Shown on the (?) next to the composition tick */
+const COMPOSITION_HELP =
+  "A simpler GST scheme for small businesses (turnover up to ₹1.5 crore, ₹50 lakh for services). You pay a flat rate on sales (1% for traders, 5% for restaurants, 6% for services), don't charge GST on your bills and issue a Bill of Supply instead, and can't claim input tax credit. AHEAD prints your bills that way. Not sure? Leave it unticked; you can change it in Settings."
+
+function BusinessScreen({ form, addBusiness, onSubmit }: { form: SignupForm; addBusiness: boolean; onSubmit: () => void }) {
   const v = form.values
-  const gstOk = v.gstRegistered === "yes" && v.gstin.length === 15 && !gstinRule(v.gstin)
+  const gstOk = v.gst === "yes" && v.gstin.length === 15 && !gstinRule(v.gstin)
   // A valid GSTIN decides the state
   React.useEffect(() => {
     if (gstOk && v.stateCode !== v.gstin.slice(0, 2)) form.set("stateCode", v.gstin.slice(0, 2))
@@ -636,409 +550,233 @@ function BusinessStep({ form }: { form: SignupForm }) {
 
   return (
     <>
-      <StepTitle title="Tell us about your business" description="Everything here can be changed later in Settings." />
-      <Field label="Business name" required error={form.errors.businessName} hint="Printed on invoices and receipts">
-        <Input {...form.field("businessName")} autoComplete="organization" autoFocus />
-      </Field>
-      <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium">
-          Business type<span className="text-destructive">*</span>
-        </legend>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Business type">
-          {BUSINESS_TYPES.map((t) => (
-            <ChoiceChip key={t.key} selected={v.businessType === t.key} onClick={() => form.set("businessType", t.key)}>
-              {t.label}
-            </ChoiceChip>
-          ))}
-        </div>
-        {form.errors.businessType && <p className="text-xs text-destructive">{form.errors.businessType}</p>}
-      </fieldset>
-      <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium">
-          Is your business registered for GST?<span className="text-destructive">*</span>
-        </legend>
-        <div className="flex gap-2" role="radiogroup" aria-label="GST registration">
-          <ChoiceChip selected={v.gstRegistered === "yes"} onClick={() => form.set("gstRegistered", "yes")}>
-            Yes
-          </ChoiceChip>
-          <ChoiceChip selected={v.gstRegistered === "no"} onClick={() => form.set("gstRegistered", "no")}>
-            No
-          </ChoiceChip>
-        </div>
-        {form.errors.gstRegistered && <p className="text-xs text-destructive">{form.errors.gstRegistered}</p>}
-      </fieldset>
-      {v.gstRegistered === "yes" && (
-        <>
-          <Field label="GSTIN" required error={form.errors.gstin} hint={gstOk ? undefined : "15 characters, e.g. 27ABCDE1234F1Z5"}>
-            <div className="flex gap-2">
-              <Input mask="gstin" {...form.field("gstin")} maxLength={15} className="font-mono uppercase" spellCheck={false} autoCapitalize="characters" data-valid={gstOk && !form.errors.gstin ? "true" : undefined} />
-              {/* Needs a GST Suvidha Provider API to look up the legal name and address */}
-              <Button type="button" variant="outline" className="shrink-0" disabled title="Fetching details from the GST network is coming soon">
-                Fetch details
-              </Button>
-            </div>
-          </Field>
-          {gstOk && !form.errors.gstin && (
-            <div className="rounded-[10px] border border-[#BFE0CC] bg-[#F1F8F4] px-3.5 py-3 text-[13px] leading-relaxed dark:border-emerald-900 dark:bg-emerald-950/40">
-              <p className="font-bold text-[#1F7A4D] dark:text-emerald-400">✓ GSTIN is valid</p>
-              <p>
-                State: <strong>{stateName(v.gstin.slice(0, 2))} ({v.gstin.slice(0, 2)})</strong> · PAN <strong className="font-mono">{v.gstin.slice(2, 12)}</strong> · {PAN_HOLDER_LABEL[v.gstin[5]] ?? "Other"}
-              </p>
-            </div>
-          )}
-          <label className="flex items-center gap-2.5 text-[13px]">
-            <Checkbox checked={v.composition} onCheckedChange={(c) => form.set("composition", !!c)} />
-            I&apos;m registered under the Composition scheme
-          </label>
-        </>
-      )}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="State" required error={form.errors.stateCode} hint={gstOk ? "Taken from your GSTIN" : undefined}>
-          <StateSelect {...form.pick("stateCode")} disabled={gstOk} />
-        </Field>
-        <Field label="Team size" required error={form.errors.teamSize}>
-          <NativeSelect {...form.field("teamSize")}>
-            <option value="">Choose</option>
-            {TEAM_SIZES.map((t) => (
-              <option key={t} value={t}>
-                {TEAM_SIZE_LABEL[t]}
-              </option>
-            ))}
-          </NativeSelect>
-        </Field>
-        <Field label="Locations" required error={form.errors.branches} hint={v.branches && v.branches !== "1" ? "More branches come with Growth and up" : undefined}>
-          <NativeSelect {...form.field("branches")}>
-            <option value="">Choose</option>
-            {BRANCH_BANDS.map((b) => (
-              <option key={b} value={b}>
-                {BRANCH_BAND_LABEL[b]}
-              </option>
-            ))}
-          </NativeSelect>
-        </Field>
-      </div>
-    </>
-  )
-}
-
-const humanize = (k: string) => k.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())
-
-function IndustryStep({ form, loading, template }: { form: SignupForm; loading: boolean; template?: TemplateInfo }) {
-  const v = form.values
-  const chosen = v.industryKey ? industryByKey(v.industryKey) : undefined
-  const terms = template?.terms ?? {}
-
-  return (
-    <>
-      <StepTitle title="What kind of business is it?" description="We set up the words, fields and dashboard for your industry." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_17rem]">
-        <div className="grid content-start gap-4">
-          {loading && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading…</p>}
-          <Field label="Industry" required error={form.errors.industryKey} hint="Type to search, e.g. salon, kirana, clinic, coaching">
-            <IndustrySelect
-              name="industryKey"
-              value={v.industryKey}
-              onChange={(key) => {
-                form.set("industryKey", key)
-                form.set("subIndustry", "")
-              }}
-            />
-          </Field>
-          {chosen && chosen.sub.length > 0 && (
-            <div className="grid gap-2 rounded-3xl border border-primary/30 bg-primary/5 p-4">
-              <p className="text-sm font-medium">
-                Which best describes it? <span className="font-normal text-muted-foreground">(optional)</span>
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {chosen.sub.map((s) => (
-                  <ChoiceChip key={s} selected={v.subIndustry === s} onClick={() => form.set("subIndustry", v.subIndustry === s ? "" : s)} className="rounded-full py-1.5 text-xs">
-                    {s}
-                  </ChoiceChip>
-                ))}
-              </div>
-            </div>
-          )}
-          {(chosen?.key === "other" || (chosen && !chosen.ready)) && (
-            <Field
-              label={chosen.key === "other" ? "What does your business do?" : "Anything we should know? (optional)"}
-              required={chosen.key === "other"}
-              error={form.errors.industryRequested}
-              hint={chosen.key === "other" ? undefined : `${chosen.name} setup is coming soon. We'll start you on the ${template?.name ?? "closest"} setup and remember your choice.`}
-            >
-              <Input {...form.field("industryRequested")} maxLength={80} />
-            </Field>
-          )}
-        </div>
-        <aside className="h-fit rounded-3xl border bg-muted/30 p-5 text-sm lg:sticky lg:top-8" aria-live="polite">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">You&apos;ll get</p>
-          {template && chosen ? (
-            <div className="mt-2 grid gap-3">
-              <p className="text-base font-semibold">{template.name} setup</p>
-              <p>
-                <strong>Words:</strong> {terms["entity.contact.plural"]}, {terms["entity.item.plural"]}, {terms["entity.appointment.plural"]}
-              </p>
-              {template.fields.length > 0 && (
-                <p>
-                  <strong>Extra fields:</strong> {template.fields.join(", ")}
-                </p>
-              )}
-              {template.dashboard.length > 0 && (
-                <p>
-                  <strong>Dashboard:</strong> {template.dashboard.map(humanize).join(", ")}
-                </p>
-              )}
-              {template.starterItems > 0 && (
-                <p>
-                  <strong>Starter catalogue:</strong> {template.starterItems} common items with GST rates
-                </p>
-              )}
-              <p className="border-t pt-3 text-xs text-muted-foreground">Not quite right? Every word and field can be changed later.</p>
-            </div>
+      <OnboardProgress current={1} className="mb-7" />
+      <AuthTitle
+        title={addBusiness ? "Add a business" : "Your business"}
+        subtitle={
+          addBusiness ? (
+            "Just the basics for your bills. You can change these later in Settings."
           ) : (
-            <p className="mt-2 text-muted-foreground">Pick an industry to see what we set up for you.</p>
-          )}
-        </aside>
-      </div>
+            <>
+              <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+                <ShieldCheck className="size-3.5" /> Mobile verified.
+              </span>{" "}
+              Now a few details for your bills.
+            </>
+          )
+        }
+      />
+      <form
+        className="grid gap-4"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit()
+        }}
+      >
+        <Field label="Business name" required error={form.errors.businessName} hint="Printed on your invoices">
+          <Input {...form.field("businessName")} autoComplete="organization" autoFocus placeholder="e.g. Sharma Traders" />
+        </Field>
+
+        <div className="grid gap-1.5">
+          <span className="text-sm font-medium" id="gst-q">
+            Registered for GST? <span className="text-destructive" aria-hidden>*</span>
+          </span>
+          <div className="grid grid-cols-2 gap-1 rounded-xl border bg-muted/60 p-1" role="radiogroup" aria-labelledby="gst-q" aria-invalid={!!form.errors.gst || undefined}>
+            {(
+              [
+                ["yes", "Yes, I have a GSTIN"],
+                ["no", "No"],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={v.gst === k}
+                onClick={() => form.set("gst", k)}
+                className={cn("h-9 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", v.gst === k && "bg-background text-foreground shadow-sm")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {form.errors.gst && <p className="text-xs text-destructive">{form.errors.gst}</p>}
+        </div>
+
+        {v.gst === "yes" && (
+          <>
+            <Field label="GSTIN" required error={form.errors.gstin} success={gstOk && !form.errors.gstin ? `Valid · ${stateName(v.gstin.slice(0, 2))} · PAN ${v.gstin.slice(2, 12)}` : null} hint="15 characters. Your state is taken from it.">
+              <Input mask="gstin" {...form.field("gstin")} maxLength={15} className="font-mono uppercase" spellCheck={false} autoCapitalize="characters" placeholder="27ABCDE1234F1Z5" />
+            </Field>
+            <div className="-mt-1 flex items-center gap-2.5 text-sm">
+              <Checkbox id="composition" checked={v.composition} onCheckedChange={(c) => form.set("composition", !!c)} />
+              <label htmlFor="composition" className="cursor-pointer select-none">
+                I&apos;m on the Composition scheme
+              </label>
+              <Tip label={COMPOSITION_HELP} className="max-w-72 leading-relaxed font-normal">
+                <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="What is the Composition scheme?">
+                  <CircleHelp className="size-4" />
+                </button>
+              </Tip>
+            </div>
+          </>
+        )}
+
+        {v.gst === "no" && (
+          <Field label="State" required error={form.errors.stateCode} hint="Decides CGST + SGST or IGST on your bills">
+            <StateSelect {...form.pick("stateCode")} />
+          </Field>
+        )}
+
+        <FormError message={form.formError} />
+        <Button type="submit" size="lg" className="mt-1 h-11 w-full shadow-[0_8px_20px_-8px] shadow-primary/60" >
+          Continue
+        </Button>
+      </form>
     </>
   )
 }
 
-function GoalsStep({ form, template }: { form: SignupForm; template?: TemplateInfo }) {
-  const v = form.values
-  const recommended = recommendModules(v.goals, template)
-  const fromGoals = GOALS.filter((g) => v.goals.includes(g.key)).flatMap((g) => g.modules as readonly string[])
-  const modules = v.modules.length ? v.modules : recommended
-  const [coupon, setCoupon] = React.useState<{ code: string; valid: boolean; message: string } | null>(null)
-  const [checking, setChecking] = React.useState(false)
-  const checked = coupon?.code === v.couponCode ? coupon : null
-  const applyCoupon = async () => {
-    setChecking(true)
-    try {
-      const r = await api.get<{ valid: boolean; message: string }>(`/public/coupons/${encodeURIComponent(v.couponCode)}`)
-      setCoupon({ code: v.couponCode, ...r })
-    } catch {
-      setCoupon({ code: v.couponCode, valid: false, message: "Couldn't check this code. It's checked again when you finish." })
-    } finally {
-      setChecking(false)
-    }
-  }
-  const toggleGoal = (k: string) => {
-    const next = v.goals.includes(k) ? v.goals.filter((g) => g !== k) : [...v.goals, k]
-    form.set("goals", next)
-    form.set("modules", recommendModules(next, template))
-  }
-  const toggleModule = (k: string) => {
-    if (modules.includes(k)) {
-      // Keep dependencies: can't drop Products & Services while Billing needs it
-      const neededBy = modules.filter((m) => NEEDS[m]?.includes(k))
-      if (neededBy.length) return
-      form.set("modules", modules.filter((m) => m !== k))
-    } else form.set("modules", [...new Set([...modules, k, ...(NEEDS[k] ?? [])])])
-  }
+/** Back link under a step's main button */
+function StepBack({ onBack }: { onBack: () => void }) {
+  return (
+    <button type="button" className="inline-flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground" onClick={onBack}>
+      <ArrowLeft className="size-3.5" /> Back
+    </button>
+  )
+}
 
+/** A row of one-click answers (team size, locations) */
+function Choices({ label, value, options, error, onPick }: { label: string; value: string; options: { key: string; label: string }[]; error?: string; onPick: (k: string) => void }) {
+  const id = React.useId()
+  return (
+    <div className="grid gap-1.5">
+      <span id={id} className="text-sm font-medium">
+        {label} <span className="text-destructive" aria-hidden>*</span>
+      </span>
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="radiogroup" aria-labelledby={id}>
+        {options.map((o) => (
+          <ChoiceChip key={o.key} selected={value === o.key} onClick={() => onPick(o.key)} className="h-10 justify-center rounded-xl px-2 text-center">
+            {o.label}
+          </ChoiceChip>
+        ))}
+      </div>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}
+
+function AboutScreen({ form, onBack, onSubmit }: { form: SignupForm; onBack: () => void; onSubmit: () => void }) {
+  const v = form.values
+  const fromPan = v.gst === "yes" && v.gstin.length === 15 && PAN_TYPE[v.gstin[5]] === v.businessType
   return (
     <>
-      <StepTitle title="What do you want to manage in AHEAD?" description="Pick all that apply. We'll put these first in your menu." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_17rem]">
-        <div className="grid content-start gap-4">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label="Goals">
-            {GOALS.map((g) => (
-              <ChoiceChip key={g.key} role="checkbox" selected={v.goals.includes(g.key)} onClick={() => toggleGoal(g.key)} className="grid gap-0.5 py-3">
-                <span>{g.label}</span>
-                <span className="text-xs font-normal text-muted-foreground">{g.description}</span>
-              </ChoiceChip>
-            ))}
-          </div>
-          {form.errors.goals && <p className="text-xs text-destructive">{form.errors.goals}</p>}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="How did you hear about us?">
-              <NativeSelect {...form.field("heardFrom")}>
-                <option value="">Choose (optional)</option>
-                {HEARD_FROM.map((h) => (
-                  <option key={h}>{h}</option>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field
-              label="Referral or coupon code"
-              error={form.errors.couponCode ?? (checked && !checked.valid ? checked.message : null)}
-              success={checked?.valid ? checked.message : null}
-              hint="Optional"
-            >
-              <div className="flex gap-2">
-                <Input mask="code" {...form.field("couponCode")} />
-                <Button type="button" variant="outline" className="h-10 shrink-0" disabled={v.couponCode.length < 2 || checking} onClick={() => void applyCoupon()}>{checking ? "Checking…" : "Apply"}</Button>
-              </div>
-            </Field>
-          </div>
-        </div>
-        <aside className="h-fit rounded-3xl border bg-muted/30 p-5 text-sm">
-          <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Your modules</p>
-          <ul className="divide-y">
-            {MODULE_NAV.map((m) => {
-              const live = LIVE_MODULES.includes(m.key)
-              const on = modules.includes(m.key)
-              const locked = on && modules.some((x) => NEEDS[x]?.includes(m.key))
-              const why = !live ? "Soon" : locked ? `needed by ${MODULE_NAV.find((x) => modules.includes(x.key) && NEEDS[x.key]?.includes(m.key))?.label}` : fromGoals.includes(m.key) ? "your pick" : recommended.includes(m.key) ? `${template?.name ?? "industry"} pick` : ""
+      <OnboardProgress current={2} className="mb-7" />
+      <AuthTitle title="About your business" subtitle="Helps us set things up the right way for you." />
+      <form
+        className="grid gap-5"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit()
+        }}
+      >
+        <Field label="Business type" required error={form.errors.businessType} hint={fromPan ? "Taken from your GSTIN" : undefined}>
+          <SearchSelect {...form.pick("businessType")} options={BUSINESS_TYPES.map((t) => ({ value: t.key, label: t.label }))} placeholder="Choose" />
+        </Field>
+        <Field label="What do you sell?" required error={form.errors.industry}>
+          <IndustrySelect {...form.pick("industry")} placeholder="e.g. Kirana, salon, clinic…" />
+        </Field>
+        <Choices label="How many people work here?" value={v.teamSize} error={form.errors.teamSize} onPick={(k) => form.set("teamSize", k)} options={TEAM_SIZES.map((k) => ({ key: k, label: TEAM_SIZE_LABEL[k].replace(" people", "") }))} />
+        <Choices label="How many shops or branches?" value={v.branches} error={form.errors.branches} onPick={(k) => form.set("branches", k)} options={BRANCH_BANDS.map((k) => ({ key: k, label: BRANCH_BAND_LABEL[k].replace(/ locations?/, "") }))} />
+        <Button type="submit" size="lg" className="mt-1 h-11 w-full shadow-[0_8px_20px_-8px] shadow-primary/60">
+          Continue
+        </Button>
+        <StepBack onBack={onBack} />
+      </form>
+    </>
+  )
+}
+
+function NeedsScreen({ form, busy, addBusiness, onBack, onSubmit }: { form: SignupForm; busy: boolean; addBusiness: boolean; onBack: () => void; onSubmit: () => void }) {
+  const v = form.values
+  const [coupon, setCoupon] = React.useState(!!v.couponCode)
+  const toggle = (k: string) => form.set("goals", v.goals.includes(k) ? v.goals.filter((g) => g !== k) : [...v.goals, k])
+  return (
+    <>
+      <OnboardProgress current={3} className="mb-7" />
+      <AuthTitle title="What will you use AHEAD for?" subtitle="Pick all that fit. Every module stays open during your free trial." />
+      <form
+        className="grid gap-5"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit()
+        }}
+      >
+        <div className="grid gap-1.5">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="What you need">
+            {GOALS.map((g) => {
+              const on = v.goals.includes(g.key)
               return (
-                <li key={m.key}>
-                  <label className={cn("flex items-center gap-2 py-2", !live && "text-muted-foreground")}>
-                    <Checkbox checked={on} disabled={!live || locked} onCheckedChange={() => toggleModule(m.key)} />
-                    <span className="flex-1">{m.label}</span>
-                    <span className="text-xs text-muted-foreground">{why}</span>
-                  </label>
-                </li>
+                <button
+                  key={g.key}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={on}
+                  onClick={() => toggle(g.key)}
+                  className={cn(
+                    "flex items-start gap-2.5 rounded-xl border bg-card p-3 text-left transition hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none",
+                    on && "border-primary bg-primary/5"
+                  )}
+                >
+                  <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded border", on ? "border-primary bg-primary text-primary-foreground" : "border-input")}>{on && <Check className="size-3" strokeWidth={3} />}</span>
+                  <span className="grid gap-0.5">
+                    <span className="text-[13px] leading-tight font-semibold">{g.label}</span>
+                    <span className="text-xs leading-tight text-muted-foreground">{g.description}</span>
+                  </span>
+                </button>
               )
             })}
-          </ul>
-          <p className="mt-3 flex gap-2 text-xs text-muted-foreground">
-            <Sparkles className="size-4 shrink-0" /> Your trial opens every module anyway. This only sets what you see first — change it any time in Settings.
-          </p>
-        </aside>
-      </div>
+          </div>
+          {form.errors.goals && <p className="text-xs text-destructive">{form.errors.goals}</p>}
+        </div>
+
+        {coupon ? (
+          <Field label="Coupon code" hint="Checked when your workspace is made">
+            <Input mask="code" {...form.field("couponCode")} placeholder="Optional" />
+          </Field>
+        ) : (
+          <button type="button" className="justify-self-start text-sm font-medium text-primary hover:underline" onClick={() => setCoupon(true)}>
+            Have a coupon code?
+          </button>
+        )}
+
+        <FormError message={form.formError} />
+        <Button type="submit" size="lg" className="h-11 w-full shadow-[0_8px_20px_-8px] shadow-primary/60" disabled={busy}>
+          {busy && <Spinner />} {busy ? "Setting up…" : addBusiness ? "Add business" : "Create my workspace"}
+        </Button>
+        <StepBack onBack={onBack} />
+      </form>
     </>
   )
 }
 
-function VerifyStep({
-  form,
-  addBusiness,
-  template,
-  onEdit,
-  onCodeComplete,
-  onChangeNumber,
-  submitting,
-}: {
-  form: SignupForm
-  addBusiness: boolean
-  template?: TemplateInfo
-  onEdit: (s: StepKey) => void
-  onCodeComplete: (code: string) => void
-  onChangeNumber: () => void
-  submitting: boolean
-}) {
-  const v = form.values
-  const mobile = cleanMobile(v.mobile)
-  const [sent, setSent] = React.useState<{ at: number } | null>(null)
-  const [sendError, setSendError] = React.useState<string | null>(null)
-  const [now, setNow] = React.useState(0)
-  const [sending, setSending] = React.useState(false)
-
-  const send = React.useCallback(async () => {
-    setSending(true)
-    setSendError(null)
-    try {
-      await api.post("/auth/otp/send", { target: mobile, purpose: "signup" })
-      setSent({ at: Date.now() })
-      form.set("otp", "")
-    } catch (err) {
-      if (err instanceof ApiError && err.code === "MOBILE_TAKEN") {
-        onChangeNumber()
-        form.setServerErrors({ mobile: err.message })
-      } else setSendError(err instanceof ApiError && err.code === "RATE_LIMITED" ? "Too many codes requested. Please wait a few minutes and try again." : err instanceof Error ? err.message : "Couldn't send the code.")
-    } finally {
-      setSending(false)
-    }
-  }, [mobile, form, onChangeNumber])
-
-  // Send the first code when the step opens
-  const startedRef = React.useRef(false)
-  React.useEffect(() => {
-    if (addBusiness || startedRef.current) return
-    startedRef.current = true
-    void send()
-  }, [addBusiness, send])
-  React.useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
-
-  const resendIn = sent ? Math.max(0, 30 - Math.floor((now - sent.at) / 1000)) : 0
-  const expiresIn = sent ? Math.max(0, 300 - Math.floor((now - sent.at) / 1000)) : 0
-  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
-  const industry = industryByKey(v.industryKey)
-  const rows: { step: StepKey; label: string; value: string }[] = [
-    ...(!addBusiness ? [{ step: "account" as StepKey, label: "Account", value: `${v.name} · ${v.email} · +91 ${mobile}` }] : []),
-    {
-      step: "business",
-      label: "Business",
-      value: [v.businessName, BUSINESS_TYPES.find((b) => b.key === v.businessType)?.label, v.gstRegistered === "yes" ? `GSTIN ${v.gstin}` : "Not GST registered", stateName(v.stateCode), TEAM_SIZE_LABEL[v.teamSize as keyof typeof TEAM_SIZE_LABEL]].filter(Boolean).join(" · "),
-    },
-    { step: "industry", label: "Industry", value: [industry?.name, v.subIndustry].filter(Boolean).join(" · ") + (industry && !industry.ready ? ` (starts on ${template?.name ?? "the closest"} setup)` : "") },
-    {
-      step: "goals",
-      label: "Modules first",
-      value: (v.modules.length ? v.modules : []).map((k) => MODULE_NAV.find((m) => m.key === k)?.label ?? k).join(", ") || "—",
-    },
-    ...(v.couponCode ? [{ step: "goals" as StepKey, label: "Code", value: v.couponCode }] : []),
-  ]
-
+function DuplicateScreen({ onBack }: { onBack: () => void }) {
   return (
     <>
-      <StepTitle title={addBusiness ? "Review your new business" : "Verify your mobile"} description={addBusiness ? "Check the details, then create the business." : undefined} />
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        {!addBusiness && (
-          <div className="grid content-start gap-4">
-            <p className="text-sm">
-              {sending && !sent ? "Sending a code to " : "We sent a 6-digit code to "}
-              <strong>+91 {mobile}</strong>.{" "}
-              <button type="button" className="font-medium text-primary underline-offset-2 hover:underline" onClick={onChangeNumber}>
-                Change number
-              </button>
-            </p>
-            <OtpInput value={v.otp} onChange={(c) => form.set("otp", c)} onComplete={onCodeComplete} invalid={!!form.errors.otp} disabled={submitting} />
-
-            {sendError && <p className="text-sm text-destructive">{sendError}</p>}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-              <span>{sent ? (expiresIn ? `Code expires in ${mmss(expiresIn)}` : "This code has expired — request a new one") : ""}</span>
-              <button type="button" className="font-medium text-foreground disabled:font-normal disabled:text-muted-foreground" disabled={resendIn > 0 || sending} onClick={() => void send()}>
-                {resendIn > 0 ? `Resend code in 0:${String(resendIn).padStart(2, "0")}` : "Resend code"}
-              </button>
-            </div>
-            {form.errors.otp && (
-              <div role="alert" className="rounded-lg border border-[#F1B5AE] bg-[#FDECEA] px-3 py-2.5 text-[13px] text-[#7A1A12] dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-                {form.errors.otp}
-                {/tries? left/.test(String(form.errors.otp)) ? " After 3 wrong tries the code stops working." : ""}
-              </div>
-            )}
-            <label className="mt-1 flex items-center gap-2.5 text-[13px]">
-              <Checkbox checked={v.marketingOptIn} onCheckedChange={(c) => form.set("marketingOptIn", !!c)} />
-              Send me product updates on email (optional)
-            </label>
-            <Button type="submit" size="lg" className="mt-1.5 w-full" disabled={submitting}>
-              {submitting ? (
-                <>
-                  <Loader2 className="animate-spin" /> Creating your workspace…
-                </>
-              ) : (
-                "Verify & create workspace"
-              )}
-            </Button>
-            <p className="text-xs text-muted-foreground">The email link to verify {v.email} comes after this — it won&apos;t block you.</p>
-          </div>
-        )}
-        <aside className={cn("h-fit rounded-xl border bg-background px-5 py-4 text-sm", addBusiness && "lg:col-span-2")}>
-          <p className="mb-1 text-base font-semibold">Review</p>
-          <dl className="divide-y">
-            {rows.map((r) => (
-              <div key={r.label} className="flex items-start justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{r.label}</dt>
-                  <dd className="mt-0.5 break-words">{r.value}</dd>
-                </div>
-                <button type="button" className="shrink-0 text-sm font-medium text-primary underline-offset-2 hover:underline" onClick={() => onEdit(r.step)}>
-                  Edit
-                </button>
-              </div>
-            ))}
-          </dl>
-          {!addBusiness && <p className="mt-2 text-xs text-muted-foreground">Free trial with every module. No card needed.</p>}
-          {addBusiness && (
-            <Button type="submit" size="lg" className="mt-3 w-full" disabled={submitting}>
-              {submitting ? "Creating…" : "Create business"}
-            </Button>
-          )}
-        </aside>
+      <AuthTitle title="A free trial was already used" subtitle="These details were used for an AHEAD trial before, so we can't start another one. You can start right away on a paid plan." />
+      <div className="grid gap-3">
+        <Link href="/#pricing" className="inline-flex h-11 items-center justify-center rounded-4xl bg-primary px-4 text-sm font-medium text-primary-foreground">
+          Choose a plan
+        </Link>
+        <a href="mailto:sales@ahead.software?subject=Start%20AHEAD%20on%20a%20paid%20plan" className="inline-flex h-11 items-center justify-center rounded-4xl border bg-background px-4 text-sm font-medium">
+          Talk to sales
+        </a>
+        <button type="button" className="mt-1 inline-flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground" onClick={onBack}>
+          <ArrowLeft className="size-3.5" /> Back
+        </button>
       </div>
     </>
   )

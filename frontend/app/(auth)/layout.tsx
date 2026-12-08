@@ -1,4 +1,5 @@
 import { AuthShell } from "@/components/auth/auth-shell"
+import { AuthCorner } from "@/components/auth/auth-corner"
 
 // Sign in, forgot password, invitations, first-time links and verification share one frame:
 // the brand panel on the left and the form on the right. Pages that still use a Card read as a
@@ -14,7 +15,7 @@ const FLAT = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AuthShell>
+    <AuthShell corner={<AuthCorner />}>
       <div className={FLAT}>{children}</div>
     </AuthShell>
   )

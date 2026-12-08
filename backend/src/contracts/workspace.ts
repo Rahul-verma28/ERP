@@ -62,8 +62,10 @@ export const INDUSTRIES: Industry[] = [
   { key: 'technology', name: 'Technology', template: 'services', ready: false, sub: ['Software company', 'Web design', 'Web development', 'IT services', 'SaaS'], keywords: 'it software web developer app' },
   { key: 'telecom', name: 'Telecommunications', template: 'services', ready: false, sub: ['Internet provider', 'Telecom dealer', 'Installation'], keywords: 'isp broadband' },
   { key: 'wholesale', name: 'Wholesale & Distribution', template: 'retail', ready: false, sub: ['FMCG distributor', 'Stockist', 'Trader', 'Import / export'], keywords: 'distributor trader stockist' },
-  { key: 'other', name: 'Other', template: 'services', ready: true, sub: [] },
+  { key: 'other', name: 'Other', template: 'retail', ready: true, sub: [] },
 ];
+/** What signup gives every new business: "Other" on the plain setup (Customers, Items…), no industry words. */
+export const DEFAULT_INDUSTRY = 'other';
 
 /** Keys used before the list above; businesses and leads saved with them keep working. */
 const OLD_INDUSTRY_KEYS: Record<string, string> = {

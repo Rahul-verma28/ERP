@@ -282,3 +282,12 @@ html[data-density="compact"] {
 [data-valid="true"] {
     border-color: #1F7A4D;
 }
+
+/* Forms that only show a message line under a field when there is one (auth pages, setup):
+   no empty line kept for it, so fields sit evenly one gap apart */
+.compact-fields [data-field-msg]:empty {
+  display: none;
+}
+.compact-fields [data-field]:has(> [data-field-msg]:empty) {
+  margin-bottom: 0;
+}

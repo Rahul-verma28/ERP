@@ -302,7 +302,7 @@ function CloseCard() {
       <div className="flex flex-col gap-2">
         <h2 className="text-[15px] font-bold text-destructive">Close {t.name}</h2>
         <ul className="list-disc space-y-0.5 pl-4 text-[13px] leading-relaxed text-foreground/80">
-          <li>Everyone loses access right away; the workspace becomes read-only for you.</li>
+          <li>Everyone loses access right away; the workspace becomes view only for you.</li>
           <li>
             You can reopen it within <strong>30 days</strong> — after that all data is deleted for good.
           </li>
@@ -342,7 +342,7 @@ function CloseCard() {
             <Button variant="outline" onClick={() => signOut().then(() => router.replace("/login"))}>
               Sign out
             </Button>
-            <Button onClick={() => setDone(null)}>Stay (read-only)</Button>
+            <Button onClick={() => setDone(null)}>Stay (view only)</Button>
           </div>
         </DialogContent>
       </Dialog>

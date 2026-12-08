@@ -35,15 +35,23 @@ describe('signup v2 business answers', () => {
     expect(BusinessSignup.safeParse({ ...VALID, gstRegistered: false, gstin: '' }).success).toBe(true);
   });
 
-  it('requires terms, at least one goal and a known industry', () => {
-    expect(fields(BusinessSignup.safeParse({ ...VALID, termsAccepted: false, goals: [], industryKey: 'spaceships' }))).toEqual(expect.arrayContaining(['termsAccepted', 'goals', 'industryKey']));
+  it('requires terms and a known industry when one is given', () => {
+    expect(fields(BusinessSignup.safeParse({ ...VALID, termsAccepted: false, industryKey: 'spaceships' }))).toEqual(expect.arrayContaining(['termsAccepted', 'industryKey']));
+  });
+
+  it('needs only the name, GST answer and state; the rest defaults to the plain setup', () => {
+    const t = signupToTenant(BusinessSignup.parse({ businessName: 'Sharma Traders', gstRegistered: true, gstin: '27AAPFU0939F1ZV', stateCode: '27', termsAccepted: true }));
+    expect(t.industryKey).toBe('other');
+    expect(industryTemplateKey(t.industryKey)).toBe('retail');
+    // The PAN's 4th letter (F) tells the business type
+    expect(t.profile).toMatchObject({ businessType: 'partnership', goals: [], composition: false });
+    expect(BusinessSignup.safeParse({ businessName: 'Sharma Traders', gstRegistered: false, stateCode: '09', termsAccepted: true }).success).toBe(true);
   });
 
   it('starts an industry without its own template on the closest one and remembers the choice', () => {
     const t = signupToTenant(BusinessSignup.parse({ ...VALID, industryKey: 'clinic' }));
     expect(t.industryKey).toBe('health');
-    expect(t.profile).toMatchObject({ industry: 'health', industryRequested: 'Health Care' });
-    expect(fields(BusinessSignup.safeParse({ ...VALID, industryKey: 'other', industryRequested: '' }))).toContain('industryRequested');
+    expect(t.profile).toMatchObject({ industry: 'health' });
   });
 });
 

@@ -42,7 +42,7 @@ export function Field({
   const line = error ? "error" : checking ? "checking" : success ? "success" : hint ? "hint" : null
   const describedBy = line ? `${id}-${line}` : undefined
   return (
-    <div className={cn("-mb-1.5 grid content-start gap-1.5", className)}>
+    <div data-field className={cn("-mb-1.5 grid content-start gap-1.5", className)}>
       <Label htmlFor={id}>
         {label}
         {required && (
@@ -62,7 +62,7 @@ export function Field({
           ...(line === "success" ? { "data-valid": "true" } : {}),
         })}
       </FieldLabelContext.Provider>
-      <div className="flex min-h-4 items-start justify-between gap-2 text-xs leading-4">
+      <div data-field-msg className="flex min-h-4 items-start justify-between gap-2 text-xs leading-4">
         {line === "error" && (
           <p id={`${id}-error`} className="text-xs text-destructive">
             {error}

@@ -9,10 +9,10 @@ import { AppError } from '../../kernel/errors';
 import { hashPassword, normaliseEmail, normaliseMobile } from '../../kernel/crypto';
 import { validate } from '../../middleware/request';
 import { authenticate, publicRoute } from '../../middleware/auth';
-import { loginLimiter, otpLimiter } from '../../middleware/rateLimit';
+import { loginLimiter, otpLimiter, publicLimiter } from '../../middleware/rateLimit';
 import { getMember } from '../access/service';
 import { createWorkspace } from '../licensing/provision';
-import { consoleApi } from '../../kernel/consoleClient';
+import { consoleApi, hasConsole } from '../../kernel/consoleClient';
 import { audit } from '../audit/service';
 import { checkOtp, consumeOtp, sendOtp } from './otp';
 import { zEmail, zMobileIN, zPassword, zPersonName } from '../../kernel/zodRules';
@@ -73,7 +73,7 @@ router.post(
   async (req, res) => {
     const { target, purpose, code } = req.body;
     const otpId = await withPlatform(() => consumeOtp(target, purpose, code));
-    const verificationToken = signPurposeToken('mobile_verified', { mobile: target, otpId, purpose }, 10 * 60);
+    const verificationToken = signPurposeToken('mobile_verified', { mobile: target, otpId, purpose }, 30 * 60); // signup asks the business details after the code
     res.json({ verificationToken });
   },
 );
@@ -92,6 +92,33 @@ const SignupBody = z.intersection(
   }),
   BusinessSignup,
 );
+
+// Signup steps after the mobile code: told to the Console so sales can call people who stop
+// before the workspace is made. Only with a fresh proof of the mobile, so it can't be filled by
+// anyone else; never fails the visitor (a Console that is down just misses one step).
+const SignupProgress = z.object({
+  mobileVerificationToken: z.string().min(10),
+  name: zPersonName,
+  email: zEmail,
+  stage: z.enum(['verified', 'business', 'about', 'needs']),
+  businessName: z.string().trim().max(160).nullish(),
+  gstin: z.string().trim().toUpperCase().max(15).nullish(),
+  stateCode: z.string().regex(/^\d{2}$/).nullish(),
+  businessType: z.string().max(40).nullish(),
+  industry: z.string().trim().max(80).nullish(),
+  teamSize: z.string().max(20).nullish(),
+  branches: z.string().max(20).nullish(),
+  goals: z.array(z.string().max(30)).max(20).optional(),
+  referralCode: z.string().trim().max(20).nullish(),
+});
+
+router.post('/signup/progress', publicRoute, publicLimiter, validate(SignupProgress), async (req, res) => {
+  const { mobileVerificationToken, ...lead } = req.body as z.infer<typeof SignupProgress>;
+  const proof = verifyPurposeToken<{ mobile: string; purpose: string }>('mobile_verified', mobileVerificationToken);
+  if (proof.purpose !== 'signup') throw new AppError('OTP_TOKEN_INVALID', 'Please verify your mobile number again.');
+  if (hasConsole()) await consoleApi('PUT', '/signup-leads', { ...lead, mobile: proof.mobile }, 5_000).catch(() => undefined);
+  res.status(204).end();
+});
 
 router.post('/signup', publicRoute, loginLimiter, validate(SignupBody), async (req, res) => {
   const body = req.body as z.infer<typeof SignupBody>;

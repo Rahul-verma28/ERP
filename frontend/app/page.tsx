@@ -29,7 +29,7 @@ import {
   PipelineMock,
   StockMock,
 } from "@/components/marketing/mockups"
-import { CONSOLE_WEB_URL, SITE, absoluteUrl } from "@/lib/site"
+import { SITE, absoluteUrl } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 const display = Inter_Tight({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-inter-tight", display: "swap" })
@@ -190,10 +190,9 @@ function SiteHeader() {
 
 function SiteFooter() {
   const year = new Date().getFullYear()
-  const consoleBase = (process.env.NEXT_PUBLIC_CONSOLE_URL ?? CONSOLE_WEB_URL).replace(/\/$/, "")
   const cols = [
     { title: "Product", links: [["Features", "#product"], ["Modules", "#modules"], ["Industries", "#industries"], ["FAQ", "#faq"]] },
-    { title: "Get started", links: [["Start free trial", "/signup"], ["Sign in", "/login"], ["Become a partner", `${consoleBase}/apply?type=partner`], ["Become a vendor", `${consoleBase}/apply`]] },
+    { title: "Get started", links: [["Start free trial", "/signup"], ["Sign in", "/login"], ["Become a partner", "/partners?type=partner"], ["Become a vendor", "/partners"]] },
     {
       title: "Built for",
       links: [["Salons & spas", "#industries"], ["Retail shops", "#industries"], ["Pharmacies", "#industries"], ["Gyms & studios", "#industries"], ["Coaching & schools", "#industries"], ["Service companies", "#industries"]],

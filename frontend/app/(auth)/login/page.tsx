@@ -86,6 +86,14 @@ export default function LoginPage() {
   React.useEffect(() => {
     if (status === "authenticated" && me) router.replace(nextPath() ?? landing(me))
   }, [status, me, router])
+  // From signup's "already has an account" link: ?for=email-or-mobile fills the box
+  React.useEffect(() => {
+    const t = setTimeout(() => {
+      const f = new URLSearchParams(window.location.search).get("for")?.trim()
+      if (f && f.length <= 120) setIdentifier(f)
+    }, 0)
+    return () => clearTimeout(t)
+  }, [])
   React.useEffect(() => {
     if (wait <= 0) return
     const t = setTimeout(() => setWait((w) => w - 1), 1000)
@@ -170,6 +178,10 @@ export default function LoginPage() {
   }
 
   const switchMethod = (m: "password" | "otp") => {
+    // A mobile typed on one tab is there on the other
+    const id = identifier.trim()
+    if (m === "otp" && !mobile && id && !id.includes("@") && !mobileIN(id)) setMobile(id)
+    if (m === "password" && !identifier && mobile) setIdentifier(mobile)
     setMethod(m)
     setError(null)
     setSubmitted(false)
@@ -188,7 +200,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <AuthTitle title="Welcome back" subtitle="Sign in to your AHEAD account to continue." />
+      <AuthTitle title="Welcome back" subtitle="Sign in with your password or a code on your mobile." />
       <div className="grid gap-5">
         <MethodSwitch value={method} onChange={switchMethod} />
 
@@ -209,7 +221,10 @@ export default function LoginPage() {
         ) : (
           <form onSubmit={(e) => void onOtp(e)} className="grid gap-4" noValidate>
             <Field label="Mobile number" error={show("mobile") ? errs.mobile : null} hint={otpSent ? undefined : "We'll send a 6-digit code by SMS."}>
-              <IconInput icon={Smartphone} mask="mobile" autoComplete="tel" autoFocus value={mobile} onChange={(e) => setMobile(e.target.value)} onBlur={blur("mobile")} disabled={otpSent} placeholder="98XXXXXXXX" />
+              <div className="relative">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center border-r pr-2.5 pl-3.5 text-sm text-muted-foreground">+91</span>
+                <Input mask="mobile" autoComplete="tel-national" inputMode="numeric" autoFocus value={mobile} onChange={(e) => setMobile(e.target.value)} onBlur={blur("mobile")} disabled={otpSent} placeholder="98765 43210" className="pl-14" />
+              </div>
             </Field>
             {otpSent && (
               <div className="grid gap-2">
@@ -228,10 +243,6 @@ export default function LoginPage() {
           </form>
         )}
 
-        <p className="text-center text-sm text-muted-foreground">
-          New to AHEAD?{" "}
-          <Link href="/signup" className="font-semibold text-primary hover:underline">Start a free trial</Link>
-        </p>
       </div>
     </>
   )
