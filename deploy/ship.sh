@@ -19,6 +19,6 @@ send() { # repo folder-on-server
 send "$ERP" ERP
 send "$CONSOLE" ERP-console
 
-"${SSH[@]}" "cd /opt/ahead && chmod +x ERP/deploy/build.sh && nohup ERP/deploy/build.sh > build.log 2>&1 < /dev/null &"
+"${SSH[@]}" "cd /opt/ahead && chmod +x ERP/deploy/build.sh && setsid -f ERP/deploy/build.sh > build.log 2>&1 < /dev/null"
 echo "Building on the server. Follow it with:"
 echo "  ssh -i $KEY $SERVER tail -f /opt/ahead/build.log"
