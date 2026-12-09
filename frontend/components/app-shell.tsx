@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -137,20 +136,6 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
   const { me, canView, can, term, lockOf } = useAuth()
   const isAdmin = can("tenant.billing.view") || can("tenant.member.view")
-  // Sections the person folded: kept per browser; the server renders none folded
-  const foldedRaw = React.useSyncExternalStore(subscribeFolded, () => localStorage.getItem(SECTIONS_KEY) ?? "[]", () => "[]")
-  const closedSections = React.useMemo<string[]>(() => {
-    try {
-      return JSON.parse(foldedRaw)
-    } catch {
-      return []
-    }
-  }, [foldedRaw])
-  const toggleSection = (label: string) => {
-    const next = closedSections.includes(label) ? closedSections.filter((x) => x !== label) : [...closedSections, label]
-    localStorage.setItem(SECTIONS_KEY, JSON.stringify(next))
-    window.dispatchEvent(new Event(SECTIONS_KEY))
-  }
   // Links the person may open; a folder stays only if something inside it does
   const allowed = (subs: SubNav[]): SubNav[] => subs.map((s) => (s.children ? { ...s, children: allowed(s.children) } : s)).filter((s) => (s.children ? s.children.length > 0 : !s.permission || can(s.permission)))
   const hrOn = me?.modules?.hr?.status !== "inactive"
@@ -239,61 +224,15 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 pt-1" aria-label="Main">
-        {sections.map((s) => {
-          const folded = closedSections.includes(s.label)
-          return (
-            <div key={s.label} className="grid gap-0.5 pt-3">
-              <button
-                type="button"
-                onClick={() => toggleSection(s.label)}
-                aria-expanded={!folded}
-                className="flex w-full items-center justify-between rounded-md px-3 pb-1 text-left text-[11px] font-semibold tracking-[.06em] text-sidebar-foreground/55 uppercase transition-colors hover:text-sidebar-foreground"
-              >
-                <span>{s.label}</span>
-                <ChevronDown className={cn("size-3.5 transition-transform duration-200", folded && "-rotate-90")} />
-              </button>
-              {!folded && s.items}
-            </div>
-          )
-        })}
+        {sections.map((s) => (
+          <div key={s.label} className="grid gap-0.5 pt-3">
+            <p className="px-3 pb-1 text-[11px] font-semibold tracking-[.06em] text-sidebar-foreground/55 uppercase">{s.label}</p>
+            {s.items}
+          </div>
+        ))}
         {!sections.length && <p className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing matches.</p>}
       </nav>
     </>
-  )
-}
-
-const SECTIONS_KEY = "ahead.sidebar.folded"
-const subscribeFolded = (cb: () => void) => {
-  window.addEventListener("storage", cb)
-  window.addEventListener(SECTIONS_KEY, cb)
-  return () => {
-    window.removeEventListener("storage", cb)
-    window.removeEventListener(SECTIONS_KEY, cb)
-  }
-}
-
-/** The product's own mark and name, at the top of the menu */
-export function Brand() {
-  return (
-    <div className="flex items-center gap-2.5 px-2 pt-1 pb-2">
-      <Image src="/icon.svg" alt="" width={32} height={32} unoptimized className="size-8 rounded-xl" />
-      <span className="text-[15px] font-bold tracking-tight">AHEAD ERP</span>
-    </div>
-  )
-}
-
-/** The signed-in person and their role, at the foot of the menu */
-export function UserCard() {
-  const { me } = useAuth()
-  if (!me) return null
-  return (
-    <div className="flex items-center gap-2.5 border-t border-sidebar-border p-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{initials(me.user.name)}</span>
-      <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold">{me.user.name}</span>
-        <span className="block truncate text-xs text-muted-foreground">{me.role?.name}</span>
-      </span>
-    </div>
   )
 }
 
@@ -304,6 +243,7 @@ export function WorkspaceSwitcher() {
   if (!me) return null
   if (!me.tenant) return null
   const title = me.tenant.name
+  const subtitle = me.role?.name
   const go = async (fn: () => Promise<void>, href: string) => {
     try {
       await fn()
@@ -320,6 +260,7 @@ export function WorkspaceSwitcher() {
         </span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{title}</span>
+          <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>
         </span>
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>
@@ -539,11 +480,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <aside className="sticky top-0 hidden h-svh w-[272px] shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
           <div className="flex h-full flex-col overflow-hidden">
             <div className="p-3 pb-1">
-              <Brand />
               <WorkspaceSwitcher />
             </div>
             <Sidebar />
-            <UserCard />
           </div>
         </aside>
 
@@ -551,17 +490,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
             <div className="absolute inset-0 bg-black/30" onClick={() => setMobileOpen(false)} />
             <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-sidebar shadow-xl">
-              <div className="border-b p-3">
-                <div className="flex items-center justify-between">
-                  <Brand />
-                  <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Close navigation">
-                    <X className="size-4" />
-                  </Button>
-                </div>
+              <div className="flex items-center justify-between border-b p-3">
                 <WorkspaceSwitcher />
+                <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Close navigation">
+                  <X className="size-4" />
+                </Button>
               </div>
               <Sidebar onNavigate={() => setMobileOpen(false)} />
-              <UserCard />
             </aside>
           </div>
         )}
