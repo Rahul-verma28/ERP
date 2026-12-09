@@ -45,6 +45,7 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 **Console**
 - [x] Businesses, onboarding and handover, plans and prices, coupons, and billing (orders, invoices, renewals, credit notes).
 - [x] Partners with monthly bills, applications, unfinished signups, AI routing, settings, analytics, and system health.
+- [x] Vendor and partner pages show only their own things (no team-only columns or tabs), with demo sellers seeded.
 - [x] The Console has no public pages. "Become a vendor / partner" lives on the website at `/partners` and reaches the Console as a signed call.
 
 **Website**
@@ -53,10 +54,6 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 **Production**
 - [x] One server with Docker Compose and Caddy (HTTPS).
 - [x] Database backup on every deploy (last 7 kept).
-
-## Being built now
-
-- [ ] New look for the vendor and partner pages inside the Console.
 
 ## Waiting for a decision
 
