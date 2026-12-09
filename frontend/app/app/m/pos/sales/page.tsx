@@ -44,7 +44,7 @@ export default function CounterBillsPage() {
         </span>
       ),
     },
-    { key: "counter", header: "Counter", sort: (r) => r.counter, csv: (r) => r.counter, cell: (r) => <span className="inline-flex items-center gap-1.5 text-sm"><Store className="size-3.5 text-muted-foreground" />{r.counter}<Link href={`/app/m/pos/shifts/${r.shiftId}`} onClick={(e) => e.stopPropagation()} className="font-mono text-[11px] text-muted-foreground hover:underline">{r.shift}</Link></span> },
+    { key: "counter", header: "Counter", sort: (r) => r.counter, csv: (r) => r.counter, cell: (r) => <span className="inline-flex items-center gap-1.5 text-sm"><Store className="size-3.5 text-muted-foreground" />{r.counter}<Link href={`/app/m/pos/shifts/${r.shiftId}`} onClick={(e) => e.stopPropagation()} className="font-mono text-xs text-muted-foreground hover:underline">{r.shift}</Link></span> },
     { key: "cashier", header: "Cashier", sort: (r) => r.cashier ?? "", csv: (r) => r.cashier ?? "", cell: (r) => r.cashier ?? "—" },
     { key: "items", header: "Items", align: "right", sort: (r) => r.qty, csv: (r) => r.qty, cell: (r) => <span className="tabular-nums">{Number(r.qty.toFixed(3))}<span className="block text-xs text-muted-foreground">{r.lines} line{r.lines === 1 ? "" : "s"}</span></span> },
     { key: "paidBy", header: "Paid by", csv: (r) => TENDER_LABEL[r.paidBy] ?? r.paidBy, cell: (r) => <Pill color={r.paidBy === "cash" ? "emerald" : r.paidBy === "credit" ? "amber" : r.paidBy === "mixed" ? "violet" : "blue"} title={r.methods.map((m) => TENDER_LABEL[m] ?? m).join(" + ")}>{TENDER_LABEL[r.paidBy] ?? r.paidBy}</Pill> },

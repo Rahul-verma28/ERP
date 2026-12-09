@@ -130,13 +130,13 @@ function DashboardView({ config }: { config: DashboardConfig }) {
       <FinishSetupCard />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[26px] leading-tight font-bold tracking-tight">
+          <h1 className="text-3xl leading-tight font-bold tracking-tight">
             {greeting()}, {firstName}
           </h1>
           <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="ui-surface inline-flex rounded-xl p-[3px]" role="radiogroup" aria-label="Date range">
+          <div className="ui-surface inline-flex rounded-xl p-1" role="radiogroup" aria-label="Date range">
             {PRESETS.map((p) => (
               <button
                 key={p.key}
@@ -144,7 +144,7 @@ function DashboardView({ config }: { config: DashboardConfig }) {
                 role="radio"
                 aria-checked={prefs.range === p.key}
                 onClick={() => (p.key === "custom" ? setCustomRange(true) : update({ range: p.key }))}
-                className={cn("rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors", prefs.range === p.key ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
+                className={cn("rounded-xl px-3 py-2 text-sm font-medium transition-colors", prefs.range === p.key ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
               >
                 {p.key === "custom" && prefs.range === "custom" ? `${formatDate(q.from)} – ${formatDate(q.to)}` : p.label}
               </button>
@@ -177,7 +177,7 @@ function DashboardView({ config }: { config: DashboardConfig }) {
             role="tab"
             aria-selected={active === t.key}
             onClick={() => openTab(t.key)}
-            className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-[11px] px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", active === t.key && "bg-primary text-primary-foreground hover:text-primary-foreground")}
+            className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", active === t.key && "bg-primary text-primary-foreground hover:text-primary-foreground")}
           >
             {t.label}
             {t.readOnly && <ViewOnlyTag variant="icon" className={active === t.key ? "bg-card/20 text-current " : undefined} />}
@@ -190,7 +190,7 @@ function DashboardView({ config }: { config: DashboardConfig }) {
       </div>
 
       {activeTab.readOnly && (
-        <div className="rounded-[10px] border border-warning-border bg-warning-subtle px-3 py-2.5 text-xs text-warning dark:bg-warning-subtle/40 ">
+        <div className="rounded-xl border border-warning-border bg-warning-subtle px-3 py-2.5 text-xs text-warning dark:bg-warning-subtle/40 ">
           {activeTab.label} is view only on your current plan, so new entries can&apos;t be added. Figures already recorded stay visible.{" "}
           {can("tenant.billing.view") ? (
             <Link href="/app/billing" className="font-semibold text-primary underline">
@@ -202,8 +202,8 @@ function DashboardView({ config }: { config: DashboardConfig }) {
         </div>
       )}
 
-      {prefs.compare && <p className="-mt-1 text-[11px] text-muted-foreground">{compareNote(q)}</p>}
-      {branch && <p className="-mt-1 text-[11px] text-muted-foreground">Showing {branch.name} only</p>}
+      {prefs.compare && <p className="-mt-1 text-xs text-muted-foreground">{compareNote(q)}</p>}
+      {branch && <p className="-mt-1 text-xs text-muted-foreground">Showing {branch.name} only</p>}
 
       <TabBody key={active} tab={active} q={q} layout={prefs.layouts[active]} ctxBase={{ can, term, go: (href) => router.push(href) }} />
 
@@ -387,7 +387,7 @@ function CustomizeDialog({
                 setDrag(i)
               }}
               onDragEnd={() => setDrag(null)}
-              className={cn("flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[13px]", drag === i && "border-primary bg-accent/40")}
+              className={cn("flex items-center gap-2 rounded-lg border px-2.5 py-2 text-sm", drag === i && "border-primary bg-accent/40")}
             >
               <GripVertical className="size-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden />
               <span className="min-w-0 flex-1 truncate">
@@ -414,7 +414,7 @@ function CustomizeDialog({
           <div className="grid gap-1.5">
             <p className="border-t pt-2 text-xs font-semibold text-muted-foreground">Add a widget</p>
             {addable.map((w) => (
-              <button key={w.key} type="button" onClick={() => setOrder([...order, w.key])} className="flex items-center gap-2 rounded-lg border border-dashed border-input px-2.5 py-2 text-left text-[13px] text-foreground/80 hover:border-primary/50">
+              <button key={w.key} type="button" onClick={() => setOrder([...order, w.key])} className="flex items-center gap-2 rounded-lg border border-dashed border-input px-2.5 py-2 text-left text-sm text-foreground/80 hover:border-primary/50">
                 + {w.label}
                 <span className="ml-auto text-xs text-muted-foreground">from {w.from}</span>
               </button>

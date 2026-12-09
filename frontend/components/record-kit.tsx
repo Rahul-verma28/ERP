@@ -128,7 +128,7 @@ export function AboutCard({ id, createdAt, createdBy, updatedAt, extra, classNam
         {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}
         <div className="flex items-center justify-between gap-3">
           <dt className="text-muted-foreground">Record ID</dt>
-          <dd><button type="button" onClick={copy} className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground hover:bg-muted", copied && "text-success")} title="Copy the ID">{copied ? <Check className="size-3" /> : <Copy className="size-3" />}{id.slice(0, 8)}…</button></dd>
+          <dd><button type="button" onClick={copy} className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-xs text-muted-foreground hover:bg-muted", copied && "text-success")} title="Copy the ID">{copied ? <Check className="size-3" /> : <Copy className="size-3" />}{id.slice(0, 8)}…</button></dd>
         </div>
       </dl>
     </Section>

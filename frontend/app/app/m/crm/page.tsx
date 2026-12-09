@@ -81,7 +81,7 @@ function LeadCard({ lead, actions, today }: { lead: Lead; actions: ReturnType<ty
     <article onClick={() => router.push(`/app/m/crm/${lead.id}`)} className="group grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-[var(--shadow-card)] transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <Avatar name={lead.name} className="size-8 text-[11px]" />
+          <Avatar name={lead.name} className="size-8 text-xs" />
           <div className="min-w-0"><p className="truncate font-semibold">{lead.name}</p>{lead.companyName && <p className="truncate text-xs text-muted-foreground">{lead.companyName}</p>}</div>
         </div>
         <LeadMenu lead={lead} actions={actions} />
@@ -90,11 +90,11 @@ function LeadCard({ lead, actions, today }: { lead: Lead; actions: ReturnType<ty
       <LabelChips labels={lead.labels} />
       <div className="flex items-center justify-between gap-2 border-t pt-2">
         <span className="font-semibold tabular-nums">{lead.valuePaise ? formatPaise(lead.valuePaise) : <span className="font-normal text-muted-foreground">No value</span>}</span>
-        {due && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", due.late ? "bg-danger-subtle text-danger dark:bg-danger-solid/15 " : due.soon ? "bg-warning-subtle text-warning dark:bg-warning-solid/15 " : "bg-muted text-muted-foreground")}>{due.text}</span>}
+        {due && <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-medium", due.late ? "bg-danger-subtle text-danger dark:bg-danger-solid/15 " : due.soon ? "bg-warning-subtle text-warning dark:bg-warning-solid/15 " : "bg-muted text-muted-foreground")}>{due.text}</span>}
       </div>
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-0.5"><ReachButtons lead={lead} actions={actions} size="icon-xs" /></span>
-        <span className="flex items-center gap-2 text-xs text-muted-foreground">{lead.tasks.total > 0 && <span className="tabular-nums">✓ {lead.tasks.done}/{lead.tasks.total}</span>}{lead.owner && <span title={lead.owner.name} className="grid size-6 place-items-center rounded-full bg-muted text-[10px] font-semibold">{lead.owner.name.slice(0, 2).toUpperCase()}</span>}</span>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">{lead.tasks.total > 0 && <span className="tabular-nums">✓ {lead.tasks.done}/{lead.tasks.total}</span>}{lead.owner && <span title={lead.owner.name} className="grid size-6 place-items-center rounded-full bg-muted text-xs font-semibold">{lead.owner.name.slice(0, 2).toUpperCase()}</span>}</span>
       </div>
     </article>
   )
@@ -191,10 +191,10 @@ export default function LeadsPage() {
     },
     { key: "value", header: "Value", align: "right", sort: (l) => l.valuePaise ?? 0, csv: (l) => ((l.valuePaise ?? 0) / 100).toFixed(2), cell: (l) => <span className="font-medium tabular-nums">{l.valuePaise ? formatPaise(l.valuePaise) : "—"}</span> },
     { key: "followup", header: "Follow up", sort: (l) => l.followUpOn ?? "9999", csv: (l) => l.followUpOn?.slice(0, 10) ?? "", cell: (l) => <FollowUp date={l.followUpOn} today={today} /> },
-    { key: "tasks", header: "Tasks", csv: (l) => `${l.tasks.done}/${l.tasks.total}`, cell: (l) => <span className="grid gap-0.5"><TaskBar tasks={l.tasks} />{!!l.lateTasks && <span className="text-[11px] font-medium text-destructive">{l.lateTasks} late</span>}</span> },
+    { key: "tasks", header: "Tasks", csv: (l) => `${l.tasks.done}/${l.tasks.total}`, cell: (l) => <span className="grid gap-0.5"><TaskBar tasks={l.tasks} />{!!l.lateTasks && <span className="text-xs font-medium text-destructive">{l.lateTasks} late</span>}</span> },
     { key: "activity", header: "Last activity", sort: (l) => l.lastActivityAt ?? "", csv: (l) => l.lastActivityAt?.slice(0, 10) ?? "", cell: (l) => (l.lastActivityAt ? <span className="text-sm">{ago(l.lastActivityAt)}</span> : <span className="text-muted-foreground">None yet</span>) },
     { key: "age", header: "Age", align: "right", defaultHidden: true, sort: (l) => l.ageDays ?? 0, csv: (l) => l.ageDays ?? 0, cell: (l) => <span className="tabular-nums">{l.ageDays ?? 0} days</span> },
-    { key: "deals", header: "Deals", align: "right", defaultHidden: true, sort: (l) => l.dealValuePaise ?? 0, csv: (l) => l.dealCount ?? 0, cell: (l) => (l.dealCount ? <span className="tabular-nums">{l.dealCount}<span className="block text-[11px] text-muted-foreground">{formatPaise(l.dealValuePaise ?? 0)}</span></span> : "—") },
+    { key: "deals", header: "Deals", align: "right", defaultHidden: true, sort: (l) => l.dealValuePaise ?? 0, csv: (l) => l.dealCount ?? 0, cell: (l) => (l.dealCount ? <span className="tabular-nums">{l.dealCount}<span className="block text-xs text-muted-foreground">{formatPaise(l.dealValuePaise ?? 0)}</span></span> : "—") },
     { key: "email", header: "Email", defaultHidden: true, csv: (l) => l.email ?? "", cell: (l) => l.email ?? "—" },
     { key: "owner", header: "Assigned to", csv: (l) => l.owner?.name ?? "", cell: (l) => (l.owner ? <span className="text-sm">{l.owner.name}</span> : <span className="text-muted-foreground">Unassigned</span>) },
     { key: "source", header: "Source", defaultHidden: true, csv: (l) => l.leadSource ?? "", cell: (l) => l.leadSource ?? "—" },
@@ -228,8 +228,8 @@ export default function LeadsPage() {
         <div className="w-44"><NativeSelect value={pipeline.id} onChange={(e) => setPipelineId(e.target.value)} aria-label="Pipeline">{setup.pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect></div>
       )}
       <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
-        <button type="button" role="radio" aria-checked={view === "list"} onClick={() => switchView("list")} className={cn("grid size-8 place-items-center rounded-[10px] text-muted-foreground [&_svg]:size-4", view === "list" && "bg-primary text-primary-foreground")} title="List"><List /></button>
-        <button type="button" role="radio" aria-checked={view === "board"} onClick={() => switchView("board")} className={cn("grid size-8 place-items-center rounded-[10px] text-muted-foreground [&_svg]:size-4", view === "board" && "bg-primary text-primary-foreground")} title="Board"><KanbanSquare /></button>
+        <button type="button" role="radio" aria-checked={view === "list"} onClick={() => switchView("list")} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === "list" && "bg-primary text-primary-foreground")} title="List"><List /></button>
+        <button type="button" role="radio" aria-checked={view === "board"} onClick={() => switchView("board")} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === "board" && "bg-primary text-primary-foreground")} title="Board"><KanbanSquare /></button>
       </div>
       {can("crm.lead.create") && <Button variant="outline" className="h-10 rounded-xl" onClick={() => setDialog({ kind: "import" })}><Upload /> Import</Button>}
     </>

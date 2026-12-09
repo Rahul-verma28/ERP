@@ -276,7 +276,7 @@ export function AskChat({ conversationId, onConversation, status, compact, initi
                     {voice.state === "working" ? <Loader2 className="animate-spin" /> : <Mic />}
                   </Button>
                 )}
-                <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                   {voice.state === "working" ? "Writing out what you said…" : left === null ? "" : `About 1 credit a question · ${formatNumber(left)} left`}
                 </span>
                 {live ? (
@@ -294,7 +294,7 @@ export function AskChat({ conversationId, onConversation, status, compact, initi
             <Button type="button" variant="ghost" size="icon-xs" aria-label="Close message" onClick={voice.clearError}><X /></Button>
           </p>
         ) : (
-          <p className="mt-1.5 text-center text-[11px] text-muted-foreground">AI can make mistakes. Check important numbers before you use them.</p>
+          <p className="mt-1.5 text-center text-xs text-muted-foreground">AI can make mistakes. Check important numbers before you use them.</p>
         )}
       </form>
     </div>
@@ -351,7 +351,7 @@ function Answer({ m, onRate }: { m: ChatMessage; onRate: (m: ChatMessage, r: "up
           <Button type="button" variant="ghost" size="icon-xs" aria-label={copied ? "Copied" : "Copy answer"} onClick={copy}>{copied ? <Check /> : <Copy />}</Button>
           <Button type="button" variant="ghost" size="icon-xs" aria-label={m.feedback === "up" ? "You marked this helpful" : "Helpful"} aria-pressed={m.feedback === "up"} className={cn(m.feedback === "up" && "text-primary")} onClick={() => void onRate(m, "up")} disabled={!!m.feedback}><ThumbsUp /></Button>
           <Button type="button" variant="ghost" size="icon-xs" aria-label={m.feedback === "down" ? "You marked this not helpful" : "Not helpful"} aria-pressed={m.feedback === "down"} className={cn(m.feedback === "down" && "text-destructive")} onClick={() => setWhy("")} disabled={!!m.feedback}><ThumbsDown /></Button>
-          {m.credits > 0 && <span className="ml-1.5 text-[11px]">{m.credits} credit{m.credits === 1 ? "" : "s"}</span>}
+          {m.credits > 0 && <span className="ml-1.5 text-xs">{m.credits} credit{m.credits === 1 ? "" : "s"}</span>}
         </div>
         {why !== null && !m.feedback && (
           <form

@@ -181,11 +181,11 @@ function CustomFields({ editable }: { editable: boolean }) {
           {data?.data.map((f) => (
             <li key={f.id} className="flex flex-wrap items-center gap-2 rounded-2xl border px-3 py-2 text-sm">
               <span className={f.archivedAt ? "text-muted-foreground line-through" : "font-medium"}>{f.label}</span>
-              <Badge variant="secondary" className="h-5 text-[10px]">
+              <Badge variant="secondary" className="h-5 text-xs">
                 {TYPES.find(([t]) => t === f.type)?.[1] ?? f.type}
               </Badge>
-              {f.required && <Badge variant="outline" className="h-5 text-[10px]">Required</Badge>}
-              {f.source === "template" && <Badge variant="outline" className="h-5 text-[10px]">From template</Badge>}
+              {f.required && <Badge variant="outline" className="h-5 text-xs">Required</Badge>}
+              {f.source === "template" && <Badge variant="outline" className="h-5 text-xs">From template</Badge>}
               {f.options && <span className="truncate text-xs text-muted-foreground">{f.options.join(", ")}</span>}
               {editable && (
                 <Button variant="ghost" size="sm" className="ml-auto" onClick={() => toggleArchive(f)}>

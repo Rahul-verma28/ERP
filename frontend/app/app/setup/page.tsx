@@ -120,7 +120,7 @@ function SetupWizard() {
                   >
                     <span
                       className={cn(
-                        "grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] text-[11px] font-bold",
+                        "grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] text-xs font-bold",
                         st === "done" && "border-success-border bg-success-solid text-primary-foreground",
                         st === "skipped" && "border-dashed border-muted-foreground/60",
                         active && st !== "done" && "border-primary bg-primary text-primary-foreground"
@@ -129,8 +129,8 @@ function SetupWizard() {
                       {st === "done" ? <Check className="size-3.5" /> : i + 1}
                     </span>
                     <span className="flex-1">{s.label}</span>
-                    {st === "skipped" && <span className="text-[10px] text-muted-foreground">Skipped</span>}
-                    {s.neededForInvoices && st !== "done" && <span className="rounded-full bg-warning-subtle px-1.5 text-[10px] font-semibold text-warning ">For invoices</span>}
+                    {st === "skipped" && <span className="text-xs text-muted-foreground">Skipped</span>}
+                    {s.neededForInvoices && st !== "done" && <span className="rounded-full bg-warning-subtle px-1.5 text-xs font-semibold text-warning ">For invoices</span>}
                   </button>
                 </li>
               )

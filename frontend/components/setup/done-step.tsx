@@ -29,7 +29,7 @@ export function DoneStep({ workspace, goTo }: { workspace: Workspace; goTo: (k: 
         <Check className="size-7" />
       </span>
       <div>
-        <h1 className="text-[26px] font-bold tracking-tight">{me?.tenant?.name ?? "Your workspace"} is ready</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{me?.tenant?.name ?? "Your workspace"} is ready</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {done + 1} of {SETUP_STEPS.length + 1} set up.{done < SETUP_STEPS.length ? " Skipped steps stay on your dashboard until you finish them." : ""}
         </p>

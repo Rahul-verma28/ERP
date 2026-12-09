@@ -463,14 +463,14 @@ export function DataList<T extends { id: string }>({
   const cardsView = prefs.view === "cards"
   const hasPanel = (presets.length > 1 && !tabs) || filters.length > 0
   const hideable = columns.filter((c) => c.hideable !== false)
-  const viewButton = (on: boolean) => cn("grid size-8 place-items-center rounded-[10px] text-muted-foreground transition-colors [&_svg]:size-4", on && "bg-primary text-primary-foreground")
+  const viewButton = (on: boolean) => cn("grid size-8 place-items-center rounded-xl text-muted-foreground transition-colors [&_svg]:size-4", on && "bg-primary text-primary-foreground")
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           {header.breadcrumb && <p className="text-xs text-muted-foreground">{header.breadcrumb}</p>}
-          <h1 className="text-[26px] leading-tight font-bold tracking-tight">{header.title}</h1>
+          <h1 className="text-3xl leading-tight font-bold tracking-tight">{header.title}</h1>
           {header.description && <p className="mt-0.5 text-sm text-muted-foreground">{header.description}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -506,7 +506,7 @@ export function DataList<T extends { id: string }>({
                 <button key={p.key} type="button" role="tab" aria-selected={on} onClick={() => { setPreset(p.key); setDraft((d) => ({ ...d, preset: p.key })) }}
                   className={cn("-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors", on ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
                   {p.label}
-                  {n !== undefined && <span className={cn("rounded-full px-1.5 py-px text-[11px] tabular-nums", on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{formatNumber(n)}</span>}
+                  {n !== undefined && <span className={cn("rounded-full px-1.5 py-px text-xs tabular-nums", on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{formatNumber(n)}</span>}
                 </button>
               )
             })}
@@ -540,7 +540,7 @@ export function DataList<T extends { id: string }>({
             {hasPanel && (
               <Button variant="outline" aria-expanded={panelOpen} onClick={() => { setDraft({ preset, values: filterValues }); setPanelOpen(!panelOpen) }}>
                 <ListFilter /> Filters
-                {activeFilters > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] text-primary-foreground tabular-nums">{activeFilters}</span>}
+                {activeFilters > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground tabular-nums">{activeFilters}</span>}
                 <ChevronDown className={cn("transition-transform", panelOpen && "rotate-180")} />
               </Button>
             )}
@@ -621,7 +621,7 @@ export function DataList<T extends { id: string }>({
                         </TableHead>
                       )}
                       {visibleColumns.map((c, i) => (
-                        <TableHead key={c.key} className={cn("h-11 text-[13px] font-semibold text-foreground", i === 0 && !selectable && "pl-5", i === visibleColumns.length - 1 && "pr-5", c.align === "right" && "text-right", c.className)}>
+                        <TableHead key={c.key} className={cn("h-11 text-sm font-semibold text-foreground", i === 0 && !selectable && "pl-5", i === visibleColumns.length - 1 && "pr-5", c.align === "right" && "text-right", c.className)}>
                           {c.sort ? (
                             <button className={cn("inline-flex items-center gap-1.5 hover:text-primary", c.align === "right" && "flex-row-reverse")} onClick={() => setSort(sort?.key === c.key ? (sort.dir === 1 ? { key: c.key, dir: -1 } : null) : { key: c.key, dir: 1 })} aria-label={`Sort by ${c.header}`}>
                               {c.header}

@@ -51,7 +51,7 @@ export function Board<T extends { id: string; stageId: string | null }>({ stages
               onDragOver={(e) => { if (canMove) { e.preventDefault(); setOver(s.id) } }}
               onDragLeave={() => setOver((o) => (o === s.id ? null : o))}
               onDrop={(e) => { e.preventDefault(); void drop(s.id) }}
-              className={cn("flex w-[290px] shrink-0 flex-col rounded-[20px] border bg-muted/30 transition-colors", over === s.id && "border-primary bg-primary/5")}
+              className={cn("flex w-[290px] shrink-0 flex-col rounded-3xl border bg-muted/30 transition-colors", over === s.id && "border-primary bg-primary/5")}
             >
               <header className="flex items-start justify-between gap-2 px-3.5 pt-3 pb-2">
                 <div className="min-w-0">

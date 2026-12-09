@@ -35,7 +35,7 @@ interface SecurityData {
 
 const card = "flex flex-col gap-2.5 ui-surface px-4 py-3.5"
 const k = "text-xs font-semibold text-muted-foreground"
-const pill = "inline-flex h-5 items-center rounded-full px-[7px] text-[11px] font-semibold"
+const pill = "inline-flex h-5 items-center rounded-full px-2 text-xs font-semibold"
 const MFA_LABEL: Record<SecurityPolicy["mfa"]["policy"], string> = { off: "Off", admins: "Owner & admins", everyone: "Everyone", roles: "Per role" }
 const idleLabel = (m: number) => IDLE_OPTIONS.find((o) => o.value === m)?.label ?? `${m} minutes`
 
@@ -161,7 +161,7 @@ function TwoStepPolicy({ data, roles, editable, propose }: { data: SecurityData;
   return (
     <section id="two-step" className={card}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold">Two-step verification</h2>
+        <h2 className="text-base font-bold">Two-step verification</h2>
         {data.withoutMfa.length > 0 && (
           <span className={cn(pill, "bg-warning-subtle text-warning ")} title={data.withoutMfa.map((w) => w.name).join(", ")}>
             {data.withoutMfa.length} {p.mfa.policy === "off" ? "admin" : "person"}
@@ -259,7 +259,7 @@ function PasswordPolicy({ policy, editable, propose }: { policy: SecurityPolicy;
   return (
     <section id="passwords" className={cn(card, "gap-2")}>
       <div className="flex items-center justify-between">
-        <h2 className="text-[15px] font-bold">Passwords</h2>
+        <h2 className="text-base font-bold">Passwords</h2>
         {editable && (
           <Button variant="outline" size="sm" onClick={() => (setD(p), setOpen(true))}>
             Edit
@@ -269,19 +269,19 @@ function PasswordPolicy({ policy, editable, propose }: { policy: SecurityPolicy;
       <div className="grid grid-cols-2 gap-2">
         <div>
           <div className={k}>Minimum length</div>
-          <div className="mt-0.5 text-[13px]">{p.minLength} characters</div>
+          <div className="mt-0.5 text-sm">{p.minLength} characters</div>
         </div>
         <div>
           <div className={k}>Must include</div>
-          <div className="mt-0.5 text-[13px]">{must}</div>
+          <div className="mt-0.5 text-sm">{must}</div>
         </div>
         <div>
           <div className={k}>Common passwords</div>
-          <div className="mt-0.5 text-[13px]">{p.blockCommon ? "Blocked" : "Allowed"}</div>
+          <div className="mt-0.5 text-sm">{p.blockCommon ? "Blocked" : "Allowed"}</div>
         </div>
         <div>
           <div className={k}>Expiry · reuse</div>
-          <div className="mt-0.5 text-[13px]">
+          <div className="mt-0.5 text-sm">
             {expiry(p.expiryDays)} · {p.reuseBlock ? `last ${p.reuseBlock} blocked` : "no check"}
           </div>
         </div>
@@ -365,7 +365,7 @@ function SessionPolicy({ policy, editable, propose }: { policy: SecurityPolicy; 
   return (
     <section id="sessions" className={cn(card, "gap-2")}>
       <div className="flex items-center justify-between">
-        <h2 className="text-[15px] font-bold">Sessions</h2>
+        <h2 className="text-base font-bold">Sessions</h2>
         {editable && (
           <Button variant="outline" size="sm" onClick={() => (setD(s), setOpen(true))}>
             Edit
@@ -375,11 +375,11 @@ function SessionPolicy({ policy, editable, propose }: { policy: SecurityPolicy; 
       <div className="grid grid-cols-2 gap-2">
         <div>
           <div className={k}>Sign out after inactivity</div>
-          <div className="mt-0.5 text-[13px]">{idleLabel(s.idleMinutes)}</div>
+          <div className="mt-0.5 text-sm">{idleLabel(s.idleMinutes)}</div>
         </div>
         <div>
           <div className={k}>Longest session</div>
-          <div className="mt-0.5 text-[13px]">
+          <div className="mt-0.5 text-sm">
             {s.maxDays} day{s.maxDays === 1 ? "" : "s"}
           </div>
         </div>
@@ -443,14 +443,14 @@ function NetworksPolicy({ data, editable, propose }: { data: SecurityData; edita
   return (
     <section id="networks" className={cn(card, "gap-2")}>
       <div className="flex items-center justify-between">
-        <h2 className="text-[15px] font-bold">Allowed networks</h2>
+        <h2 className="text-base font-bold">Allowed networks</h2>
         {editable && (
           <Button variant="outline" size="sm" onClick={() => (setText(list.join("\n")), setAck(false), setOpen(true))}>
             Edit
           </Button>
         )}
       </div>
-      <div className="text-[13px]">{list.length ? list.join(", ") : "Anywhere (no IP restriction)"}</div>
+      <div className="text-sm">{list.length ? list.join(", ") : "Anywhere (no IP restriction)"}</div>
       <p className="text-xs text-muted-foreground">Your current IP: {data.currentIp ?? "unknown"} · a list that leaves it out shows a warning before saving.</p>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
@@ -509,7 +509,7 @@ function TeamSessions() {
   return (
     <section id="active-sessions" className={cn(card, "gap-1.5")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold">Active sessions{rows ? ` · ${rows.length}` : ""}</h2>
+        <h2 className="text-base font-bold">Active sessions{rows ? ` · ${rows.length}` : ""}</h2>
         {can("tenant.member.edit") && (
           <Button variant="outline" size="sm" className="text-destructive" disabled={busy || !rows || rows.length < 2} onClick={() => run(() => api.post("/tenant/sessions/sign-out-others"), "Everyone else was signed out")}>
             Sign out everyone except me
@@ -533,11 +533,11 @@ function TeamSessions() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.familyId} className="border-b border-border/60 last:border-0">
-                  <td className="px-2 py-[7px]">{r.current ? <><strong>{r.userName}</strong> · this device</> : r.userName}</td>
-                  <td className="px-2 py-[7px]">{r.device}</td>
-                  <td className="px-2 py-[7px]">{r.ip ?? "—"}</td>
-                  <td className="px-2 py-[7px]">{r.current ? "Now" : timeAgo(r.lastActiveAt)}</td>
-                  <td className="px-2 py-[7px] text-right">
+                  <td className="px-2 py-2">{r.current ? <><strong>{r.userName}</strong> · this device</> : r.userName}</td>
+                  <td className="px-2 py-2">{r.device}</td>
+                  <td className="px-2 py-2">{r.ip ?? "—"}</td>
+                  <td className="px-2 py-2">{r.current ? "Now" : timeAgo(r.lastActiveAt)}</td>
+                  <td className="px-2 py-2 text-right">
                     {!r.current && can("tenant.member.edit") && (
                       <Button variant="outline" size="sm" disabled={busy} onClick={() => run(() => api.delete(`/tenant/sessions/${r.familyId}`), `${r.userName} was signed out on ${r.device}`)}>
                         Sign out
@@ -587,7 +587,7 @@ function SignInHistory() {
   return (
     <section id="sign-ins" className={cn(card, "gap-1.5")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold">Sign-in history</h2>
+        <h2 className="text-base font-bold">Sign-in history</h2>
         <div className="flex gap-1.5">
           <Button variant={failed ? "default" : "outline"} size="sm" aria-pressed={failed} onClick={() => setFailed((f) => !f)}>
             Failed only
@@ -600,19 +600,19 @@ function SignInHistory() {
       {!data ? (
         <Skeleton className="h-24" />
       ) : !data.data.length ? (
-        <p className="py-3 text-[13px] text-muted-foreground">{failed ? "No failed sign-ins in the last 30 days." : "No sign-ins recorded yet."}</p>
+        <p className="py-3 text-sm text-muted-foreground">{failed ? "No failed sign-ins in the last 30 days." : "No sign-ins recorded yet."}</p>
       ) : (
         <div className="max-h-80 overflow-auto">
           <table className="w-full min-w-[560px] text-xs">
             <tbody>
               {data.data.map((e) => (
                 <tr key={e.id} className="border-b border-border/60 last:border-0">
-                  <td className="px-2 py-[7px] whitespace-nowrap">{formatDateTime(e.at)}</td>
-                  <td className="px-2 py-[7px]">{e.person}</td>
-                  <td className="px-2 py-[7px]">
+                  <td className="px-2 py-2 whitespace-nowrap">{formatDateTime(e.at)}</td>
+                  <td className="px-2 py-2">{e.person}</td>
+                  <td className="px-2 py-2">
                     <span className={cn(pill, tone(e.outcome))}>{e.label}</span>
                   </td>
-                  <td className="px-2 py-[7px] text-muted-foreground">
+                  <td className="px-2 py-2 text-muted-foreground">
                     {e.ip ?? "—"} · {e.device}
                   </td>
                 </tr>

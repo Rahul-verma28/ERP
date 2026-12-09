@@ -140,7 +140,7 @@ export default function PurchaseDocPage() {
             <h2 className={cardTitle}><Package className="size-4 text-primary" aria-hidden /> Items</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
-                <thead className="bg-muted/50 text-left text-[13px]">
+                <thead className="bg-muted/50 text-left text-sm">
                   <tr><th className="py-3 pr-3 pl-5 font-semibold">Product</th><th className="px-3 text-right font-semibold">Qty</th>{doneLabel && <th className="px-3 text-right font-semibold">{doneLabel}</th>}<th className="px-3 text-right font-semibold">Unit price</th><th className="px-3 text-right font-semibold">Discount</th><th className="px-3 text-right font-semibold">GST</th><th className="pr-5 text-right font-semibold">Total</th></tr>
                 </thead>
                 <tbody>

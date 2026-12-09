@@ -157,7 +157,7 @@ function Shell({ page, children }: { page?: PageData; children: React.ReactNode 
           </header>
         )}
         <main className="rounded-3xl bg-card/60 p-1">{children}</main>
-        <p className="text-center text-[11px] text-muted-foreground">Booking by AHEAD</p>
+        <p className="text-center text-xs text-muted-foreground">Booking by AHEAD</p>
       </div>
     </div>
   )

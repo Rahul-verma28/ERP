@@ -174,15 +174,15 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
       <StepHeader title="Bring your data" description="Start with what you already have, or explore with sample data first." />
       {!importKind && (
       <div className="grid gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="How to start">
-        <ChoiceChip selected={mode === "import"} onClick={() => setMode("import")} className="grid gap-0.5 rounded-[10px] px-3.5 py-3">
+        <ChoiceChip selected={mode === "import"} onClick={() => setMode("import")} className="grid gap-0.5 rounded-xl px-3.5 py-3">
           <span className="text-sm font-bold">Import a file</span>
           <span className="text-xs font-normal text-muted-foreground">{customers}, {itemsLabel.toLowerCase()}</span>
         </ChoiceChip>
-        <ChoiceChip selected={mode === "sample"} onClick={() => setMode("sample")} className="grid gap-0.5 rounded-[10px] px-3.5 py-3">
+        <ChoiceChip selected={mode === "sample"} onClick={() => setMode("sample")} className="grid gap-0.5 rounded-xl px-3.5 py-3">
           <span className="text-sm font-bold">Try with sample data</span>
           <span className="text-xs font-normal text-muted-foreground">20 sample {customers.toLowerCase()} — remove in one click</span>
         </ChoiceChip>
-        <ChoiceChip selected={mode === "fresh"} onClick={() => setMode("fresh")} className="grid gap-0.5 rounded-[10px] px-3.5 py-3">
+        <ChoiceChip selected={mode === "fresh"} onClick={() => setMode("fresh")} className="grid gap-0.5 rounded-xl px-3.5 py-3">
           <span className="text-sm font-bold">Start fresh</span>
           <span className="text-xs font-normal text-muted-foreground">Add records as you go</span>
         </ChoiceChip>
@@ -201,7 +201,7 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
                 <li key={s} className="flex items-center gap-2">
                   {i > 0 && <span className="text-border" aria-hidden>—</span>}
                   <span className={cn("flex items-center gap-1.5 text-xs font-semibold", i === stage ? "text-accent-foreground" : "text-muted-foreground")} aria-current={i === stage ? "step" : undefined}>
-                    <span className="grid size-[18px] place-items-center rounded-full border-[1.5px] border-current text-[10px]">{i < stage ? <Check className="size-3" /> : i + 1}</span>
+                    <span className="grid size-[18px] place-items-center rounded-full border-[1.5px] border-current text-xs">{i < stage ? <Check className="size-3" /> : i + 1}</span>
                     {s}
                   </span>
                 </li>
@@ -288,7 +288,7 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
 
           {file && stage === 2 && (
             <div className="grid gap-3">
-              <div className="flex flex-wrap items-center gap-4 text-[13px]">
+              <div className="flex flex-wrap items-center gap-4 text-sm">
                 <span>
                   <strong>{file.name}</strong> · {mappedRows.length} rows
                 </span>
@@ -303,7 +303,7 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
                       <TableHead className="align-top">Row</TableHead>
                       {mappedTargets.slice(0, 4).map((t) => (
                         <TableHead key={t.key} className="align-top">
-                          <span className="block text-[11px] font-normal">{file.header[mapping.indexOf(t.key)]} →</span>
+                          <span className="block text-xs font-normal">{file.header[mapping.indexOf(t.key)]} →</span>
                           <span className="text-foreground">{t.label}</span>
                         </TableHead>
                       ))}
@@ -326,7 +326,7 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
                 </Table>
               </div>
               {mappedRows.length > 10 && <p className="text-xs text-muted-foreground">Showing the first 10 rows.</p>}
-              <div className="flex flex-wrap items-center gap-4 text-[13px]">
+              <div className="flex flex-wrap items-center gap-4 text-sm">
                 <span>Already in AHEAD:</span>
                 <label className="flex items-center gap-1.5">
                   <input type="radio" name="dup" checked={onDuplicate === "skip"} onChange={() => setOnDuplicate("skip")} /> Skip

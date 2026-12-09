@@ -123,7 +123,7 @@ export default function TaskPage() {
                     <li key={s.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                       <input type="checkbox" className="size-4 accent-primary" checked={s.status === "done"} disabled={!canEdit || s.status === "cancelled"} aria-label={`Done: ${s.title}`} onChange={(e) => void act(() => api.patch(`/tasks/${s.id}`, { status: e.target.checked ? "done" : "todo", version: s.version }), e.target.checked ? "Subtask done" : "Opened again")} />
                       <Link href={`/app/m/tasks/${s.id}`} className={cn("min-w-0 flex-1 truncate hover:underline", s.status === "done" && "text-muted-foreground line-through")}>{s.title}</Link>
-                      {s.assigneeName && <Avatar name={s.assigneeName} className="size-6 text-[9px]" />}
+                      {s.assigneeName && <Avatar name={s.assigneeName} className="size-6 text-xs" />}
                       <span className="text-xs text-muted-foreground">{s.dueAt ? formatDate(s.dueAt) : ""}</span>
                     </li>
                   ))}
@@ -140,7 +140,7 @@ export default function TaskPage() {
             <ol className="grid gap-3">
               {[...t.events].reverse().map((e) => (
                 <li key={e.id} className="flex gap-3 text-sm">
-                  <Avatar name={e.actorName ?? "?"} className="size-8 text-[10px]" />
+                  <Avatar name={e.actorName ?? "?"} className="size-8 text-xs" />
                   <div className="min-w-0 flex-1">
                     {e.type === "comment"
                       ? <div className="rounded-2xl rounded-tl-sm bg-muted/60 px-3 py-2"><p className="text-xs font-medium">{e.actorName ?? "Someone"} <span className="font-normal text-muted-foreground">· {formatDateTime(e.at)}</span></p><p className="mt-0.5 whitespace-pre-wrap">{e.body}</p></div>

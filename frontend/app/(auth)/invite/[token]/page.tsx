@@ -208,7 +208,7 @@ function InviteForm({ token, p }: { token: string; p: Preview }) {
               <PasswordInput autoComplete={p.hasAccount ? "current-password" : "new-password"} autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder={p.hasAccount ? "Your password" : "At least 8 characters"} aria-invalid={!!err("password")} />
             </Field>
             {!p.hasAccount && <PasswordStrength value={password} checks={passwordChecks(password)} />}
-            {p.hasAccount && <Link href="/forgot-password" className="-mt-2 justify-self-end text-[13px] font-medium text-primary hover:underline">Forgot password?</Link>}
+            {p.hasAccount && <Link href="/forgot-password" className="-mt-2 justify-self-end text-sm font-medium text-primary hover:underline">Forgot password?</Link>}
           </>
         )}
 

@@ -74,7 +74,7 @@ function OpenShift({ reg, onOpened }: { reg: Register; onOpened: () => void }) {
   return (
     <div className="mx-auto grid max-w-3xl gap-5 py-4">
       <div>
-        <h1 className="text-[26px] leading-tight font-bold tracking-tight">Open a shift</h1>
+        <h1 className="text-3xl leading-tight font-bold tracking-tight">Open a shift</h1>
         <p className="mt-1 text-sm text-muted-foreground">Choose your counter and count the cash in the drawer. Every bill, refund and cash move is kept on this shift until you close it.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Counter">
@@ -268,7 +268,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
                     <button key={it.id} type="button" onClick={() => add(it)} className="group flex flex-col overflow-hidden rounded-xl border text-left transition-colors hover:border-primary">
                       <span className="relative grid aspect-[4/3] place-items-center bg-muted/50">
                         <FileImg value={it.imageUrl} className="size-full object-cover" fallback={<Package className="size-7 text-muted-foreground/60" />} />
-                        {it.trackStock && <span className={cn("absolute top-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold", out ? "bg-danger-subtle text-danger dark:bg-danger-solid/20 " : it.stock < 5 ? "bg-warning-subtle text-warning dark:bg-warning-solid/20 " : "bg-card/90 text-foreground")}>{out ? "Out" : `${Number(it.stock.toFixed(2))} ${it.unit}`}</span>}
+                        {it.trackStock && <span className={cn("absolute top-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold", out ? "bg-danger-subtle text-danger dark:bg-danger-solid/20 " : it.stock < 5 ? "bg-warning-subtle text-warning dark:bg-warning-solid/20 " : "bg-card/90 text-foreground")}>{out ? "Out" : `${Number(it.stock.toFixed(2))} ${it.unit}`}</span>}
                       </span>
                       <span className="grid gap-0.5 p-2">
                         <span className="line-clamp-2 text-sm leading-snug font-medium">{it.name}</span>
@@ -287,7 +287,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
           <button type="button" onClick={() => setDialog("customer")} className="flex items-center gap-3 border-b px-4 py-3 text-left hover:bg-muted/40">
             <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><User className="size-4" /></span>
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{cart.customer?.name ?? "Walk-in customer"}</span><span className="text-xs text-muted-foreground">{cart.customer?.phone ?? (shift.counter.needCustomer ? "Name and phone needed (F4)" : "Tap to add a customer (F4)")}</span></span>
-            {cart.customer?.id && <span className="rounded-full bg-success-subtle px-2 py-0.5 text-[11px] font-semibold text-success dark:bg-success-solid/15 ">Customer</span>}
+            {cart.customer?.id && <span className="rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success dark:bg-success-solid/15 ">Customer</span>}
           </button>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {!cart.lines.length ? (

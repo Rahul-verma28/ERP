@@ -72,7 +72,7 @@ export default function AccountPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
         <nav aria-label="My account" className="flex gap-1 overflow-x-auto lg:sticky lg:top-20 lg:grid lg:overflow-visible">
           {sections.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium text-foreground/75 transition-colors hover:bg-muted hover:text-foreground">
+            <a key={s.id} href={`#${s.id}`} className="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-muted hover:text-foreground">
               <s.icon className="size-4 opacity-70" /> {s.label}
             </a>
           ))}
@@ -185,10 +185,10 @@ function Hero({ account, role, onEdit, onPhoto }: { account: AccountOverview; ro
           <Button variant="outline" size="sm" onClick={onEdit}><Pencil className="size-3.5" /> Edit name</Button>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <h1 className="text-[22px] font-bold tracking-tight">{p.name}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{p.name}</h1>
           {role && <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">{role}</span>}
         </div>
-        <p className="mt-0.5 text-[13.5px] break-all text-muted-foreground">{p.email} · {formatMobile(p.mobile)}</p>
+        <p className="mt-0.5 text-sm break-all text-muted-foreground">{p.email} · {formatMobile(p.mobile)}</p>
         <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t pt-4">
           {facts.map((f) => (
             <div key={f.label}>
@@ -207,7 +207,7 @@ function Section({ id, title, hint, children }: { id: string; title: string; hin
     <section aria-labelledby={`${id}-title`} className="grid scroll-mt-20 gap-3" id={id}>
       <div>
         <h2 id={`${id}-title`} className="text-base font-semibold">{title}</h2>
-        <p className="text-[13px] text-muted-foreground">{hint}</p>
+        <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
       {children}
     </section>
@@ -216,9 +216,9 @@ function Section({ id, title, hint, children }: { id: string; title: string; hin
 
 function Verified({ ok }: { ok: boolean }) {
   return ok ? (
-    <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-[11px] font-semibold text-success "><BadgeCheck className="size-3.5" aria-hidden /> Verified</span>
+    <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs font-semibold text-success "><BadgeCheck className="size-3.5" aria-hidden /> Verified</span>
   ) : (
-    <span className="ml-1 align-middle text-[11px] font-semibold text-warning ">Not verified</span>
+    <span className="ml-1 align-middle text-xs font-semibold text-warning ">Not verified</span>
   )
 }
 

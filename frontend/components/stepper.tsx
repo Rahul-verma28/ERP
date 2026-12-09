@@ -23,7 +23,7 @@ export function Stepper({ steps, at, open, onPick }: { steps: Step[]; at: number
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block text-[11px] tracking-wide text-muted-foreground uppercase">Step {i + 1}</span>
+                <span className="block text-xs tracking-wide text-muted-foreground uppercase">Step {i + 1}</span>
                 <span className={cn("block truncate text-sm font-semibold text-muted-foreground", (done || i === at) && "text-primary")}>{s.label}</span>
               </span>
             </button>

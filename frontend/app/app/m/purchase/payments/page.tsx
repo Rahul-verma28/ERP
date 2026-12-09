@@ -56,14 +56,14 @@ export default function PaymentsMadePage() {
       key: "applied", header: "Against", csv: (r) => r.appliedTo.map((a) => a.supplierRef ?? a.number).join(" "),
       cell: (r) => (
         <span className="flex flex-wrap gap-1">
-          {r.appliedTo.slice(0, 3).map((a) => <Link key={a.paymentId} href={`/app/m/purchase/${a.id}`} onClick={(e) => e.stopPropagation()} title={`${formatPaise(a.amountPaise)} on this invoice`} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] hover:bg-primary/10 hover:text-primary">{a.supplierRef ?? a.number} · {formatPaise(a.amountPaise)}</Link>)}
+          {r.appliedTo.slice(0, 3).map((a) => <Link key={a.paymentId} href={`/app/m/purchase/${a.id}`} onClick={(e) => e.stopPropagation()} title={`${formatPaise(a.amountPaise)} on this invoice`} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs hover:bg-primary/10 hover:text-primary">{a.supplierRef ?? a.number} · {formatPaise(a.amountPaise)}</Link>)}
           {r.appliedTo.length > 3 && <span className="text-xs text-muted-foreground">+{r.appliedTo.length - 3}</span>}
         </span>
       ),
     },
     { key: "amount", header: "Amount", align: "right", sort: (r) => r.amountPaise, csv: (r) => (r.amountPaise / 100).toFixed(2), cell: (r) => <span className={cn("font-semibold tabular-nums", r.reversed && "text-muted-foreground line-through")}>{formatPaise(r.amountPaise)}</span> },
-    { key: "status", header: "Status", csv: (r) => (r.reversed ? "Reversed" : "Paid"), cell: (r) => <span className="grid gap-0.5"><span className={cn("inline-flex h-[22px] w-fit items-center rounded-full px-2 text-xs font-semibold", PILL[r.reversed ? "grey" : "green"])}>{r.reversed ? "Reversed" : "Paid"}</span>{r.reversal && <span className="text-[11px] text-muted-foreground">{r.reversal.number} · {formatDate(r.reversal.paidOn)}</span>}</span> },
-    { key: "createdBy", header: "Recorded by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}{r.createdAt && <span className="block text-[11px] text-muted-foreground">{formatDate(r.createdAt)}</span>}</span> },
+    { key: "status", header: "Status", csv: (r) => (r.reversed ? "Reversed" : "Paid"), cell: (r) => <span className="grid gap-0.5"><span className={cn("inline-flex h-[22px] w-fit items-center rounded-full px-2 text-xs font-semibold", PILL[r.reversed ? "grey" : "green"])}>{r.reversed ? "Reversed" : "Paid"}</span>{r.reversal && <span className="text-xs text-muted-foreground">{r.reversal.number} · {formatDate(r.reversal.paidOn)}</span>}</span> },
+    { key: "createdBy", header: "Recorded by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}{r.createdAt && <span className="block text-xs text-muted-foreground">{formatDate(r.createdAt)}</span>}</span> },
     {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (

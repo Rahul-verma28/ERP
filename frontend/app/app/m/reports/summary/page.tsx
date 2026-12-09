@@ -266,7 +266,7 @@ function ReportsPageInner() {
       </div>
       <div className="mb-5 flex gap-1 overflow-x-auto ui-surface w-fit max-w-full rounded-2xl p-1" role="tablist">
         {TABS.map((t) => (
-          <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cn("shrink-0 rounded-[11px] px-3.5 py-2 text-sm font-medium capitalize text-muted-foreground transition-colors hover:text-foreground", tab === t.key && "bg-primary text-primary-foreground hover:text-primary-foreground")}>{t.label}</button>
+          <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cn("shrink-0 rounded-xl px-3.5 py-2 text-sm font-medium capitalize text-muted-foreground transition-colors hover:text-foreground", tab === t.key && "bg-primary text-primary-foreground hover:text-primary-foreground")}>{t.label}</button>
         ))}
       </div>
       {(tab === "day" || tab === "month" || tab === "customer") && <SalesReport key={tab} by={tab} query={query} />}

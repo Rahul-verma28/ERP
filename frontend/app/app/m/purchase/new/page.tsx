@@ -278,7 +278,7 @@ function PurchaseForm({ kind, editId, fromId, supplierId, captureId }: { kind: F
             {lines.length > 0 && (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-sm">
-                  <thead className="bg-muted/50 text-left text-[13px]">
+                  <thead className="bg-muted/50 text-left text-sm">
                     <tr><th className="py-3 pr-3 pl-5 font-semibold">Product</th><th className="w-28 px-2 font-semibold">Qty</th><th className="w-36 px-2 font-semibold">Unit price</th><th className="w-28 px-2 font-semibold">Discount %</th><th className="w-28 px-2 font-semibold">GST</th><th className="w-28 px-2 text-right font-semibold">Total</th><th className="w-12 pr-3" /></tr>
                   </thead>
                   <tbody>
@@ -330,7 +330,7 @@ function PurchaseForm({ kind, editId, fromId, supplierId, captureId }: { kind: F
             <div className="grid gap-2 border-t p-5">
               {madeFrom !== "goods_receipt" && <ItemPicker onPick={pick} allowCreate price="cost" locationId={warehouse} />}
               {errors.lines && <p className="text-xs text-destructive">{errors.lines}</p>}
-              <button type="button" className="w-fit text-[13px] font-medium text-primary hover:underline" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>{showMore ? "Hide freight and reverse charge" : "Add freight or reverse charge"}</button>
+              <button type="button" className="w-fit text-sm font-medium text-primary hover:underline" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>{showMore ? "Hide freight and reverse charge" : "Add freight or reverse charge"}</button>
               {showMore && (
                 <div className="grid gap-4 pt-2 md:grid-cols-2">
                   <Field label="Freight and other charges" hint={stockIn ? "Added to the cost of the goods" : "Not added to stock cost"}><MoneyInput value={chargesPaise} onChange={setChargesPaise} aria-label="Freight and other charges" /></Field>

@@ -112,7 +112,7 @@ function Organization() {
       </div>
       <FormatsCard key={`f-${key}-${pkey}`} tenant={t} profile={ws.data.profile} onSaved={reload} />
       {!me?.tenant?.billingStateCode && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warning-border bg-warning-subtle px-5 py-3.5 text-[13px] text-warning dark:bg-warning-subtle/40 " role="status">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warning-border bg-warning-subtle px-5 py-3.5 text-sm text-warning dark:bg-warning-subtle/40 " role="status">
           <span>
             <strong>Taxes needs attention:</strong> add your state so invoices charge CGST + SGST or IGST correctly.
           </span>
@@ -170,7 +170,7 @@ function IdentityCard({ tenant, profile }: { tenant: Tenant; profile: Profile })
         </span>
         <div className="min-w-0">
           <h2 className="truncate text-xl font-bold tracking-tight">{tenant.name}</h2>
-          {tenant.legalName && tenant.legalName !== tenant.name && <p className="truncate text-[13px] text-muted-foreground">{tenant.legalName}</p>}
+          {tenant.legalName && tenant.legalName !== tenant.name && <p className="truncate text-sm text-muted-foreground">{tenant.legalName}</p>}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {tenant.gstin ? (
               <span className={chip}>
@@ -192,7 +192,7 @@ function IdentityCard({ tenant, profile }: { tenant: Tenant; profile: Profile })
         </div>
       </div>
       <div className="grid w-full gap-2 sm:w-72">
-        <div className="flex items-baseline justify-between text-[13px]">
+        <div className="flex items-baseline justify-between text-sm">
           <span className="font-semibold">{done === checks.length ? "Profile complete" : "Profile details"}</span>
           <span className="text-xs text-muted-foreground tabular-nums">
             {done} of {checks.length}
@@ -516,7 +516,7 @@ function FormatsCard({ tenant, profile, onSaved }: { tenant: Tenant; profile: Pr
                 label: "Financial year",
                 value: (
                   <>
-                    {fyLabel(tenant.fyStartMonth)} {tenant.fyLocked && <span className="text-[11px] text-muted-foreground">· locked (invoices issued)</span>}
+                    {fyLabel(tenant.fyStartMonth)} {tenant.fyLocked && <span className="text-xs text-muted-foreground">· locked (invoices issued)</span>}
                   </>
                 ),
               },

@@ -82,7 +82,7 @@ export function LogoUpload({ value, onChange, disabled }: { value: string; onCha
         if (!disabled) void take(e.dataTransfer.files?.[0])
       }}
     >
-      <span className="grid size-[84px] shrink-0 place-items-center overflow-hidden rounded-[14px] bg-muted text-xs text-muted-foreground">
+      <span className="grid size-[84px] shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-xs text-muted-foreground">
         {value && preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="Logo preview" className="size-full object-contain" />

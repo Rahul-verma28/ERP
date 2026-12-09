@@ -38,8 +38,8 @@ export function LabelChips({ labels, max = 3 }: { labels: string[]; max?: number
   const color = (l: string) => setup?.labels.find((x) => x.name === l)?.color ?? "slate"
   return (
     <span className="flex flex-wrap gap-1">
-      {labels.slice(0, max).map((l) => <span key={l} className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", tone(color(l)).pill)}>{l}</span>)}
-      {labels.length > max && <span className="text-[11px] text-muted-foreground">+{labels.length - max}</span>}
+      {labels.slice(0, max).map((l) => <span key={l} className={cn("rounded-md px-1.5 py-0.5 text-xs font-medium", tone(color(l)).pill)}>{l}</span>)}
+      {labels.length > max && <span className="text-xs text-muted-foreground">+{labels.length - max}</span>}
     </span>
   )
 }
@@ -327,7 +327,7 @@ export function ActivityDialog({ contactId, dealId, who, initialType = "note", o
             {kinds.map((k) => {
               const Icon = ACTIVITY_META[k].icon
               return (
-                <button key={k} type="button" role="radio" aria-checked={type === k} onClick={() => { setType(k); setErrors({}); setError(null) }} className={cn("grid justify-items-center gap-1 rounded-xl border px-1 py-2 text-[11px] font-medium", type === k ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted")}>
+                <button key={k} type="button" role="radio" aria-checked={type === k} onClick={() => { setType(k); setErrors({}); setError(null) }} className={cn("grid justify-items-center gap-1 rounded-xl border px-1 py-2 text-xs font-medium", type === k ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted")}>
                   <Icon className="size-4" aria-hidden /> {ACTIVITY_META[k].label}
                 </button>
               )

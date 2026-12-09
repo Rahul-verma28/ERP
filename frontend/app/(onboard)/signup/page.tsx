@@ -498,7 +498,7 @@ function OAuthChip({ provider, email, onDrop }: { provider: OAuthProvider; email
     <div className="flex items-center gap-3 rounded-2xl border bg-card px-3.5 py-3">
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted"><Mark /></span>
       <span className="grid min-w-0 flex-1 leading-tight">
-        <span className="text-[13px] text-muted-foreground">Signing up with {OAUTH_LABEL[provider]}</span>
+        <span className="text-sm text-muted-foreground">Signing up with {OAUTH_LABEL[provider]}</span>
         <span className="truncate text-sm font-semibold">{email}</span>
       </span>
       <button type="button" className="shrink-0 text-xs font-medium text-primary hover:underline" onClick={onDrop}>
@@ -552,7 +552,7 @@ function CodeScreen({ mobile, onResend, onBack, onVerified }: { mobile: string; 
           <MessageSquareText className="size-6" />
         </span>
         <div className="grid gap-2">
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight">Check your phone</h1>
+          <h1 className="text-3xl leading-tight font-bold tracking-tight">Check your phone</h1>
           <p className="text-sm leading-relaxed text-muted-foreground">
             We sent a 6-digit code to
             <br />
@@ -790,7 +790,7 @@ function NeedsScreen({ form, busy, addBusiness, onBack, onSubmit }: { form: Sign
                 >
                   <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded border", on ? "border-primary bg-primary text-primary-foreground" : "border-input")}>{on && <Check className="size-3" strokeWidth={3} />}</span>
                   <span className="grid gap-0.5">
-                    <span className="text-[13px] leading-tight font-semibold">{g.label}</span>
+                    <span className="text-sm leading-tight font-semibold">{g.label}</span>
                     <span className="text-xs leading-tight text-muted-foreground">{g.description}</span>
                   </span>
                 </button>

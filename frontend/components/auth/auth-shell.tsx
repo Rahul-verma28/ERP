@@ -11,7 +11,7 @@ export function BrandMark({ light = false, className }: { light?: boolean; class
   return (
     <Link href="/" className={cn("inline-flex items-center gap-2.5", className)}>
       <span className={cn("grid size-9 place-items-center rounded-xl text-base font-extrabold", light ? "bg-card text-[#141a3a]" : "bg-primary text-primary-foreground")}>A</span>
-      <span className={cn("text-[15px] font-bold tracking-wide", light ? "text-primary-foreground" : "text-foreground")}>AHEAD ERP</span>
+      <span className={cn("text-base font-bold tracking-wide", light ? "text-primary-foreground" : "text-foreground")}>AHEAD ERP</span>
     </Link>
   )
 }
@@ -61,7 +61,7 @@ function PartnerSteps() {
           <span className="grid size-9 place-items-center rounded-full border border-white/15 bg-card/[0.06] text-sm font-bold text-highlight">{i + 1}</span>
           <span className="grid gap-0.5 pt-1.5">
             <span className="text-sm font-semibold text-primary-foreground">{title}</span>
-            <span className="text-[13px] leading-relaxed text-highlight/65">{text}</span>
+            <span className="text-sm leading-relaxed text-highlight/65">{text}</span>
           </span>
         </li>
       ))}
@@ -77,12 +77,12 @@ function ProductPreview() {
       <div className="mr-10 rounded-2xl border border-white/10 bg-card/[0.06] p-5 shadow-2xl shadow-black/40 backdrop-blur-md">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-[11px] font-medium tracking-wider text-highlight/60 uppercase">Tax invoice</p>
+            <p className="text-xs font-medium tracking-wider text-highlight/60 uppercase">Tax invoice</p>
             <p className="mt-0.5 font-mono text-sm font-semibold">INV/26-27/0042</p>
           </div>
-          <span className="rounded-full bg-success-solid/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">Paid</span>
+          <span className="rounded-full bg-success-solid/15 px-2.5 py-0.5 text-xs font-semibold text-success">Paid</span>
         </div>
-        <div className="mt-4 grid gap-2 text-[13px]">
+        <div className="mt-4 grid gap-2 text-sm">
           {[
             ["Cotton shirts × 12", "₹14,400"],
             ["Denim jeans × 6", "₹6,600"],
@@ -103,7 +103,7 @@ function ProductPreview() {
         </div>
       </div>
       <div className="absolute right-0 bottom-0 w-44 rounded-2xl border border-white/10 bg-[#161c3d]/90 p-4 shadow-2xl shadow-black/50 backdrop-blur-md xl:-right-10">
-        <p className="text-[11px] text-highlight/60">Today&apos;s sales</p>
+        <p className="text-xs text-highlight/60">Today&apos;s sales</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-lg font-bold tabular-nums">
           ₹48,250 <TrendingUp className="size-3.5 text-success" />
         </p>
@@ -129,7 +129,7 @@ export function BrandPanel({ variant = "signin", className }: { variant?: "signi
         <div className="my-auto grid gap-12 py-10">
           <div className="grid max-w-md gap-3">
             <h2 className="text-[32px] leading-[1.15] font-bold tracking-tight text-balance">{c.title}</h2>
-            <p className="text-[15px] leading-relaxed text-highlight/70">{c.text}</p>
+            <p className="text-base leading-relaxed text-highlight/70">{c.text}</p>
           </div>
           {variant === "partner" ? <PartnerSteps /> : <ProductPreview />}
           <ul className="grid gap-2.5">
@@ -172,12 +172,12 @@ export function AuthShell({
           <span className="flex items-center gap-4">
             <BrandMark className="lg:hidden" />
             {back && (
-              <Link href={back.href} className="hidden items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground lg:inline-flex">
+              <Link href={back.href} className="hidden items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground lg:inline-flex">
                 <ArrowLeft className="size-3.5" /> {back.label}
               </Link>
             )}
           </span>
-          {corner && <span className="text-[13px] text-muted-foreground">{corner}</span>}
+          {corner && <span className="text-sm text-muted-foreground">{corner}</span>}
         </div>
         <main className="flex flex-1 items-start justify-center px-5 py-10 sm:items-center sm:px-8">
           <div className={cn("w-full has-[[data-auth-wide]]:max-w-xl compact-fields", wide ? "max-w-xl" : "max-w-[420px]")}>{children}</div>
@@ -196,7 +196,7 @@ export function AuthTitle({ title, subtitle, icon, tone = "primary" }: { title: 
           {icon}
         </span>
       )}
-      <h1 className="text-[28px] leading-tight font-bold tracking-tight">{title}</h1>
+      <h1 className="text-3xl leading-tight font-bold tracking-tight">{title}</h1>
       {subtitle && <p className="text-sm leading-relaxed text-muted-foreground">{subtitle}</p>}
     </div>
   )
@@ -223,7 +223,7 @@ export function AuthMessage({ icon, tone = "primary", title, text, action, note 
       <AuthTitle icon={icon} tone={tone} title={title} subtitle={text} />
       <div className="grid gap-4">
         {action}
-        {note && <p className="text-center text-[13px] leading-relaxed text-muted-foreground">{note}</p>}
+        {note && <p className="text-center text-sm leading-relaxed text-muted-foreground">{note}</p>}
       </div>
     </div>
   )

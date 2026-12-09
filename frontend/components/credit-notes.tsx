@@ -186,7 +186,7 @@ export function CreditNoteList({ kind = "credit_note" }: { kind?: "credit_note" 
     ...(debit ? [] : [{ key: "type", header: "Type", csv: (r: Row) => NOTE_TYPE[r.noteType ?? ""], cell: (r: Row) => <Badge variant="outline">{NOTE_TYPE[r.noteType ?? ""] ?? "—"}</Badge> }]),
     { key: "reason", header: "Reason", csv: (r) => reasonLabel(debit ? "debit" : r.noteType, r.noteReason), cell: (r) => <span className="text-sm">{reasonLabel(debit ? "debit" : r.noteType, r.noteReason)}</span> },
     ...(debit ? [] : [{ key: "warehouse", header: "Warehouse", defaultHidden: places.length < 2, csv: (r: Row) => r.location?.name ?? "", cell: (r: Row) => (r.location ? <Badge variant="outline">{r.location.name}</Badge> : "—") }]),
-    { key: "items", header: "Items", defaultHidden: debit, csv: (r) => r.items ?? "", cell: (r) => <span className="block max-w-56 truncate text-[13px]" title={r.items ?? ""}>{r.items ?? "—"}</span> },
+    { key: "items", header: "Items", defaultHidden: debit, csv: (r) => r.items ?? "", cell: (r) => <span className="block max-w-56 truncate text-sm" title={r.items ?? ""}>{r.items ?? "—"}</span> },
     { key: "tax", header: "GST", align: "right", defaultHidden: true, csv: (r) => (tax(r) / 100).toFixed(2), cell: (r) => <span className="tabular-nums">{formatPaise(tax(r))}</span> },
     { key: "amount", header: "Amount", align: "right", sort: (r) => r.totalPaise, csv: (r) => (r.totalPaise / 100).toFixed(2), cell: (r) => <span className="font-semibold tabular-nums">{formatPaise(r.totalPaise)}</span> },
     {
@@ -527,7 +527,7 @@ export function CreditNoteNew({ invoiceId }: { invoiceId: string }) {
                                 {l.serials.map((s) => {
                                   const on = serialsBack[l.id]?.includes(s) ?? false
                                   return (
-                                    <button key={s} type="button" aria-pressed={on} className={cn("rounded-lg border px-1.5 py-0.5 font-mono text-[11px]", on ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted")}
+                                    <button key={s} type="button" aria-pressed={on} className={cn("rounded-lg border px-1.5 py-0.5 font-mono text-xs", on ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted")}
                                       onClick={() => { const cur = serialsBack[l.id] ?? []; setSerialsBack({ ...serialsBack, [l.id]: on ? cur.filter((x) => x !== s) : [...cur, s] }); clear(`line.${l.id}`) }}>
                                       {s}
                                     </button>

@@ -272,7 +272,7 @@ const billing: Record<string, WidgetDef> = {
                   <td className={td}>{r.customer}</td>
                   <td className={cn(td, "text-danger ")}>{plural(r.days, "day")}</td>
                   <td className={cn(td, "text-right tabular-nums")}>{money(r.balance)}</td>
-                  <td className={cn(td, "text-right")}>{c.can("billing.invoice.edit") && (r.email ? <ActionButton onClick={() => remind([r.id], c.reload)}>Remind</ActionButton> : <span className="text-[11px] text-muted-foreground">No email</span>)}</td>
+                  <td className={cn(td, "text-right")}>{c.can("billing.invoice.edit") && (r.email ? <ActionButton onClick={() => remind([r.id], c.reload)}>Remind</ActionButton> : <span className="text-xs text-muted-foreground">No email</span>)}</td>
                 </tr>
               ))}
             </tbody>
@@ -568,7 +568,7 @@ const bookings: Record<string, WidgetDef> = {
     render: (d, c) => (
       <Widget title="Next 7 days" right={<WidgetLink href="/app/m/bookings">Calendar</WidgetLink>} data={d} slow={c.slow} onRetry={c.reload}>
         {ok(d) && (
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px]">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-xs">
             {d.days.map((x: Any) => (
               <Link key={x.date} href="/app/m/bookings" className="rounded-lg border border-border/60 py-2 hover:border-primary/40">
                 <div className="text-muted-foreground">{DOW[new Date(`${x.date}T00:00:00Z`).getUTCDay()]}</div>
@@ -1000,7 +1000,7 @@ const myday: Record<string, WidgetDef> = {
     render: (d, c) => (
       <Widget title="My tasks" right={<WidgetLink href="/app/m/tasks">All tasks</WidgetLink>} data={d} slow={c.slow} onRetry={c.reload} empty={ok(d) && !d.rows.length && "No open tasks. Nice."}>
         {ok(d) && (
-          <ul className="grid gap-2 text-[13px]">
+          <ul className="grid gap-2 text-sm">
             {d.rows.map((r: Any) => (
               <li key={r.id}>
                 <label className="flex items-center gap-2">

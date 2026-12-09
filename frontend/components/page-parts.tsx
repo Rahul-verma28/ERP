@@ -90,7 +90,7 @@ export function StatGrid({ items, className }: { items: (Stat | false | null | u
           <>
             <div className="flex items-start justify-between gap-2"><p className="text-xs font-medium">{s.label}</p>{Icon && <Icon className="size-4 opacity-80" aria-hidden />}</div>
             <p className={cn("text-xl font-bold tabular-nums text-foreground", s.accent)}>{s.value}</p>
-            {s.hint && <p className="text-[11px] opacity-80">{s.hint}</p>}
+            {s.hint && <p className="text-xs opacity-80">{s.hint}</p>}
           </>
         )
         const cls = cn("grid gap-1 rounded-2xl border bg-gradient-to-br p-4 transition-shadow", STAT_TINT[s.color ?? STAT_ORDER[i % STAT_ORDER.length]] ?? STAT_TINT.slate, s.href && "hover:shadow-md")
@@ -120,7 +120,7 @@ export function Steps({ steps, onStep, end, label = "Progress" }: { steps: Step[
               {s.state === "done" ? <Check className="size-3.5 text-success" aria-hidden /> : <span className={cn("size-2 rounded-full", s.state === "current" ? tone(s.color ?? "blue").dot : "bg-muted-foreground/30")} />}
               {s.label}
             </span>
-            {s.sub && <span className="text-[10px] font-normal opacity-70">{s.sub}</span>}
+            {s.sub && <span className="text-xs font-normal opacity-70">{s.sub}</span>}
           </button>
         </li>
       ))}

@@ -99,7 +99,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
   // The record's own name replaces the last word ("Details")
   const shown = last && trail.length ? [...trail.slice(0, -1), { ...trail[trail.length - 1], label: last }] : trail
   return (
-    <nav aria-label="Breadcrumb" className={cn("mb-3 flex min-w-0 flex-wrap items-center gap-1 text-[13px] text-muted-foreground", className)}>
+    <nav aria-label="Breadcrumb" className={cn("mb-3 flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground", className)}>
       <Link href="/app" className="grid size-6 place-items-center rounded-md hover:bg-muted hover:text-foreground" aria-label="Dashboard">
         <Home className="size-3.5" />
       </Link>

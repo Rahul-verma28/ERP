@@ -94,22 +94,22 @@ function TasksPage() {
         <span className="grid max-w-80 gap-1">
           <span className={cn("font-medium", t.status === "done" && "text-muted-foreground line-through")}>{t.title}</span>
           <span className="flex flex-wrap items-center gap-1.5">
-            {t.labels.map((l) => <span key={l} className="rounded-full bg-primary/10 px-1.5 text-[11px] font-medium text-primary">{l}</span>)}
+            {t.labels.map((l) => <span key={l} className="rounded-full bg-primary/10 px-1.5 text-xs font-medium text-primary">{l}</span>)}
             <Progress t={t} />
-            {!!t.comments && <span className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground"><MessageSquare className="size-3" />{t.comments}</span>}
-            {t.repeat !== "none" && <span className="text-[11px] text-muted-foreground">Repeats {t.repeat}</span>}
+            {!!t.comments && <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground"><MessageSquare className="size-3" />{t.comments}</span>}
+            {t.repeat !== "none" && <span className="text-xs text-muted-foreground">Repeats {t.repeat}</span>}
           </span>
         </span>
       ),
     },
     { key: "project", header: "Project", csv: (t) => t.project?.name ?? "", cell: (t) => (t.project ? <Link href={`/app/m/tasks/projects/${t.project.id}`} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1.5 text-sm hover:underline"><ProjectDot color={t.project.color} />{t.project.name}</Link> : <span className="text-muted-foreground">—</span>) },
-    { key: "assignee", header: "Assigned to", sort: (t) => t.assigneeName ?? "", csv: (t) => t.assigneeName ?? "", cell: (t) => (t.assigneeName ? <span className="flex items-center gap-2"><Avatar name={t.assigneeName} className="size-7 text-[10px]" /><span className="text-sm">{t.assigneeName}</span></span> : <span className="text-muted-foreground">Unassigned</span>) },
+    { key: "assignee", header: "Assigned to", sort: (t) => t.assigneeName ?? "", csv: (t) => t.assigneeName ?? "", cell: (t) => (t.assigneeName ? <span className="flex items-center gap-2"><Avatar name={t.assigneeName} className="size-7 text-xs" /><span className="text-sm">{t.assigneeName}</span></span> : <span className="text-muted-foreground">Unassigned</span>) },
     { key: "priority", header: "Priority", sort: (t) => ["urgent", "high", "medium", "low"].indexOf(t.priority), csv: (t) => PRIORITY[t.priority].label, cell: (t) => <Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill> },
     { key: "status", header: "Status", csv: (t) => STATUS[t.status].label, cell: (t) => <Pill color={STATUS[t.status].color}>{STATUS[t.status].label}</Pill> },
     { key: "due", header: "Due", sort: (t) => t.dueAt ?? "9999", csv: (t) => t.dueAt ?? "", cell: (t) => <DueText t={t} /> },
     { key: "contact", header: "Customer", defaultHidden: true, csv: (t) => t.contact?.name ?? "", cell: (t) => t.contact?.name ?? "—" },
-    { key: "time", header: "Time", align: "right", defaultHidden: true, sort: (t) => t.loggedMin ?? 0, csv: (t) => t.loggedMin ?? 0, cell: (t) => <span className="text-sm tabular-nums">{fmtMin(t.loggedMin)}{t.estimateMin ? <span className={cn("block text-[11px]", (t.loggedMin ?? 0) > t.estimateMin ? "text-destructive" : "text-muted-foreground")}>of {fmtMin(t.estimateMin)}</span> : null}</span> },
-    { key: "created", header: "Created by", defaultHidden: true, csv: (t) => t.createdByName ?? "", cell: (t) => <span className="text-sm">{t.createdByName ?? "—"}<span className="block text-[11px] text-muted-foreground">{formatDate(t.createdAt)}</span></span> },
+    { key: "time", header: "Time", align: "right", defaultHidden: true, sort: (t) => t.loggedMin ?? 0, csv: (t) => t.loggedMin ?? 0, cell: (t) => <span className="text-sm tabular-nums">{fmtMin(t.loggedMin)}{t.estimateMin ? <span className={cn("block text-xs", (t.loggedMin ?? 0) > t.estimateMin ? "text-destructive" : "text-muted-foreground")}>of {fmtMin(t.estimateMin)}</span> : null}</span> },
+    { key: "created", header: "Created by", defaultHidden: true, csv: (t) => t.createdByName ?? "", cell: (t) => <span className="text-sm">{t.createdByName ?? "—"}<span className="block text-xs text-muted-foreground">{formatDate(t.createdAt)}</span></span> },
     { key: "activity", header: "Last activity", defaultHidden: true, sort: (t) => t.lastActivityAt ?? "", csv: (t) => t.lastActivityAt ?? "", cell: (t) => (t.lastActivityAt ? formatDateTime(t.lastActivityAt) : "—") },
     { key: "actions", header: "Actions", hideable: false, cell: actions },
   ]
@@ -127,7 +127,7 @@ function TasksPage() {
   const toggle = (
     <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
       {([["list", List, "List"], ["board", KanbanSquare, "Board"], ["calendar", CalendarDays, "Calendar"]] as const).map(([k, I, label]) => (
-        <button key={k} type="button" role="radio" aria-checked={view === k} title={label} onClick={() => switchView(k)} className={cn("grid size-8 place-items-center rounded-[10px] text-muted-foreground [&_svg]:size-4", view === k && "bg-primary text-primary-foreground")}><I /></button>
+        <button key={k} type="button" role="radio" aria-checked={view === k} title={label} onClick={() => switchView(k)} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === k && "bg-primary text-primary-foreground")}><I /></button>
       ))}
     </div>
   )
@@ -182,8 +182,8 @@ function TasksPage() {
                 <Link href={`/app/m/tasks/${t.id}`} className="grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-sm hover:border-primary/40">
                   <span className="flex items-start justify-between gap-2"><span className={cn("font-medium", t.status === "done" && "text-muted-foreground line-through")}>{t.title}</span><Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill></span>
                   {t.project && <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><ProjectDot color={t.project.color} />{t.project.name}</span>}
-                  <span className="flex flex-wrap gap-1">{t.labels.map((l) => <span key={l} className="rounded-full bg-primary/10 px-1.5 text-[11px] text-primary">{l}</span>)}</span>
-                  <span className="flex items-center justify-between gap-2 text-xs"><span className={cn("text-muted-foreground", t.overdue && "font-medium text-destructive")}>{t.dueAt ? formatDate(t.dueAt) : "No date"}</span><span className="flex items-center gap-2"><Progress t={t} />{t.assigneeName && <Avatar name={t.assigneeName} className="size-6 text-[9px]" />}</span></span>
+                  <span className="flex flex-wrap gap-1">{t.labels.map((l) => <span key={l} className="rounded-full bg-primary/10 px-1.5 text-xs text-primary">{l}</span>)}</span>
+                  <span className="flex items-center justify-between gap-2 text-xs"><span className={cn("text-muted-foreground", t.overdue && "font-medium text-destructive")}>{t.dueAt ? formatDate(t.dueAt) : "No date"}</span><span className="flex items-center gap-2"><Progress t={t} />{t.assigneeName && <Avatar name={t.assigneeName} className="size-6 text-xs" />}</span></span>
                 </Link>
               )}
             />

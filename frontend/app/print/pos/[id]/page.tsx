@@ -30,9 +30,9 @@ function Thermal({ r, width }: { r: PosReceipt; width: "80mm" | "58mm" }) {
   const qty = doc.lines.reduce((a, l) => a + Number(l.quantity), 0)
   const saved = doc.lines.reduce((a, l) => a + (l.discountPaise ?? 0), 0)
   const paid = r.payments.reduce((a, p) => a + p.amountPaise, 0)
-  const row = (a: React.ReactNode, b: React.ReactNode, strong = false) => <p className={`flex justify-between gap-2 ${strong ? "text-[13px] font-bold" : ""}`}><span>{a}</span><span className="tabular-nums">{b}</span></p>
+  const row = (a: React.ReactNode, b: React.ReactNode, strong = false) => <p className={`flex justify-between gap-2 ${strong ? "text-sm font-bold" : ""}`}><span>{a}</span><span className="tabular-nums">{b}</span></p>
   return (
-    <div className="mx-auto bg-white p-2 font-mono text-[11px] leading-snug text-black" style={{ width }}>
+    <div className="mx-auto bg-white p-2 font-mono text-xs leading-snug text-black" style={{ width }}>
       <p className="text-center text-sm font-bold">{s?.legalName || s?.name}</p>
       {addr && <p className="text-center">{[addr.line1, addr.city, addr.pincode].filter(Boolean).join(", ")}</p>}
       {s?.phone && <p className="text-center">Ph {s.phone}</p>}
@@ -48,7 +48,7 @@ function Thermal({ r, width }: { r: PosReceipt; width: "80mm" | "58mm" }) {
           <div key={i} className="mb-0.5">
             <p>{l.description}</p>
             <p className="flex justify-between"><span>{Number(l.quantity)} × {formatPaise(Math.round((l.totalPaise ?? 0) / Math.max(Number(l.quantity), 0.001)))}</span><span className="tabular-nums">{formatPaise(l.totalPaise ?? 0)}</span></p>
-            {l.serials && l.serials.length > 0 && <p className="text-[10px]">S/N {l.serials.join(", ")}</p>}
+            {l.serials && l.serials.length > 0 && <p className="text-xs">S/N {l.serials.join(", ")}</p>}
           </div>
         ))}
       </div>
@@ -67,7 +67,7 @@ function Thermal({ r, width }: { r: PosReceipt; width: "80mm" | "58mm" }) {
         {saved > 0 && <p className="mt-1 text-center">You saved {formatPaise(saved)}</p>}
       </div>
       {!s?.billOfSupply && s?.gstin && doc.lines.some((l) => l.gstRateBp) && (
-        <div className="mt-1 border-t border-dashed border-black pt-1 text-[10px]">
+        <div className="mt-1 border-t border-dashed border-black pt-1 text-xs">
           {[...new Set(doc.lines.map((l) => l.gstRateBp))].sort((a, b) => a - b).map((bp) => {
             const ls = doc.lines.filter((l) => l.gstRateBp === bp)
             const tax = ls.reduce((a, l) => a + (l.cgstPaise ?? 0) + (l.sgstPaise ?? 0) + (l.igstPaise ?? 0), 0)
@@ -76,7 +76,7 @@ function Thermal({ r, width }: { r: PosReceipt; width: "80mm" | "58mm" }) {
         </div>
       )}
       <p className="mt-2 text-center">{pos?.note || "Thank you! Visit again."}</p>
-      {pos && <p className="text-center text-[9px]">{pos.shift}</p>}
+      {pos && <p className="text-center text-xs">{pos.shift}</p>}
     </div>
   )
 }

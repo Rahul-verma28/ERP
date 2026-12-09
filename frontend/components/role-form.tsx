@@ -192,8 +192,8 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
     <div className="flex flex-col gap-4 pb-20">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-bold tracking-tight">{heading}</h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">{editable ? "Name the role and choose what it can do in each module." : "This is a ready-made role, so it can't be changed. Clone it to make your own."}</p>
+          <h1 className="text-2xl font-bold tracking-tight">{heading}</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">{editable ? "Name the role and choose what it can do in each module." : "This is a ready-made role, so it can't be changed. Clone it to make your own."}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/app/users/roles" className={buttonVariants({ variant: "outline" })}>
@@ -230,7 +230,7 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">Module permissions</h2>
-            <p className="text-[13px] text-muted-foreground">Pick a module, then tick what this role is allowed to do.</p>
+            <p className="text-sm text-muted-foreground">Pick a module, then tick what this role is allowed to do.</p>
           </div>
           <SearchInput value={search} onChange={setSearch} placeholder="Search features…" className="w-full sm:w-64" />
         </div>
@@ -240,17 +240,17 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
             {modules.map((m) => {
               const n = countIn(m)
               return (
-                <button key={m} type="button" role="tab" aria-selected={tab === m} onClick={() => setTab(m)} className={cn("flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-muted", tab === m && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
+                <button key={m} type="button" role="tab" aria-selected={tab === m} onClick={() => setTab(m)} className={cn("flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted", tab === m && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
                   {MODULE_LABEL[m] ?? title(m)}
-                  {n > 0 && <span className={cn("rounded-full bg-primary/15 px-1.5 text-[11px] font-semibold text-primary tabular-nums", tab === m && "bg-card/25 text-primary-foreground")}>{n}</span>}
+                  {n > 0 && <span className={cn("rounded-full bg-primary/15 px-1.5 text-xs font-semibold text-primary tabular-nums", tab === m && "bg-card/25 text-primary-foreground")}>{n}</span>}
                 </button>
               )
             })}
-            <button type="button" role="tab" aria-selected={tab === SENSITIVE_TAB} onClick={() => setTab(SENSITIVE_TAB)} className={cn("rounded-xl border px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-muted", tab === SENSITIVE_TAB && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
+            <button type="button" role="tab" aria-selected={tab === SENSITIVE_TAB} onClick={() => setTab(SENSITIVE_TAB)} className={cn("rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted", tab === SENSITIVE_TAB && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
               Sensitive fields
             </button>
             {isEdit && (
-              <button type="button" role="tab" aria-selected={tab === PEOPLE_TAB} onClick={() => setTab(PEOPLE_TAB)} className={cn("rounded-xl border px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-muted", tab === PEOPLE_TAB && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
+              <button type="button" role="tab" aria-selected={tab === PEOPLE_TAB} onClick={() => setTab(PEOPLE_TAB)} className={cn("rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted", tab === PEOPLE_TAB && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
                 Users ({people})
               </button>
             )}
@@ -258,7 +258,7 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
         )}
 
         {!q && modules.includes(tab) && editable && (
-          <label className="flex w-fit cursor-pointer items-center gap-2 text-[13px] font-medium">
+          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm font-medium">
             <input type="checkbox" className="size-4 accent-primary" checked={moduleAll} onChange={(e) => setFeature(moduleFeatures, e.target.checked)} />
             Select everything in {MODULE_LABEL[tab] ?? title(tab)}
             <span className="font-normal text-muted-foreground">
@@ -302,7 +302,7 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
                       // A tick needs its parent action, so it stays clickable and turns that on too
                       const disabled = !editable
                       return (
-                        <label key={a.key} className={cn("flex items-center gap-1.5 text-[13px]", !disabled && "cursor-pointer", locked && !current[a.key] && "text-muted-foreground")}>
+                        <label key={a.key} className={cn("flex items-center gap-1.5 text-sm", !disabled && "cursor-pointer", locked && !current[a.key] && "text-muted-foreground")}>
                           <input type="checkbox" className="size-4 accent-primary disabled:opacity-50" disabled={disabled} checked={!!current[a.key]} onChange={(e) => toggle(f, a.action, e.target.checked)} aria-label={`${title(a.action)} ${f.label}`} />
                           {title(a.action)}
                         </label>
@@ -318,13 +318,13 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
 
         {!q && tab === SENSITIVE_TAB && (
           <div className="grid gap-2">
-            <p className="text-[13px] text-muted-foreground">Hidden fields don&apos;t appear on screens, prints or exports for this role.</p>
+            <p className="text-sm text-muted-foreground">Hidden fields don&apos;t appear on screens, prints or exports for this role.</p>
             {SENSITIVE_FIELDS.map((f) => {
               const key = `${f.entity}.${f.field}`
               return (
                 <div key={key} className="flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5">
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-semibold">{f.label}</div>
+                    <div className="text-sm font-semibold">{f.label}</div>
                     <div className="text-xs text-muted-foreground">{f.hint}</div>
                   </div>
                   <NativeSelect className="h-8 w-28 text-xs" aria-label={`${f.label} access`} value={access[key] ?? "hidden"} disabled={!editable} onChange={(e) => setFields({ ...access, [key]: e.target.value as FieldLevel })}>
@@ -342,7 +342,7 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
           <div className="grid gap-1.5">
             {data?.members.length ? (
               data.members.map((m) => (
-                <div key={m.memberId} className="flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-[13px]">
+                <div key={m.memberId} className="flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-sm">
                   <div>
                     <div className="font-semibold">{m.name}</div>
                     <div className="text-xs text-muted-foreground">{m.email}</div>

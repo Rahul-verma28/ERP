@@ -65,8 +65,8 @@ export function LockedPage({ title, description, icon, heading, children, action
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-[26px] leading-tight font-bold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-[13px] text-muted-foreground">{description}</p>}
+        <h1 className="text-3xl leading-tight font-bold tracking-tight">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       <div className="ui-surface">
         <StateFrame icon={icon} tone="brand" title={heading} action={action}>
@@ -101,7 +101,7 @@ export function ViewOnlyTag({ variant = "pill", className }: { variant?: "icon" 
       </span>
     )
   return (
-    <span title={VIEW_ONLY_HINT} className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-warning-solid/12 px-2 py-0.5 text-[11px] font-medium text-warning ", className)}>
+    <span title={VIEW_ONLY_HINT} className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-warning-solid/12 px-2 py-0.5 text-xs font-medium text-warning ", className)}>
       <Eye className="size-3" aria-hidden /> View only
     </span>
   )

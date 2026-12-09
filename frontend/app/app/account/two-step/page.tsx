@@ -96,14 +96,14 @@ function TwoStepSetup() {
   }
 
   const cardClass = (n: Step) =>
-    cn("flex min-h-[420px] flex-col gap-3 rounded-[14px] border bg-card p-5", step === n && "border-primary ring-2 ring-primary/20", step < n && "opacity-55", step > n && "bg-card/70")
+    cn("flex min-h-[420px] flex-col gap-3 rounded-2xl border bg-card p-5", step === n && "border-primary ring-2 ring-primary/20", step < n && "opacity-55", step > n && "bg-card/70")
   const cap = (n: Step) => (
-    <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-[.06em] text-muted-foreground uppercase">
+    <span className="flex items-center gap-1.5 text-xs font-bold tracking-[.06em] text-muted-foreground uppercase">
       {step > n && <Check className="size-3.5 text-success" />} Step {n} of 4
     </span>
   )
-  const title = "m-0 text-[17px] font-bold"
-  const p = "m-0 text-[13px] leading-relaxed text-foreground/80"
+  const title = "m-0 text-lg font-bold"
+  const p = "m-0 text-sm leading-relaxed text-foreground/80"
 
   return (
     <div className={cn("flex w-full flex-col gap-4", forced && "min-h-svh justify-center p-4 sm:p-7")}>
@@ -118,9 +118,9 @@ function TwoStepSetup() {
               </Link>
             </p>
           )}
-          <h1 className="text-[22px] font-bold tracking-tight">{changing ? "Change your authenticator app" : "Turn on two-step verification"}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{changing ? "Change your authenticator app" : "Turn on two-step verification"}</h1>
         </div>
-        <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
           {changing ? "Your current app keeps working until step 3 succeeds" : "Nothing changes until step 3 succeeds"}
           {forced && (
             <Button variant="ghost" size="sm" onClick={() => signOut().then(() => router.replace("/login"))}>
@@ -156,11 +156,11 @@ function TwoStepSetup() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={qr} alt="QR code for your authenticator app" className="size-full" />
             ) : (
-              <span className="text-center text-[11px] text-muted-foreground">QR code appears after step 1</span>
+              <span className="text-center text-xs text-muted-foreground">QR code appears after step 1</span>
             )}
           </div>
           <p className={cn(p, "text-xs")}>Can&apos;t scan? Enter this key:</p>
-          <div className="rounded-md bg-muted px-1.5 py-1 text-center font-mono text-[13px] tracking-wide select-all">{setup ? setup.secret.match(/.{1,4}/g)!.join(" ") : "•••• •••• •••• ••••"}</div>
+          <div className="rounded-md bg-muted px-1.5 py-1 text-center font-mono text-sm tracking-wide select-all">{setup ? setup.secret.match(/.{1,4}/g)!.join(" ") : "•••• •••• •••• ••••"}</div>
           <Button type="button" className="mt-auto" disabled={step !== 2} onClick={() => (setError(null), setStep(3))}>
             Next
           </Button>
@@ -199,7 +199,7 @@ function TwoStepSetup() {
           ) : (
             <div className="grid grid-cols-2 gap-1.5">
               {Array.from({ length: 10 }, (_, i) => (
-                <span key={i} className="rounded-md bg-muted px-1.5 py-1 text-center font-mono text-[13px] text-muted-foreground">
+                <span key={i} className="rounded-md bg-muted px-1.5 py-1 text-center font-mono text-sm text-muted-foreground">
                   ••••-••••
                 </span>
               ))}

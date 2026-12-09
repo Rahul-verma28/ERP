@@ -74,11 +74,11 @@ function SupplierPage() {
   const pick = (k: string) => { setPeriod(k); setDates(range(k, fyStart)) }
 
   const billCols: Column<Doc>[] = [
-    { key: "number", header: "Invoice Number", hideable: false, csv: (r) => r.number, cell: (r) => <span className="grid gap-0.5"><span className="font-mono text-xs font-medium text-primary">{r.number}</span>{r.supplierRef && <span className="text-[11px] text-muted-foreground">Their no. {r.supplierRef}</span>}</span> },
+    { key: "number", header: "Invoice Number", hideable: false, csv: (r) => r.number, cell: (r) => <span className="grid gap-0.5"><span className="font-mono text-xs font-medium text-primary">{r.number}</span>{r.supplierRef && <span className="text-xs text-muted-foreground">Their no. {r.supplierRef}</span>}</span> },
     { key: "date", header: "Invoice Date", sort: (r) => r.issueDate, csv: (r) => r.issueDate.slice(0, 10), cell: (r) => date(r.supplierDate ?? r.issueDate) },
-    { key: "due", header: "Due Date", csv: (r) => r.dueDate?.slice(0, 10) ?? "", cell: (r) => <span className={r.overdue ? "text-destructive" : ""}>{date(r.dueDate)}{r.overdue && <span className="block text-[11px] font-medium">Overdue</span>}</span> },
+    { key: "due", header: "Due Date", csv: (r) => r.dueDate?.slice(0, 10) ?? "", cell: (r) => <span className={r.overdue ? "text-destructive" : ""}>{date(r.dueDate)}{r.overdue && <span className="block text-xs font-medium">Overdue</span>}</span> },
     { key: "warehouse", header: "Warehouse", defaultHidden: true, csv: (r) => r.location ?? "", cell: (r) => r.location ?? "—" },
-    { key: "items", header: "Items", csv: (r) => r.items ?? "", cell: (r) => <span title={r.items ?? ""} className="block max-w-60 truncate text-[13px]">{r.items ?? "—"}</span> },
+    { key: "items", header: "Items", csv: (r) => r.items ?? "", cell: (r) => <span title={r.items ?? ""} className="block max-w-60 truncate text-sm">{r.items ?? "—"}</span> },
     { key: "subtotal", header: "Subtotal", align: "right", csv: (r) => r.taxablePaise / 100, cell: (r) => money(r.taxablePaise) },
     { key: "tax", header: "Tax", align: "right", csv: (r) => r.taxPaise / 100, cell: (r) => money(r.taxPaise) },
     { key: "total", header: "Total Amount", align: "right", sort: (r) => r.totalPaise, csv: (r) => r.totalPaise / 100, cell: (r) => money(r.totalPaise, "font-semibold") },
@@ -86,11 +86,11 @@ function SupplierPage() {
     { key: "status", header: "Status", csv: (r) => invoiceStatus(r.status), cell: (r) => <StatusBadge status={r.status} label={invoiceStatus(r.status)} /> },
   ]
   const returnCols: Column<Doc>[] = [
-    { key: "number", header: "Return Number", hideable: false, csv: (r) => r.number, cell: (r) => <span className="grid gap-0.5"><span className="font-mono text-xs font-medium text-primary">{r.number}</span>{r.sourceNumber && <span className="text-[11px] text-muted-foreground">Against {r.sourceNumber}</span>}</span> },
+    { key: "number", header: "Return Number", hideable: false, csv: (r) => r.number, cell: (r) => <span className="grid gap-0.5"><span className="font-mono text-xs font-medium text-primary">{r.number}</span>{r.sourceNumber && <span className="text-xs text-muted-foreground">Against {r.sourceNumber}</span>}</span> },
     { key: "date", header: "Return Date", csv: (r) => r.issueDate.slice(0, 10), cell: (r) => date(r.issueDate) },
     { key: "warehouse", header: "Warehouse", csv: (r) => r.location ?? "", cell: (r) => r.location ?? "—" },
     { key: "reason", header: "Reason", csv: (r) => r.returnReason ?? "", cell: (r) => r.returnReason ?? "—" },
-    { key: "items", header: "Items", csv: (r) => r.items ?? "", cell: (r) => <span title={r.items ?? ""} className="block max-w-60 truncate text-[13px]">{r.items ?? "—"}</span> },
+    { key: "items", header: "Items", csv: (r) => r.items ?? "", cell: (r) => <span title={r.items ?? ""} className="block max-w-60 truncate text-sm">{r.items ?? "—"}</span> },
     { key: "total", header: "Total", align: "right", csv: (r) => r.totalPaise / 100, cell: (r) => money(r.totalPaise, "font-semibold") },
     { key: "status", header: "Status", csv: (r) => returnStatus(r.status), cell: (r) => <StatusBadge status={r.status} label={returnStatus(r.status)} /> },
   ]
@@ -100,7 +100,7 @@ function SupplierPage() {
     { key: "method", header: "Paid by", csv: (r) => methodLabel(r.method), cell: (r) => <Pill color="blue">{methodLabel(r.method)}</Pill> },
     { key: "account", header: "Paid from", csv: (r) => r.accountName ?? "", cell: (r) => r.accountName ?? "—" },
     { key: "reference", header: "Reference", csv: (r) => r.reference ?? "", cell: (r) => <span className="font-mono text-xs">{r.reference ?? "—"}</span> },
-    { key: "against", header: "Against", csv: (r) => r.bills.join(" "), cell: (r) => <span className="flex flex-wrap gap-1">{r.bills.map((b) => <span key={b} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px]">{b}</span>)}</span> },
+    { key: "against", header: "Against", csv: (r) => r.bills.join(" "), cell: (r) => <span className="flex flex-wrap gap-1">{r.bills.map((b) => <span key={b} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">{b}</span>)}</span> },
     { key: "amount", header: "Amount", align: "right", csv: (r) => r.amountPaise / 100, cell: (r) => money(r.amountPaise, cn("font-semibold", r.reversed && "text-muted-foreground line-through")) },
     { key: "status", header: "Status", csv: (r) => (r.reversed ? "Reversed" : "Paid"), cell: (r) => <Pill color={r.reversed ? "slate" : "emerald"}>{r.reversed ? "Reversed" : "Paid"}</Pill> },
   ]

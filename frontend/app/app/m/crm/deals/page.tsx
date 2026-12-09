@@ -35,15 +35,15 @@ function DealCard({ deal, actions, today }: { deal: Deal; actions: ReturnType<ty
         <p className="line-clamp-2 font-semibold">{deal.title}</p>
         <DealMenu deal={deal} actions={actions} />
       </div>
-      <p className="flex items-center gap-2 text-xs text-muted-foreground"><Avatar name={who} className="size-6 text-[10px]" /> <span className="truncate">{who}</span></p>
+      <p className="flex items-center gap-2 text-xs text-muted-foreground"><Avatar name={who} className="size-6 text-xs" /> <span className="truncate">{who}</span></p>
       <LabelChips labels={deal.labels} />
       <div className="flex items-center justify-between gap-2 border-t pt-2">
         <span className="font-semibold tabular-nums">{formatPaise(deal.valuePaise)}</span>
-        {due && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", due.late ? "bg-danger-subtle text-danger dark:bg-danger-solid/15 " : "bg-muted text-muted-foreground")}>{due.late ? due.text : `Closes ${formatDate(deal.expectedCloseOn!)}`}</span>}
+        {due && <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-medium", due.late ? "bg-danger-subtle text-danger dark:bg-danger-solid/15 " : "bg-muted text-muted-foreground")}>{due.late ? due.text : `Closes ${formatDate(deal.expectedCloseOn!)}`}</span>}
       </div>
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>{deal.tasks.total > 0 ? `✓ ${deal.tasks.done}/${deal.tasks.total} tasks` : "No tasks"}</span>
-        {deal.owner && <span title={deal.owner.name} className="grid size-6 place-items-center rounded-full bg-muted text-[10px] font-semibold">{deal.owner.name.slice(0, 2).toUpperCase()}</span>}
+        {deal.owner && <span title={deal.owner.name} className="grid size-6 place-items-center rounded-full bg-muted text-xs font-semibold">{deal.owner.name.slice(0, 2).toUpperCase()}</span>}
       </div>
     </article>
   )
@@ -116,14 +116,14 @@ export default function DealsPage() {
   const icon = buttonVariants({ variant: "ghost", size: "icon-sm" })
   const columns: Column<Deal>[] = [
     { key: "title", header: "Deal", hideable: false, sort: (d) => d.title.toLowerCase(), csv: (d) => d.title, cell: (d) => <span className="grid max-w-72 gap-1"><span className="font-medium">{d.title}</span><LabelChips labels={d.labels} /></span> },
-    { key: "customer", header: "Customer", sort: (d) => (d.contact?.companyName || d.contact?.name || "").toLowerCase(), csv: (d) => d.contact?.companyName || d.contact?.name, cell: (d) => <span className="flex items-center gap-2"><Avatar name={d.contact?.companyName || d.contact?.name || "?"} className="size-8 text-[11px]" /><span className="min-w-0"><span className="block">{d.contact?.companyName || d.contact?.name}</span><span className="text-xs text-muted-foreground">{d.contact?.type === "lead" ? "Lead" : d.contact?.phone ?? ""}</span></span></span> },
-    { key: "value", header: "Value", align: "right", sort: (d) => d.valuePaise, csv: (d) => (d.valuePaise / 100).toFixed(2), cell: (d) => <span className="font-semibold tabular-nums">{formatPaise(d.valuePaise)}{d.status === "open" && d.stage?.probability != null && <span className="block text-[11px] font-normal text-muted-foreground">{d.stage.probability}% · {formatPaise(d.weightedPaise ?? 0)}</span>}</span> },
+    { key: "customer", header: "Customer", sort: (d) => (d.contact?.companyName || d.contact?.name || "").toLowerCase(), csv: (d) => d.contact?.companyName || d.contact?.name, cell: (d) => <span className="flex items-center gap-2"><Avatar name={d.contact?.companyName || d.contact?.name || "?"} className="size-8 text-xs" /><span className="min-w-0"><span className="block">{d.contact?.companyName || d.contact?.name}</span><span className="text-xs text-muted-foreground">{d.contact?.type === "lead" ? "Lead" : d.contact?.phone ?? ""}</span></span></span> },
+    { key: "value", header: "Value", align: "right", sort: (d) => d.valuePaise, csv: (d) => (d.valuePaise / 100).toFixed(2), cell: (d) => <span className="font-semibold tabular-nums">{formatPaise(d.valuePaise)}{d.status === "open" && d.stage?.probability != null && <span className="block text-xs font-normal text-muted-foreground">{d.stage.probability}% · {formatPaise(d.weightedPaise ?? 0)}</span>}</span> },
     { key: "stage", header: "Stage", sort: (d) => d.stage?.position ?? 99, csv: (d) => d.stage?.name, cell: (d) => (d.status === "open" ? <StagePill stage={d.stage} /> : <DealStatus deal={d} />) },
     {
       key: "close", header: "Expected close", sort: (d) => d.expectedCloseOn ?? "9999", csv: (d) => d.expectedCloseOn?.slice(0, 10) ?? "",
       cell: (d) => { if (!d.expectedCloseOn) return <span className="text-muted-foreground">—</span>; const due = dueLabel(d.expectedCloseOn, today); return <span className={cn(d.status === "open" && due?.late && "font-medium text-destructive")}>{formatDate(d.expectedCloseOn)}{d.status === "open" && due?.late && <span className="block text-xs">{due.text}</span>}</span> },
     },
-    { key: "tasks", header: "Tasks", csv: (d) => `${d.tasks.done}/${d.tasks.total}`, cell: (d) => <span className="grid gap-0.5"><TaskBar tasks={d.tasks} />{!!d.lateTasks && <span className="text-[11px] font-medium text-destructive">{d.lateTasks} late</span>}</span> },
+    { key: "tasks", header: "Tasks", csv: (d) => `${d.tasks.done}/${d.tasks.total}`, cell: (d) => <span className="grid gap-0.5"><TaskBar tasks={d.tasks} />{!!d.lateTasks && <span className="text-xs font-medium text-destructive">{d.lateTasks} late</span>}</span> },
     { key: "activity", header: "Last activity", sort: (d) => d.lastActivityAt ?? "", csv: (d) => d.lastActivityAt?.slice(0, 10) ?? "", cell: (d) => (d.lastActivityAt ? <span className="text-sm">{ago(d.lastActivityAt)}</span> : <span className="text-muted-foreground">None yet</span>) },
     { key: "age", header: "Age", align: "right", defaultHidden: true, sort: (d) => d.ageDays ?? 0, csv: (d) => d.ageDays ?? 0, cell: (d) => <span className="tabular-nums">{d.ageDays ?? 0} days</span> },
     { key: "owner", header: "Owner", csv: (d) => d.owner?.name ?? "", cell: (d) => d.owner?.name ?? <span className="text-muted-foreground">Unassigned</span> },
@@ -155,8 +155,8 @@ export default function DealsPage() {
     <>
       {setup.pipelines.length > 1 && <div className="w-44"><NativeSelect value={pipeline.id} onChange={(e) => setPipelineId(e.target.value)} aria-label="Pipeline">{setup.pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect></div>}
       <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
-        <button type="button" role="radio" aria-checked={view === "list"} onClick={() => switchView("list")} className={cn("grid size-8 place-items-center rounded-[10px] text-muted-foreground [&_svg]:size-4", view === "list" && "bg-primary text-primary-foreground")} title="List"><List /></button>
-        <button type="button" role="radio" aria-checked={view === "board"} onClick={() => switchView("board")} className={cn("grid size-8 place-items-center rounded-[10px] text-muted-foreground [&_svg]:size-4", view === "board" && "bg-primary text-primary-foreground")} title="Board"><KanbanSquare /></button>
+        <button type="button" role="radio" aria-checked={view === "list"} onClick={() => switchView("list")} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === "list" && "bg-primary text-primary-foreground")} title="List"><List /></button>
+        <button type="button" role="radio" aria-checked={view === "board"} onClick={() => switchView("board")} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === "board" && "bg-primary text-primary-foreground")} title="Board"><KanbanSquare /></button>
       </div>
     </>
   )

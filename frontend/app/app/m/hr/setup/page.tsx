@@ -344,7 +344,7 @@ function Setup() {
           <div className="lg:hidden"><SearchSelect value={tab} onChange={(v) => go(v as Key)} options={all.map(([k, l]) => ({ value: k, label: l }))} aria-label="Section" /></div>
           {MENU.map((g) => (
             <div key={g.group} className="hidden gap-0.5 lg:grid">
-              <p className="px-3 pt-1 pb-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{g.group}</p>
+              <p className="px-3 pt-1 pb-0.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g.group}</p>
               {g.items.map(([k, l, Icon]) => (
                 <button key={k} type="button" onClick={() => go(k)} aria-current={tab === k ? "page" : undefined} className={cn("flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground", tab === k && "bg-primary/10 font-semibold text-primary hover:bg-primary/10 hover:text-primary")}>
                   <Icon className="size-4 shrink-0" />{l}

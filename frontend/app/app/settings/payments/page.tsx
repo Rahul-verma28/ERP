@@ -169,7 +169,7 @@ function UpiCard({ tenant, workspace, refresh }: CardProps) {
               <Switch aria-label="Print a UPI QR code on invoices" checked={form.values.showUpiQr} onCheckedChange={(c) => form.set("showUpiQr", c)} />
             </label>
           </div>
-          <div className="grid w-36 justify-items-center gap-1.5 rounded-xl border bg-card p-3 text-center text-[11px] text-muted-foreground">
+          <div className="grid w-36 justify-items-center gap-1.5 rounded-xl border bg-card p-3 text-center text-xs text-muted-foreground">
             {form.values.upiId && !upiRule(form.values.upiId.trim()) ? (
               <>
                 <UpiQr upiId={form.values.upiId.trim()} payee={tenant.legalName || tenant.name} amountPaise={100} note="Test payment" size={104} />

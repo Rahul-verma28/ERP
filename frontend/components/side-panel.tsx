@@ -20,7 +20,7 @@ export function SidePanel({ open, onOpenChange, eyebrow, title, action, children
           className={`fixed inset-y-0 right-0 z-50 flex ${wide ? "w-[32rem]" : "w-[26rem]"} max-w-[92vw] flex-col border-l bg-card text-sm text-card-foreground shadow-xl outline-none duration-300 ease-out data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right`}>
           <div className="flex items-start justify-between gap-3 border-b px-5 py-4">
             <div className="min-w-0">
-              {eyebrow && <div className="text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">{eyebrow}</div>}
+              {eyebrow && <div className="text-xs font-semibold tracking-[0.08em] text-primary uppercase">{eyebrow}</div>}
               <DialogPrimitive.Title className="text-lg font-semibold">{title}</DialogPrimitive.Title>
             </div>
             <div className="flex shrink-0 items-center gap-1">

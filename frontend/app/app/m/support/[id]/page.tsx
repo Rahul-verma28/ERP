@@ -97,7 +97,7 @@ function ReplyBox({ t, onSent }: { t: Ticket; onSent: () => void }) {
     <div className={cn("grid gap-3 rounded-2xl border p-3", kind === "note" ? "border-warning-border bg-warning-subtle/50 dark:border-warning-border/30 dark:bg-warning-solid/5" : "bg-card")}>
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex rounded-xl border bg-background p-0.5 text-sm" role="radiogroup" aria-label="Reply or note">
-          {(["reply", "note"] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("rounded-[10px] px-3 py-1 font-medium text-muted-foreground", kind === k && "bg-primary text-primary-foreground")}>{k === "reply" ? "Reply to customer" : "Internal note"}</button>)}
+          {(["reply", "note"] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("rounded-xl px-3 py-1 font-medium text-muted-foreground", kind === k && "bg-primary text-primary-foreground")}>{k === "reply" ? "Reply to customer" : "Internal note"}</button>)}
         </div>
         {!!replies.data?.data.length && (
           <div className="ml-auto w-56"><NativeSelect value="" aria-label="Saved reply" onChange={(e) => { const a = replies.data!.data.find((r) => r.id === e.target.value); if (a) { setBody((b) => `${b}${b ? "\n" : ""}${a.body.replace(/\{name\}/g, name)}`); setArticleId(a.id) } }}><option value="">Insert a saved reply…</option>{replies.data.data.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}</NativeSelect></div>
@@ -116,7 +116,7 @@ ${lastAsk}` : null} disabled={busy} />}
           <Button type="button" disabled={busy} onClick={() => void send("portal")}>{busy ? "Saving…" : kind === "note" ? <><Lock /> Add note</> : <><Send /> Save reply</>}</Button>
         </span>
       </div>
-      {kind === "reply" && <p className="text-[11px] text-muted-foreground">The customer sees replies on their request link. WhatsApp and Email open with the text ready, and the reply is kept here.</p>}
+      {kind === "reply" && <p className="text-xs text-muted-foreground">The customer sees replies on their request link. WhatsApp and Email open with the text ready, and the reply is kept here.</p>}
     </div>
   )
 }
@@ -171,7 +171,7 @@ function TicketPage() {
         title={<><span className="font-mono text-lg text-primary">{t.number}</span> {t.subject}</>}
         pills={<><Pill color={STATUS[t.status].color}>{STATUS[t.status].label}</Pill><Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill><Pill color={cat.color}>{cat.label}</Pill>{t.reopened > 0 && <Pill color="amber">Reopened {t.reopened}×</Pill>}</>}
         subtitle={`${t.customer.name ?? "Customer"} · came in by ${CHANNEL[t.channel]} · ${formatDateTime(t.createdAt)}`}
-        extra={t.labels.length ? <span className="flex flex-wrap gap-1">{t.labels.map((l) => <span key={l} className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">{l}</span>)}</span> : undefined}
+        extra={t.labels.length ? <span className="flex flex-wrap gap-1">{t.labels.map((l) => <span key={l} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{l}</span>)}</span> : undefined}
         actions={<>
           {canEdit && open && !t.assigneeId && me && agents?.data.some((a) => a.id === me) && <Button variant="outline" disabled={busy} onClick={() => void patch({ assigneeId: me }, "It's yours")}><UserCheck /> Take it</Button>}
           {canEdit && open && <Button className="bg-success-solid text-primary-foreground hover:bg-success-solid" onClick={() => setResolving("resolved")}><CheckCircle2 /> Resolve</Button>}

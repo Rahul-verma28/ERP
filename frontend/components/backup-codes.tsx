@@ -37,7 +37,7 @@ export function BackupCodes({ codes, account }: { codes: string[]; account?: str
     <div className="grid gap-2.5">
       <div className="grid grid-cols-2 gap-1.5">
         {codes.map((c) => (
-          <span key={c} className="rounded-md bg-muted px-1.5 py-1 text-center font-mono text-[13px] select-all">
+          <span key={c} className="rounded-md bg-muted px-1.5 py-1 text-center font-mono text-sm select-all">
             {c}
           </span>
         ))}

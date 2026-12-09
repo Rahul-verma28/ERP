@@ -35,9 +35,9 @@ export default function ResourcesPage() {
     { key: "name", header: "Name", hideable: false, sort: (r) => r.name, csv: (r) => r.name, cell: (r) => <span className="flex items-center gap-2.5"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted"><span className={cn("size-3 rounded-full", DOT[r.color] ?? DOT.slate)} /></span><span className="min-w-0"><span className="block font-medium">{r.name}</span>{r.notes && <span className="block max-w-56 truncate text-xs text-muted-foreground">{r.notes}</span>}</span></span> },
     { key: "kind", header: "Kind", csv: (r) => RESOURCE_KIND[r.kind], cell: (r) => <Pill color="slate">{RESOURCE_KIND[r.kind]}</Pill> },
     { key: "capacity", header: "People at once", align: "right", csv: (r) => r.capacity, cell: (r) => <span className="tabular-nums">{r.capacity}</span> },
-    { key: "now", header: "Right now", csv: (r) => r.inUseBy ?? "Free", cell: (r) => (!r.isActive ? <Pill color="slate">Inactive</Pill> : r.inUseBy ? <span className="text-sm"><Pill color="amber" dot>In use</Pill><span className="block max-w-48 truncate text-[11px] text-muted-foreground">{r.inUseBy}</span></span> : <Pill color="emerald" dot>Free</Pill>) },
+    { key: "now", header: "Right now", csv: (r) => r.inUseBy ?? "Free", cell: (r) => (!r.isActive ? <Pill color="slate">Inactive</Pill> : r.inUseBy ? <span className="text-sm"><Pill color="amber" dot>In use</Pill><span className="block max-w-48 truncate text-xs text-muted-foreground">{r.inUseBy}</span></span> : <Pill color="emerald" dot>Free</Pill>) },
     { key: "upcoming", header: "Booked ahead", align: "right", sort: (r) => r.upcoming, csv: (r) => r.upcoming, cell: (r) => <span className="tabular-nums">{r.upcoming}</span> },
-    { key: "used", header: "Used (30 days)", align: "right", sort: (r) => r.used30Min, csv: (r) => r.used30, cell: (r) => <span className="tabular-nums">{r.used30}<span className="block text-[11px] text-muted-foreground">{Math.round(r.used30Min / 60)} hours</span></span> },
+    { key: "used", header: "Used (30 days)", align: "right", sort: (r) => r.used30Min, csv: (r) => r.used30, cell: (r) => <span className="tabular-nums">{r.used30}<span className="block text-xs text-muted-foreground">{Math.round(r.used30Min / 60)} hours</span></span> },
     {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (

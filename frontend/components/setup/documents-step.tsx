@@ -171,13 +171,13 @@ export function InvoicePreview({
   return (
     <aside className="h-fit rounded-3xl bg-muted/60 p-4 xl:sticky xl:top-4" aria-label="Invoice preview">
       <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Live preview</p>
-      <div className={cn("grid gap-3 rounded-xl bg-card p-4 text-[11px] leading-snug text-foreground shadow-sm", t === "compact" && "gap-2 p-3 text-[10px]")}>
+      <div className={cn("grid gap-3 rounded-xl bg-card p-4 text-xs leading-snug text-foreground shadow-sm", t === "compact" && "gap-2 p-3 text-xs")}>
         <div className={cn("flex items-start justify-between gap-3", t === "modern" && "-mx-4 -mt-4 rounded-t-xl p-4 text-primary-foreground")} style={t === "modern" ? { background: brand ?? "#2450D8" } : undefined}>
           <div className="flex items-center gap-2">
             {tenant.logoUrl ? (
               <FileImg value={tenant.logoUrl} className="size-8 rounded object-contain" />
             ) : (
-              <span className="grid size-8 place-items-center rounded-md text-[10px] font-bold text-primary-foreground" style={{ background: t === "modern" ? "rgba(255,255,255,.2)" : (brand ?? "#2450D8") }}>
+              <span className="grid size-8 place-items-center rounded-md text-xs font-bold text-primary-foreground" style={{ background: t === "modern" ? "rgba(255,255,255,.2)" : (brand ?? "#2450D8") }}>
                 {initials(tenant.name)}
               </span>
             )}

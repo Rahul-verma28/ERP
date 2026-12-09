@@ -78,7 +78,7 @@ export default function RequestPage({ params }: { params: Promise<{ token: strin
             <li key={m.id} className="flex items-center gap-2 text-xs text-muted-foreground"><span className="h-px flex-1 bg-muted" />{m.body} · {when(m.at)}<span className="h-px flex-1 bg-muted" /></li>
           ) : (
             <li key={m.id} className={cn("max-w-[88%] rounded-2xl px-4 py-2.5 text-sm", m.kind === "customer" ? "ml-auto bg-success-solid text-primary-foreground" : "bg-muted")}>
-              <p className={cn("mb-0.5 text-[11px]", m.kind === "customer" ? "text-success" : "text-muted-foreground")}>{m.from} · {when(m.at)}</p>
+              <p className={cn("mb-0.5 text-xs", m.kind === "customer" ? "text-success" : "text-muted-foreground")}>{m.from} · {when(m.at)}</p>
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
             </li>
           ))}
@@ -131,7 +131,7 @@ function Shell({ r, children }: { r?: Request; children: React.ReactNode }) {
           </header>
         )}
         <main className="grid gap-4">{children}</main>
-        <p className="text-center text-[11px] text-muted-foreground">Support by AHEAD</p>
+        <p className="text-center text-xs text-muted-foreground">Support by AHEAD</p>
       </div>
     </div>
   )

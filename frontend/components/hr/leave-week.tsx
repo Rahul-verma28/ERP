@@ -49,8 +49,8 @@ export function LeaveWeek({ version, onOpen }: { version: number; onOpen?: (leav
               {(data?.days ?? Array.from({ length: 7 }, (_, i) => ({ date: shift(start, i), weekday: (i + 1) % 7, working: true, holiday: null }))).map((d) => (
                 <th key={d.date} className={cn("border-l px-2 py-2 text-center font-medium", d.date === data?.today && "bg-primary/10 text-primary", !d.working && "text-muted-foreground/70")}>
                   <span className="block text-base leading-tight">{Number(d.date.slice(8))}</span>
-                  <span className="block text-[11px] font-normal">{DAY_NAMES[d.weekday]}</span>
-                  {d.holiday && <span className="mt-0.5 block truncate rounded bg-warning-subtle px-1 text-[10px] font-medium text-warning dark:bg-warning-solid/15 " title={d.holiday}>{d.holiday}</span>}
+                  <span className="block text-xs font-normal">{DAY_NAMES[d.weekday]}</span>
+                  {d.holiday && <span className="mt-0.5 block truncate rounded bg-warning-subtle px-1 text-xs font-medium text-warning dark:bg-warning-solid/15 " title={d.holiday}>{d.holiday}</span>}
                 </th>
               ))}
             </tr>
@@ -58,14 +58,14 @@ export function LeaveWeek({ version, onOpen }: { version: number; onOpen?: (leav
           <tbody className="divide-y">
             {!data ? <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">Loading the week…</td></tr> : rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">Nobody is on leave this week.</td></tr> : rows.map((e) => (
               <tr key={e.id}>
-                <td className="sticky left-0 z-[1] bg-card px-4 py-2"><span className="flex items-center gap-2.5"><Avatar name={e.name} className="size-7" /><span className="min-w-0"><span className="block truncate font-medium">{e.name}</span><span className="block truncate text-xs text-muted-foreground">{e.designation ?? e.code}</span></span></span></td>
+                <td className="sticky left-0 z-raised bg-card px-4 py-2"><span className="flex items-center gap-2.5"><Avatar name={e.name} className="size-7" /><span className="min-w-0"><span className="block truncate font-medium">{e.name}</span><span className="block truncate text-xs text-muted-foreground">{e.designation ?? e.code}</span></span></span></td>
                 {data.days.map((d) => {
                   const l = e.leaves.find((x) => x.from <= d.date && x.to >= d.date)
                   return (
                     <td key={d.date} className={cn("h-12 border-l px-1 py-1 align-middle", d.date === data.today && "bg-primary/5", (!d.working || d.holiday) && "bg-muted/40")}>
                       {l && (
                         <button type="button" onClick={() => onOpen?.(l.id)} title={`${l.type} · ${l.status === "approved" ? "approved" : "waiting"}${l.halfDay ? " · half day" : ""}`}
-                          className={cn("flex h-8 w-full items-center justify-center rounded-lg px-1 text-[11px] font-semibold text-primary-foreground", tone(l.color).dot, l.status !== "approved" && "opacity-60 [background-image:repeating-linear-gradient(45deg,transparent,transparent_4px,rgba(255,255,255,.35)_4px,rgba(255,255,255,.35)_8px)]")}>
+                          className={cn("flex h-8 w-full items-center justify-center rounded-lg px-1 text-xs font-semibold text-primary-foreground", tone(l.color).dot, l.status !== "approved" && "opacity-60 [background-image:repeating-linear-gradient(45deg,transparent,transparent_4px,rgba(255,255,255,.35)_4px,rgba(255,255,255,.35)_8px)]")}>
                           <span className="truncate">{l.code || l.type}{l.halfDay ? " ½" : ""}</span>
                         </button>
                       )}

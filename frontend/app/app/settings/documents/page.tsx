@@ -144,7 +144,7 @@ function LookAndPreview({ tenant, workspace, refresh }: { tenant: SetupTenant; w
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)]">
       <div className="grid gap-4">
-        <section id="template" className="ui-surface px-[18px] py-4">
+        <section id="template" className="ui-surface px-5 py-4">
           <SectionHead icon={LayoutTemplate} title="Template" description="The look of every invoice, quotation, order and note." />
           <div className="grid gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="Invoice template">
             {DOC_TEMPLATES.map((t) => {
@@ -160,9 +160,9 @@ function LookAndPreview({ tenant, workspace, refresh }: { tenant: SetupTenant; w
                   className={cn("flex flex-col gap-2 rounded-xl border p-2.5 text-left transition-all hover:border-primary/50 disabled:cursor-default disabled:hover:border-border", on && "border-primary ring-2 ring-primary/25 hover:border-primary")}
                 >
                   <Thumb kind={t.key} brand={brand} />
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
                     {t.label}
-                    {saved.template === t.key && <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] leading-none font-medium whitespace-nowrap text-muted-foreground">In use</span>}
+                    {saved.template === t.key && <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs leading-none font-medium whitespace-nowrap text-muted-foreground">In use</span>}
                   </span>
                   <span className="text-xs text-muted-foreground">{TEMPLATE_NOTE[t.key]}</span>
                 </button>
@@ -180,7 +180,7 @@ function LookAndPreview({ tenant, workspace, refresh }: { tenant: SetupTenant; w
           )}
         </section>
 
-        <section id="print" className="ui-surface px-[18px] py-4 text-[13px]">
+        <section id="print" className="ui-surface px-5 py-4 text-sm">
           <SectionHead icon={Printer} title="Paper & what's printed" description="A4 for normal printers; 80 mm or 58 mm for a till (thermal) printer." />
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Paper size">
             {(
@@ -231,13 +231,13 @@ function LookAndPreview({ tenant, workspace, refresh }: { tenant: SetupTenant; w
           </div>
         </section>
 
-        <section id="signature" className="ui-surface px-[18px] py-4 text-[13px]">
+        <section id="signature" className="ui-surface px-5 py-4 text-sm">
           <SectionHead icon={PenLine} title="Signature" description="Printed above “Authorised signatory”. Leave it empty to sign by hand." />
           <SignatureField value={draft.signatureUrl} onChange={(v) => set({ signatureUrl: v })} disabled={!editable} />
           {draft.signatureUrl && !draft.showSignatory && <p className="mt-2 text-xs text-warning ">Turn on “Authorised signatory” above to print the signature.</p>}
         </section>
 
-        <section id="terms" className="ui-surface px-[18px] py-4">
+        <section id="terms" className="ui-surface px-5 py-4">
           <SectionHead icon={ScrollText} title="Terms" description="Printed at the bottom. You can still change them on any one document." />
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="On invoices" error={errors.terms} count={[draft.terms.length, TERMS_MAX]}>
@@ -311,44 +311,44 @@ function SignatureField({ value, onChange, disabled }: { value: string | null; o
 }
 
 function Thumb({ kind, brand }: { kind: string; brand: string }) {
-  const ln = "h-1.5 rounded-[3px] bg-muted"
+  const ln = "h-1.5 rounded-sm bg-muted"
   if (kind === "modern") {
     return (
       <div className="h-[92px] overflow-hidden rounded-md border-t-4 bg-card p-2 ring-1 ring-black/5" style={{ borderTopColor: brand }}>
         <div className="mb-1.5 flex justify-between">
-          <div className="h-2 w-1/3 rounded-[3px]" style={{ background: brand }} />
-          <div className="h-2 w-1/4 rounded-[3px]" style={{ background: brand }} />
+          <div className="h-2 w-1/3 rounded-sm" style={{ background: brand }} />
+          <div className="h-2 w-1/4 rounded-sm" style={{ background: brand }} />
         </div>
-        <div className="mb-1 h-2 rounded-[3px]" style={{ background: brand, opacity: 0.85 }} />
-        <div className="flex flex-col gap-[4px]">
+        <div className="mb-1 h-2 rounded-sm" style={{ background: brand, opacity: 0.85 }} />
+        <div className="flex flex-col gap-1">
           <div className={ln} />
           <div className={cn(ln, "w-[70%]")} />
-          <div className="ml-auto h-2 w-1/3 rounded-[3px]" style={{ background: brand }} />
+          <div className="ml-auto h-2 w-1/3 rounded-sm" style={{ background: brand }} />
         </div>
       </div>
     )
   }
   if (kind === "compact") {
     return (
-      <div className="flex h-[92px] flex-col gap-[3px] rounded-md bg-card p-2 ring-1 ring-black/5">
-        <div className="mb-0.5 h-1.5 w-[40%] rounded-[3px] bg-muted-foreground" />
+      <div className="flex h-[92px] flex-col gap-1 rounded-md bg-card p-2 ring-1 ring-black/5">
+        <div className="mb-0.5 h-1.5 w-[40%] rounded-sm bg-muted-foreground" />
         {Array.from({ length: 7 }, (_, i) => (
-          <div key={i} className={cn("h-1 rounded-[2px] bg-muted", i === 6 && "w-[60%]")} />
+          <div key={i} className={cn("h-1 rounded-xs bg-muted", i === 6 && "w-[60%]")} />
         ))}
       </div>
     )
   }
   return (
-    <div className="flex h-[92px] flex-col gap-[5px] rounded-md bg-card p-2 ring-1 ring-black/5">
+    <div className="flex h-[92px] flex-col gap-1 rounded-md bg-card p-2 ring-1 ring-black/5">
       <div className="flex justify-between">
-        <div className="h-2 w-1/3 rounded-[3px] bg-muted-foreground" />
-        <div className="h-2 w-1/4 rounded-[3px] bg-muted-foreground" />
+        <div className="h-2 w-1/3 rounded-sm bg-muted-foreground" />
+        <div className="h-2 w-1/4 rounded-sm bg-muted-foreground" />
       </div>
       <div className="h-px bg-muted-foreground" />
       <div className={ln} />
       <div className={cn(ln, "w-4/5")} />
       <div className={ln} />
-      <div className="ml-auto h-1.5 w-1/3 rounded-[3px] bg-muted-foreground" />
+      <div className="ml-auto h-1.5 w-1/3 rounded-sm bg-muted-foreground" />
     </div>
   )
 }
@@ -359,10 +359,10 @@ function SeriesCard({ fy, rows, onSaved }: { fy: string; rows: Series[]; onSaved
   const { can } = useAuth()
   const [editing, setEditing] = React.useState<Series["docType"] | null>(null)
   return (
-    <section id="series" className="ui-surface px-[18px] py-4">
+    <section id="series" className="ui-surface px-5 py-4">
       <SectionHead icon={Hash} title={`Number series · FY ${fy}`} description="How every document is numbered. Numbers restart each financial year and never repeat." />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-[13px]">
+        <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr className="border-b text-left text-xs text-muted-foreground">
               <th className="px-2.5 py-2 font-semibold">Document</th>
@@ -381,11 +381,11 @@ function SeriesCard({ fy, rows, onSaved }: { fy: string; rows: Series[]; onSaved
                 }} />
               ) : (
                 <tr key={r.docType} className="border-b border-border/60">
-                  <td className="px-2.5 py-[9px] font-semibold">{r.label}</td>
-                  <td className="px-2.5 py-[9px] font-mono">{r.prefix}</td>
-                  <td className="px-2.5 py-[9px] tabular-nums">{String(r.nextNo).padStart(4, "0")}</td>
-                  <td className={cn("px-2.5 py-[9px] font-mono", !r.lastIssued && "text-muted-foreground")}>{r.lastIssued ?? "—"}</td>
-                  <td className="px-2.5 py-[9px] text-right">
+                  <td className="px-2.5 py-2 font-semibold">{r.label}</td>
+                  <td className="px-2.5 py-2 font-mono">{r.prefix}</td>
+                  <td className="px-2.5 py-2 tabular-nums">{String(r.nextNo).padStart(4, "0")}</td>
+                  <td className={cn("px-2.5 py-2 font-mono", !r.lastIssued && "text-muted-foreground")}>{r.lastIssued ?? "—"}</td>
+                  <td className="px-2.5 py-2 text-right">
                     {can("tenant.settings.edit") && (
                       <Button variant="outline" size="sm" onClick={() => setEditing(r.docType)} disabled={!!editing} aria-label={`Edit ${r.label} series`}>
                         Edit
@@ -438,20 +438,20 @@ function SeriesEditRow({ fy, row, onCancel, onSaved }: { fy: string; row: Series
 
   return (
     <tr className="border-b border-border/60 bg-accent/30 align-top">
-      <td className="px-2.5 py-[9px] font-semibold">{row.label}</td>
-      <td className="px-2.5 py-[9px]">
+      <td className="px-2.5 py-2 font-semibold">{row.label}</td>
+      <td className="px-2.5 py-2">
         <Input aria-label={`${row.label} prefix`} value={prefix} onChange={(e) => setPrefix(e.target.value)} onBlur={check} aria-invalid={!!errors.prefix} className="h-8 w-[130px] font-mono" autoFocus />
         {errors.prefix && <p className="mt-1 max-w-[220px] text-xs text-destructive">{errors.prefix}</p>}
       </td>
-      <td className="px-2.5 py-[9px]">
+      <td className="px-2.5 py-2">
         <Input aria-label={`Next ${row.label.toLowerCase()} number`} value={next} onChange={(e) => setNext(e.target.value.replace(/\D/g, ""))} onBlur={check} inputMode="numeric" aria-invalid={!!errors.nextNo} className="h-8 w-20 tabular-nums" />
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           Preview {preview} · {preview.length} / 16 characters
         </p>
         {errors.nextNo && <p className="mt-1 max-w-[260px] text-xs text-destructive">{errors.nextNo}</p>}
       </td>
-      <td className="px-2.5 py-[9px] font-mono">{row.lastIssued ?? "—"}</td>
-      <td className="px-2.5 py-[9px]">
+      <td className="px-2.5 py-2 font-mono">{row.lastIssued ?? "—"}</td>
+      <td className="px-2.5 py-2">
         <div className="flex justify-end gap-1.5">
           <Button variant="ghost" size="sm" onClick={onCancel} disabled={saving}>
             Cancel

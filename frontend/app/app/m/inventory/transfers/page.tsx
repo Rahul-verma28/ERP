@@ -40,7 +40,7 @@ export default function TransfersPage() {
     {
       key: "product", header: "Products", hideable: false, csv: (r) => r.lines.map((l) => `${l.name} ×${l.baseQuantity ?? l.quantity ?? 0}`).join("; "),
       cell: (r) => (
-        <span className="grid gap-0.5 text-[13px]">
+        <span className="grid gap-0.5 text-sm">
           {r.lines.slice(0, 3).map((l, i) => <span key={i} className="flex justify-between gap-4"><span className="max-w-56 truncate font-medium">{l.name}</span><span className="text-muted-foreground tabular-nums">×{qty(l.baseQuantity ?? l.quantity ?? 0)}{l.unit ? ` ${l.unit}` : ""}</span></span>)}
           {r.lines.length > 3 && <span className="text-xs text-muted-foreground">+{r.lines.length - 3} more</span>}
         </span>
@@ -50,10 +50,10 @@ export default function TransfersPage() {
       key: "route", header: "From → To", csv: (r) => `${r.location} > ${r.toLocation ?? ""}`,
       cell: (r) => <span className="flex flex-wrap items-center gap-1.5"><Badge variant="outline" className="whitespace-nowrap">{r.location}</Badge><ArrowRight className="size-3.5 text-muted-foreground" aria-hidden /><Badge variant="outline" className="whitespace-nowrap border-primary/30 text-primary">{r.toLocation}</Badge></span>,
     },
-    { key: "qty", header: "Quantity", align: "right", sort: moved, csv: moved, cell: (r) => <span className="font-medium tabular-nums">{qty(moved(r))}<span className="block text-[11px] font-normal text-muted-foreground">{r.lineCount ?? r.lines.length} item{(r.lineCount ?? r.lines.length) === 1 ? "" : "s"}</span></span> },
+    { key: "qty", header: "Quantity", align: "right", sort: moved, csv: moved, cell: (r) => <span className="font-medium tabular-nums">{qty(moved(r))}<span className="block text-xs font-normal text-muted-foreground">{r.lineCount ?? r.lines.length} item{(r.lineCount ?? r.lines.length) === 1 ? "" : "s"}</span></span> },
     { key: "date", header: "Date", sort: (r) => r.createdAt, csv: (r) => r.entryDate.slice(0, 10), cell: (r) => <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><CalendarDays className="size-3.5 text-muted-foreground" aria-hidden />{formatDate(r.entryDate)}</span> },
     { key: "reference", header: "Reference / note", csv: (r) => [r.reference, r.note].filter(Boolean).join(" "), cell: (r) => <span className="block max-w-56 truncate text-muted-foreground" title={[r.reference, r.note].filter(Boolean).join(" · ")}>{[r.reference, r.note].filter(Boolean).join(" · ") || "—"}</span> },
-    { key: "status", header: "Status", csv: (r) => STATUS[r.status]?.label ?? r.status, cell: (r) => <span className="grid gap-0.5"><Pill color={STATUS[r.status]?.color ?? "slate"} dot>{STATUS[r.status]?.label ?? r.status}</Pill>{r.receivedAt && <span className="text-[11px] text-muted-foreground">{formatDate(r.receivedAt)}</span>}</span> },
+    { key: "status", header: "Status", csv: (r) => STATUS[r.status]?.label ?? r.status, cell: (r) => <span className="grid gap-0.5"><Pill color={STATUS[r.status]?.color ?? "slate"} dot>{STATUS[r.status]?.label ?? r.status}</Pill>{r.receivedAt && <span className="text-xs text-muted-foreground">{formatDate(r.receivedAt)}</span>}</span> },
     { key: "createdBy", header: "Moved by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => r.createdByName ?? "—" },
     {
       key: "actions", header: "Actions", hideable: false,

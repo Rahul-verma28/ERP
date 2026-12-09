@@ -44,7 +44,7 @@ const check = (kind: Kind, f: Form): Record<string, string> =>
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="grid gap-4">
-      <legend className="mb-3 flex w-full items-center gap-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+      <legend className="mb-3 flex w-full items-center gap-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
         {title}
         <span className="h-px flex-1 bg-border" />
       </legend>
@@ -129,7 +129,7 @@ function Apply() {
               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>
               <span className="grid gap-0.5">
                 <span className="text-sm font-semibold">{title}</span>
-                <span className="text-[13px] leading-relaxed text-muted-foreground">{text}</span>
+                <span className="text-sm leading-relaxed text-muted-foreground">{text}</span>
               </span>
             </li>
           ))}
@@ -160,7 +160,7 @@ function Apply() {
                   </span>
                   <span className="grid gap-0.5">
                     <span className="font-semibold">{K.title}</span>
-                    <span className="text-[13px] text-muted-foreground">{K.line}</span>
+                    <span className="text-sm text-muted-foreground">{K.line}</span>
                   </span>
                   <ul className="hidden gap-1 border-t pt-3 sm:grid">
                     {K.points.map((p) => (

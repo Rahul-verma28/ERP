@@ -40,7 +40,7 @@ export default function SuppliersPage() {
   const icon = buttonVariants({ variant: "ghost", size: "icon-sm" })
   if (!can("inventory.supplier.view")) return <NoAccessPage title="Suppliers" permission="inventory.supplier.view" />
   const canBill = can("inventory.supplier_bill.create")
-  const owe = (p: number) => (p < 0 ? <span className="text-success ">{formatPaise(-p)}<span className="block text-[11px]">they owe you</span></span> : p ? formatPaise(p) : <span className="text-muted-foreground">—</span>)
+  const owe = (p: number) => (p < 0 ? <span className="text-success ">{formatPaise(-p)}<span className="block text-xs">they owe you</span></span> : p ? formatPaise(p) : <span className="text-muted-foreground">—</span>)
 
   const columns: Column<Supplier>[] = [
     {
@@ -62,7 +62,7 @@ export default function SuppliersPage() {
     { key: "billed", header: "Total bought", align: "right", sort: (r) => r.billedPaise ?? 0, csv: (r) => (r.billedPaise ?? 0) / 100, cell: (r) => <span className="tabular-nums">{r.billedPaise ? formatPaise(r.billedPaise) : "—"}</span> },
     { key: "paid", header: "Paid", align: "right", defaultHidden: true, sort: (r) => r.paidPaise ?? 0, csv: (r) => (r.paidPaise ?? 0) / 100, cell: (r) => <span className="tabular-nums text-success ">{r.paidPaise ? formatPaise(r.paidPaise) : "—"}</span> },
     { key: "balance", header: "You owe", align: "right", sort: (r) => r.balancePaise, csv: (r) => r.balancePaise / 100, cell: (r) => <span className={cn("font-semibold tabular-nums", r.balancePaise > 0 && "text-warning ")}>{owe(r.balancePaise)}</span> },
-    { key: "overdue", header: "Overdue", align: "right", sort: (r) => r.overduePaise ?? 0, csv: (r) => (r.overduePaise ?? 0) / 100, cell: (r) => (r.overduePaise ? <span className="tabular-nums text-destructive">{formatPaise(r.overduePaise)}<span className="block text-[11px]">{r.overdueCount} invoice{r.overdueCount === 1 ? "" : "s"}</span></span> : <span className="text-muted-foreground">—</span>) },
+    { key: "overdue", header: "Overdue", align: "right", sort: (r) => r.overduePaise ?? 0, csv: (r) => (r.overduePaise ?? 0) / 100, cell: (r) => (r.overduePaise ? <span className="tabular-nums text-destructive">{formatPaise(r.overduePaise)}<span className="block text-xs">{r.overdueCount} invoice{r.overdueCount === 1 ? "" : "s"}</span></span> : <span className="text-muted-foreground">—</span>) },
     { key: "last", header: "Last purchase", sort: (r) => r.lastBillOn ?? "", csv: (r) => r.lastBillOn?.slice(0, 10) ?? "", cell: (r) => (r.lastBillOn ? formatDate(r.lastBillOn) : <span className="text-muted-foreground">Never</span>) },
     { key: "days", header: "Pay within", align: "right", defaultHidden: true, cell: (r) => (r.paymentDays == null ? "—" : `${r.paymentDays} days`), csv: (r) => r.paymentDays ?? "" },
     {

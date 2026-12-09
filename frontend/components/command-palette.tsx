@@ -49,11 +49,11 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hidden h-9 w-64 items-center gap-2 rounded-lg border border-input bg-card px-3 text-left text-[13px] text-muted-foreground hover:border-primary/40 md:flex"
+        className="hidden h-9 w-64 items-center gap-2 rounded-lg border border-input bg-card px-3 text-left text-sm text-muted-foreground hover:border-primary/40 md:flex"
         aria-label="Search everything (Ctrl + K)"
       >
         <Search className="size-4" /> Search…
-        <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-[10px]">Ctrl K</kbd>
+        <kbd className="ml-auto rounded border bg-muted px-1.5 font-mono text-xs">Ctrl K</kbd>
       </button>
       <button type="button" onClick={() => setOpen(true)} className="grid size-9 place-items-center rounded-lg hover:bg-muted md:hidden" aria-label="Search">
         <Search className="size-4" />
@@ -181,7 +181,7 @@ function Palette({ onClose }: { onClose: () => void }) {
                 aria-selected={i === safeActive}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => go(h)}
-                className={cn("cursor-pointer rounded-lg px-2.5 py-[7px] text-[13px]", i === safeActive && "bg-accent")}
+                className={cn("cursor-pointer rounded-lg px-2.5 py-2 text-sm", i === safeActive && "bg-accent")}
               >
                 <strong className="font-semibold">{h.title}</strong>
                 {h.detail && <span className="text-muted-foreground"> · {h.detail}</span>}
@@ -189,7 +189,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             </React.Fragment>
           ))}
         </ul>
-        <p className="border-t px-3 py-2 text-[11px] text-muted-foreground">↑ ↓ to move · Enter to open · Esc to close · results follow your permissions</p>
+        <p className="border-t px-3 py-2 text-xs text-muted-foreground">↑ ↓ to move · Enter to open · Esc to close · results follow your permissions</p>
       </DialogContent>
     </Dialog>
   )

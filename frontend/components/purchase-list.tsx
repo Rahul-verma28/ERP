@@ -117,8 +117,8 @@ function List({ kind }: { kind: PurchaseKind }) {
       cell: (r) => (
         <span className="grid justify-items-start gap-1">
           <span className="inline-flex rounded-lg border px-2 py-0.5 font-mono text-xs font-medium text-primary">{r.number}</span>
-          {bill && r.supplierRef && <span className="text-[11px] text-muted-foreground">Their no. {r.supplierRef}</span>}
-          {!bill && r.sourceNumber && <span className="text-[11px] text-muted-foreground">{isReturn ? "Against" : "From"} {r.sourceNumber}</span>}
+          {bill && r.supplierRef && <span className="text-xs text-muted-foreground">Their no. {r.supplierRef}</span>}
+          {!bill && r.sourceNumber && <span className="text-xs text-muted-foreground">{isReturn ? "Against" : "From"} {r.sourceNumber}</span>}
         </span>
       ),
     },
@@ -144,11 +144,11 @@ function List({ kind }: { kind: PurchaseKind }) {
     {
       key: "items", header: "Items", defaultHidden: bill, csv: itemsText,
       cell: (r) => isReturn || r.lines.length <= 2
-        ? <span className="grid gap-0.5 text-[13px]">{r.lines.map((l, i) => <span key={i} className="flex justify-between gap-4"><span className="max-w-56 truncate">{l.description}</span><span className="text-muted-foreground tabular-nums">×{Number(l.quantity)}</span></span>)}</span>
-        : <span title={itemsText(r)} className="text-[13px]">{r.lines[0]?.description} <span className="text-muted-foreground">+{r.lines.length - 1} more</span></span>,
+        ? <span className="grid gap-0.5 text-sm">{r.lines.map((l, i) => <span key={i} className="flex justify-between gap-4"><span className="max-w-56 truncate">{l.description}</span><span className="text-muted-foreground tabular-nums">×{Number(l.quantity)}</span></span>)}</span>
+        : <span title={itemsText(r)} className="text-sm">{r.lines[0]?.description} <span className="text-muted-foreground">+{r.lines.length - 1} more</span></span>,
     },
     ...col(bill, { key: "subtotal", header: "Subtotal", align: "right", sort: (r) => r.taxablePaise, csv: (r) => r.taxablePaise / 100, cell: (r) => money(r.taxablePaise) }),
-    ...col(bill, { key: "tax", header: "Tax", align: "right", csv: (r) => (r.taxPaise ?? 0) / 100, cell: (r) => <span className="tabular-nums">{formatPaise(r.taxPaise ?? 0)}{r.reverseCharge && <span className="block text-[11px] text-muted-foreground">RCM</span>}</span> }),
+    ...col(bill, { key: "tax", header: "Tax", align: "right", csv: (r) => (r.taxPaise ?? 0) / 100, cell: (r) => <span className="tabular-nums">{formatPaise(r.taxPaise ?? 0)}{r.reverseCharge && <span className="block text-xs text-muted-foreground">RCM</span>}</span> }),
     { key: "total", header: bill ? "Total Amount" : "Total", align: "right", sort: (r) => r.totalPaise, csv: (r) => r.totalPaise / 100, cell: (r) => money(r.totalPaise, "font-semibold") },
     ...col(bill, { key: "paid", header: "Paid", align: "right", defaultHidden: true, sort: (r) => r.paidPaise, csv: (r) => r.paidPaise / 100, cell: (r) => money(r.paidPaise, "text-success ") }),
     ...col(bill, {
@@ -164,9 +164,9 @@ function List({ kind }: { kind: PurchaseKind }) {
         )
       },
     }),
-    ...col(bill, { key: "lastPaid", header: "Last paid", defaultHidden: true, csv: (r) => r.lastPaidOn?.slice(0, 10) ?? "", cell: (r) => (r.lastPaidOn ? <span className="text-sm">{formatDate(r.lastPaidOn)}<span className="block text-[11px] text-muted-foreground">{r.paymentCount} payment{r.paymentCount === 1 ? "" : "s"}</span></span> : <span className="text-muted-foreground">Not yet</span>) }),
+    ...col(bill, { key: "lastPaid", header: "Last paid", defaultHidden: true, csv: (r) => r.lastPaidOn?.slice(0, 10) ?? "", cell: (r) => (r.lastPaidOn ? <span className="text-sm">{formatDate(r.lastPaidOn)}<span className="block text-xs text-muted-foreground">{r.paymentCount} payment{r.paymentCount === 1 ? "" : "s"}</span></span> : <span className="text-muted-foreground">Not yet</span>) }),
     { key: "status", header: "Status", csv: (r) => statusLabel(r.status) ?? r.status, cell: (r) => <StatusBadge status={r.status} label={statusLabel(r.status)} /> },
-    { key: "createdBy", header: "Created by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}<span className="block text-[11px] text-muted-foreground">{formatDate(r.createdAt)}</span></span> },
+    { key: "createdBy", header: "Created by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}<span className="block text-xs text-muted-foreground">{formatDate(r.createdAt)}</span></span> },
     {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (

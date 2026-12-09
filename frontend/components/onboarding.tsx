@@ -32,7 +32,7 @@ export function OtpInput({ value, onChange, onComplete, invalid, disabled, size 
           value={d}
           autoFocus={autoFocus && i === 0}
           className={cn(
-            "rounded-[10px] border border-input bg-card text-center font-bold tabular-nums outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/20 aria-invalid:border-destructive",
+            "rounded-xl border border-input bg-card text-center font-bold tabular-nums outline-none transition focus:border-primary focus:ring-3 focus:ring-primary/20 aria-invalid:border-destructive",
             size === "fill" ? "h-14 w-full min-w-0 rounded-xl text-2xl" : size === "lg" ? "h-[60px] w-[52px] text-2xl" : size === "md" ? "h-[50px] w-11 text-xl" : "h-11 w-[38px] min-w-0 shrink rounded-lg text-lg"
           )}
           onChange={(e) => {
@@ -69,7 +69,7 @@ export function ChoiceChip({ selected, onClick, children, className, role = "rad
       aria-checked={selected}
       onClick={onClick}
       className={cn(
-        "min-h-9 rounded-lg border px-3 py-1.5 text-left text-[13px] font-medium transition hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none",
+        "min-h-9 rounded-lg border px-3 py-1.5 text-left text-sm font-medium transition hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none",
         selected ? "border-primary bg-accent font-semibold text-accent-foreground" : "border-input bg-card",
         className
       )}

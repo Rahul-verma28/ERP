@@ -184,13 +184,13 @@ export function SettingsMenu({ variant = "side" }: { variant?: "side" | "list" }
 
   return (
     <nav aria-label="Settings" className={cn("flex flex-col gap-0.5", variant === "side" && "w-[260px] shrink-0 border-r bg-card px-3 py-3.5")}>
-      {variant === "list" && <h1 className="mb-3 text-[22px] font-bold">Settings</h1>}
+      {variant === "list" && <h1 className="mb-3 text-2xl font-bold">Settings</h1>}
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           aria-label="Search settings"
           placeholder="Search settings"
-          className="h-9 pl-8 text-[13px]"
+          className="h-9 pl-8 text-sm"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -200,7 +200,7 @@ export function SettingsMenu({ variant = "side" }: { variant?: "side" | "list" }
         />
       </div>
       {q && (
-        <div className="my-2 rounded-[10px] border bg-muted/40 p-1.5 text-xs" role="listbox" aria-label="Matching settings">
+        <div className="my-2 rounded-xl border bg-muted/40 p-1.5 text-xs" role="listbox" aria-label="Matching settings">
           {results.length ? (
             results.map((r, i) => (
               <button
@@ -225,10 +225,10 @@ export function SettingsMenu({ variant = "side" }: { variant?: "side" | "list" }
         if (!items.length) return null
         return (
           <React.Fragment key={g.label}>
-            <p className="px-2.5 pt-3 pb-1 text-[11px] font-bold tracking-[.06em] text-muted-foreground uppercase">{g.label}</p>
+            <p className="px-2.5 pt-3 pb-1 text-xs font-bold tracking-[.06em] text-muted-foreground uppercase">{g.label}</p>
             {items.map((i) =>
               i.later ? (
-                <span key={i.key} className="flex items-center gap-2 rounded-lg px-2.5 py-[7px] text-[13px] text-muted-foreground/70" aria-disabled>
+                <span key={i.key} className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-muted-foreground/70" aria-disabled>
                   {i.label} · Later
                 </span>
               ) : (
@@ -237,7 +237,7 @@ export function SettingsMenu({ variant = "side" }: { variant?: "side" | "list" }
                   href={i.href}
                   aria-current={isActive(pathname, i) ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg px-2.5 py-[7px] text-[13px] text-foreground/80 hover:bg-muted",
+                    "flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground/80 hover:bg-muted",
                     variant === "list" && "border-b py-3 text-sm",
                     variant === "side" && isActive(pathname, i) && "bg-accent font-bold text-accent-foreground"
                   )}
@@ -329,8 +329,8 @@ export function SettingsPage({ title, description, actions, children, className 
     <div className={cn("flex w-full flex-col gap-4", className)}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-bold tracking-tight">{title}</h1>
-          {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
+          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>

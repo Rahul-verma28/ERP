@@ -98,7 +98,7 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
                 <section className="ui-surface grid gap-3 p-5 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="font-semibold">Supplier</h2>
-                    {d.contactId ? <span className="rounded-full border border-success-border/50 px-2 py-0.5 text-[11px] font-medium text-success ">Matched in your suppliers</span> : <span className="rounded-full border border-warning-border/60 px-2 py-0.5 text-[11px] font-medium text-warning ">New supplier</span>}
+                    {d.contactId ? <span className="rounded-full border border-success-border/50 px-2 py-0.5 text-xs font-medium text-success ">Matched in your suppliers</span> : <span className="rounded-full border border-warning-border/60 px-2 py-0.5 text-xs font-medium text-warning ">New supplier</span>}
                   </div>
                   {d.contactId ? (
                     <p><b>{d.matchedSupplier}</b>{x?.supplierGstin ? ` · ${x.supplierGstin}` : ""}</p>
@@ -118,7 +118,7 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
                   <h2 className="border-b px-5 py-3 font-semibold">Lines</h2>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[480px] text-sm">
-                      <thead className="bg-muted/50 text-left text-[12px] text-muted-foreground">
+                      <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                         <tr><th className="py-2.5 pr-3 pl-5 font-semibold">On the bill → your item</th><th className="px-2 font-semibold">HSN</th><th className="px-2 text-right font-semibold">Qty</th><th className="px-2 text-right font-semibold">Rate</th><th className="pr-5 pl-2 text-right font-semibold">GST</th></tr>
                       </thead>
                       <tbody>
@@ -126,7 +126,7 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
                           <tr key={i} className="border-t">
                             <td className="py-2.5 pr-3 pl-5">
                               <span className="block">{l.description}</span>
-                              {l.matchedItem ? <span className="mt-1 inline-flex rounded-full bg-success-solid/10 px-2 py-0.5 text-[11px] font-medium text-success ">Matched: {l.matchedItem}</span> : <span className="mt-1 block text-[11px] text-warning ">New item, pick it in the form</span>}
+                              {l.matchedItem ? <span className="mt-1 inline-flex rounded-full bg-success-solid/10 px-2 py-0.5 text-xs font-medium text-success ">Matched: {l.matchedItem}</span> : <span className="mt-1 block text-xs text-warning ">New item, pick it in the form</span>}
                             </td>
                             <td className="px-2 font-mono text-xs">{l.hsnSac ?? "—"}</td>
                             <td className="px-2 text-right tabular-nums">{l.quantity}</td>

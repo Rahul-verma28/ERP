@@ -69,7 +69,7 @@ export function moduleForPath(pathname: string): string | null {
   return hit?.module ?? /^\/app\/m\/([a-z]+)/.exec(pathname)?.[1] ?? null
 }
 
-const subLinkClass = (active: boolean) => cn("rounded-lg px-2.5 py-1.5 text-[13.5px] text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground", active && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")
+const subLinkClass = (active: boolean) => cn("rounded-lg px-2.5 py-1.5 text-sm text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground", active && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")
 
 /** A folder inside a menu (Attendance → Attendances, Shifts): open while you are inside it */
 /** A link in a module menu, with the view-only eye when its module is view only on the plan */
@@ -88,7 +88,7 @@ function NavFolder({ sub, activeHref, onNavigate, viewOnly }: { sub: SubNav; act
   const shown = open || inside
   return (
     <div>
-      <button type="button" onClick={() => setOpen(!shown)} aria-expanded={shown} className={cn("flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-[13.5px] text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground", inside && "font-medium text-sidebar-foreground")}>
+      <button type="button" onClick={() => setOpen(!shown)} aria-expanded={shown} className={cn("flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-sm text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground", inside && "font-medium text-sidebar-foreground")}>
         <span className="flex-1 truncate">{sub.label}</span>
         <ChevronDown className={cn("size-3.5 transition-transform duration-200", shown && "rotate-180")} />
       </button>
@@ -226,7 +226,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 pt-1" aria-label="Main">
         {sections.map((s) => (
           <div key={s.label} className="grid gap-0.5 pt-3">
-            <p className="px-3 pb-1 text-[11px] font-semibold tracking-[.06em] text-sidebar-foreground/55 uppercase">{s.label}</p>
+            <p className="px-3 pb-1 text-xs font-semibold tracking-[.06em] text-sidebar-foreground/55 uppercase">{s.label}</p>
             {s.items}
           </div>
         ))}
@@ -320,7 +320,7 @@ function Notifications() {
         aria-label={data?.unread ? `${data.unread} unread notifications` : "Notifications"}
       >
         <Bell className="size-4" />
-        {!!data?.unread && <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-primary-foreground tabular-nums">{data.unread > 9 ? "9+" : data.unread}</span>}
+        {!!data?.unread && <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-xs leading-4 font-semibold text-primary-foreground tabular-nums">{data.unread > 9 ? "9+" : data.unread}</span>}
       </button>
       <SidePanel
         open={panel}
@@ -335,12 +335,12 @@ function Notifications() {
             {data.data.map((n) => (
               <li key={n.id}>
                 <button type="button" onClick={() => void open(n)} className="grid w-full gap-0.5 px-5 py-3.5 text-left transition-colors hover:bg-muted/60">
-                  <span className={cn("flex items-center gap-2 text-[13.5px]", !n.readAt && "font-semibold")}>
+                  <span className={cn("flex items-center gap-2 text-sm", !n.readAt && "font-semibold")}>
                     {!n.readAt && <span className="size-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />}
                     {n.title}
                   </span>
                   {n.body && <span className="text-xs text-muted-foreground">{n.body}</span>}
-                  <span className="text-[11px] text-muted-foreground">{formatDateTime(n.createdAt)}</span>
+                  <span className="text-xs text-muted-foreground">{formatDateTime(n.createdAt)}</span>
                 </button>
               </li>
             ))}
@@ -529,7 +529,7 @@ export function PageHeader({ title, description, actions }: { title: React.React
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-[26px] leading-tight font-bold tracking-tight">{title}</h1>
+        <h1 className="text-3xl leading-tight font-bold tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

@@ -101,7 +101,7 @@ export function SearchSelect({ value, onChange, options, placeholder: given, sea
         <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner sideOffset={4} align="start" className="z-[60]" collisionPadding={8}>
+        <Popover.Positioner sideOffset={4} align="start" className="z-popover" collisionPadding={8}>
           <Popover.Popup
             initialFocus={() => inputRef.current ?? true}
             className="w-max max-w-[min(24rem,90vw)] min-w-(--anchor-width) overflow-hidden rounded-lg border bg-popover text-sm text-popover-foreground shadow-lg outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95"

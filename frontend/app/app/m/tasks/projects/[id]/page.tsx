@@ -96,7 +96,7 @@ function ProjectPage() {
           card={(t) => (
             <Link href={`/app/m/tasks/${t.id}`} className="grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-sm hover:border-primary/40">
               <span className="flex items-start justify-between gap-2"><span className={cn("font-medium", t.status === "done" && "text-muted-foreground line-through")}>{t.title}</span><Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill></span>
-              <span className="flex items-center justify-between gap-2 text-xs"><span className={cn("text-muted-foreground", t.overdue && "font-medium text-destructive")}>{t.dueAt ? formatDate(t.dueAt) : "No date"}</span><span className="flex items-center gap-2"><Progress t={t} />{t.assigneeName && <Avatar name={t.assigneeName} className="size-6 text-[9px]" />}</span></span>
+              <span className="flex items-center justify-between gap-2 text-xs"><span className={cn("text-muted-foreground", t.overdue && "font-medium text-destructive")}>{t.dueAt ? formatDate(t.dueAt) : "No date"}</span><span className="flex items-center gap-2"><Progress t={t} />{t.assigneeName && <Avatar name={t.assigneeName} className="size-6 text-xs" />}</span></span>
             </Link>
           )}
         />
@@ -120,7 +120,7 @@ function ProjectPage() {
       {tab === "time" && (
         <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
           <Section title="By person" flush>
-            {p.hours.length ? <ul className="divide-y">{p.hours.map((h) => <li key={h.userId} className="flex items-center gap-3 px-5 py-2.5 text-sm"><Avatar name={h.name} className="size-7 text-[10px]" /><span className="flex-1">{h.name}</span><span className="tabular-nums">{fmtMin(h.minutes)}{!!h.billableMin && <span className="block text-right text-[11px] text-muted-foreground">{fmtMin(h.billableMin)} billable</span>}</span></li>)}</ul> : <p className="p-5 text-sm text-muted-foreground">No time logged yet.</p>}
+            {p.hours.length ? <ul className="divide-y">{p.hours.map((h) => <li key={h.userId} className="flex items-center gap-3 px-5 py-2.5 text-sm"><Avatar name={h.name} className="size-7 text-xs" /><span className="flex-1">{h.name}</span><span className="tabular-nums">{fmtMin(h.minutes)}{!!h.billableMin && <span className="block text-right text-xs text-muted-foreground">{fmtMin(h.billableMin)} billable</span>}</span></li>)}</ul> : <p className="p-5 text-sm text-muted-foreground">No time logged yet.</p>}
           </Section>
           <Section title="Entries" flush>
             {!times.data ? <div className="grid place-items-center py-10"><Spinner /></div> : times.data.data.length ? (
@@ -131,7 +131,7 @@ function ProjectPage() {
       )}
       {tab === "activity" && (
         <Section title="Recent activity" flush>
-          {p.events.length ? <ul className="divide-y">{p.events.map((e) => <li key={e.id} className="flex items-start gap-3 px-5 py-2.5 text-sm"><Avatar name={e.actorName ?? "?"} className="size-7 text-[10px]" /><span className="min-w-0 flex-1"><span className="font-medium">{e.actorName ?? "Someone"}</span> <span className="text-muted-foreground">{e.type === "comment" ? "commented on" : e.type === "status" ? "moved" : e.type === "created" ? "added" : "updated"}</span> <Link href={`/app/m/tasks/${e.taskId}`} className="font-medium hover:underline">{e.taskTitle}</Link>{e.type === "comment" && e.body && <span className="mt-0.5 block text-muted-foreground">“{e.body.slice(0, 160)}”</span>}</span><span className="text-xs whitespace-nowrap text-muted-foreground">{formatDateTime(e.at)}</span></li>)}</ul> : <p className="p-5 text-sm text-muted-foreground">Nothing yet.</p>}
+          {p.events.length ? <ul className="divide-y">{p.events.map((e) => <li key={e.id} className="flex items-start gap-3 px-5 py-2.5 text-sm"><Avatar name={e.actorName ?? "?"} className="size-7 text-xs" /><span className="min-w-0 flex-1"><span className="font-medium">{e.actorName ?? "Someone"}</span> <span className="text-muted-foreground">{e.type === "comment" ? "commented on" : e.type === "status" ? "moved" : e.type === "created" ? "added" : "updated"}</span> <Link href={`/app/m/tasks/${e.taskId}`} className="font-medium hover:underline">{e.taskTitle}</Link>{e.type === "comment" && e.body && <span className="mt-0.5 block text-muted-foreground">“{e.body.slice(0, 160)}”</span>}</span><span className="text-xs whitespace-nowrap text-muted-foreground">{formatDateTime(e.at)}</span></li>)}</ul> : <p className="p-5 text-sm text-muted-foreground">Nothing yet.</p>}
         </Section>
       )}
       {tab === "details" && (

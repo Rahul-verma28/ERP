@@ -327,9 +327,9 @@ export function ItemPicker({ onPick, id, allowCreate = false, defaultGstRateBp, 
       role="listbox"
       aria-label="Items"
       style={box && !inDialog ? { position: "fixed", left: box.left, width: box.width, ...(box.up ? { bottom: box.height - box.top } : { top: box.top }) } : undefined}
-      className={cn("z-[60] overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-xl", inDialog && "absolute top-full right-0 left-0 mt-1.5")}
+      className={cn("z-popover overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-xl", inDialog && "absolute top-full right-0 left-0 mt-1.5")}
     >
-      <div className={cn("hidden gap-3 border-b px-4 py-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase sm:grid", cols)}>
+      <div className={cn("hidden gap-3 border-b px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:grid", cols)}>
         <span className="col-span-2">Item</span><span className="text-right">{price === "cost" ? "Buy price" : "Price"}</span><span className="text-right">GST</span><span className="text-right">{locationId ? "Here" : "In stock"}</span>
       </div>
       <div className="max-h-[min(22rem,50vh)] overflow-y-auto p-1.5">
@@ -381,7 +381,7 @@ export function ItemPicker({ onPick, id, allowCreate = false, defaultGstRateBp, 
             <Plus className="size-4" /> {adding ? "Adding…" : <>Add &ldquo;{q}&rdquo; as a new item</>}
           </button>
         ) : <span />}
-        <span className="hidden text-[11px] text-muted-foreground sm:block">↑ ↓ to move · Enter to add · Esc to close</span>
+        <span className="hidden text-xs text-muted-foreground sm:block">↑ ↓ to move · Enter to add · Esc to close</span>
       </div>
     </div>
   )
@@ -415,7 +415,7 @@ export function ItemPicker({ onPick, id, allowCreate = false, defaultGstRateBp, 
           } else if (e.key === "Escape") setOpen(false)
         }}
       />
-      <span className="pointer-events-none absolute top-1/2 right-3.5 hidden -translate-y-1/2 items-center gap-1 text-[11px] text-muted-foreground sm:flex"><ScanLine className="size-3.5" aria-hidden /> Scan ready</span>
+      <span className="pointer-events-none absolute top-1/2 right-3.5 hidden -translate-y-1/2 items-center gap-1 text-xs text-muted-foreground sm:flex"><ScanLine className="size-3.5" aria-hidden /> Scan ready</span>
       {panel && (inDialog ? panel : box ? createPortal(panel, document.body) : null)}
     </div>
   )

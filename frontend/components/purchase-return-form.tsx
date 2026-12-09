@@ -138,7 +138,7 @@ export function PurchaseReturnForm({ fromId, editId }: { fromId: string | null; 
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-muted/50 text-left text-[13px]">
+                    <thead className="bg-muted/50 text-left text-sm">
                       <tr><th className="py-3 pr-3 pl-5 font-semibold">Product</th><th className="px-3 font-semibold">Available</th><th className="px-3 font-semibold">Unit price</th><th className="px-3 font-semibold">GST</th><th className="w-44 px-3 font-semibold">Return qty</th><th className="pr-5 text-right font-semibold">Total</th></tr>
                     </thead>
                     <tbody>
@@ -155,7 +155,7 @@ export function PurchaseReturnForm({ fromId, editId }: { fromId: string | null; 
                                 <div className="flex flex-wrap gap-1" role="group" aria-label={`Serial numbers going back for ${l.description}`}>
                                   {l.serials.map((sn) => {
                                     const on = parseSerials(text(l)).includes(sn)
-                                    return <button key={sn} type="button" aria-pressed={on} onClick={() => toggleSerial(l, sn)} className={cn("rounded-lg border px-1.5 py-0.5 font-mono text-[11px]", on ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted")}>{sn}</button>
+                                    return <button key={sn} type="button" aria-pressed={on} onClick={() => toggleSerial(l, sn)} className={cn("rounded-lg border px-1.5 py-0.5 font-mono text-xs", on ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted")}>{sn}</button>
                                   })}
                                   <span className="w-full text-xs text-muted-foreground">{count(l)} ticked</span>
                                 </div>

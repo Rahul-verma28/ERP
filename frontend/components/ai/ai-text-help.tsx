@@ -62,7 +62,7 @@ export function AiTextHelp({ value, onChange, replyTo, channel = "chat", disable
           <Undo2 /> Undo
         </Button>
       )}
-      <span className="text-[11px] text-muted-foreground">{channel === "email" ? "Words like {Customer name} are kept" : "About 1 credit"}</span>
+      <span className="text-xs text-muted-foreground">{channel === "email" ? "Words like {Customer name} are kept" : "About 1 credit"}</span>
     </div>
   )
 }

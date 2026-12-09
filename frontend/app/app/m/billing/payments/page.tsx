@@ -60,7 +60,7 @@ export default function PaymentsReceivedPage() {
       key: "applied", header: "Put on", csv: (r) => r.appliedTo.map((a) => a.number).join(" "),
       cell: (r) => (r.appliedTo.length === 0 ? <span className="text-muted-foreground">{r.reversed ? "—" : "Advance"}</span> : (
         <span className="flex flex-wrap gap-1">
-          {r.appliedTo.slice(0, 3).map((a) => <span key={a.id} title={formatPaise(a.amountPaise)} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px]">{a.number ?? KIND_LABEL[a.kind]}{r.appliedTo.length > 1 && ` · ${formatPaise(a.amountPaise)}`}</span>)}
+          {r.appliedTo.slice(0, 3).map((a) => <span key={a.id} title={formatPaise(a.amountPaise)} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">{a.number ?? KIND_LABEL[a.kind]}{r.appliedTo.length > 1 && ` · ${formatPaise(a.amountPaise)}`}</span>)}
           {r.appliedTo.length > 3 && <span className="text-xs text-muted-foreground">+{r.appliedTo.length - 3}</span>}
         </span>
       )),
@@ -71,7 +71,7 @@ export default function PaymentsReceivedPage() {
       key: "status", header: "Status", csv: (r) => status(r).label,
       cell: (r) => { const s = status(r); return <span className={cn("inline-flex h-[22px] items-center rounded-full px-2 text-xs font-semibold whitespace-nowrap", PILL[s.tone])}>{s.label}</span> },
     },
-    { key: "createdBy", header: "Recorded by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}{r.createdAt && <span className="block text-[11px] text-muted-foreground">{formatDate(r.createdAt)}</span>}</span> },
+    { key: "createdBy", header: "Recorded by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}{r.createdAt && <span className="block text-xs text-muted-foreground">{formatDate(r.createdAt)}</span>}</span> },
     {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (

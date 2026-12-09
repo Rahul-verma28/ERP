@@ -247,7 +247,7 @@ export function SalesDocList({ kind }: { kind: Kind }) {
       cell: (r) => (
         <span className="flex items-center gap-2.5">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{initials(r.buyer?.name ?? "?")}</span>
-          <span className="min-w-0"><span className="block font-medium">{r.buyer?.name ?? "—"}</span>{(r.buyer?.phone || r.buyer?.gstin) && <span className="block text-xs text-muted-foreground">{r.buyer.gstin ?? r.buyer.phone}</span>}{r.contactId == null && <span className="block text-[11px] text-muted-foreground">Walk-in</span>}</span>
+          <span className="min-w-0"><span className="block font-medium">{r.buyer?.name ?? "—"}</span>{(r.buyer?.phone || r.buyer?.gstin) && <span className="block text-xs text-muted-foreground">{r.buyer.gstin ?? r.buyer.phone}</span>}{r.contactId == null && <span className="block text-xs text-muted-foreground">Walk-in</span>}</span>
         </span>
       ),
     },
@@ -263,7 +263,7 @@ export function SalesDocList({ kind }: { kind: Kind }) {
         }]
       : []),
     ...(kind !== "quotation" ? [{ key: "warehouse", header: "Warehouse", defaultHidden: (warehouses.data?.data.length ?? 0) < 2, csv: (r: Row) => r.location?.name ?? "", cell: (r: Row) => (r.location ? <Badge variant="outline">{r.location.name}</Badge> : "—") }] : []),
-    { key: "items", header: "Items", defaultHidden: kind === "invoice", csv: (r) => r.items ?? "", cell: (r) => <span className="block max-w-60 text-[13px]" title={r.items ?? ""}><span className="block truncate">{r.items ?? "—"}</span>{(r.lineCount ?? 0) > 4 && <span className="text-xs text-muted-foreground">{r.lineCount} items</span>}</span> },
+    { key: "items", header: "Items", defaultHidden: kind === "invoice", csv: (r) => r.items ?? "", cell: (r) => <span className="block max-w-60 text-sm" title={r.items ?? ""}><span className="block truncate">{r.items ?? "—"}</span>{(r.lineCount ?? 0) > 4 && <span className="text-xs text-muted-foreground">{r.lineCount} items</span>}</span> },
     { key: "branch", header: "Branch", defaultHidden: true, cell: (r) => branchName(r.branchId), csv: (r) => branchName(r.branchId) },
     { key: "subtotal", header: "Subtotal", align: "right", defaultHidden: kind !== "invoice", sort: (r) => r.taxablePaise ?? 0, csv: (r) => ((r.taxablePaise ?? 0) / 100).toFixed(2), cell: (r) => <span className="tabular-nums">{formatPaise(r.taxablePaise ?? 0)}</span> },
     { key: "tax", header: "Tax", align: "right", defaultHidden: kind !== "invoice", csv: (r) => (tax(r) / 100).toFixed(2), cell: (r) => <span className="tabular-nums">{formatPaise(tax(r))}</span> },
@@ -283,11 +283,11 @@ export function SalesDocList({ kind }: { kind: Kind }) {
               )
             },
           },
-          { key: "lastPaid", header: "Last payment", defaultHidden: true, csv: (r: Row) => r.lastPaidOn?.slice(0, 10) ?? "", cell: (r: Row) => (r.lastPaidOn ? <span className="text-sm">{formatDate(r.lastPaidOn)}<span className="block text-[11px] text-muted-foreground">{r.paymentCount} payment{r.paymentCount === 1 ? "" : "s"}</span></span> : <span className="text-muted-foreground">Not yet</span>) },
+          { key: "lastPaid", header: "Last payment", defaultHidden: true, csv: (r: Row) => r.lastPaidOn?.slice(0, 10) ?? "", cell: (r: Row) => (r.lastPaidOn ? <span className="text-sm">{formatDate(r.lastPaidOn)}<span className="block text-xs text-muted-foreground">{r.paymentCount} payment{r.paymentCount === 1 ? "" : "s"}</span></span> : <span className="text-muted-foreground">Not yet</span>) },
           { key: "gstFiles", header: "E-way / IRN", defaultHidden: true, csv: (r: Row) => [r.ewayBillNo, r.irn ? "IRN" : ""].filter(Boolean).join(" "), cell: (r: Row) => (r.ewayBillNo || r.irn ? <span className="flex flex-wrap gap-1">{r.ewayBillNo && <Pill color="blue">EWB {r.ewayBillNo}</Pill>}{r.irn && <Pill color="violet">IRN</Pill>}</span> : <span className="text-muted-foreground">—</span>) },
         ]
       : []),
-    { key: "createdBy", header: "Made by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}{r.createdAt && <span className="block text-[11px] text-muted-foreground">{formatDate(r.createdAt)}</span>}</span> },
+    { key: "createdBy", header: "Made by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}{r.createdAt && <span className="block text-xs text-muted-foreground">{formatDate(r.createdAt)}</span>}</span> },
     {
       key: "status", header: "Status", csv: (r) => status(r).label,
       cell: (r) => {

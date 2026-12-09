@@ -363,7 +363,7 @@ function Shell({ info, wide, right, children }: { info?: PortalInfo; wide?: bool
           </header>
         )}
         <main className="grid gap-4">{children}</main>
-        <p className="text-center text-[11px] text-muted-foreground print:hidden">Customer portal by AHEAD</p>
+        <p className="text-center text-xs text-muted-foreground print:hidden">Customer portal by AHEAD</p>
       </div>
     </div>
   )

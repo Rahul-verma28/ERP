@@ -46,7 +46,7 @@ export default function ExpensesPage() {
     { key: "method", header: "Paid by", defaultHidden: true, csv: (r) => r.method, cell: (r) => <span className="capitalize">{r.method}</span> },
     { key: "gst", header: "GST bill", csv: (r) => (r.gstPaise ? (r.gstPaise / 100).toFixed(2) : ""), cell: (r) => (r.gstPaise ? <span className="grid gap-0.5"><Pill color="blue">{(r.gstRateBp ?? 0) / 100}% GST</Pill><span className="text-xs text-muted-foreground tabular-nums">{formatPaise(r.gstPaise)} to claim</span></span> : <span className="text-muted-foreground">—</span>) },
     { key: "photo", header: "Bill photo", defaultHidden: true, csv: (r) => (r.receiptUrl ? "Yes" : ""), cell: (r) => <DocLink href={r.receiptUrl} /> },
-    { key: "createdBy", header: "Entered by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}<span className="block text-[11px] text-muted-foreground">{formatDate(r.createdAt)}</span></span> },
+    { key: "createdBy", header: "Entered by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => <span className="text-sm">{r.createdByName ?? "—"}<span className="block text-xs text-muted-foreground">{formatDate(r.createdAt)}</span></span> },
     { key: "ref", header: "Reference", defaultHidden: true, csv: (r) => r.reference ?? r.billNo ?? "", cell: (r) => <span className="font-mono text-xs">{r.billNo ?? r.reference ?? "—"}</span> },
     { key: "amount", header: "Amount", align: "right", sort: (r) => r.amountPaise, csv: (r) => (r.amountPaise / 100).toFixed(2), cell: (r) => <span className="font-semibold tabular-nums">{formatPaise(r.amountPaise)}</span> },
     {

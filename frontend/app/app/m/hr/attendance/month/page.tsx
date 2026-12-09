@@ -64,15 +64,15 @@ export default function MonthRegisterPage() {
                 <thead className="bg-muted/40 text-muted-foreground">
                   <tr>
                     <th className="sticky left-0 z-10 min-w-44 bg-muted px-3 py-2 text-left font-medium">Employee</th>
-                    {data.days.map((d) => { const dow = new Date(`${d}T00:00:00Z`).getUTCDay(); return <th key={d} className={cn("min-w-8 px-0.5 py-2 text-center font-medium", !data.workingDays.includes(dow) && "text-muted-foreground/60")}><span className="block">{Number(d.slice(8))}</span><span className="block text-[10px] font-normal">{DAY_NAMES[dow][0]}</span></th> })}
+                    {data.days.map((d) => { const dow = new Date(`${d}T00:00:00Z`).getUTCDay(); return <th key={d} className={cn("min-w-8 px-0.5 py-2 text-center font-medium", !data.workingDays.includes(dow) && "text-muted-foreground/60")}><span className="block">{Number(d.slice(8))}</span><span className="block text-xs font-normal">{DAY_NAMES[dow][0]}</span></th> })}
                     <th className="px-2 py-2 text-right font-medium">P</th><th className="px-2 py-2 text-right font-medium">A</th><th className="px-2 py-2 text-right font-medium">L</th><th className="px-2 py-2 text-right font-medium">Late</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
                   {rows.map((r) => (
                     <tr key={r.id}>
-                      <td className="sticky left-0 z-10 bg-card px-3 py-1.5"><Link href={`/app/m/hr/employees/${r.id}?tab=attendance`} className="block truncate font-medium hover:underline">{r.name}</Link><span className="font-mono text-[10px] text-muted-foreground">{r.code}</span></td>
-                      {r.cells.map((c, i) => <td key={i} className="px-0.5 py-1 text-center"><span title={`${data.days[i]}: ${ATT[c]?.label ?? ""}`} className={cn("inline-grid h-6 w-7 place-items-center rounded text-[10px] font-semibold", CELL[c])}>{c === "unmarked" ? "·" : ATT[c]?.short}</span></td>)}
+                      <td className="sticky left-0 z-10 bg-card px-3 py-1.5"><Link href={`/app/m/hr/employees/${r.id}?tab=attendance`} className="block truncate font-medium hover:underline">{r.name}</Link><span className="font-mono text-xs text-muted-foreground">{r.code}</span></td>
+                      {r.cells.map((c, i) => <td key={i} className="px-0.5 py-1 text-center"><span title={`${data.days[i]}: ${ATT[c]?.label ?? ""}`} className={cn("inline-grid h-6 w-7 place-items-center rounded text-xs font-semibold", CELL[c])}>{c === "unmarked" ? "·" : ATT[c]?.short}</span></td>)}
                       <td className="px-2 py-1 text-right font-semibold tabular-nums">{r.totals.present + r.totals.half_day / 2}</td>
                       <td className={cn("px-2 py-1 text-right tabular-nums", r.totals.absent && "font-semibold text-destructive")}>{r.totals.absent}</td>
                       <td className="px-2 py-1 text-right tabular-nums">{r.totals.leave}</td>

@@ -93,7 +93,7 @@ export function AutoTips() {
   return createPortal(
     <div
       role="tooltip"
-      className="pointer-events-none fixed z-[100] max-w-64 animate-in rounded-lg bg-foreground px-2.5 py-1.5 text-xs font-medium text-background shadow-md fade-in-0 zoom-in-95"
+      className="pointer-events-none fixed z-tooltip max-w-64 animate-in rounded-lg bg-foreground px-2.5 py-1.5 text-xs font-medium text-background shadow-md fade-in-0 zoom-in-95"
       style={{ left: shown.x, top: shown.y, transform: `translate(-50%, ${shown.below ? "0" : "-100%"})` }}
     >
       {shown.text}

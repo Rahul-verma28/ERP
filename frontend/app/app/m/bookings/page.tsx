@@ -82,7 +82,7 @@ function CalendarPage() {
         <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h2>
         <div className="w-44"><NativeSelect value={staffId} onChange={(e) => setStaffId(e.target.value)} aria-label="Staff"><option value="">Everyone</option>{(staff.data?.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect></div>
         <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
-          {(["day", "week", "month"] as const).map((m) => <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={cn("rounded-[10px] px-3 py-1 text-sm font-medium text-muted-foreground capitalize", mode === m && "bg-primary text-primary-foreground")}>{m}</button>)}
+          {(["day", "week", "month"] as const).map((m) => <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={cn("rounded-xl px-3 py-1 text-sm font-medium text-muted-foreground capitalize", mode === m && "bg-primary text-primary-foreground")}>{m}</button>)}
         </div>
       </div>
       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">

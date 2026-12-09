@@ -138,7 +138,7 @@ function Shell({ page, children }: { page?: FormData; children: React.ReactNode 
           </header>
         )}
         <main className="grid gap-4">{children}</main>
-        <p className="text-center text-[11px] text-muted-foreground">Support by AHEAD</p>
+        <p className="text-center text-xs text-muted-foreground">Support by AHEAD</p>
       </div>
     </div>
   )

@@ -88,7 +88,7 @@ function TicketsPage() {
     { key: "priority", header: "Priority", sort: (t) => ["urgent", "high", "medium", "low"].indexOf(t.priority), csv: (t) => PRIORITY[t.priority].label, cell: (t) => <Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill> },
     { key: "status", header: "Status", csv: (t) => STATUS[t.status].label, cell: (t) => <Pill color={STATUS[t.status].color}>{STATUS[t.status].label}</Pill> },
     { key: "sla", header: "SLA", sort: (t) => (t.overdue ? 0 : 1), csv: (t) => (t.overdue ? "Late" : ""), cell: (t) => <SlaCell t={t} now={now} /> },
-    { key: "assignee", header: "Handled by", sort: (t) => t.assignee?.name ?? "~", csv: (t) => t.assignee?.name ?? "", cell: (t) => (t.assignee ? <span className="flex items-center gap-2"><Avatar name={t.assignee.name} className="size-6 text-[9px]" />{t.assignee.name}</span> : <span className="text-muted-foreground">Not assigned</span>) },
+    { key: "assignee", header: "Handled by", sort: (t) => t.assignee?.name ?? "~", csv: (t) => t.assignee?.name ?? "", cell: (t) => (t.assignee ? <span className="flex items-center gap-2"><Avatar name={t.assignee.name} className="size-6 text-xs" />{t.assignee.name}</span> : <span className="text-muted-foreground">Not assigned</span>) },
     { key: "channel", header: "Came in by", defaultHidden: true, csv: (t) => CHANNEL[t.channel], cell: (t) => CHANNEL[t.channel] },
     { key: "invoice", header: "Invoice", defaultHidden: true, csv: (t) => t.invoiceNumber ?? "", cell: (t) => (t.invoiceNumber ? <span className="font-mono text-xs">{t.invoiceNumber}</span> : "—") },
     { key: "product", header: "Product", defaultHidden: true, csv: (t) => [t.itemName, t.serial].filter(Boolean).join(" "), cell: (t) => (t.itemName || t.serial ? <span>{t.itemName ?? "—"}{t.serial && <span className="block font-mono text-xs text-muted-foreground">{t.serial}</span>}</span> : "—") },
@@ -113,7 +113,7 @@ function TicketsPage() {
   const toggle = (
     <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
       {([["list", List, "List"], ["board", KanbanSquare, "Board"]] as const).map(([k, I, label]) => (
-        <button key={k} type="button" role="radio" aria-checked={view === k} title={label} onClick={() => switchView(k)} className={cn("grid size-8 place-items-center rounded-[10px] text-muted-foreground [&_svg]:size-4", view === k && "bg-primary text-primary-foreground")}><I /></button>
+        <button key={k} type="button" role="radio" aria-checked={view === k} title={label} onClick={() => switchView(k)} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === k && "bg-primary text-primary-foreground")}><I /></button>
       ))}
     </div>
   )
@@ -169,7 +169,7 @@ function TicketsPage() {
                   <span className="flex items-start justify-between gap-2"><span className="font-mono text-xs font-semibold text-primary">{t.number}</span><Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill></span>
                   <span className="font-medium">{t.subject}</span>
                   <span className="text-xs text-muted-foreground">{t.customer} · {categoryOf(settings?.categories, t.category).label}</span>
-                  <span className="flex items-center justify-between gap-2"><SlaCell t={t} now={now} />{t.assignee && <Avatar name={t.assignee.name} className="size-6 text-[9px]" />}</span>
+                  <span className="flex items-center justify-between gap-2"><SlaCell t={t} now={now} />{t.assignee && <Avatar name={t.assignee.name} className="size-6 text-xs" />}</span>
                 </Link>
               )}
             />

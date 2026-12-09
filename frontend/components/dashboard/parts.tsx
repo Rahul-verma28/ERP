@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 
 export const money = (paise: number) => formatPaise(paise, true)
 
-export const pill = "inline-flex h-5 items-center rounded-full px-[7px] text-[11px] font-semibold whitespace-nowrap"
+export const pill = "inline-flex h-5 items-center rounded-full px-2 text-xs font-semibold whitespace-nowrap"
 export const tones = {
   red: "bg-danger-subtle text-danger ",
   amber: "bg-warning-subtle text-warning ",
@@ -38,14 +38,14 @@ export function Kpi({ label, value, change, note, href, goodWhenDown, tone, abso
   const body = (
     <>
       <div className="text-sm font-medium text-muted-foreground">{label}</div>
-      <div className="mt-1.5 text-[27px] leading-tight font-bold tabular-nums"><CountUp value={value} /></div>
+      <div className="mt-1.5 text-3xl leading-tight font-bold tabular-nums"><CountUp value={value} /></div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {change !== undefined && <Delta change={change} goodWhenDown={goodWhenDown} absolute={absolute} />}
         {note && <span className={cn("text-xs", tone === "red" ? "font-semibold text-danger " : "text-muted-foreground")}>{note}</span>}
       </div>
     </>
   )
-  const cls = "ui-surface ui-rise block p-[18px]"
+  const cls = "ui-surface ui-rise block p-5"
   return href ? (
     <Link href={href} className={cn(cls, "ui-lift")}>
       {body}
@@ -81,7 +81,7 @@ export function Widget({
   className?: string
 }) {
   return (
-    <section className={cn("ui-surface ui-rise ui-lift flex h-full min-w-0 flex-col gap-3 p-[18px]", className)} aria-label={title}>
+    <section className={cn("ui-surface ui-rise ui-lift flex h-full min-w-0 flex-col gap-3 p-5", className)} aria-label={title}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">{title}</h2>
         {data !== undefined && !isError(data) && right}
@@ -153,7 +153,7 @@ export function Bars({ rows, height = 140, pair, labels }: { rows: { label: stri
   return (
     <div>
       {labels && (
-        <div className="mb-1 flex gap-3 text-[11px] text-muted-foreground">
+        <div className="mb-1 flex gap-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <i className="inline-block size-2.5 rounded-sm" style={{ background: "var(--primary)" }} /> {labels[0]}
           </span>
@@ -165,11 +165,11 @@ export function Bars({ rows, height = 140, pair, labels }: { rows: { label: stri
       <div className="flex items-end gap-1.5" style={{ height }} role="img" aria-label={rows.map((r) => `${r.label}: ${r.title ?? r.a}`).join(", ")}>
         {rows.map((r, i) => (
           <div key={`${r.label}-${i}`} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={r.title}>
-            <div className="flex w-full items-end gap-[2px]" style={{ height: height - 18 }}>
+            <div className="flex w-full items-end gap-1" style={{ height: height - 18 }}>
               <div className="flex-1 rounded-full" style={{ height: `${(r.a / max) * 100}%`, minHeight: r.a ? 6 : 0, background: "var(--primary)" }} />
               {pair && <div className="flex-1 rounded-full" style={{ height: `${((r.b ?? 0) / max) * 100}%`, minHeight: r.b ? 6 : 0, background: SHADES[2] }} />}
             </div>
-            <span className="h-3 text-[10px] leading-3 text-muted-foreground">{i % every === 0 || i === rows.length - 1 ? r.label : ""}</span>
+            <span className="h-3 text-xs leading-3 text-muted-foreground">{i % every === 0 || i === rows.length - 1 ? r.label : ""}</span>
           </div>
         ))}
       </div>
@@ -296,7 +296,7 @@ export function Donut({ rows }: { rows: { label: string; value: React.ReactNode;
       </svg>
       <div className="grid min-w-[130px] flex-1 gap-2">
         {parts.map((r, i) => (
-          <div key={r.label} className="flex items-center gap-2 text-[13px]">
+          <div key={r.label} className="flex items-center gap-2 text-sm">
             <i className="size-2.5 shrink-0 rounded-full" style={{ background: DONUT[i] }} />
             <span className="min-w-0 flex-1 truncate">{r.label}</span>
             <span className="tabular-nums">{r.value}</span>
@@ -315,7 +315,7 @@ export function MiniTable({ children }: { children: React.ReactNode }) {
   )
 }
 export const th = "border-b px-2 py-1.5 text-left font-semibold text-muted-foreground"
-export const td = "border-b border-border/60 px-2 py-[7px]"
+export const td = "border-b border-border/60 px-2 py-2"
 
 export function ActionButton({ onClick, children, busy }: { onClick: () => void | Promise<void>; children: React.ReactNode; busy?: boolean }) {
   const [running, setRunning] = React.useState(false)

@@ -25,7 +25,7 @@ export function SummaryCards({ items, className }: { items: SummaryCard[]; class
           <>
             <div className="flex items-start justify-between gap-2"><p className="text-xs font-medium">{c.label}</p><c.icon className="size-5 opacity-80" aria-hidden /></div>
             <p className="text-2xl font-bold tabular-nums text-foreground">{c.value}</p>
-            {c.hint && <p className="text-[11px] opacity-80">{c.hint}</p>}
+            {c.hint && <p className="text-xs opacity-80">{c.hint}</p>}
           </>
         )
         const cls = cn("grid gap-1 rounded-2xl border bg-gradient-to-br p-4 transition-shadow", TINT[c.color] ?? TINT.slate, c.href && "hover:shadow-md")

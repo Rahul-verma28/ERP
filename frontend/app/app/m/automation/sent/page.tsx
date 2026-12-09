@@ -46,7 +46,7 @@ export default function RemindersSentPage() {
       header: "Result",
       cell: (r) => (
         <div className="grid justify-items-start gap-0.5">
-          <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium", r.sent ? "bg-success-solid/10 text-success " : r.quiet ? "bg-muted text-muted-foreground" : "bg-danger-solid/10 text-danger ")}>{r.sent ? "Sent" : r.quiet ? "Nothing due" : "Not sent"}</span>
+          <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium", r.sent ? "bg-success-solid/10 text-success " : r.quiet ? "bg-muted text-muted-foreground" : "bg-danger-solid/10 text-danger ")}>{r.sent ? "Sent" : r.quiet ? "Nothing due" : "Not sent"}</span>
           {r.reason && (
             <span className="text-xs text-muted-foreground">
               {r.reason}{" "}

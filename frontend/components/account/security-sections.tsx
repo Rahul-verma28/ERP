@@ -25,7 +25,7 @@ import { OAUTH_LABEL, OAUTH_MARK, oauthErrorMessage, type OAuthProvider } from "
 // My account: password, two-step verification, backup codes, where you're signed in and the
 // last 30 days of sign-ins. Shown together on the one account page.
 
-const card = "flex flex-col gap-2.5 ui-surface px-[18px] py-4"
+const card = "flex flex-col gap-2.5 ui-surface px-5 py-4"
 
 export function Rows({ children }: { children: React.ReactNode }) {
   return <div className="divide-y ui-surface">{children}</div>
@@ -36,16 +36,16 @@ export function Row({ label, hint, value, action, children }: { label: string; h
   return (
     <div className="grid items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:px-5">
       <div>
-        <div className="text-[13.5px] font-medium">{label}</div>
+        <div className="text-sm font-medium">{label}</div>
         {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
       </div>
-      <div className="min-w-0 text-[13.5px] break-words">{value}</div>
+      <div className="min-w-0 text-sm break-words">{value}</div>
       {action && <div className="flex flex-wrap gap-2 sm:justify-end">{action}</div>}
       {children}
     </div>
   )
 }
-const pill = "inline-flex h-5 items-center rounded-full px-[7px] text-[11px] font-semibold"
+const pill = "inline-flex h-5 items-center rounded-full px-2 text-xs font-semibold"
 
 // ── Change password ──
 
@@ -449,7 +449,7 @@ export function SessionsCard({ rows, reload }: { rows: SessionRow[] | null; relo
   return (
     <section className={cn(card, "gap-1.5")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold">Where you&apos;re signed in</h2>
+        <h2 className="text-base font-bold">Where you&apos;re signed in</h2>
         <Button variant="outline" size="sm" className="text-destructive" disabled={!others || busy !== null} onClick={() => act("all", () => api.post("/account/sessions/sign-out-others"), "Signed out of all other devices")}>
           Sign out all other devices
         </Button>
@@ -458,7 +458,7 @@ export function SessionsCard({ rows, reload }: { rows: SessionRow[] | null; relo
         <Skeleton className="h-28" />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-[13px]">
+          <table className="w-full min-w-[560px] text-sm">
             <tbody>
               {rows.map((r) => (
                 <tr key={r.familyId} className="border-b border-border/60 last:border-0">
@@ -540,11 +540,11 @@ export function SignInsCard() {
   const { data } = useApi<{ events: { id: string; at: string; outcome: string; method: string | null; ip: string | null; device: string }[] }>("/account/sign-ins")
   return (
     <section className={cn(card, "gap-1.5")}>
-      <h2 className="text-[15px] font-bold">Sign-in history · last 30 days</h2>
+      <h2 className="text-base font-bold">Sign-in history · last 30 days</h2>
       {!data ? (
         <Skeleton className="h-24" />
       ) : !data.events.length ? (
-        <p className="text-[13px] text-muted-foreground">No sign-ins recorded yet.</p>
+        <p className="text-sm text-muted-foreground">No sign-ins recorded yet.</p>
       ) : (
         <div className="max-h-72 overflow-auto">
           <table className="w-full min-w-[520px] text-xs">
@@ -554,14 +554,14 @@ export function SignInsCard() {
                 const twoStep = e.outcome === "success" && /\+(app|backup_code)$/.test(e.method ?? "")
                 return (
                   <tr key={e.id} className="border-b border-border/60 last:border-0">
-                    <td className="py-[7px] pr-3 whitespace-nowrap">{formatDateTime(e.at)}</td>
-                    <td className="py-[7px] pr-3">
+                    <td className="py-2 pr-3 whitespace-nowrap">{formatDateTime(e.at)}</td>
+                    <td className="py-2 pr-3">
                       <span className={cn(pill, o.tone)}>
                         {o.label}
                         {twoStep ? " · two-step" : ""}
                       </span>
                     </td>
-                    <td className="py-[7px] text-muted-foreground">
+                    <td className="py-2 text-muted-foreground">
                       {e.ip ?? "—"} · {e.device}
                     </td>
                   </tr>

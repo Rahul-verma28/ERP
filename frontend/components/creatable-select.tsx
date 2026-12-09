@@ -84,7 +84,7 @@ export function ManageDialog({ noun, plural, rows, typed, selected, canAdd, canE
   const [removing, setRemoving] = React.useState<string | null>(null)
   const [error, setError] = React.useState<string | null>(null)
   const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-  const link = "inline-flex items-center gap-1 text-[13px] hover:text-primary"
+  const link = "inline-flex items-center gap-1 text-sm hover:text-primary"
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-2xl">
@@ -107,12 +107,12 @@ export function ManageDialog({ noun, plural, rows, typed, selected, canAdd, canE
                 <span className="flex min-w-0 items-center gap-2 text-sm">
                   <FolderOpen className="size-4 shrink-0 text-primary" aria-hidden />
                   <span className={r.inactive ? "truncate text-muted-foreground" : "truncate"}>{r.name}</span>
-                  {r.tag && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{r.tag}</span>}
-                  {r.inactive && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">Inactive</span>}
+                  {r.tag && <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{r.tag}</span>}
+                  {r.inactive && <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Inactive</span>}
                   {r.id === selected && <Check className="size-4 text-primary" aria-label="Selected" />}
                 </span>
                 {removing === r.id ? (
-                  <span className="flex items-center gap-3 text-[13px]">
+                  <span className="flex items-center gap-3 text-sm">
                     {removeQuestion}
                     <button type="button" className="font-semibold text-destructive hover:underline" onClick={() => { setError(null); onRemove(r.id).then(() => setRemoving(null)).catch((e) => { setError(message(e)); setRemoving(null) }) }}>Yes</button>
                     <button type="button" className="font-semibold hover:underline" onClick={() => setRemoving(null)}>No</button>

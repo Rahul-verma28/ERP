@@ -72,9 +72,9 @@ export default function WarehousesPage() {
           { key: "person", header: "In-charge", defaultHidden: true, cell: (g) => g.contactPerson ?? "—" },
           { key: "zip", header: "PIN code", defaultHidden: true, cell: (g) => (g.zipCode ? <Badge variant="outline">{g.zipCode}</Badge> : "—") },
           { key: "phone", header: "Phone", cell: (g) => (g.phone ? <span className="inline-flex items-center gap-1.5 tabular-nums"><Phone className="size-3.5 text-muted-foreground" aria-hidden />{g.phone}</span> : "—") },
-          { key: "items", header: "Items in stock", align: "right", sort: (g) => g.itemsInStock, cell: (g) => <span className="tabular-nums">{g.itemsInStock}<span className="block text-[11px] text-muted-foreground">{(g.units ?? 0).toLocaleString("en-IN")} units</span></span> },
+          { key: "items", header: "Items in stock", align: "right", sort: (g) => g.itemsInStock, cell: (g) => <span className="tabular-nums">{g.itemsInStock}<span className="block text-xs text-muted-foreground">{(g.units ?? 0).toLocaleString("en-IN")} units</span></span> },
           { key: "value", header: "Value", align: "right", sort: (g) => g.valuePaise, cell: (g) => <span className="font-medium tabular-nums">{formatPaise(g.valuePaise)}</span> },
-          { key: "moves", header: "Last 30 days", align: "right", sort: (g) => g.moves30 ?? 0, cell: (g) => <span className="tabular-nums">{g.moves30 ? `${g.moves30} moves` : "—"}{g.lastMoveOn && <span className="block text-[11px] text-muted-foreground">Last {formatDate(g.lastMoveOn)}</span>}</span> },
+          { key: "moves", header: "Last 30 days", align: "right", sort: (g) => g.moves30 ?? 0, cell: (g) => <span className="tabular-nums">{g.moves30 ? `${g.moves30} moves` : "—"}{g.lastMoveOn && <span className="block text-xs text-muted-foreground">Last {formatDate(g.lastMoveOn)}</span>}</span> },
           { key: "status", header: "Status", cell: (g) => <Badge variant={g.isActive ? "secondary" : "outline"}>{g.isActive ? "Active" : "Inactive"}</Badge> },
           {
             key: "actions", header: "Actions", hideable: false,

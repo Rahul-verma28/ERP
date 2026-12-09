@@ -101,7 +101,7 @@ function DealPage() {
                 <button type="button" disabled={!open || current || !can("crm.deal.edit")} onClick={() => void actions.moveTo(deal, s.id).then(() => toast.success(`Moved to ${s.name}`)).catch(() => undefined)} title={open ? `Move to ${s.name}` : "Reopen the deal to move it"}
                   className={cn("flex h-11 w-full flex-col items-center justify-center rounded-xl px-3 leading-tight font-medium whitespace-nowrap transition-colors disabled:cursor-default", current && open ? cn(tone(s.color).pill, "font-semibold") : i < at ? "text-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted")}>
                   <span className="flex items-center gap-1.5">{i < at && <Check className="size-3.5 text-success" aria-hidden />}{s.name}</span>
-                  {s.probability != null && <span className="text-[10px] font-normal opacity-70">{s.probability}%</span>}
+                  {s.probability != null && <span className="text-xs font-normal opacity-70">{s.probability}%</span>}
                 </button>
               </li>
             )

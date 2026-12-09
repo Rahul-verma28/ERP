@@ -147,10 +147,10 @@ function ChatList({ rows, selected, onOpen, onNew, onDelete, footer }: { rows: C
         )}
         {groups.map(({ g, items }) => (
           <div key={g} className="grid gap-0.5 pb-2">
-            <p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold text-muted-foreground">{g}</p>
+            <p className="px-2.5 pt-2 pb-1 text-xs font-semibold text-muted-foreground">{g}</p>
             {items.map((c) => (
               <div key={c.id} className={cn("group flex min-w-0 items-center rounded-lg transition-colors hover:bg-muted", selected === c.id && "bg-primary/10 hover:bg-primary/10")}>
-                <button type="button" onClick={() => onOpen(c.id)} aria-current={selected === c.id ? "page" : undefined} className={cn("min-w-0 flex-1 truncate px-2.5 py-2 text-left text-[13px]", selected === c.id ? "font-semibold text-primary" : "text-foreground/90")}>
+                <button type="button" onClick={() => onOpen(c.id)} aria-current={selected === c.id ? "page" : undefined} className={cn("min-w-0 flex-1 truncate px-2.5 py-2 text-left text-sm", selected === c.id ? "font-semibold text-primary" : "text-foreground/90")}>
                   {c.title}
                 </button>
                 <Button type="button" variant="ghost" size="icon-xs" aria-label="Delete chat" className="mr-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => onDelete(c)}><Trash2 /></Button>

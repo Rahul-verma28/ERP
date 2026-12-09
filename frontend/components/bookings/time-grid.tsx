@@ -41,11 +41,11 @@ export function TimeGrid({ columns, items, startHour = 8, endHour = 21, columnOf
         {columns.map((c) => (
           <div key={c.key} className={cn("sticky top-0 z-10 border-b border-l bg-card px-2 py-2 text-center", c.today && "bg-primary/5")}>
             <p className={cn("truncate text-sm font-semibold", c.today && "text-primary")}>{c.label}</p>
-            {c.sub && <p className="truncate text-[11px] text-muted-foreground">{c.sub}</p>}
+            {c.sub && <p className="truncate text-xs text-muted-foreground">{c.sub}</p>}
           </div>
         ))}
         <div className="relative">
-          {hours.map((h) => <div key={h} className="border-b pr-2 text-right text-[11px] text-muted-foreground" style={{ height: ROW }}>{h % 12 || 12}{h < 12 ? " am" : " pm"}</div>)}
+          {hours.map((h) => <div key={h} className="border-b pr-2 text-right text-xs text-muted-foreground" style={{ height: ROW }}>{h % 12 || 12}{h < 12 ? " am" : " pm"}</div>)}
         </div>
         {columns.map((c) => {
           const here = items.filter((a) => columnOf(a) === c.key && dayOf(a.startAt) === c.date)
@@ -67,7 +67,7 @@ export function TimeGrid({ columns, items, startHour = 8, endHour = 21, columnOf
                 const height = Math.max(((e - s) / 60) * ROW - 2, 20)
                 return (
                   <button key={a.id} type="button" onClick={() => onPick(a)} title={`${timeOf(a.startAt)} ${a.title}`}
-                    className={cn("absolute right-1 left-1 z-[6] overflow-hidden rounded-lg border-l-4 px-1.5 py-0.5 text-left text-[11px] leading-tight shadow-sm", TINT[a.color] ?? TINT.blue, !isOpen(a.status) && "opacity-60", a.status === "cancelled" && "line-through", a.status === "scheduled" && "border-dashed")}
+                    className={cn("absolute right-1 left-1 z-[6] overflow-hidden rounded-lg border-l-4 px-1.5 py-0.5 text-left text-xs leading-tight shadow-sm", TINT[a.color] ?? TINT.blue, !isOpen(a.status) && "opacity-60", a.status === "cancelled" && "line-through", a.status === "scheduled" && "border-dashed")}
                     style={{ top, height }}>
                     <span className="block font-semibold">{timeOf(a.startAt)} {a.customerName ?? a.title}</span>
                     {height > 32 && <span className="block truncate opacity-80">{a.item?.name ?? a.title}{a.resource ? ` · ${a.resource.name}` : ""}</span>}

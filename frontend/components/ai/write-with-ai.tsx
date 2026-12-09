@@ -159,7 +159,7 @@ function WritePanel({ purpose, recordId, to, link, onClose }: { purpose: WritePu
               )}
             </span>
           </div>
-          <p className="text-[11px] text-muted-foreground">About 1 credit · Nothing is sent from here · Check before sending</p>
+          <p className="text-xs text-muted-foreground">About 1 credit · Nothing is sent from here · Check before sending</p>
         </div>
       </div>
     </SidePanel>

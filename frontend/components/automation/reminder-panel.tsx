@@ -208,7 +208,7 @@ export function ReminderPanel({ row, sms, me, roles, canEdit, onClose, onSaved }
           ) : (
             preview.messages.map((m, i) => (
               <div key={i} className="grid gap-1">
-                <span className="text-[11px] text-muted-foreground">{m.kind === "sms" ? "SMS" : m.kind === "email" ? "Email" : m.kind === "report" ? "List" : "Alert in the app"} to {m.to ?? "—"}</span>
+                <span className="text-xs text-muted-foreground">{m.kind === "sms" ? "SMS" : m.kind === "email" ? "Email" : m.kind === "report" ? "List" : "Alert in the app"} to {m.to ?? "—"}</span>
                 <p className="whitespace-pre-wrap">{m.text}</p>
               </div>
             ))

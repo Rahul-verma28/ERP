@@ -141,7 +141,7 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
         {firstOn && (
           <div className={cn("mt-2 grid gap-3 rounded-lg border border-dashed p-3 text-xs text-muted-foreground", errors.acceptNotice && "border-destructive")}>
             <p>{info.notice.text}</p>
-            <label className="flex items-start gap-2 text-[13px] font-medium text-foreground">
+            <label className="flex items-start gap-2 text-sm font-medium text-foreground">
               <Checkbox checked={draft.acceptNotice} onCheckedChange={(v) => set({ acceptNotice: v === true })} disabled={!can} className="mt-0.5" />
               I have read this and switch AI on for my business
             </label>
@@ -152,7 +152,7 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <span className="text-xs text-muted-foreground">AI credits left this month</span>
-              <p className="text-[28px] leading-tight font-bold tabular-nums">
+              <p className="text-3xl leading-tight font-bold tabular-nums">
                 {formatNumber(wallet.left)} <span className="text-sm font-normal text-muted-foreground">of {formatNumber(wallet.allowance)}</span>
               </p>
             </div>
@@ -171,13 +171,13 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
             return (
               <div key={f} className={cn("flex items-center justify-between gap-4 border-t py-3 first:border-t-0 first:pt-1", !inPlan && "opacity-60")}>
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold">{FEATURE_PLAIN[f].label}</p>
+                  <p className="text-sm font-semibold">{FEATURE_PLAIN[f].label}</p>
                   <p className="text-xs text-muted-foreground">{FEATURE_PLAIN[f].hint}</p>
                 </div>
                 {inPlan ? (
                   <Switch aria-label={FEATURE_PLAIN[f].label} checked={draft.features[f] !== false} onCheckedChange={(v) => set({ features: { ...draft.features, [f]: v } })} disabled={!can || !draft.enabled} />
                 ) : (
-                  <Link href="/app/billing" className="shrink-0 rounded-full border border-warning-border/60 px-2 py-0.5 text-[11px] font-medium text-warning ">
+                  <Link href="/app/billing" className="shrink-0 rounded-full border border-warning-border/60 px-2 py-0.5 text-xs font-medium text-warning ">
                     See plans
                   </Link>
                 )}

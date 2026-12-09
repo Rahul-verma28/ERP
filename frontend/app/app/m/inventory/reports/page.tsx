@@ -50,7 +50,7 @@ function FindSerial() {
   const found = useApi<{ data: { itemId: string; item: string; status: string }[] }>(asked ? `/stock/serials/${encodeURIComponent(asked)}` : null)
   return (
     <section className="ui-surface grid gap-4 p-5">
-      <div><h1 className="text-[26px] font-bold tracking-tight">Find Serial</h1><p className="text-sm text-muted-foreground">Where a serial or IMEI number is now.</p></div>
+      <div><h1 className="text-3xl font-bold tracking-tight">Find Serial</h1><p className="text-sm text-muted-foreground">Where a serial or IMEI number is now.</p></div>
       <form className="flex max-w-md gap-2" onSubmit={(e) => { e.preventDefault(); setAsked(serial.trim()) }}>
         <Input value={serial} onChange={(e) => setSerial(e.target.value)} placeholder="Serial or IMEI number" aria-label="Serial number" />
         <Button type="submit"><Search /> Find</Button>

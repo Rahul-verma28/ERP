@@ -196,13 +196,13 @@ function Workplace() {
   const add = can("hr.workplace.create") ? <Button className="h-10 rounded-xl px-4 font-semibold" onClick={() => setEditing("new")}><Plus /> New {k.one}</Button> : undefined
   const toggle = kind === "event" ? (
     <div className="flex rounded-xl border p-0.5" role="radiogroup" aria-label="Show as">
-      {(["list", "calendar"] as const).map((m) => <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={cn("flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{m === "list" ? <List className="size-4" /> : <CalendarDays className="size-4" />}{m === "list" ? "List" : "Calendar"}</button>)}
+      {(["list", "calendar"] as const).map((m) => <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={cn("flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{m === "list" ? <List className="size-4" /> : <CalendarDays className="size-4" />}{m === "list" ? "List" : "Calendar"}</button>)}
     </div>
   ) : undefined
   const calendar = mode === "calendar" && kind === "event" && (
     <section className="ui-surface grid gap-4 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h1 className="text-[26px] leading-tight font-bold tracking-tight">{k.title}</h1><p className="mt-0.5 text-sm text-muted-foreground">Approved events are solid, waiting ones are faded. Click one to see it.</p></div>
+        <div><h1 className="text-3xl leading-tight font-bold tracking-tight">{k.title}</h1><p className="mt-0.5 text-sm text-muted-foreground">Approved events are solid, waiting ones are faded. Click one to see it.</p></div>
         <div className="flex flex-wrap gap-2">{toggle}{add}</div>
       </div>
       {!cal.data ? <PageLoading /> : (

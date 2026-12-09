@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils"
 // Settings › Data (wireframe X6): import centre and history, export, sample data, backups,
 // and closing the business (Owner only, name + code, reopen within 30 days).
 
-const card = "flex flex-col gap-2.5 ui-surface px-[18px] py-3.5"
+const card = "flex flex-col gap-2.5 ui-surface px-5 py-3.5"
 const chip = "h-[30px] rounded-lg border px-2.5 text-xs font-semibold"
 const chipOn = "border-primary bg-accent text-accent-foreground"
 
@@ -38,8 +38,8 @@ export default function DataPage() {
         <ExportCard />
         <SampleCard />
         <section className={cn(card, "gap-2")}>
-          <h2 className="text-[15px] font-bold">Backups</h2>
-          <p className="text-[13px] leading-relaxed">
+          <h2 className="text-base font-bold">Backups</h2>
+          <p className="text-sm leading-relaxed">
             AHEAD keeps automatic database backups so we can restore the service after a fault. They aren&apos;t a copy you can download — for that, use <strong>Export › Everything</strong> any time.
           </p>
         </section>
@@ -72,7 +72,7 @@ function ImportCard() {
   return (
     <section id="import" className={card}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold">Import</h2>
+        <h2 className="text-base font-bold">Import</h2>
         <div className="flex flex-wrap gap-1.5">
           <Button variant="outline" size="sm" disabled={!can("crm.contact.create")} onClick={() => setKind("customers")}>
             {customers}
@@ -105,7 +105,7 @@ function ImportCard() {
           </tbody>
         </table>
       ) : (
-        <p className="text-[13px] text-muted-foreground">No imports yet.</p>
+        <p className="text-sm text-muted-foreground">No imports yet.</p>
       )}
       <p className="text-xs text-muted-foreground">Same flow as setup: template → upload → map columns → preview → import.</p>
       <Dialog open={!!kind} onOpenChange={(o) => !o && setKind(null)}>
@@ -157,14 +157,14 @@ function ExportCard() {
   if (!can("tenant.data.export")) {
     return (
       <section id="export" className={card}>
-        <h2 className="text-[15px] font-bold">Export</h2>
-        <p className="text-[13px] text-muted-foreground">Your role can&apos;t export business data. Ask the owner.</p>
+        <h2 className="text-base font-bold">Export</h2>
+        <p className="text-sm text-muted-foreground">Your role can&apos;t export business data. Ask the owner.</p>
       </section>
     )
   }
   return (
     <section id="export" className={card}>
-      <h2 className="text-[15px] font-bold">Export</h2>
+      <h2 className="text-base font-bold">Export</h2>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="What to export">
         {KINDS.map((k) => (
           <button key={k.key} type="button" aria-pressed={what.includes(k.key)} onClick={() => toggle(k.key)} className={cn(chip, what.includes(k.key) ? chipOn : "border-input bg-card")}>
@@ -175,7 +175,7 @@ function ExportCard() {
           Everything
         </button>
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
         <span>Period</span>
         {(
           [
@@ -217,8 +217,8 @@ function SampleCard() {
   const [busy, setBusy] = React.useState(false)
   return (
     <section id="sample" className={cn(card, "gap-2")}>
-      <h2 className="text-[15px] font-bold">Sample data</h2>
-      <p className="text-[13px]">{!data ? "Checking…" : data.contacts ? `${data.contacts} sample customers are in your workspace.` : "No sample data in your workspace."}</p>
+      <h2 className="text-base font-bold">Sample data</h2>
+      <p className="text-sm">{!data ? "Checking…" : data.contacts ? `${data.contacts} sample customers are in your workspace.` : "No sample data in your workspace."}</p>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         Only records tagged as sample are removed.
         <Button
@@ -264,8 +264,8 @@ function CloseCard() {
   if (!t.isOwner) {
     return (
       <section className={cn(card, "border-danger-border ")}>
-        <h2 className="text-[15px] font-bold text-destructive">Close {t.name}</h2>
-        <p className="text-[13px] text-muted-foreground">Only the Owner can close the business.</p>
+        <h2 className="text-base font-bold text-destructive">Close {t.name}</h2>
+        <p className="text-sm text-muted-foreground">Only the Owner can close the business.</p>
       </section>
     )
   }
@@ -298,10 +298,10 @@ function CloseCard() {
   }
 
   return (
-    <section id="close" className="grid gap-6 rounded-xl border border-danger-border bg-card px-[18px] py-4 lg:grid-cols-[1fr_420px] ">
+    <section id="close" className="grid gap-6 rounded-xl border border-danger-border bg-card px-5 py-4 lg:grid-cols-[1fr_420px] ">
       <div className="flex flex-col gap-2">
-        <h2 className="text-[15px] font-bold text-destructive">Close {t.name}</h2>
-        <ul className="list-disc space-y-0.5 pl-4 text-[13px] leading-relaxed text-foreground/80">
+        <h2 className="text-base font-bold text-destructive">Close {t.name}</h2>
+        <ul className="list-disc space-y-0.5 pl-4 text-sm leading-relaxed text-foreground/80">
           <li>Everyone loses access right away; the workspace becomes view only for you.</li>
           <li>
             You can reopen it within <strong>30 days</strong> — after that all data is deleted for good.
@@ -310,7 +310,7 @@ function CloseCard() {
           <li>Export your data first if you need it.</li>
         </ul>
       </div>
-      <div className="flex flex-col gap-2 rounded-[10px] bg-danger-subtle/60 p-3 dark:bg-danger-subtle/20">
+      <div className="flex flex-col gap-2 rounded-xl bg-danger-subtle/60 p-3 dark:bg-danger-subtle/20">
         <label className="text-xs font-semibold" htmlFor="close-name">
           Type <strong>{t.name}</strong> to confirm
         </label>
@@ -330,7 +330,7 @@ function CloseCard() {
         <Button variant="destructive" disabled={!nameOk || !sent || code.length !== 6 || busy} onClick={close}>
           {busy && sent ? "Closing…" : "Close business"}
         </Button>
-        <p className="text-[11px] text-muted-foreground">Owner only · audit entry · email to all admins</p>
+        <p className="text-xs text-muted-foreground">Owner only · audit entry · email to all admins</p>
       </div>
       <Dialog open={!!done} onOpenChange={() => undefined}>
         <DialogContent className="sm:max-w-sm" showCloseButton={false}>
@@ -356,8 +356,8 @@ function ReopenCard() {
   if (!me?.tenant) return null
   return (
     <section id="close" className={cn(card, "border-warning-border ")}>
-      <h2 className="text-[15px] font-bold">{me.tenant.name} is closed</h2>
-      <p className="text-[13px]">It&apos;s read-only and nobody else can sign in. Reopen it to continue on the Free plan; data is deleted for good 30 days after closing.</p>
+      <h2 className="text-base font-bold">{me.tenant.name} is closed</h2>
+      <p className="text-sm">It&apos;s read-only and nobody else can sign in. Reopen it to continue on the Free plan; data is deleted for good 30 days after closing.</p>
       {me.tenant.isOwner && (
         <div className="flex justify-end">
           <Button

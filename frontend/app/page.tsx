@@ -45,7 +45,7 @@ function CtaLink({ href = "/signup", children, className }: { href?: string; chi
   return (
     <Link
       href={href}
-      className={cn("mk-cta inline-flex items-center gap-1.5 rounded-full py-3 pr-5 pl-6 text-[15px] font-medium text-white", className)}
+      className={cn("mk-cta inline-flex items-center gap-1.5 rounded-full py-3 pr-5 pl-6 text-base font-medium text-white", className)}
     >
       {children}
       <ChevronRight className="size-4" aria-hidden />
@@ -55,7 +55,7 @@ function CtaLink({ href = "/signup", children, className }: { href?: string; chi
 
 function Eyebrow({ icon: Icon, children }: { icon?: React.ComponentType<{ className?: string }>; children: React.ReactNode }) {
   return (
-    <span className="mk-glow inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 py-1 text-[13px] font-medium text-mk-ink shadow-[0_0_0_4px_rgb(219_234_254/0.6)]">
+    <span className="mk-glow inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 py-1 text-sm font-medium text-mk-ink shadow-[0_0_0_4px_rgb(219_234_254/0.6)]">
       {Icon && <Icon className="size-3.5 text-mk-blue" />}
       {children}
     </span>
@@ -74,7 +74,7 @@ function SplitHeading({ id, dark, muted, text, badge }: { id: string; dark: stri
           <span className="block text-mk-muted">{muted}</span>
         </h3>
       </div>
-      <p className="max-w-md text-[17px] leading-relaxed text-mk-muted md:justify-self-end">{text}</p>
+      <p className="max-w-md text-lg leading-relaxed text-mk-muted md:justify-self-end">{text}</p>
     </div>
   )
 }
@@ -136,8 +136,8 @@ const NAV = [
 
 function Logo() {
   return (
-    <Link href="/" className="inline-flex items-center gap-2 text-[17px] font-semibold tracking-tight" aria-label="AHEAD ERP home">
-      <span className="grid size-8 place-items-center rounded-[10px] bg-linear-to-b from-blue-500 to-mk-deep text-sm font-bold text-white shadow-[0_6px_16px_-6px_rgb(29_43_216/0.7)]">
+    <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="AHEAD ERP home">
+      <span className="grid size-8 place-items-center rounded-xl bg-linear-to-b from-blue-500 to-mk-deep text-sm font-bold text-white shadow-[0_6px_16px_-6px_rgb(29_43_216/0.7)]">
         A
       </span>
       AHEAD
@@ -152,7 +152,7 @@ function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Logo />
-          <nav aria-label="Main" className="hidden items-center gap-6 text-[14px] text-mk-muted md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-6 text-sm text-mk-muted md:flex">
             {NAV.map((n) => (
               <a key={n.href} href={n.href} className="transition hover:text-mk-ink">
                 {n.label}
@@ -161,10 +161,10 @@ function SiteHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="hidden rounded-full border border-mk-line bg-white px-4 py-1.5 text-[14px] font-medium transition hover:border-slate-300 sm:inline-flex">
+          <Link href="/login" className="hidden rounded-full border border-mk-line bg-white px-4 py-1.5 text-sm font-medium transition hover:border-slate-300 sm:inline-flex">
             Sign in
           </Link>
-          <Link href="/signup" className="rounded-full bg-mk-ink px-4 py-1.5 text-[14px] font-medium text-white transition hover:bg-slate-800">
+          <Link href="/signup" className="rounded-full bg-mk-ink px-4 py-1.5 text-sm font-medium text-white transition hover:bg-slate-800">
             Start free
           </Link>
           <details className="group relative md:hidden">
@@ -267,7 +267,7 @@ export default function Home() {
   return (
     <div className={cn("mk min-h-svh overflow-x-clip font-sans antialiased", display.variable)}>
       <JsonLd />
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:shadow">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-popover focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:shadow">
         Skip to content
       </a>
       <SiteHeader />
@@ -286,13 +286,13 @@ export default function Home() {
             <h1 id="hero-title" className="mk-display mx-auto mt-8 max-w-3xl text-[44px] text-balance sm:text-[68px] lg:text-[80px]">
               The ERP that runs your whole business.
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-pretty text-mk-muted sm:text-lg">
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-mk-muted sm:text-lg">
               GST billing, customers, bookings, staff and expenses in one simple app — built for Indian shops, clinics, salons, gyms,
               institutes and service firms. Know what you sold, who owes you and what to do next.
             </p>
             <div className="mt-9 flex flex-col items-center gap-3">
               <CtaLink>Start your free trial</CtaLink>
-              <p className="text-[13px] text-mk-soft">No card needed · Set up in 5 minutes · Cancel anytime</p>
+              <p className="text-sm text-mk-soft">No card needed · Set up in 5 minutes · Cancel anytime</p>
             </div>
           </div>
 
@@ -305,7 +305,7 @@ export default function Home() {
 
           <div className="mx-auto mt-14 max-w-5xl px-4 text-center sm:px-6">
             <p className="text-sm text-mk-soft">Ready-made setups for</p>
-            <ul className="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-3 text-[15px] font-medium text-mk-muted">
+            <ul className="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-3 text-base font-medium text-mk-muted">
               {INDUSTRY_CHIPS.map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -320,7 +320,7 @@ export default function Home() {
             <h2 id="start-title" className="mk-display mx-auto mt-6 max-w-2xl text-[40px] text-balance sm:text-[60px]">
               Up and running before your chai gets cold.
             </h2>
-            <p className="mx-auto mt-5 max-w-lg text-[17px] text-mk-muted">
+            <p className="mx-auto mt-5 max-w-lg text-lg text-mk-muted">
               No consultants, no month-long rollout. Three steps and your business is live.
             </p>
           </div>
@@ -331,7 +331,7 @@ export default function Home() {
                 <div className="flex-1 px-6 pt-2 pb-7 text-center">
                   <span className="text-xs font-medium text-mk-blue">Step {i + 1}</span>
                   <h3 className="mk-display mt-2 text-2xl">{s.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-mk-muted">{s.text}</p>
+                  <p className="mt-3 text-base leading-relaxed text-mk-muted">{s.text}</p>
                 </div>
               </li>
             ))}
@@ -346,7 +346,7 @@ export default function Home() {
               <h2 id="platform-title" className="mk-display mx-auto mt-6 max-w-3xl text-[40px] text-balance sm:text-[64px]">
                 From first enquiry to money in the bank.
               </h2>
-              <p className="mx-auto mt-5 max-w-xl text-[17px] text-mk-muted">
+              <p className="mx-auto mt-5 max-w-xl text-lg text-mk-muted">
                 Leads, quotations, invoices, bookings and expenses share one record of every customer — so nothing gets typed twice and
                 nothing falls through the cracks.
               </p>
@@ -417,7 +417,7 @@ export default function Home() {
                 Ask your business anything.
                 <span className="block text-mk-muted">Get answers, not reports.</span>
               </h2>
-              <p className="mt-6 max-w-md text-[17px] leading-relaxed text-mk-muted">
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-mk-muted">
                 “Who hasn’t paid this month?” “Which service earns the most on weekends?” The AHEAD assistant reads your own sales, bookings
                 and stock and tells you what needs attention — in plain words.
               </p>
@@ -439,7 +439,7 @@ export default function Home() {
               <h2 id="industries-title" className="mk-display mx-auto mt-6 max-w-2xl text-[40px] text-balance sm:text-[60px]">
                 Fewer registers. Clearer numbers.
               </h2>
-              <p className="mx-auto mt-5 max-w-lg text-[17px] text-mk-muted">
+              <p className="mx-auto mt-5 max-w-lg text-lg text-mk-muted">
                 When billing, customers and staff live in one place, you finally see what is working — and what isn’t.
               </p>
             </div>
@@ -459,7 +459,7 @@ export default function Home() {
                 <span className="block text-mk-muted">Your team sees only what it should.</span>
               </h2>
             </div>
-            <p className="max-w-md text-[17px] leading-relaxed text-mk-muted md:justify-self-end">
+            <p className="max-w-md text-lg leading-relaxed text-mk-muted md:justify-self-end">
               Security isn’t an add-on for bigger plans. Isolation, roles and audit history are part of every AHEAD workspace, including the
               free one.
             </p>
@@ -470,8 +470,8 @@ export default function Home() {
                 <span className="grid size-10 place-items-center rounded-2xl bg-mk-tint text-mk-blue">
                   <t.icon className="size-5" aria-hidden />
                 </span>
-                <h3 className="mt-5 text-[17px] font-medium tracking-tight">{t.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-mk-muted">{t.text}</p>
+                <h3 className="mt-5 text-lg font-medium tracking-tight">{t.title}</h3>
+                <p className="mt-2 text-base leading-relaxed text-mk-muted">{t.text}</p>
               </li>
             ))}
           </ul>
@@ -487,13 +487,13 @@ export default function Home() {
               <h2 id="cta-title" className="mk-display mx-auto mt-6 max-w-3xl text-[40px] text-balance sm:text-[64px]">
                 Stop juggling apps. Start running AHEAD.
               </h2>
-              <p className="mx-auto mt-5 max-w-xl text-[17px] text-slate-300">
+              <p className="mx-auto mt-5 max-w-xl text-lg text-slate-300">
                 Sales, dues, bookings and expenses, connected from day one. Try every module free for {SITE.trialDays} days — then stay on the
                 Free plan or upgrade when you’re ready.
               </p>
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <CtaLink>Start your free trial</CtaLink>
-                <Link href="/login" className="rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium text-white transition hover:bg-white/10">
+                <Link href="/login" className="rounded-full border border-white/20 px-6 py-3 text-base font-medium text-white transition hover:bg-white/10">
                   Sign in
                 </Link>
               </div>
@@ -510,16 +510,16 @@ export default function Home() {
                 Questions owners ask.
                 <span className="block text-mk-muted">Straight answers.</span>
               </h2>
-              <p className="mt-5 max-w-sm text-[17px] text-mk-muted">Everything owners ask before they switch. The quickest answer to the rest: start a free trial and look around.</p>
+              <p className="mt-5 max-w-sm text-lg text-mk-muted">Everything owners ask before they switch. The quickest answer to the rest: start a free trial and look around.</p>
             </div>
             <div className="divide-y divide-mk-line border-y border-mk-line">
               {FAQS.map((f, i) => (
                 <details key={f.q} className="group py-1" open={i === 0}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-left text-[17px] font-medium [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-left text-lg font-medium [&::-webkit-details-marker]:hidden">
                     <h3>{f.q}</h3>
                     <ChevronDown className="size-5 shrink-0 text-mk-soft transition group-open:rotate-180" aria-hidden />
                   </summary>
-                  <p className="pr-10 pb-5 text-[15px] leading-relaxed text-mk-muted">{f.a}</p>
+                  <p className="pr-10 pb-5 text-base leading-relaxed text-mk-muted">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -533,20 +533,20 @@ export default function Home() {
               <h2 id="modules-title" className="mk-display mx-auto max-w-3xl text-[40px] text-balance sm:text-[56px]">
                 Everything you need. Nothing you don’t.
               </h2>
-              <p className="mx-auto mt-5 max-w-lg text-[17px] text-mk-muted">Everything AHEAD does today — and what’s landing next.</p>
+              <p className="mx-auto mt-5 max-w-lg text-lg text-mk-muted">Everything AHEAD does today — and what’s landing next.</p>
             </div>
             <ul className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {MODULES.map((m) => (
                 <li
                   key={m.name}
                   className={cn(
-                    "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-[15px]",
+                    "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-base",
                     m.status === "live" ? "border-mk-line bg-mk-bg" : "border-dashed border-mk-line text-mk-muted"
                   )}
                 >
                   {m.name}
                   {m.status === "soon" && (
-                    <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">Soon</span>
+                    <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Soon</span>
                   )}
                 </li>
               ))}

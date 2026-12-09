@@ -299,7 +299,7 @@ export function SalesDocEditor({ kind, doc, initialContact, cash = false }: { ki
           {lines.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">
-                <thead className="bg-muted/50 text-left text-[13px]">
+                <thead className="bg-muted/50 text-left text-sm">
                   <tr>
                     <th className="py-3 pr-3 pl-5 font-semibold">Item</th>
                     <th className="w-28 px-2 font-semibold">Qty</th>

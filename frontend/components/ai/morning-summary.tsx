@@ -39,7 +39,7 @@ export function MorningSummaryButton() {
       <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left transition-colors hover:border-primary/40 hover:bg-primary/5">
         <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", data.on ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}><Sunrise className="size-4" /></span>
         <span className="min-w-0">
-          <span className="block text-[13px] font-semibold">Morning summary</span>
+          <span className="block text-sm font-semibold">Morning summary</span>
           <span className="block truncate text-xs text-muted-foreground">{data.on ? `On · every day at ${hourText(data.hour)}` : "Off · get a daily email"}</span>
         </span>
       </button>
@@ -132,7 +132,7 @@ function MorningSummaryPanel({ data, onClose, onChange }: { data: DigestState; o
                   </li>
                 ))}
               </ul>
-              <p className="text-[11px] text-muted-foreground">{latest.byAi ? "Words by AI, numbers counted by AHEAD" : "Plain list, no AI used"}{latest.emailedTo ? ` · emailed to ${latest.emailedTo}` : ""}</p>
+              <p className="text-xs text-muted-foreground">{latest.byAi ? "Words by AI, numbers counted by AHEAD" : "Plain list, no AI used"}{latest.emailedTo ? ` · emailed to ${latest.emailedTo}` : ""}</p>
             </div>
           ) : (
             <p className="rounded-xl border border-dashed px-4 py-6 text-center text-xs text-muted-foreground">Press “Send me one now” to see what it looks like.</p>

@@ -15,7 +15,7 @@ export function SectionHead({ icon: Icon, title, description, right }: { icon: L
           <Icon className="size-4" aria-hidden />
         </span>
         <div>
-          <h2 className="text-[15px] font-bold">{title}</h2>
+          <h2 className="text-base font-bold">{title}</h2>
           {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>
       </div>
@@ -26,7 +26,7 @@ export function SectionHead({ icon: Icon, title, description, right }: { icon: L
 
 export function SettingsCard({ id, icon, title, description, right, children, className }: { id?: string; icon: LucideIcon; title: string; description?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 ui-surface px-[18px] py-4 text-[13px]", className)}>
+    <section id={id} className={cn("scroll-mt-20 ui-surface px-5 py-4 text-sm", className)}>
       <SectionHead icon={icon} title={title} description={description} right={right} />
       {children}
     </section>

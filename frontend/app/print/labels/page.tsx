@@ -18,7 +18,7 @@ interface LabelItem { id: string; name: string; pricePaise: number; barcode: str
 
 function Bars({ text }: { text: string }) {
   const bars = code128Path(text, 1, 34)
-  if (!bars) return <p className="text-[9px] text-red-600">Can&apos;t print this code</p>
+  if (!bars) return <p className="text-xs text-red-600">Can&apos;t print this code</p>
   return (
     <svg viewBox={`0 0 ${bars.width} ${bars.height}`} className="h-9 w-full" preserveAspectRatio="none" role="img" aria-label={`Barcode ${text}`}>
       <path d={bars.d} fill="#000" />
@@ -64,10 +64,10 @@ function Labels() {
           const code = it.barcode || it.sku
           return (
             <div key={i} className="flex h-[37mm] flex-col justify-between overflow-hidden border border-dashed border-neutral-300 p-2 text-black print:break-inside-avoid print:border-neutral-200">
-              <p className="truncate text-[10px] text-neutral-600">{me?.tenant?.name}</p>
+              <p className="truncate text-xs text-neutral-600">{me?.tenant?.name}</p>
               <p className="line-clamp-2 text-xs font-semibold leading-tight">{it.name}</p>
-              <p className="text-sm font-bold">{formatPaise(it.pricePaise)}<span className="text-[10px] font-normal"> / {it.unit}</span></p>
-              {code ? <><Bars text={code} /><p className="text-center font-mono text-[9px] tracking-wider">{code}</p></> : <p className="text-[9px] text-red-600">No barcode</p>}
+              <p className="text-sm font-bold">{formatPaise(it.pricePaise)}<span className="text-xs font-normal"> / {it.unit}</span></p>
+              {code ? <><Bars text={code} /><p className="text-center font-mono text-xs tracking-wider">{code}</p></> : <p className="text-xs text-red-600">No barcode</p>}
             </div>
           )
         })}

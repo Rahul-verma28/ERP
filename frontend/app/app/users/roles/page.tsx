@@ -51,7 +51,7 @@ export default function RolesPage() {
   return (
     <div className="flex flex-col gap-4">
       {freePlan && (
-        <p className="rounded-xl border border-warning-border bg-warning-subtle px-4 py-2.5 text-[13px] text-warning dark:bg-warning-subtle/40 ">
+        <p className="rounded-xl border border-warning-border bg-warning-subtle px-4 py-2.5 text-sm text-warning dark:bg-warning-subtle/40 ">
           Your own roles need a paid plan. Ready-made roles keep working.{" "}
           {can("tenant.billing.view") && <Link href="/app/billing" className="font-semibold underline">See plans</Link>}
         </p>
@@ -82,7 +82,7 @@ export default function RolesPage() {
           { key: "name", header: "Role", hideable: false, sort: (r) => r.name, csv: (r) => r.name, className: "max-w-[420px] whitespace-normal", cell: (r) => <span className="flex items-start gap-2.5"><span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><UserCog className="size-4" /></span><span><span className="block font-medium">{r.name}</span>{r.description && <span className="text-xs text-muted-foreground">{r.description}</span>}</span></span> },
           { key: "type", header: "Type", csv: (r) => (r.key === "owner" ? "Fixed" : r.isPredefined ? "Ready-made" : "Your own"), cell: (r) => <Pill color={r.key === "owner" ? "slate" : r.isPredefined ? "blue" : "violet"}>{r.key === "owner" ? "Fixed" : r.isPredefined ? "Ready-made" : "Your own"}</Pill> },
           { key: "permissions", header: "Permissions", align: "right", sort: (r) => r.permissionCount, csv: (r) => r.permissionCount, cell: (r) => r.permissionCount },
-          { key: "people", header: "Who has it", sort: (r) => r.memberCount, csv: (r) => r.people.join(", "), cell: (r) => r.memberCount ? <span className="flex items-center gap-2"><span className="flex -space-x-2">{r.people.slice(0, 4).map((p) => <Avatar key={p} name={p} className="size-7 border-2 border-card text-[10px]" />)}</span><span className="text-sm text-muted-foreground">{r.people.length ? r.people.slice(0, 2).join(", ") : ""}{r.memberCount > 2 ? ` +${r.memberCount - 2}` : ""}</span></span> : <span className="text-muted-foreground">Nobody</span> },
+          { key: "people", header: "Who has it", sort: (r) => r.memberCount, csv: (r) => r.people.join(", "), cell: (r) => r.memberCount ? <span className="flex items-center gap-2"><span className="flex -space-x-2">{r.people.slice(0, 4).map((p) => <Avatar key={p} name={p} className="size-7 border-2 border-card text-xs" />)}</span><span className="text-sm text-muted-foreground">{r.people.length ? r.people.slice(0, 2).join(", ") : ""}{r.memberCount > 2 ? ` +${r.memberCount - 2}` : ""}</span></span> : <span className="text-muted-foreground">Nobody</span> },
           {
             key: "actions", header: "Actions", hideable: false,
             cell: (r) => (
