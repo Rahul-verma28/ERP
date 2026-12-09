@@ -52,7 +52,7 @@ function Report() {
       columns={[
         { key: "label", header: HEAD[by], hideable: false, sort: (r) => r.label, csv: (r) => r.label, cell: (r) => <span className="flex items-center gap-2 font-medium">{r.color && <span className={cn("size-2.5 shrink-0 rounded-full", DOT[r.color] ?? DOT.blue)} />}{by === "day" ? ist(r.label) : r.label}</span> },
         { key: "total", header: "Booked", align: "right", sort: (r) => r.total, csv: (r) => r.total, cell: (r) => num(r.total) },
-        { key: "completed", header: "Completed", align: "right", sort: (r) => r.completed, csv: (r) => r.completed, cell: (r) => num(r.completed, "text-emerald-600 dark:text-emerald-400") },
+        { key: "completed", header: "Completed", align: "right", sort: (r) => r.completed, csv: (r) => r.completed, cell: (r) => num(r.completed, "text-success ") },
         { key: "upcoming", header: "Still to come", align: "right", csv: (r) => r.upcoming, cell: (r) => num(r.upcoming) },
         { key: "noShow", header: "No-show", align: "right", sort: (r) => r.noShow, csv: (r) => r.noShow, cell: (r) => <span className="tabular-nums">{r.noShow ? <span className="text-destructive">{r.noShow} <span className="text-xs">({r.noShowPct}%)</span></span> : <span className="text-muted-foreground">—</span>}</span> },
         { key: "cancelled", header: "Cancelled", align: "right", csv: (r) => r.cancelled, cell: (r) => num(r.cancelled) },

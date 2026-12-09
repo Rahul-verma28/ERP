@@ -108,7 +108,7 @@ function TasksDialog({ row, onClose, onChanged }: { row: Row; onClose: () => voi
           {tasks.map((t) => (
             <li key={t.id}>
               <button type="button" disabled={!can("hr.recruitment.edit")} onClick={() => void toggle(t)} className="flex w-full items-start gap-3 px-4 py-3 text-left text-sm hover:bg-muted/40 disabled:cursor-default">
-                {t.doneAt ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" /> : <Circle className="mt-0.5 size-5 shrink-0 text-muted-foreground" />}
+                {t.doneAt ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" /> : <Circle className="mt-0.5 size-5 shrink-0 text-muted-foreground" />}
                 <span className="min-w-0 flex-1"><span className={cn("block font-medium", t.doneAt && "text-muted-foreground line-through")}>{t.task}</span><span className="text-xs text-muted-foreground">{[t.category, `due ${formatDate(t.dueOn)}`, !t.required && "optional"].filter(Boolean).join(" · ")}</span></span>
                 {!t.doneAt && t.dueOn < today && <Pill color="rose">Late</Pill>}
               </button>
@@ -137,7 +137,7 @@ export default function OnboardingPage() {
     { key: "checklist", header: "Checklist", csv: (r) => r.data.checklist ?? "", cell: (r) => r.data.checklist ?? "—" },
     { key: "start", header: "Started", sort: (r) => r.data.startOn, csv: (r) => r.data.startOn, cell: (r) => formatDate(r.data.startOn) },
     { key: "buddy", header: "Buddy", csv: (r) => r.names.buddy ?? "", cell: (r) => r.names.buddy ?? "—" },
-    { key: "progress", header: "Progress", csv: (r) => `${r.data.tasks.filter((t) => t.doneAt).length}/${r.data.tasks.length}`, cell: (r) => { const n = r.data.tasks.length; const d = r.data.tasks.filter((t) => t.doneAt).length; const late = r.data.tasks.filter((t) => !t.doneAt && t.dueOn < today).length; return <span className="grid w-40 gap-1"><span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-emerald-500" style={{ width: `${n ? (d / n) * 100 : 0}%` }} /></span><span className="text-xs text-muted-foreground">{d} of {n} done{late ? <span className="text-destructive"> · {late} late</span> : null}</span></span> } },
+    { key: "progress", header: "Progress", csv: (r) => `${r.data.tasks.filter((t) => t.doneAt).length}/${r.data.tasks.length}`, cell: (r) => { const n = r.data.tasks.length; const d = r.data.tasks.filter((t) => t.doneAt).length; const late = r.data.tasks.filter((t) => !t.doneAt && t.dueOn < today).length; return <span className="grid w-40 gap-1"><span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-success-solid" style={{ width: `${n ? (d / n) * 100 : 0}%` }} /></span><span className="text-xs text-muted-foreground">{d} of {n} done{late ? <span className="text-destructive"> · {late} late</span> : null}</span></span> } },
     { key: "status", header: "Status", csv: (r) => r.status, cell: (r) => <Pill color={r.status === "completed" ? "emerald" : "blue"} dot>{r.status === "completed" ? "Completed" : "In progress"}</Pill> },
     {
       key: "actions", header: "Actions", hideable: false,

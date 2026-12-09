@@ -90,7 +90,7 @@ export default function TasksPage() {
             <ul className="divide-y">
               {list.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-start gap-3 px-5 py-3">
-                  <button type="button" onClick={() => toggle(r)} aria-label={r.completedAt ? `Mark ${r.title} not done` : `Mark ${r.title} done`} className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", r.completedAt ? "border-emerald-500 bg-emerald-500 text-white" : "hover:border-primary")}>{r.completedAt && <Check className="size-3.5" />}</button>
+                  <button type="button" onClick={() => toggle(r)} aria-label={r.completedAt ? `Mark ${r.title} not done` : `Mark ${r.title} done`} className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", r.completedAt ? "border-success-border bg-success-solid text-primary-foreground" : "hover:border-primary")}>{r.completedAt && <Check className="size-3.5" />}</button>
                   <div className="min-w-0 flex-1">
                     <p className={cn("font-medium", r.completedAt && "text-muted-foreground line-through")}>{r.title || r.body}</p>
                     <p className="text-xs text-muted-foreground">
@@ -103,7 +103,7 @@ export default function TasksPage() {
                   {r.contact?.phone && (
                     <span className="flex">
                       <a href={`tel:${r.contact.phone}`} className={icon} aria-label={`Call ${r.contact.name}`} title="Call"><Phone /></a>
-                      <a href={waLink(r.contact.phone, `Hello ${r.contact.name},`)} target="_blank" rel="noreferrer" className={cn(icon, "text-emerald-600 dark:text-emerald-400")} aria-label={`WhatsApp ${r.contact.name}`} title="WhatsApp"><MessageCircle /></a>
+                      <a href={waLink(r.contact.phone, `Hello ${r.contact.name},`)} target="_blank" rel="noreferrer" className={cn(icon, "text-success ")} aria-label={`WhatsApp ${r.contact.name}`} title="WhatsApp"><MessageCircle /></a>
                     </span>
                   )}
                 </li>

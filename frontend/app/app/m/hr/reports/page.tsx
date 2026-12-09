@@ -55,7 +55,7 @@ function Attendance() {
         { key: "late", header: "Late", align: "right", sort: (r) => r.lateDays, csv: (r) => r.lateDays, cell: (r) => <span className="tabular-nums">{r.lateDays ? `${r.lateDays} (${r.lateMinutes} min)` : "—"}</span> },
         { key: "worked", header: "Worked", align: "right", sort: (r) => r.workedMinutes, csv: (r) => Math.round(r.workedMinutes / 6) / 10, cell: (r) => hours(r.workedMinutes) },
         { key: "ot", header: "Overtime", align: "right", sort: (r) => r.overtimeMinutes, csv: (r) => Math.round(r.overtimeMinutes / 6) / 10, cell: (r) => hours(r.overtimeMinutes) },
-        { key: "pct", header: "Attendance", align: "right", sort: (r) => r.attendancePct, csv: (r) => r.attendancePct, cell: (r) => <span className={cn("font-semibold tabular-nums", r.attendancePct < 75 ? "text-destructive" : r.attendancePct < 90 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400")}>{r.attendancePct}%</span> },
+        { key: "pct", header: "Attendance", align: "right", sort: (r) => r.attendancePct, csv: (r) => r.attendancePct, cell: (r) => <span className={cn("font-semibold tabular-nums", r.attendancePct < 75 ? "text-destructive" : r.attendancePct < 90 ? "text-warning " : "text-success ")}>{r.attendancePct}%</span> },
       ]}
       searchPlaceholder="Search name, code or department"
       rowHref={(r) => `/app/m/hr/employees/${r.id}?tab=attendance`}
@@ -100,7 +100,7 @@ function Payroll() {
         { key: "deductions", header: "Deductions", align: "right", csv: (r) => r.deductionsPaise / 100, cell: (r) => <Money p={r.deductionsPaise} /> },
         { key: "net", header: "Net pay", align: "right", sort: (r) => r.netPaise, csv: (r) => r.netPaise / 100, cell: (r) => <Money p={r.netPaise} strong /> },
         { key: "employer", header: "Employer share", align: "right", defaultHidden: true, csv: (r) => r.employerPaise / 100, cell: (r) => <Money p={r.employerPaise} /> },
-        { key: "status", header: "Status", csv: (r) => (r.status === "paid" ? `Paid ${r.paidOn?.slice(0, 10) ?? ""}` : "Not paid"), cell: (r) => r.status === "paid" ? <Badge variant="outline" className="border-emerald-500/40 text-emerald-700 dark:text-emerald-300">Paid {r.paidOn ? formatDate(r.paidOn) : ""}</Badge> : <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-300">Not paid</Badge> },
+        { key: "status", header: "Status", csv: (r) => (r.status === "paid" ? `Paid ${r.paidOn?.slice(0, 10) ?? ""}` : "Not paid"), cell: (r) => r.status === "paid" ? <Badge variant="outline" className="border-success-border/40 text-success ">Paid {r.paidOn ? formatDate(r.paidOn) : ""}</Badge> : <Badge variant="outline" className="border-warning-border/40 text-warning ">Not paid</Badge> },
       ]}
       searchPlaceholder="Search name, code or UAN"
       rowHref={(r) => `/app/m/hr/employees/${r.employeeId}?tab=payslips`}
@@ -134,7 +134,7 @@ function Leave() {
         ...list.map((t) => ({ key: t.id, header: t.code || t.name, align: "right" as const, sort: (r: LeaveRow) => r.taken[t.id] ?? 0, csv: (r: LeaveRow) => r.taken[t.id] ?? 0, cell: (r: LeaveRow) => <span title={t.name}>{num(r.taken[t.id] ?? 0)}</span> })),
         { key: "total", header: "Total", align: "right", sort: (r) => r.total, csv: (r) => r.total, cell: (r) => <span className="font-semibold tabular-nums">{r.total || "—"}</span> },
         { key: "unpaid", header: "Unpaid", align: "right", csv: (r) => r.unpaid, cell: (r) => num(r.unpaid, true) },
-        { key: "pending", header: "Waiting", align: "right", sort: (r) => r.pending, csv: (r) => r.pending, cell: (r) => <span className={cn("tabular-nums", r.pending ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground")}>{r.pending || "—"}</span> },
+        { key: "pending", header: "Waiting", align: "right", sort: (r) => r.pending, csv: (r) => r.pending, cell: (r) => <span className={cn("tabular-nums", r.pending ? "text-warning " : "text-muted-foreground")}>{r.pending || "—"}</span> },
         { key: "rejected", header: "Rejected", align: "right", defaultHidden: true, csv: (r) => r.rejected, cell: (r) => num(r.rejected) },
       ]}
       searchPlaceholder="Search name, code or department"

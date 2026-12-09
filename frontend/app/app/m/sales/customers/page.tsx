@@ -60,13 +60,13 @@ export default function CustomersPage() {
       ? [
           { key: "invoices", header: "Invoices", align: "right" as const, sort: (r: Contact) => r.invoiceCount ?? 0, csv: (r: Contact) => r.invoiceCount ?? 0, cell: (r: Contact) => <span className="tabular-nums">{r.invoiceCount || "—"}</span> },
           { key: "billed", header: "Total bought", align: "right" as const, sort: (r: Contact) => r.billedPaise ?? 0, csv: (r: Contact) => (r.billedPaise ?? 0) / 100, cell: (r: Contact) => <span className="tabular-nums">{r.billedPaise ? formatPaise(r.billedPaise) : "—"}</span> },
-          { key: "received", header: "Received", align: "right" as const, defaultHidden: true, sort: (r: Contact) => r.receivedPaise ?? 0, csv: (r: Contact) => (r.receivedPaise ?? 0) / 100, cell: (r: Contact) => <span className="tabular-nums text-emerald-700 dark:text-emerald-300">{r.receivedPaise ? formatPaise(r.receivedPaise) : "—"}</span> },
+          { key: "received", header: "Received", align: "right" as const, defaultHidden: true, sort: (r: Contact) => r.receivedPaise ?? 0, csv: (r: Contact) => (r.receivedPaise ?? 0) / 100, cell: (r: Contact) => <span className="tabular-nums text-success ">{r.receivedPaise ? formatPaise(r.receivedPaise) : "—"}</span> },
           {
             key: "balance", header: "They owe", align: "right" as const, sort: (r: Contact) => r.balancePaise ?? 0, csv: (r: Contact) => (r.balancePaise ?? 0) / 100,
             cell: (r: Contact) => {
               const b = r.balancePaise ?? 0
               return (
-                <span className={cn("tabular-nums", b < 0 ? "text-emerald-700 dark:text-emerald-300" : b > 0 && "font-medium")}>
+                <span className={cn("tabular-nums", b < 0 ? "text-success " : b > 0 && "font-medium")}>
                   {b ? formatPaise(Math.abs(b)) : "—"}
                   {b < 0 && <span className="block text-xs">advance with you</span>}
                   {(r.overduePaise ?? 0) > 0 && <span className="block text-xs text-destructive">{formatPaise(r.overduePaise!)} overdue</span>}

@@ -59,7 +59,7 @@ export default function TransfersPage() {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (
         <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-          {r.status === "in_transit" && can("inventory.transfer.create") && <Button variant="ghost" size="icon-sm" className="text-emerald-700 dark:text-emerald-300" title={`Receive at ${r.toLocation}`} aria-label="Receive transfer" onClick={() => void receive(r)}><CheckCheck /></Button>}
+          {r.status === "in_transit" && can("inventory.transfer.create") && <Button variant="ghost" size="icon-sm" className="text-success " title={`Receive at ${r.toLocation}`} aria-label="Receive transfer" onClick={() => void receive(r)}><CheckCheck /></Button>}
           <Link href={`/app/m/inventory/entries/${r.id}`} className={buttonVariants({ variant: "ghost", size: "icon-sm" })} title="View" aria-label="View transfer"><Eye /></Link>
         </span>
       ),

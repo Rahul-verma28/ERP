@@ -243,7 +243,7 @@ export function SettingsMenu({ variant = "side" }: { variant?: "side" | "list" }
                   )}
                 >
                   {i.label}
-                  {attention[i.key] && <span className="ml-auto size-[7px] rounded-full bg-orange-700" title="Needs attention" aria-label="Needs attention" />}
+                  {attention[i.key] && <span className="ml-auto size-[7px] rounded-full bg-warning-solid" title="Needs attention" aria-label="Needs attention" />}
                   {variant === "list" && <ChevronRight className={cn("size-4 text-muted-foreground", !attention[i.key] && "ml-auto")} />}
                 </Link>
               )

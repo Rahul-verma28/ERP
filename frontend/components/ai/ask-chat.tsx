@@ -192,7 +192,7 @@ export function AskChat({ conversationId, onConversation, status, compact, initi
                       {live.status.length > 0 && (
                         <ul className="grid gap-1 text-xs">
                           {live.status.map((s, i) => (
-                            <li key={s} className="flex items-center gap-1.5">{i < live.status.length - 1 ? <Check className="size-3.5 text-emerald-600" /> : <Loader2 className="size-3.5 animate-spin" />} {s}</li>
+                            <li key={s} className="flex items-center gap-1.5">{i < live.status.length - 1 ? <Check className="size-3.5 text-success" /> : <Loader2 className="size-3.5 animate-spin" />} {s}</li>
                           ))}
                         </ul>
                       )}
@@ -334,9 +334,9 @@ function Answer({ m, onRate }: { m: ChatMessage; onRate: (m: ChatMessage, r: "up
         <Rich text={m.content} />
         {(m.sources.length > 0 || m.verified !== null) && (
           <div className="flex flex-wrap items-center gap-1.5">
-            {m.verified === true && <span className="inline-flex h-6 items-center gap-1 rounded-full bg-emerald-500/10 px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400" title="Every number in this answer was found in your records"><CheckCircle2 className="size-3.5" /> Numbers checked</span>}
+            {m.verified === true && <span className="inline-flex h-6 items-center gap-1 rounded-full bg-success-solid/10 px-2 text-xs font-medium text-success " title="Every number in this answer was found in your records"><CheckCircle2 className="size-3.5" /> Numbers checked</span>}
             {m.verified === false && (
-              <span title={`Not found in your data: ${m.unverified.join(", ")}`} className="inline-flex h-6 items-center gap-1 rounded-full bg-amber-500/10 px-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+              <span title={`Not found in your data: ${m.unverified.join(", ")}`} className="inline-flex h-6 items-center gap-1 rounded-full bg-warning-solid/10 px-2 text-xs font-medium text-warning ">
                 <AlertTriangle className="size-3.5" /> Check: {m.unverified.slice(0, 3).join(", ")}
               </span>
             )}

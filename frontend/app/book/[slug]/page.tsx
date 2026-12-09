@@ -55,8 +55,8 @@ export default function BookPage({ params }: { params: Promise<{ slug: string }>
   }, [slug, key])
   const slots = found?.key === key ? found.slots : null
 
-  if (gone) return <Shell><div className="grid place-items-center gap-2 py-20 text-center"><CalendarCheck className="size-10 text-neutral-400" /><p className="font-semibold">Online booking is not open</p><p className="text-sm text-neutral-500">Please call the business to book.</p></div></Shell>
-  if (!page) return <Shell><p className="py-20 text-center text-sm text-neutral-500">Loading…</p></Shell>
+  if (gone) return <Shell><div className="grid place-items-center gap-2 py-20 text-center"><CalendarCheck className="size-10 text-muted-foreground" /><p className="font-semibold">Online booking is not open</p><p className="text-sm text-muted-foreground">Please call the business to book.</p></div></Shell>
+  if (!page) return <Shell><p className="py-20 text-center text-sm text-muted-foreground">Loading…</p></Shell>
   const service = page.services.find((s) => s.id === serviceId)
   const people = service?.staffIds.length ? page.staff.filter((p) => service.staffIds.includes(p.id)) : page.staff
   const days = Array.from({ length: Math.min(page.maxDaysAhead, 14) }, (_, i) => addDays(istToday(), i))
@@ -82,11 +82,11 @@ export default function BookPage({ params }: { params: Promise<{ slug: string }>
   if (done) return (
     <Shell page={page}>
       <div className="grid justify-items-center gap-3 py-10 text-center">
-        <CheckCircle2 className="size-14 text-emerald-500" />
+        <CheckCircle2 className="size-14 text-success" />
         <h2 className="text-xl font-bold">{done.status === "confirmed" ? "You're booked!" : "Request received"}</h2>
-        <p className="text-sm text-neutral-600">{done.service} on {dayLabel(done.date, { weekday: "long", day: "numeric", month: "long" })} at {done.time}{done.staff ? ` with ${done.staff}` : ""}.</p>
-        <p className="text-sm text-neutral-500">{done.status === "confirmed" ? "See you then." : `${page.business.name} will confirm it with you shortly.`}</p>
-        {page.business.phone && <a href={`tel:${page.business.phone}`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700"><Phone className="size-4" /> {page.business.phone}</a>}
+        <p className="text-sm text-muted-foreground">{done.service} on {dayLabel(done.date, { weekday: "long", day: "numeric", month: "long" })} at {done.time}{done.staff ? ` with ${done.staff}` : ""}.</p>
+        <p className="text-sm text-muted-foreground">{done.status === "confirmed" ? "See you then." : `${page.business.name} will confirm it with you shortly.`}</p>
+        {page.business.phone && <a href={`tel:${page.business.phone}`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-success"><Phone className="size-4" /> {page.business.phone}</a>}
       </div>
     </Shell>
   )
@@ -97,42 +97,42 @@ export default function BookPage({ params }: { params: Promise<{ slug: string }>
         <Step n={1} title="Choose a service">
           <div className="grid gap-2">
             {page.services.map((s) => (
-              <button key={s.id} type="button" onClick={() => { setServiceId(s.id); setStaffId(""); setSlot(null) }} className="flex items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left transition hover:border-emerald-500 hover:shadow-sm">
-                <span className="min-w-0"><span className="block font-semibold">{s.name}</span><span className="flex items-center gap-1 text-xs text-neutral-500"><Clock className="size-3" />{s.durationMin} min</span>{s.description && <span className="mt-1 block text-xs text-neutral-500">{s.description}</span>}</span>
+              <button key={s.id} type="button" onClick={() => { setServiceId(s.id); setStaffId(""); setSlot(null) }} className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 text-left transition hover:border-success-border hover:shadow-sm">
+                <span className="min-w-0"><span className="block font-semibold">{s.name}</span><span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-3" />{s.durationMin} min</span>{s.description && <span className="mt-1 block text-xs text-muted-foreground">{s.description}</span>}</span>
                 <span className="font-semibold tabular-nums">{formatPaise(s.pricePaise)}</span>
               </button>
             ))}
-            {!page.services.length && <p className="text-sm text-neutral-500">No services are open for online booking right now.</p>}
+            {!page.services.length && <p className="text-sm text-muted-foreground">No services are open for online booking right now.</p>}
           </div>
         </Step>
       ) : (
         <div className="grid gap-5">
-          <button type="button" onClick={() => setServiceId(null)} className="flex w-fit items-center gap-1.5 text-sm font-medium text-emerald-700"><ArrowLeft className="size-4" /> {service.name} · {service.durationMin} min · {formatPaise(service.pricePaise)}</button>
+          <button type="button" onClick={() => setServiceId(null)} className="flex w-fit items-center gap-1.5 text-sm font-medium text-success"><ArrowLeft className="size-4" /> {service.name} · {service.durationMin} min · {formatPaise(service.pricePaise)}</button>
           {people.length > 1 && (
             <Step n={2} title="With whom">
               <div className="flex flex-wrap gap-2">
-                {[{ id: "", name: "Anyone free" }, ...people].map((p) => <button key={p.id} type="button" onClick={() => { setStaffId(p.id); setSlot(null) }} className={cn("inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-sm", staffId === p.id ? "border-emerald-600 bg-emerald-50 font-medium text-emerald-800" : "hover:border-emerald-500")}><User className="size-3.5" />{p.name}</button>)}
+                {[{ id: "", name: "Anyone free" }, ...people].map((p) => <button key={p.id} type="button" onClick={() => { setStaffId(p.id); setSlot(null) }} className={cn("inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm", staffId === p.id ? "border-success-border bg-success-subtle font-medium text-success" : "hover:border-success-border")}><User className="size-3.5" />{p.name}</button>)}
               </div>
             </Step>
           )}
           <Step n={people.length > 1 ? 3 : 2} title="Pick a day and time">
             <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-              {days.map((d) => <button key={d} type="button" onClick={() => { setDate(d); setSlot(null) }} className={cn("grid min-w-14 justify-items-center rounded-xl border bg-white px-2 py-1.5 text-xs", date === d ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "hover:border-emerald-500")}><span className="font-medium">{dayLabel(d, { weekday: "short" })}</span><span className="text-base font-bold">{dayLabel(d, { day: "numeric" })}</span><span>{dayLabel(d, { month: "short" })}</span></button>)}
+              {days.map((d) => <button key={d} type="button" onClick={() => { setDate(d); setSlot(null) }} className={cn("grid min-w-14 justify-items-center rounded-xl border bg-card px-2 py-1.5 text-xs", date === d ? "border-success-border bg-success-subtle text-success" : "hover:border-success-border")}><span className="font-medium">{dayLabel(d, { weekday: "short" })}</span><span className="text-base font-bold">{dayLabel(d, { day: "numeric" })}</span><span>{dayLabel(d, { month: "short" })}</span></button>)}
             </div>
-            {!slots ? <p className="py-4 text-sm text-neutral-500">Finding free times…</p> : slots.length ? (
+            {!slots ? <p className="py-4 text-sm text-muted-foreground">Finding free times…</p> : slots.length ? (
               <div className="mt-3 grid grid-cols-4 gap-1.5 sm:grid-cols-6">
-                {slots.map((s) => <button key={s.startAt} type="button" onClick={() => setSlot(s)} className={cn("rounded-lg border bg-white py-2 text-sm font-medium tabular-nums", slot?.startAt === s.startAt ? "border-emerald-600 bg-emerald-600 text-white" : "hover:border-emerald-500")}>{s.time}</button>)}
+                {slots.map((s) => <button key={s.startAt} type="button" onClick={() => setSlot(s)} className={cn("rounded-lg border bg-card py-2 text-sm font-medium tabular-nums", slot?.startAt === s.startAt ? "border-success-border bg-success-solid text-primary-foreground" : "hover:border-success-border")}>{s.time}</button>)}
               </div>
-            ) : <p className="py-4 text-sm text-neutral-500">No free time that day. Please pick another day.</p>}
+            ) : <p className="py-4 text-sm text-muted-foreground">No free time that day. Please pick another day.</p>}
           </Step>
           {slot && (
             <Step n={people.length > 1 ? 4 : 3} title="Your details">
               <form onSubmit={book} className="grid gap-3" noValidate>
-                <label className="grid gap-1 text-sm"><span className="font-medium">Name <span className="text-rose-600">*</span></span><Input value={form.name} maxLength={120} onChange={(e) => { setForm({ ...form, name: e.target.value }); setErrors({}) }} aria-invalid={!!errors.name} />{errors.name && <span className="text-xs text-rose-600">{errors.name}</span>}</label>
-                <label className="grid gap-1 text-sm"><span className="font-medium">Mobile <span className="text-rose-600">*</span></span><Input inputMode="numeric" maxLength={10} value={form.phone} onChange={(e) => { setForm({ ...form, phone: e.target.value.replace(/\D/g, "") }); setErrors({}) }} aria-invalid={!!errors.phone} placeholder="10-digit number" />{errors.phone && <span className="text-xs text-rose-600">{errors.phone}</span>}</label>
+                <label className="grid gap-1 text-sm"><span className="font-medium">Name <span className="text-danger">*</span></span><Input value={form.name} maxLength={120} onChange={(e) => { setForm({ ...form, name: e.target.value }); setErrors({}) }} aria-invalid={!!errors.name} />{errors.name && <span className="text-xs text-danger">{errors.name}</span>}</label>
+                <label className="grid gap-1 text-sm"><span className="font-medium">Mobile <span className="text-danger">*</span></span><Input inputMode="numeric" maxLength={10} value={form.phone} onChange={(e) => { setForm({ ...form, phone: e.target.value.replace(/\D/g, "") }); setErrors({}) }} aria-invalid={!!errors.phone} placeholder="10-digit number" />{errors.phone && <span className="text-xs text-danger">{errors.phone}</span>}</label>
                 <label className="grid gap-1 text-sm"><span className="font-medium">Anything we should know</span><Textarea rows={2} maxLength={500} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
-                {error && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
-                <Button type="submit" disabled={busy} className="h-11 bg-emerald-600 text-white hover:bg-emerald-700">{busy ? "Booking…" : `Book ${dayLabel(date, { day: "numeric", month: "short" })} at ${slot.time}`}</Button>
+                {error && <p className="rounded-xl bg-danger-subtle px-3 py-2 text-sm text-danger">{error}</p>}
+                <Button type="submit" disabled={busy} className="h-11 bg-success-solid text-primary-foreground hover:bg-success-solid">{busy ? "Booking…" : `Book ${dayLabel(date, { day: "numeric", month: "short" })} at ${slot.time}`}</Button>
               </form>
             </Step>
           )}
@@ -144,20 +144,20 @@ export default function BookPage({ params }: { params: Promise<{ slug: string }>
 
 function Shell({ page, children }: { page?: PageData; children: React.ReactNode }) {
   return (
-    <div className="light-scope min-h-svh bg-neutral-100 px-4 py-6 text-neutral-900">
+    <div className="light-scope min-h-svh bg-muted px-4 py-6 text-foreground">
       <div className="mx-auto grid max-w-xl gap-5">
         {page && (
-          <header className="grid gap-1 rounded-3xl bg-white p-5 shadow-sm">
+          <header className="grid gap-1 rounded-3xl bg-card p-5 shadow-sm">
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {page.business.logoUrl ? <img src={page.business.logoUrl} alt="" className="size-12 rounded-xl object-cover" /> : <span className="grid size-12 place-items-center rounded-xl bg-emerald-600 text-lg font-bold text-white">{page.business.name.slice(0, 1)}</span>}
-              <div className="min-w-0"><h1 className="truncate text-lg font-bold">{page.title}</h1><p className="flex items-center gap-1 text-xs text-neutral-500">{page.business.name}{page.business.city && <><MapPin className="size-3" />{page.business.city}</>}</p></div>
+              {page.business.logoUrl ? <img src={page.business.logoUrl} alt="" className="size-12 rounded-xl object-cover" /> : <span className="grid size-12 place-items-center rounded-xl bg-success-solid text-lg font-bold text-primary-foreground">{page.business.name.slice(0, 1)}</span>}
+              <div className="min-w-0"><h1 className="truncate text-lg font-bold">{page.title}</h1><p className="flex items-center gap-1 text-xs text-muted-foreground">{page.business.name}{page.business.city && <><MapPin className="size-3" />{page.business.city}</>}</p></div>
             </div>
-            {page.intro && <p className="mt-2 text-sm text-neutral-600">{page.intro}</p>}
+            {page.intro && <p className="mt-2 text-sm text-muted-foreground">{page.intro}</p>}
           </header>
         )}
-        <main className="rounded-3xl bg-white/60 p-1">{children}</main>
-        <p className="text-center text-[11px] text-neutral-400">Booking by AHEAD</p>
+        <main className="rounded-3xl bg-card/60 p-1">{children}</main>
+        <p className="text-center text-[11px] text-muted-foreground">Booking by AHEAD</p>
       </div>
     </div>
   )
@@ -165,8 +165,8 @@ function Shell({ page, children }: { page?: PageData; children: React.ReactNode 
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-3 rounded-3xl bg-white p-5 shadow-sm">
-      <h2 className="flex items-center gap-2 font-semibold"><span className="grid size-6 place-items-center rounded-full bg-emerald-600 text-xs text-white">{n}</span>{title}</h2>
+    <section className="grid gap-3 rounded-3xl bg-card p-5 shadow-sm">
+      <h2 className="flex items-center gap-2 font-semibold"><span className="grid size-6 place-items-center rounded-full bg-success-solid text-xs text-primary-foreground">{n}</span>{title}</h2>
       {children}
     </section>
   )

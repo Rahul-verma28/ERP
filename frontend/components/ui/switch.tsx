@@ -25,7 +25,7 @@ export function Switch({
       )}
       {...props}
     >
-      <span className={cn("absolute top-[3px] size-3.5 rounded-full bg-white shadow-sm transition-[left]", checked ? "left-[17px]" : "left-[3px]")} />
+      <span className={cn("absolute top-[3px] size-3.5 rounded-full bg-card shadow-sm transition-[left]", checked ? "left-[17px]" : "left-[3px]")} />
     </button>
   )
 }

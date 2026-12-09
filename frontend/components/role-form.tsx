@@ -242,7 +242,7 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
               return (
                 <button key={m} type="button" role="tab" aria-selected={tab === m} onClick={() => setTab(m)} className={cn("flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-muted", tab === m && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
                   {MODULE_LABEL[m] ?? title(m)}
-                  {n > 0 && <span className={cn("rounded-full bg-primary/15 px-1.5 text-[11px] font-semibold text-primary tabular-nums", tab === m && "bg-white/25 text-primary-foreground")}>{n}</span>}
+                  {n > 0 && <span className={cn("rounded-full bg-primary/15 px-1.5 text-[11px] font-semibold text-primary tabular-nums", tab === m && "bg-card/25 text-primary-foreground")}>{n}</span>}
                 </button>
               )
             })}

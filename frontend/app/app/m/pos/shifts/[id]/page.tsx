@@ -126,7 +126,7 @@ export default function ShiftPage({ params }: { params: Promise<{ id: string }> 
               {s.moves.map((m) => (
                 <li key={m.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                   <span className="min-w-0 flex-1"><span className="block font-medium">{MOVE_REASON[m.reason] ?? m.reason}{m.expenseId && <Link href={`/app/m/finance/expenses/${m.expenseId}`} className="ml-2 text-xs font-normal text-primary hover:underline">Expense</Link>}</span><span className="text-xs text-muted-foreground">{[m.note, m.by, formatDateTime(m.at)].filter(Boolean).join(" · ")}</span></span>
-                  <span className={cn("font-semibold tabular-nums", m.kind === "out" ? "text-destructive" : "text-emerald-700 dark:text-emerald-400")}>{m.kind === "out" ? "−" : "+"}{formatPaise(m.amountPaise)}</span>
+                  <span className={cn("font-semibold tabular-nums", m.kind === "out" ? "text-destructive" : "text-success ")}>{m.kind === "out" ? "−" : "+"}{formatPaise(m.amountPaise)}</span>
                 </li>
               ))}
             </ul>

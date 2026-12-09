@@ -15,7 +15,7 @@ export interface StorageUsage {
 /** "2.3 GB of 5 GB", a bar that turns amber at 80% and red when full, and the next step */
 export function StorageBar({ usage, manageHref, className }: { usage: StorageUsage; manageHref?: string | null; className?: string }) {
   const pct = usage.percent ?? 0
-  const tone = pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-amber-500" : "bg-primary"
+  const tone = pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-warning-solid" : "bg-primary"
   return (
     <div className={cn("grid gap-1.5", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">

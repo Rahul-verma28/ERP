@@ -144,7 +144,7 @@ export default function OffersPage() {
     { key: "position", header: "Position", csv: (r) => r.data.position, cell: (r) => <span><span className="block font-medium">{r.data.position}</span><span className="text-xs text-muted-foreground">{r.names.department ?? ""}</span></span> },
     { key: "salary", header: "Salary a month", align: "right", sort: (r) => r.data.salaryPaise, csv: (r) => r.data.salaryPaise / 100, cell: (r) => <span className="font-semibold tabular-nums">{formatPaise(r.data.salaryPaise)}</span> },
     { key: "joining", header: "Joining", sort: (r) => r.data.joiningOn, csv: (r) => r.data.joiningOn, cell: (r) => <span>{formatDate(r.data.joiningOn)}{r.data.expiresOn && <span className="block text-xs text-muted-foreground">Reply by {formatDate(r.data.expiresOn)}</span>}</span> },
-    { key: "status", header: "Status", csv: (r) => STATUS[r.status]?.label, cell: (r) => <span className="grid gap-0.5"><Pill color={STATUS[r.status]?.color} dot>{STATUS[r.status]?.label}</Pill>{r.data.employeeId && <span className="text-xs text-emerald-700 dark:text-emerald-300">Now an employee</span>}</span> },
+    { key: "status", header: "Status", csv: (r) => STATUS[r.status]?.label, cell: (r) => <span className="grid gap-0.5"><Pill color={STATUS[r.status]?.color} dot>{STATUS[r.status]?.label}</Pill>{r.data.employeeId && <span className="text-xs text-success ">Now an employee</span>}</span> },
     {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (

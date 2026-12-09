@@ -354,7 +354,7 @@ export function ItemPicker({ onPick, id, allowCreate = false, defaultGstRateBp, 
                 onClick={() => choose(it)}
                 className={cn("grid w-full grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm", cols, i === active && "bg-muted")}
               >
-                <span className={cn("grid size-9 place-items-center rounded-xl", it.type === "service" ? "bg-violet-500/10 text-violet-600 dark:text-violet-300" : "bg-primary/10 text-primary")}>
+                <span className={cn("grid size-9 place-items-center rounded-xl", it.type === "service" ? "bg-highlight-solid/10 text-highlight " : "bg-primary/10 text-primary")}>
                   {it.type === "service" ? <Wrench className="size-4" aria-hidden /> : <Package className="size-4" aria-hidden />}
                 </span>
                 <span className="min-w-0">
@@ -367,7 +367,7 @@ export function ItemPicker({ onPick, id, allowCreate = false, defaultGstRateBp, 
                   {stock === null ? (
                     <span className="text-xs text-muted-foreground">{it.type === "service" ? "Service" : "Not tracked"}</span>
                   ) : (
-                    <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums", stock > 0 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300")}>{stock > 0 ? `${stock} ${it.unit}` : "Out of stock"}</span>
+                    <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums", stock > 0 ? "bg-success-subtle text-success dark:bg-success-solid/15 " : "bg-danger-subtle text-danger dark:bg-danger-solid/15 ")}>{stock > 0 ? `${stock} ${it.unit}` : "Out of stock"}</span>
                   )}
                 </span>
               </button>

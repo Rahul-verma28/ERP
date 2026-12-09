@@ -17,8 +17,8 @@ export default function SharedDocumentPage({ params }: { params: Promise<{ token
     api.get<ViewDoc>(`/public/documents/${token}`).then(setDoc).catch((e) => setError(e.message))
   }, [token])
 
-  if (error) return <div className="grid min-h-svh place-items-center bg-neutral-100 p-6 text-sm text-neutral-700">This link is no longer available.</div>
-  if (!doc) return <div className="grid min-h-svh place-items-center bg-neutral-100 p-6 text-sm text-neutral-500">Loading…</div>
+  if (error) return <div className="grid min-h-svh place-items-center bg-muted p-6 text-sm text-foreground">This link is no longer available.</div>
+  if (!doc) return <div className="grid min-h-svh place-items-center bg-muted p-6 text-sm text-muted-foreground">Loading…</div>
 
   // Opens the customer's UPI app with the amount filled in; the business still records the payment
   const due = doc.kind === "invoice" && doc.status !== "cancelled" ? doc.totalPaise - doc.paidPaise : 0
@@ -27,7 +27,7 @@ export default function SharedDocumentPage({ params }: { params: Promise<{ token
     : null
 
   return (
-    <div className="min-h-svh bg-neutral-100 px-4 py-6 print:bg-white print:p-0">
+    <div className="min-h-svh bg-muted px-4 py-6 print:bg-card print:p-0">
       <div className="mx-auto mb-4 flex max-w-[210mm] flex-wrap justify-end gap-2 print:hidden">
         {upi && <a href={upi} className={buttonVariants()}><IndianRupee /> Pay {formatPaise(due)} by UPI</a>}
         <Button variant={upi ? "outline" : "default"} onClick={() => window.print()}><Printer /> Download PDF</Button>

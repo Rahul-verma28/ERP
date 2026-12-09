@@ -28,7 +28,7 @@ import type { UploadedFile } from "@/lib/files"
 // shows the API's field errors where they belong.
 
 /** Colour dots, written out so Tailwind keeps them */
-export const DOT: Record<string, string> = { blue: "bg-blue-500", emerald: "bg-emerald-500", violet: "bg-violet-500", amber: "bg-amber-500", rose: "bg-rose-500", cyan: "bg-cyan-500", slate: "bg-slate-500" }
+export const DOT: Record<string, string> = { blue: "bg-info-solid", emerald: "bg-success-solid", violet: "bg-highlight-solid", amber: "bg-warning-solid", rose: "bg-danger-solid", cyan: "bg-info-solid", slate: "bg-muted-foreground" }
 
 export function FormSection({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (

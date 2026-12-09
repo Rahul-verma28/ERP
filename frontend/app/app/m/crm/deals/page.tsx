@@ -39,7 +39,7 @@ function DealCard({ deal, actions, today }: { deal: Deal; actions: ReturnType<ty
       <LabelChips labels={deal.labels} />
       <div className="flex items-center justify-between gap-2 border-t pt-2">
         <span className="font-semibold tabular-nums">{formatPaise(deal.valuePaise)}</span>
-        {due && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", due.late ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300" : "bg-muted text-muted-foreground")}>{due.late ? due.text : `Closes ${formatDate(deal.expectedCloseOn!)}`}</span>}
+        {due && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", due.late ? "bg-danger-subtle text-danger dark:bg-danger-solid/15 " : "bg-muted text-muted-foreground")}>{due.late ? due.text : `Closes ${formatDate(deal.expectedCloseOn!)}`}</span>}
       </div>
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>{deal.tasks.total > 0 ? `✓ ${deal.tasks.done}/${deal.tasks.total} tasks` : "No tasks"}</span>
@@ -134,7 +134,7 @@ export default function DealsPage() {
       key: "actions", header: "Actions", hideable: false,
       cell: (d) => (
         <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-          {d.status === "open" && can("crm.deal.edit") && <button type="button" className={cn(icon, "text-emerald-600 dark:text-emerald-400")} title="Mark won" aria-label={`Mark ${d.title} won`} onClick={() => actions.act("won", d)}><Trophy /></button>}
+          {d.status === "open" && can("crm.deal.edit") && <button type="button" className={cn(icon, "text-success ")} title="Mark won" aria-label={`Mark ${d.title} won`} onClick={() => actions.act("won", d)}><Trophy /></button>}
           {can("crm.activity.create") && <button type="button" className={icon} title="Log note or call" aria-label={`Log activity on ${d.title}`} onClick={() => actions.act("activity", d)}><Pencil /></button>}
           <DealMenu deal={d} actions={actions} />
         </span>

@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils"
 export function BrandMark({ light = false, className }: { light?: boolean; className?: string }) {
   return (
     <Link href="/" className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className={cn("grid size-9 place-items-center rounded-xl text-base font-extrabold", light ? "bg-white text-[#141a3a]" : "bg-primary text-primary-foreground")}>A</span>
-      <span className={cn("text-[15px] font-bold tracking-wide", light ? "text-white" : "text-foreground")}>AHEAD ERP</span>
+      <span className={cn("grid size-9 place-items-center rounded-xl text-base font-extrabold", light ? "bg-card text-[#141a3a]" : "bg-primary text-primary-foreground")}>A</span>
+      <span className={cn("text-[15px] font-bold tracking-wide", light ? "text-primary-foreground" : "text-foreground")}>AHEAD ERP</span>
     </Link>
   )
 }
@@ -20,7 +20,7 @@ const COPY = {
   signin: {
     title: (
       <>
-        Your billing, stock and money, <span className="bg-gradient-to-r from-indigo-300 to-violet-300 bg-clip-text text-transparent">in one place</span>
+        Your billing, stock and money, <span className="bg-gradient-to-r from-highlight-solid to-highlight-solid bg-clip-text text-transparent">in one place</span>
       </>
     ),
     text: "Pick up right where your team left off.",
@@ -29,7 +29,7 @@ const COPY = {
   signup: {
     title: (
       <>
-        Your business, <span className="bg-gradient-to-r from-indigo-300 to-violet-300 bg-clip-text text-transparent">set up in 2 minutes</span>
+        Your business, <span className="bg-gradient-to-r from-highlight-solid to-highlight-solid bg-clip-text text-transparent">set up in 2 minutes</span>
       </>
     ),
     text: "Start billing today. Add your team, stock and accounts when you're ready.",
@@ -38,7 +38,7 @@ const COPY = {
   partner: {
     title: (
       <>
-        Grow your business <span className="bg-gradient-to-r from-indigo-300 to-violet-300 bg-clip-text text-transparent">with AHEAD</span>
+        Grow your business <span className="bg-gradient-to-r from-highlight-solid to-highlight-solid bg-clip-text text-transparent">with AHEAD</span>
       </>
     ),
     text: "Bring shops and businesses near you onto AHEAD — billing, stock, GST and accounts in one place — and earn as they grow.",
@@ -57,11 +57,11 @@ function PartnerSteps() {
     <ol className="grid max-w-md">
       {steps.map(([title, text], i) => (
         <li key={title} className="relative grid grid-cols-[36px_1fr] gap-4 pb-6 last:pb-0">
-          {i < steps.length - 1 && <span aria-hidden className="absolute top-9 bottom-0 left-[17px] w-px bg-white/15" />}
-          <span className="grid size-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-sm font-bold text-indigo-100">{i + 1}</span>
+          {i < steps.length - 1 && <span aria-hidden className="absolute top-9 bottom-0 left-[17px] w-px bg-card/15" />}
+          <span className="grid size-9 place-items-center rounded-full border border-white/15 bg-card/[0.06] text-sm font-bold text-highlight">{i + 1}</span>
           <span className="grid gap-0.5 pt-1.5">
-            <span className="text-sm font-semibold text-white">{title}</span>
-            <span className="text-[13px] leading-relaxed text-indigo-100/65">{text}</span>
+            <span className="text-sm font-semibold text-primary-foreground">{title}</span>
+            <span className="text-[13px] leading-relaxed text-highlight/65">{text}</span>
           </span>
         </li>
       ))}
@@ -74,25 +74,25 @@ function ProductPreview() {
   const bars = [38, 52, 44, 63, 58, 72, 86]
   return (
     <div aria-hidden className="relative mx-auto w-full max-w-[440px] pb-[116px] select-none">
-      <div className="mr-10 rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl shadow-black/40 backdrop-blur-md">
+      <div className="mr-10 rounded-2xl border border-white/10 bg-card/[0.06] p-5 shadow-2xl shadow-black/40 backdrop-blur-md">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-[11px] font-medium tracking-wider text-indigo-200/60 uppercase">Tax invoice</p>
+            <p className="text-[11px] font-medium tracking-wider text-highlight/60 uppercase">Tax invoice</p>
             <p className="mt-0.5 font-mono text-sm font-semibold">INV/26-27/0042</p>
           </div>
-          <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">Paid</span>
+          <span className="rounded-full bg-success-solid/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">Paid</span>
         </div>
         <div className="mt-4 grid gap-2 text-[13px]">
           {[
             ["Cotton shirts × 12", "₹14,400"],
             ["Denim jeans × 6", "₹6,600"],
           ].map(([a, b]) => (
-            <div key={a} className="flex justify-between text-indigo-100/80">
+            <div key={a} className="flex justify-between text-highlight/80">
               <span>{a}</span>
               <span className="tabular-nums">{b}</span>
             </div>
           ))}
-          <div className="flex justify-between text-indigo-100/55">
+          <div className="flex justify-between text-highlight/55">
             <span>CGST 9% + SGST 9%</span>
             <span className="tabular-nums">₹3,780</span>
           </div>
@@ -103,13 +103,13 @@ function ProductPreview() {
         </div>
       </div>
       <div className="absolute right-0 bottom-0 w-44 rounded-2xl border border-white/10 bg-[#161c3d]/90 p-4 shadow-2xl shadow-black/50 backdrop-blur-md xl:-right-10">
-        <p className="text-[11px] text-indigo-200/60">Today&apos;s sales</p>
+        <p className="text-[11px] text-highlight/60">Today&apos;s sales</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-lg font-bold tabular-nums">
-          ₹48,250 <TrendingUp className="size-3.5 text-emerald-300" />
+          ₹48,250 <TrendingUp className="size-3.5 text-success" />
         </p>
         <div className="mt-3 flex h-10 items-end gap-1">
           {bars.map((h, i) => (
-            <span key={i} className={cn("flex-1 rounded-sm", i === bars.length - 1 ? "bg-indigo-300" : "bg-white/15")} style={{ height: `${h}%` }} />
+            <span key={i} className={cn("flex-1 rounded-sm", i === bars.length - 1 ? "bg-highlight-solid" : "bg-card/15")} style={{ height: `${h}%` }} />
           ))}
         </div>
       </div>
@@ -121,7 +121,7 @@ function ProductPreview() {
 export function BrandPanel({ variant = "signin", className }: { variant?: "signin" | "signup" | "partner"; className?: string }) {
   const c = COPY[variant]
   return (
-    <aside className={cn("relative hidden shrink-0 flex-col overflow-hidden bg-[#0b0f24] text-white lg:flex", className)}>
+    <aside className={cn("relative hidden shrink-0 flex-col overflow-hidden bg-[#0b0f24] text-primary-foreground lg:flex", className)}>
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_0%,rgba(37,51,146,0.6),transparent_55%),radial-gradient(ellipse_at_90%_100%,rgba(88,56,190,0.5),transparent_55%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
       <div className="relative flex flex-1 flex-col px-10 py-9 xl:px-14">
@@ -129,13 +129,13 @@ export function BrandPanel({ variant = "signin", className }: { variant?: "signi
         <div className="my-auto grid gap-12 py-10">
           <div className="grid max-w-md gap-3">
             <h2 className="text-[32px] leading-[1.15] font-bold tracking-tight text-balance">{c.title}</h2>
-            <p className="text-[15px] leading-relaxed text-indigo-100/70">{c.text}</p>
+            <p className="text-[15px] leading-relaxed text-highlight/70">{c.text}</p>
           </div>
           {variant === "partner" ? <PartnerSteps /> : <ProductPreview />}
           <ul className="grid gap-2.5">
             {c.points.map((p) => (
-              <li key={p} className="flex items-center gap-2.5 text-sm text-indigo-50/85">
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
+              <li key={p} className="flex items-center gap-2.5 text-sm text-highlight/85">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-success-solid/15 text-success">
                   <Check className="size-3" strokeWidth={3} />
                 </span>
                 {p}
@@ -143,7 +143,7 @@ export function BrandPanel({ variant = "signin", className }: { variant?: "signi
             ))}
           </ul>
         </div>
-        <p className="text-xs text-indigo-100/45">© {new Date().getFullYear()} AHEAD ERP · Made in India</p>
+        <p className="text-xs text-highlight/45">© {new Date().getFullYear()} AHEAD ERP · Made in India</p>
       </div>
     </aside>
   )
@@ -192,7 +192,7 @@ export function AuthTitle({ title, subtitle, icon, tone = "primary" }: { title: 
   return (
     <div className="mb-7 grid gap-2">
       {icon && (
-        <span className={cn("mb-2 grid size-12 place-items-center rounded-2xl [&_svg]:size-6", tone === "success" ? "bg-emerald-500/10 text-emerald-600" : tone === "danger" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary")}>
+        <span className={cn("mb-2 grid size-12 place-items-center rounded-2xl [&_svg]:size-6", tone === "success" ? "bg-success-solid/10 text-success" : tone === "danger" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary")}>
           {icon}
         </span>
       )}

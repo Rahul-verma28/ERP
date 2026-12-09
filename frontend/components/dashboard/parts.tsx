@@ -13,10 +13,10 @@ export const money = (paise: number) => formatPaise(paise, true)
 
 export const pill = "inline-flex h-5 items-center rounded-full px-[7px] text-[11px] font-semibold whitespace-nowrap"
 export const tones = {
-  red: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
-  amber: "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  red: "bg-danger-subtle text-danger ",
+  amber: "bg-warning-subtle text-warning ",
   blue: "bg-accent text-accent-foreground",
-  green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+  green: "bg-success-subtle text-success ",
   grey: "bg-muted text-foreground/80",
 }
 
@@ -28,7 +28,7 @@ export function Delta({ change, goodWhenDown, unit = "%", absolute }: { change: 
   const up = change.delta > 0
   const good = goodWhenDown ? !up : up
   return (
-    <span className={cn("text-xs font-semibold", good ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400")}>
+    <span className={cn("text-xs font-semibold", good ? "text-success " : "text-danger ")}>
       {up ? "▲" : "▼"} {absolute ? absolute(Math.abs(change.delta)) : `${Math.abs(value)}${unit}`}
     </span>
   )
@@ -41,7 +41,7 @@ export function Kpi({ label, value, change, note, href, goodWhenDown, tone, abso
       <div className="mt-1.5 text-[27px] leading-tight font-bold tabular-nums"><CountUp value={value} /></div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {change !== undefined && <Delta change={change} goodWhenDown={goodWhenDown} absolute={absolute} />}
-        {note && <span className={cn("text-xs", tone === "red" ? "font-semibold text-red-700 dark:text-red-400" : "text-muted-foreground")}>{note}</span>}
+        {note && <span className={cn("text-xs", tone === "red" ? "font-semibold text-danger " : "text-muted-foreground")}>{note}</span>}
       </div>
     </>
   )
@@ -94,7 +94,7 @@ export function Widget({
           {slow && <p className="text-xs text-muted-foreground">Still loading…</p>}
         </div>
       ) : isError(data) ? (
-        <div className="rounded-lg border border-red-200 bg-red-50/50 px-3 py-2 text-xs dark:border-red-900 dark:bg-red-950/20">
+        <div className="rounded-lg border border-danger-border bg-danger-subtle/50 px-3 py-2 text-xs dark:bg-danger-subtle/20">
           Couldn&apos;t load {title}.{" "}
           {onRetry && (
             <button type="button" className="font-semibold text-primary hover:underline" onClick={onRetry}>

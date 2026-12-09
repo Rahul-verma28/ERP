@@ -134,9 +134,9 @@ function ItemPage() {
       />
 
       <StatGrid items={[
-        { label: "Sale price", value: formatPaise(item.pricePaise), hint: `${formatPaise(withGst)} with GST`, accent: "text-emerald-700 dark:text-emerald-300" },
+        { label: "Sale price", value: formatPaise(item.pricePaise), hint: `${formatPaise(withGst)} with GST`, accent: "text-success " },
         showCost && { label: "Purchase price", value: item.costPricePaise != null ? formatPaise(item.costPricePaise) : "Not set", hint: margin != null ? `${margin}% margin` : "Set it to see the margin", accent: margin != null && margin < 0 ? "text-destructive" : undefined },
-        product && item.trackStock && showStock ? { label: "In stock", value: `${qty(inStock)} ${item.unit}`, hint: item.reservedQty ? `${qty(item.reservedQty)} held for orders` : item.reorderLevel != null ? `Low at ${qty(item.reorderLevel)}` : "No low-stock level", accent: inStock < 0 ? "text-destructive" : low ? "text-amber-700 dark:text-amber-300" : undefined } : product ? { label: "Stock", value: "Not tracked", hint: "Turn on stock tracking in Edit" } : null,
+        product && item.trackStock && showStock ? { label: "In stock", value: `${qty(inStock)} ${item.unit}`, hint: item.reservedQty ? `${qty(item.reservedQty)} held for orders` : item.reorderLevel != null ? `Low at ${qty(item.reorderLevel)}` : "No low-stock level", accent: inStock < 0 ? "text-destructive" : low ? "text-warning " : undefined } : product ? { label: "Stock", value: "Not tracked", hint: "Turn on stock tracking in Edit" } : null,
         { label: "Sold, all time", value: history.data ? `${qty(history.data.totals.sold.quantity)} ${item.unit}` : "…", hint: history.data ? formatPaise(history.data.totals.sold.valuePaise) : undefined },
       ]} />
 
@@ -216,8 +216,8 @@ function ItemPage() {
                             <td className="px-5 py-2 whitespace-nowrap">{formatDate(r.date)}</td>
                             <td className="px-3 py-2"><Link href={`${LEDGER_HREF[r.sourceType] ?? "#"}${r.sourceId}`} className="hover:underline">{r.label}{r.document?.number && <span className="ml-1 font-mono text-xs text-primary">{r.document.number}</span>}</Link>{r.reversal && <Pill className="ml-2">Undone</Pill>}{r.document?.party && <span className="block text-xs text-muted-foreground">{r.document.party}</span>}</td>
                             <td className="px-3 py-2 text-muted-foreground">{r.location}</td>
-                            <td className="px-3 py-2 text-right text-emerald-700 tabular-nums dark:text-emerald-300">{r.quantity > 0 ? qty(r.quantity) : ""}</td>
-                            <td className="px-3 py-2 text-right text-rose-700 tabular-nums dark:text-rose-300">{r.quantity < 0 ? qty(-r.quantity) : ""}</td>
+                            <td className="px-3 py-2 text-right text-success tabular-nums ">{r.quantity > 0 ? qty(r.quantity) : ""}</td>
+                            <td className="px-3 py-2 text-right text-danger tabular-nums ">{r.quantity < 0 ? qty(-r.quantity) : ""}</td>
                             {showValue && <td className="px-3 py-2 text-right text-muted-foreground tabular-nums">{formatPaise(r.ratePaise)}</td>}
                             <td className={cn("px-5 py-2 text-right font-semibold tabular-nums", r.balance < 0 && "text-destructive")}>{qty(r.balance)}</td>
                           </tr>

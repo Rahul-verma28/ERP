@@ -21,11 +21,11 @@ interface Month { month: string; days: string[]; holidays: { name: string; from:
 
 const shiftMonth = (m: string, n: number) => { const d = new Date(`${m}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7) }
 const CELL: Record<string, string> = {
-  present: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200",
-  absent: "bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200",
-  half_day: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200",
-  leave: "bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-200",
-  holiday: "bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-200",
+  present: "bg-success-subtle text-success dark:bg-success-solid/20 ",
+  absent: "bg-danger-subtle text-danger dark:bg-danger-solid/20 ",
+  half_day: "bg-warning-subtle text-warning dark:bg-warning-solid/20 ",
+  leave: "bg-highlight-subtle text-highlight dark:bg-highlight-solid/20 ",
+  holiday: "bg-info-subtle text-info dark:bg-info-solid/20 ",
   week_off: "bg-muted text-muted-foreground",
   unmarked: "text-muted-foreground",
 }

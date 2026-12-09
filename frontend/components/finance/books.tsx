@@ -211,7 +211,7 @@ export function JournalDialog({ journal, copyOf, preset, onClose, onSaved }: { j
                   <td className="px-3 py-2"><Button type="button" variant="ghost" size="sm" disabled={lines.length >= 50} onClick={() => setLines((ls) => [...ls, blank()])}><Plus /> Add line</Button></td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatPaise(dr)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatPaise(cr)}</td>
-                  <td colSpan={2} className={cn("px-3 py-2 text-xs", diff === 0 && dr > 0 ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground")}>
+                  <td colSpan={2} className={cn("px-3 py-2 text-xs", diff === 0 && dr > 0 ? "text-success " : "text-muted-foreground")}>
                     <span className="flex items-center gap-1.5"><Scale className="size-3.5" />{dr === 0 && cr === 0 ? "Enter amounts" : diff === 0 ? "Balanced" : `${diff > 0 ? "Credit" : "Debit"} short by ${formatPaise(Math.abs(diff))}`}</span>
                   </td>
                 </tr>

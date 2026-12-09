@@ -99,7 +99,7 @@ function TwoStepSetup() {
     cn("flex min-h-[420px] flex-col gap-3 rounded-[14px] border bg-card p-5", step === n && "border-primary ring-2 ring-primary/20", step < n && "opacity-55", step > n && "bg-card/70")
   const cap = (n: Step) => (
     <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-[.06em] text-muted-foreground uppercase">
-      {step > n && <Check className="size-3.5 text-emerald-600" />} Step {n} of 4
+      {step > n && <Check className="size-3.5 text-success" />} Step {n} of 4
     </span>
   )
   const title = "m-0 text-[17px] font-bold"
@@ -151,7 +151,7 @@ function TwoStepSetup() {
           {cap(2)}
           <p className={title}>Scan with your app</p>
           <p className={p}>Google Authenticator, Microsoft Authenticator or Authy.</p>
-          <div className="grid size-[150px] place-items-center self-center rounded-lg border-[6px] border-white bg-white shadow-[0_0_0_1px_var(--border)]">
+          <div className="grid size-[150px] place-items-center self-center rounded-lg border-[6px] border-white bg-card shadow-[0_0_0_1px_var(--border)]">
             {qr && step >= 2 ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={qr} alt="QR code for your authenticator app" className="size-full" />

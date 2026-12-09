@@ -73,8 +73,8 @@ export default function ItemsPage() {
         </span>
       ),
     },
-    { key: "sale", header: "Sale price", sort: (r) => r.pricePaise, csv: (r) => r.pricePaise / 100, cell: (r) => <span className="font-medium text-emerald-700 tabular-nums dark:text-emerald-300">{formatPaise(r.pricePaise)}</span> },
-    ...(showCost ? [{ key: "cost", header: "Purchase price", sort: (r: Item) => r.costPricePaise ?? 0, csv: (r: Item) => (r.costPricePaise ?? 0) / 100, cell: (r: Item) => <span className="font-medium text-amber-700 tabular-nums dark:text-amber-300">{r.costPricePaise != null ? formatPaise(r.costPricePaise) : "—"}{r.marginBp != null && <span className={cn("block text-[11px] font-normal", r.marginBp < 0 ? "text-destructive" : "text-muted-foreground")}>{(r.marginBp / 100).toFixed(1)}% margin</span>}</span> }] : []),
+    { key: "sale", header: "Sale price", sort: (r) => r.pricePaise, csv: (r) => r.pricePaise / 100, cell: (r) => <span className="font-medium text-success tabular-nums ">{formatPaise(r.pricePaise)}</span> },
+    ...(showCost ? [{ key: "cost", header: "Purchase price", sort: (r: Item) => r.costPricePaise ?? 0, csv: (r: Item) => (r.costPricePaise ?? 0) / 100, cell: (r: Item) => <span className="font-medium text-warning tabular-nums ">{r.costPricePaise != null ? formatPaise(r.costPricePaise) : "—"}{r.marginBp != null && <span className={cn("block text-[11px] font-normal", r.marginBp < 0 ? "text-destructive" : "text-muted-foreground")}>{(r.marginBp / 100).toFixed(1)}% margin</span>}</span> }] : []),
     { key: "gst", header: "GST", defaultHidden: true, csv: (r) => r.gstRateBp / 100, cell: (r) => <Badge variant="outline">{r.gstRateBp / 100}%</Badge> },
     { key: "category", header: "Category", csv: (r) => nameOf(r) ?? "", cell: (r) => { const n = nameOf(r); return n ? <Badge variant="outline" className={cn("border-transparent", categoryColour(n))}>{n}</Badge> : "—" } },
     { key: "unit", header: "Unit", csv: (r) => r.unit, cell: (r) => <Badge variant="outline">{r.unit}</Badge> },
@@ -82,7 +82,7 @@ export default function ItemsPage() {
       key: "qty", header: "Quantity", sort: (r: Item) => r.stockQty ?? 0, csv: (r: Item) => r.stockQty ?? "",
       cell: (r: Item) => {
         if (r.type !== "product") return "—"
-        const qty = <span className={cn("inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-xs font-medium tabular-nums", (r.stockQty ?? 0) <= 0 ? "border-rose-200 text-destructive" : r.low && "border-amber-300 text-amber-700 dark:text-amber-300")} title={r.low ? "At or under the low-stock level" : undefined}><ShoppingCart className="size-3" aria-hidden />{r.stockQty ?? 0}</span>
+        const qty = <span className={cn("inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-xs font-medium tabular-nums", (r.stockQty ?? 0) <= 0 ? "border-danger-border text-destructive" : r.low && "border-warning-border text-warning ")} title={r.low ? "At or under the low-stock level" : undefined}><ShoppingCart className="size-3" aria-hidden />{r.stockQty ?? 0}</span>
         return r.reservedQty ? <span className="inline-flex items-center gap-1">{qty}<span className="text-xs text-muted-foreground">{r.reservedQty} held</span></span> : qty
       },
     }] : []),

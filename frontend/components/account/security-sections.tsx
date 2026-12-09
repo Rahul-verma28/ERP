@@ -49,7 +49,7 @@ const pill = "inline-flex h-5 items-center rounded-full px-[7px] text-[11px] fon
 
 // ── Change password ──
 
-const STRENGTH_TONE = ["bg-muted", "bg-red-600", "bg-amber-600", "bg-amber-600", "bg-emerald-600"]
+const STRENGTH_TONE = ["bg-muted", "bg-danger-solid", "bg-warning-solid", "bg-warning-solid", "bg-success-solid"]
 
 export function PasswordRow({ account, onChanged }: { account: AccountOverview; onChanged: () => Promise<void> }) {
   const policy = account.security.passwordPolicy
@@ -282,7 +282,7 @@ export function TwoStepRow({ account, onChanged }: { account: AccountOverview; o
       value={
         <>
           {s.mfaEnabled ? (
-            <span className={cn(pill, "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300")}>On · authenticator app</span>
+            <span className={cn(pill, "bg-success-subtle text-success ")}>On · authenticator app</span>
           ) : (
             <span className={cn(pill, "bg-muted text-muted-foreground")}>Off</span>
           )}
@@ -386,7 +386,7 @@ export function BackupCodesRow({ account, onChanged }: { account: AccountOvervie
     <Row
       label="Backup codes"
       hint="If you lose your phone"
-      value={<span className={cn(left <= 3 ? "font-semibold text-amber-700 dark:text-amber-400" : "text-muted-foreground")}>{left} of 10 left. Each works once.</span>}
+      value={<span className={cn(left <= 3 ? "font-semibold text-warning " : "text-muted-foreground")}>{left} of 10 left. Each works once.</span>}
       action={<Button variant="outline" size="sm" onClick={() => setAsking(true)}>Make new codes</Button>}
     >
       <Dialog
@@ -527,13 +527,13 @@ export function SessionsCard({ rows, reload }: { rows: SessionRow[] | null; relo
 }
 
 const OUTCOME: Record<string, { label: string; tone: string }> = {
-  success: { label: "Signed in", tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" },
-  wrong_password: { label: "Wrong password", tone: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300" },
-  locked: { label: "Locked 15 min", tone: "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200" },
+  success: { label: "Signed in", tone: "bg-success-subtle text-success " },
+  wrong_password: { label: "Wrong password", tone: "bg-danger-subtle text-danger " },
+  locked: { label: "Locked 15 min", tone: "bg-warning-subtle text-warning " },
   mfa_challenge: { label: "Two-step asked", tone: "bg-muted text-foreground/80" },
-  mfa_failed: { label: "Wrong two-step code", tone: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300" },
-  mfa_locked: { label: "Two-step locked", tone: "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200" },
-  expired_password: { label: "Password expired", tone: "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200" },
+  mfa_failed: { label: "Wrong two-step code", tone: "bg-danger-subtle text-danger " },
+  mfa_locked: { label: "Two-step locked", tone: "bg-warning-subtle text-warning " },
+  expired_password: { label: "Password expired", tone: "bg-warning-subtle text-warning " },
 }
 
 export function SignInsCard() {

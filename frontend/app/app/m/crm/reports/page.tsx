@@ -63,7 +63,7 @@ export default function CrmReportsPage() {
         {kpi("Open leads", data.leads.open, `${data.leads.total} in all`)}
         {kpi("Lead conversion", `${data.leads.conversionRate}%`, `${data.leads.converted} converted · ${data.leads.lost} lost`, "text-primary")}
         {kpi("Open deals", formatPaise(data.deals.openValuePaise), `${data.deals.open} deals · likely ${formatPaise(data.deals.weightedPaise)}`)}
-        {kpi("Won", formatPaise(data.deals.wonValuePaise), `${data.deals.won} won · win rate ${data.deals.winRate}%`, "text-emerald-600 dark:text-emerald-400")}
+        {kpi("Won", formatPaise(data.deals.wonValuePaise), `${data.deals.won} won · win rate ${data.deals.winRate}%`, "text-success ")}
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Bars title="Open leads by stage" hint={`${pipeline!.name} pipeline`} rows={data.leads.byStage} />

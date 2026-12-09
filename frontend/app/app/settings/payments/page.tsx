@@ -169,7 +169,7 @@ function UpiCard({ tenant, workspace, refresh }: CardProps) {
               <Switch aria-label="Print a UPI QR code on invoices" checked={form.values.showUpiQr} onCheckedChange={(c) => form.set("showUpiQr", c)} />
             </label>
           </div>
-          <div className="grid w-36 justify-items-center gap-1.5 rounded-xl border bg-white p-3 text-center text-[11px] text-neutral-600">
+          <div className="grid w-36 justify-items-center gap-1.5 rounded-xl border bg-card p-3 text-center text-[11px] text-muted-foreground">
             {form.values.upiId && !upiRule(form.values.upiId.trim()) ? (
               <>
                 <UpiQr upiId={form.values.upiId.trim()} payee={tenant.legalName || tenant.name} amountPaise={100} note="Test payment" size={104} />
@@ -177,7 +177,7 @@ function UpiCard({ tenant, workspace, refresh }: CardProps) {
               </>
             ) : (
               <>
-                <span className="grid size-[104px] place-items-center rounded bg-neutral-100 text-neutral-400">
+                <span className="grid size-[104px] place-items-center rounded bg-muted text-muted-foreground">
                   <QrCode className="size-8" aria-hidden />
                 </span>
                 The QR appears once the UPI ID is valid
@@ -205,18 +205,18 @@ function OnInvoice({ tenant, workspace }: { tenant: SetupTenant; workspace: Work
           <p className="text-xs text-muted-foreground">The bottom of an unpaid invoice of {formatPaise(sample)}</p>
         </div>
       </div>
-      <div className="rounded-lg bg-white p-4 text-xs text-neutral-700 shadow-sm ring-1 ring-black/5">
-        <div className="mb-3 flex justify-between border-b border-neutral-200 pb-2 text-sm font-semibold text-neutral-900">
+      <div className="rounded-lg bg-card p-4 text-xs text-foreground shadow-sm ring-1 ring-black/5">
+        <div className="mb-3 flex justify-between border-b border-border pb-2 text-sm font-semibold text-foreground">
           <span>Balance due</span>
           <span className="tabular-nums">{formatPaise(sample)}</span>
         </div>
         {nothing ? (
-          <p className="text-neutral-500">No bank or UPI yet, so invoices show no payment details. Add one here.</p>
+          <p className="text-muted-foreground">No bank or UPI yet, so invoices show no payment details. Add one here.</p>
         ) : (
           <div className="flex flex-wrap items-center gap-4">
             {pay.showUpiQr && pay.upiId && <UpiQr upiId={pay.upiId} payee={payee} amountPaise={sample} note="INV/26-27/0001" size={88} />}
             <div className="grid min-w-0 gap-1">
-              <p className="font-medium text-neutral-900">How to pay</p>
+              <p className="font-medium text-foreground">How to pay</p>
               {pay.upiId && (
                 <p>
                   UPI: <span className="font-mono break-all">{pay.upiId}</span>

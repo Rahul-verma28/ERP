@@ -72,19 +72,19 @@ export function CustomerFiles({ path, headers, files, onChange, max = 5, classNa
     <div className={cn("grid gap-2", className)}>
       <input ref={input} type="file" multiple accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { if (e.target.files) void pick(e.target.files); e.target.value = "" }} />
       {files.map((f) => (
-        <div key={f.id} className="flex items-center gap-3 rounded-xl border bg-white px-3 py-2 text-sm">
-          <span className="grid size-8 place-items-center rounded-lg bg-neutral-100 text-neutral-600">{f.mime.startsWith("image/") ? <ImageIcon className="size-4" /> : <FileText className="size-4" />}</span>
-          <span className="min-w-0 flex-1"><span className="block truncate font-medium">{f.name}</span><span className="text-xs text-neutral-500">{formatSize(f.size)}</span></span>
-          <button type="button" onClick={() => onChange(files.filter((x) => x.id !== f.id))} className="grid size-8 place-items-center rounded-lg text-neutral-500 hover:bg-neutral-100" aria-label={`Remove ${f.name}`}><X className="size-4" /></button>
+        <div key={f.id} className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2 text-sm">
+          <span className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground">{f.mime.startsWith("image/") ? <ImageIcon className="size-4" /> : <FileText className="size-4" />}</span>
+          <span className="min-w-0 flex-1"><span className="block truncate font-medium">{f.name}</span><span className="text-xs text-muted-foreground">{formatSize(f.size)}</span></span>
+          <button type="button" onClick={() => onChange(files.filter((x) => x.id !== f.id))} className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted" aria-label={`Remove ${f.name}`}><X className="size-4" /></button>
         </div>
       ))}
       {files.length < max && (
-        <button type="button" disabled={busy} onClick={() => input.current?.click()} className="flex items-center gap-3 rounded-xl border border-dashed border-neutral-300 bg-white px-3 py-2.5 text-left text-sm hover:border-neutral-400 disabled:opacity-60">
-          <span className="grid size-8 place-items-center rounded-lg bg-neutral-100 text-neutral-600">{busy ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}</span>
-          <span><span className="block font-medium">{busy ? "Uploading…" : "Add photos or a PDF"}</span><span className="text-xs text-neutral-500">Optional · up to {max} · 5 MB each</span></span>
+        <button type="button" disabled={busy} onClick={() => input.current?.click()} className="flex items-center gap-3 rounded-xl border border-dashed border-input bg-card px-3 py-2.5 text-left text-sm hover:border-input disabled:opacity-60">
+          <span className="grid size-8 place-items-center rounded-lg bg-muted text-muted-foreground">{busy ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}</span>
+          <span><span className="block font-medium">{busy ? "Uploading…" : "Add photos or a PDF"}</span><span className="text-xs text-muted-foreground">Optional · up to {max} · 5 MB each</span></span>
         </button>
       )}
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
     </div>
   )
 }

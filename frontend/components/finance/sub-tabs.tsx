@@ -36,7 +36,7 @@ export function FinanceTabs<G extends Group>({ group, active, badge }: { group: 
         return (
           <Link key={k} href={href} aria-current={k === active ? "page" : undefined} className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-muted-foreground hover:text-foreground", k === active && "bg-primary text-primary-foreground hover:text-primary-foreground")}>
             {label}
-            {!!count && <span className={cn("rounded-full px-1.5 text-xs tabular-nums", k === active ? "bg-primary-foreground/20" : "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200")}>{count}</span>}
+            {!!count && <span className={cn("rounded-full px-1.5 text-xs tabular-nums", k === active ? "bg-primary-foreground/20" : "bg-warning-subtle text-warning dark:bg-warning-solid/20 ")}>{count}</span>}
           </Link>
         )
       })}

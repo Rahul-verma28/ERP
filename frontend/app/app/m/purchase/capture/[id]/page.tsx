@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 // nothing is saved until the person saves there.
 
 const ICON = { ok: CheckCircle2, warn: AlertTriangle, error: XCircle }
-const TONE = { ok: "text-emerald-600 dark:text-emerald-400", warn: "text-amber-600 dark:text-amber-400", error: "text-destructive" }
+const TONE = { ok: "text-success ", warn: "text-warning ", error: "text-destructive" }
 const day = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "—")
 
 export default function CapturePage({ params }: { params: Promise<{ id: string }> }) {
@@ -98,7 +98,7 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
                 <section className="ui-surface grid gap-3 p-5 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="font-semibold">Supplier</h2>
-                    {d.contactId ? <span className="rounded-full border border-emerald-500/50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">Matched in your suppliers</span> : <span className="rounded-full border border-amber-500/60 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">New supplier</span>}
+                    {d.contactId ? <span className="rounded-full border border-success-border/50 px-2 py-0.5 text-[11px] font-medium text-success ">Matched in your suppliers</span> : <span className="rounded-full border border-warning-border/60 px-2 py-0.5 text-[11px] font-medium text-warning ">New supplier</span>}
                   </div>
                   {d.contactId ? (
                     <p><b>{d.matchedSupplier}</b>{x?.supplierGstin ? ` · ${x.supplierGstin}` : ""}</p>
@@ -126,7 +126,7 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
                           <tr key={i} className="border-t">
                             <td className="py-2.5 pr-3 pl-5">
                               <span className="block">{l.description}</span>
-                              {l.matchedItem ? <span className="mt-1 inline-flex rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">Matched: {l.matchedItem}</span> : <span className="mt-1 block text-[11px] text-amber-700 dark:text-amber-400">New item, pick it in the form</span>}
+                              {l.matchedItem ? <span className="mt-1 inline-flex rounded-full bg-success-solid/10 px-2 py-0.5 text-[11px] font-medium text-success ">Matched: {l.matchedItem}</span> : <span className="mt-1 block text-[11px] text-warning ">New item, pick it in the form</span>}
                             </td>
                             <td className="px-2 font-mono text-xs">{l.hsnSac ?? "—"}</td>
                             <td className="px-2 text-right tabular-nums">{l.quantity}</td>

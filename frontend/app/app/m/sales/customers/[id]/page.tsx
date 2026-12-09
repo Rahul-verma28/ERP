@@ -158,7 +158,7 @@ function CustomerPage() {
             subtitle={[c.companyName ? c.name : null, c.gstin, c.stateCode ? stateName(c.stateCode) : null, c.phone].filter(Boolean).join(" · ") || undefined}
             actions={<>
               {c.phone && <a href={`tel:${c.phone}`} className={buttonVariants({ variant: "outline", size: "icon" })} title={`Call ${c.phone}`} aria-label="Call"><Phone /></a>}
-              {c.phone && <a href={`https://wa.me/${c.phone.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}`} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline", size: "icon" }), "text-emerald-700 dark:text-emerald-300")} title="WhatsApp" aria-label="WhatsApp"><MessageCircle /></a>}
+              {c.phone && <a href={`https://wa.me/${c.phone.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}`} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline", size: "icon" }), "text-success ")} title="WhatsApp" aria-label="WhatsApp"><MessageCircle /></a>}
               {can("billing.payment.create") && <Link href={`/app/m/billing/payments?new=1&contact=${c.id}`} className={buttonVariants({ variant: "outline" })}><IndianRupee /> Receive payment</Link>}
               {c.isActive && can("billing.invoice.create") && <Link href={`/app/m/billing/new?contact=${c.id}`} className={buttonVariants()}><FilePlus2 /> New invoice</Link>}
               <ActionMenu items={[
@@ -186,7 +186,7 @@ function CustomerPage() {
       <div>
         {ready && c && dues && (
           <StatGrid items={[
-            { label: balance < 0 ? "Their advance with you" : "They owe you", value: formatPaise(Math.abs(balance)), accent: balance < 0 ? "text-emerald-700 dark:text-emerald-300" : balance > 0 ? "text-orange-600 dark:text-orange-300" : undefined },
+            { label: balance < 0 ? "Their advance with you" : "They owe you", value: formatPaise(Math.abs(balance)), accent: balance < 0 ? "text-success " : balance > 0 ? "text-warning " : undefined },
             { label: "Overdue", value: overdue ? formatPaise(overdue) : "Nothing late", accent: overdue ? "text-destructive" : undefined },
             { label: "Credit limit", value: limit ? formatPaise(limit) : "No limit", hint: limit ? ((used ?? 0) > 100 ? "Over the limit" : `${used}% used`) : undefined, accent: (used ?? 0) > 100 ? "text-destructive" : undefined },
             { label: "Payment terms", value: termsLabel(c.paymentDays), hint: priceList ? `Price list: ${priceList}` : undefined },

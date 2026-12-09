@@ -159,7 +159,7 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
             <span className="text-xs text-muted-foreground">Resets {resetsOn(wallet.period)} · about 1 credit a question or bill</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-            <div className={cn("h-full", usedPct >= 90 ? "bg-amber-500" : "bg-primary")} style={{ width: `${usedPct}%` }} />
+            <div className={cn("h-full", usedPct >= 90 ? "bg-warning-solid" : "bg-primary")} style={{ width: `${usedPct}%` }} />
           </div>
         </div>
       </SettingsCard>
@@ -177,7 +177,7 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
                 {inPlan ? (
                   <Switch aria-label={FEATURE_PLAIN[f].label} checked={draft.features[f] !== false} onCheckedChange={(v) => set({ features: { ...draft.features, [f]: v } })} disabled={!can || !draft.enabled} />
                 ) : (
-                  <Link href="/app/billing" className="shrink-0 rounded-full border border-amber-500/60 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                  <Link href="/app/billing" className="shrink-0 rounded-full border border-warning-border/60 px-2 py-0.5 text-[11px] font-medium text-warning ">
                     See plans
                   </Link>
                 )}

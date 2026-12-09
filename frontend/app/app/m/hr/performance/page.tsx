@@ -31,7 +31,7 @@ function Stars({ value, onChange, label }: { value: number; onChange?: (v: numbe
     <span className="inline-flex gap-0.5" role={onChange ? "radiogroup" : undefined} aria-label={label}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button key={n} type="button" disabled={!onChange} role={onChange ? "radio" : undefined} aria-checked={onChange ? value === n : undefined} aria-label={`${n} of 5`} onClick={() => onChange?.(n)} className={cn("disabled:cursor-default", onChange && "hover:scale-110")}>
-          <Star className={cn("size-5", n <= value ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40")} />
+          <Star className={cn("size-5", n <= value ? "fill-warning-solid text-warning" : "text-muted-foreground/40")} />
         </button>
       ))}
     </span>

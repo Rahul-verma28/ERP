@@ -73,7 +73,7 @@ export function useConfirmChanges() {
             <div key={r.label} className="grid grid-cols-3 gap-2 border-t px-3 py-2">
               <span className="font-medium">{r.label}</span>
               <span className="break-words text-muted-foreground line-through">{shown(r.before)}</span>
-              <span className="break-words text-emerald-700 dark:text-emerald-400">{shown(r.after)}</span>
+              <span className="break-words text-success ">{shown(r.after)}</span>
             </div>
           ))}
         </div>

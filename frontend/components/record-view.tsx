@@ -37,7 +37,7 @@ export function RecordView({ title, icon: Icon, status, fields, footer, onClose,
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           {list.map((f, i) => (
-            <div key={`${f.label}${i}`} className={cn("rounded-xl border bg-muted/20 px-3.5 py-3", f.full && "sm:col-span-2", f.tone === "danger" && "border-rose-200 bg-rose-50/60 dark:border-rose-500/25 dark:bg-rose-500/5", f.tone === "success" && "border-emerald-200 bg-emerald-50/60 dark:border-emerald-500/25 dark:bg-emerald-500/5")}>
+            <div key={`${f.label}${i}`} className={cn("rounded-xl border bg-muted/20 px-3.5 py-3", f.full && "sm:col-span-2", f.tone === "danger" && "border-danger-border bg-danger-subtle/60 dark:border-danger-border/25 dark:bg-danger-solid/5", f.tone === "success" && "border-success-border bg-success-subtle/60 dark:border-success-border/25 dark:bg-success-solid/5")}>
               <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">{f.icon && <f.icon className="size-3.5" />}{f.label}</p>
               {f.person ? (
                 <span className="flex items-center gap-2.5"><Avatar name={f.person.name} className="size-8" /><span className="min-w-0"><span className="block truncate text-sm font-semibold">{f.person.name}</span>{f.person.sub && <span className="block truncate text-xs text-muted-foreground">{f.person.sub}</span>}</span></span>

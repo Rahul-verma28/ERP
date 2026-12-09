@@ -182,7 +182,7 @@ const overview: Record<string, WidgetDef> = {
 }
 
 function KpiSkeleton({ d }: { d: Any }) {
-  if (isError(d)) return <div className="rounded-xl border border-red-200 bg-card px-3.5 py-3 text-xs dark:border-red-900">Couldn&apos;t load these numbers.</div>
+  if (isError(d)) return <div className="rounded-xl border border-danger-border bg-card px-3.5 py-3 text-xs ">Couldn&apos;t load these numbers.</div>
   return (
     <KpiRow>
       {[0, 1, 2, 3].map((i) => (
@@ -270,7 +270,7 @@ const billing: Record<string, WidgetDef> = {
                     </Link>
                   </td>
                   <td className={td}>{r.customer}</td>
-                  <td className={cn(td, "text-red-700 dark:text-red-400")}>{plural(r.days, "day")}</td>
+                  <td className={cn(td, "text-danger ")}>{plural(r.days, "day")}</td>
                   <td className={cn(td, "text-right tabular-nums")}>{money(r.balance)}</td>
                   <td className={cn(td, "text-right")}>{c.can("billing.invoice.edit") && (r.email ? <ActionButton onClick={() => remind([r.id], c.reload)}>Remind</ActionButton> : <span className="text-[11px] text-muted-foreground">No email</span>)}</td>
                 </tr>
@@ -379,7 +379,7 @@ const sales: Record<string, WidgetDef> = {
                     </td>
                     <td className={td}>{r.customer}</td>
                     <td className={td}>{formatDate(r.sent)}</td>
-                    <td className={cn(td, r.expired ? "text-red-700 dark:text-red-400" : r.expiringSoon ? "text-amber-700 dark:text-amber-300" : "")}>{r.validUntil ? `${formatDate(r.validUntil)}${r.expired ? " · expired" : ""}` : "—"}</td>
+                    <td className={cn(td, r.expired ? "text-danger " : r.expiringSoon ? "text-warning " : "")}>{r.validUntil ? `${formatDate(r.validUntil)}${r.expired ? " · expired" : ""}` : "—"}</td>
                     <td className={cn(td, "text-right tabular-nums")}>{money(r.amount)}</td>
                     <td className={cn(td, "text-right")}>
                       {c.can("billing.invoice.create") && (
@@ -471,7 +471,7 @@ const crm: Record<string, WidgetDef> = {
             <tbody>
               {d.rows.map((r: Any) => (
                 <tr key={r.id}>
-                  <td className={cn(td, r.overdue && "text-red-700 dark:text-red-400")}>{r.dueAt ? formatDateTime(r.dueAt) : "—"}</td>
+                  <td className={cn(td, r.overdue && "text-danger ")}>{r.dueAt ? formatDateTime(r.dueAt) : "—"}</td>
                   <td className={td}>
                     <Link href={`/app/m/crm/${r.contactId}`} className="hover:underline">
                       {r.who}
@@ -640,7 +640,7 @@ const pos: Record<string, WidgetDef> = {
           <ul className="grid gap-2">
             {d.rows.map((r: Any) => (
               <li key={r.id} className="flex items-center gap-3 rounded-xl border px-3 py-2 text-sm">
-                <span className={cn("size-2.5 shrink-0 rounded-full", r.shift ? "bg-emerald-500" : "bg-muted-foreground/40")} />
+                <span className={cn("size-2.5 shrink-0 rounded-full", r.shift ? "bg-success-solid" : "bg-muted-foreground/40")} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{r.name}</span>
                   <span className="text-xs text-muted-foreground">{r.shift ? <Link href={`/app/m/pos/shifts/${r.shift.id}`} className="hover:underline">{r.shift.cashier} · drawer {money(r.shift.drawerPaise)}</Link> : "Closed"}</span>
@@ -721,7 +721,7 @@ const purchase: Record<string, WidgetDef> = {
             <tbody>
               {d.rows.map((r: Any) => (
                 <tr key={r.id}>
-                  <td className={cn(td, "w-32", r.daysLate && "text-red-700 dark:text-red-400")}>{!r.dueDate ? "No due date" : r.daysLate ? `${r.daysLate} day${r.daysLate === 1 ? "" : "s"} late` : formatDate(r.dueDate)}</td>
+                  <td className={cn(td, "w-32", r.daysLate && "text-danger ")}>{!r.dueDate ? "No due date" : r.daysLate ? `${r.daysLate} day${r.daysLate === 1 ? "" : "s"} late` : formatDate(r.dueDate)}</td>
                   <td className={td}>
                     <Link href={`/app/m/purchase/${r.id}`} className="font-mono text-xs hover:underline">{r.number}</Link>
                     {r.ref && <span className="ml-1.5 text-xs text-muted-foreground">({r.ref})</span>}
@@ -774,7 +774,7 @@ const inventory: Record<string, WidgetDef> = {
                   <td className={td}>
                     <Link href={`/app/m/catalog/${r.id}?tab=stock`} className="hover:underline">{r.name}</Link>
                   </td>
-                  <td className={cn(td, "text-right tabular-nums", r.quantity <= 0 && "font-semibold text-red-700 dark:text-red-400")}>{r.quantity} {r.unit}</td>
+                  <td className={cn(td, "text-right tabular-nums", r.quantity <= 0 && "font-semibold text-danger ")}>{r.quantity} {r.unit}</td>
                   <td className={cn(td, "text-right tabular-nums text-muted-foreground")}>{r.reorderLevel ?? "—"}</td>
                 </tr>
               ))}
@@ -849,7 +849,7 @@ const finance: Record<string, WidgetDef> = {
                 </tr>
                 <tr>
                   <td className={cn(td, "font-bold")}>Profit before tax</td>
-                  <td className={cn(td, "text-right font-bold tabular-nums", d.profit < 0 && "text-red-700 dark:text-red-400")}>{money(d.profit)}</td>
+                  <td className={cn(td, "text-right font-bold tabular-nums", d.profit < 0 && "text-danger ")}>{money(d.profit)}</td>
                 </tr>
               </tbody>
             </table>
@@ -941,7 +941,7 @@ const tasks: Record<string, WidgetDef> = {
             <tbody>
               {d.rows.map((r: Any) => (
                 <tr key={r.id}>
-                  <td className={cn(td, "w-28", r.overdueDays && "text-red-700 dark:text-red-400")}>{r.overdueDays ? (r.overdueDays === 1 ? "Yesterday" : `${r.overdueDays} days late`) : "Today"}</td>
+                  <td className={cn(td, "w-28", r.overdueDays && "text-danger ")}>{r.overdueDays ? (r.overdueDays === 1 ? "Yesterday" : `${r.overdueDays} days late`) : "Today"}</td>
                   <td className={td}>
                     <Link href={`/app/m/tasks/${r.id}`} className="hover:underline">
                       {r.title}

@@ -57,8 +57,8 @@ function Receivables() {
         { key: "bills", header: "Bills", align: "right", sort: (r) => r.bills, csv: (r) => r.bills, cell: (r) => r.bills },
         { key: "notDue", header: "Not due", align: "right", csv: (r) => r.notDuePaise / 100, cell: (r) => money(r.notDuePaise) },
         { key: "d1", header: "1–30 days", align: "right", csv: (r) => r.d1_30 / 100, cell: (r) => money(r.d1_30) },
-        { key: "d31", header: "31–60", align: "right", csv: (r) => r.d31_60 / 100, cell: (r) => <span className={r.d31_60 ? "text-orange-600 dark:text-orange-300" : ""}>{money(r.d31_60)}</span> },
-        { key: "d61", header: "61–90", align: "right", csv: (r) => r.d61_90 / 100, cell: (r) => <span className={r.d61_90 ? "text-orange-600 dark:text-orange-300" : ""}>{money(r.d61_90)}</span> },
+        { key: "d31", header: "31–60", align: "right", csv: (r) => r.d31_60 / 100, cell: (r) => <span className={r.d31_60 ? "text-warning " : ""}>{money(r.d31_60)}</span> },
+        { key: "d61", header: "61–90", align: "right", csv: (r) => r.d61_90 / 100, cell: (r) => <span className={r.d61_90 ? "text-warning " : ""}>{money(r.d61_90)}</span> },
         { key: "d90", header: "Over 90", align: "right", csv: (r) => r.d90plus / 100, cell: (r) => <span className={r.d90plus ? "font-medium text-destructive" : ""}>{money(r.d90plus)}</span> },
         { key: "total", header: "Total", align: "right", sort: (r) => r.totalPaise, csv: (r) => r.totalPaise / 100, cell: (r) => <span className="font-semibold">{money(r.totalPaise)}</span> },
       ]}

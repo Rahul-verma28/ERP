@@ -263,7 +263,7 @@ function CloseCard() {
   if (t.status === "closed") return <ReopenCard />
   if (!t.isOwner) {
     return (
-      <section className={cn(card, "border-red-200 dark:border-red-900")}>
+      <section className={cn(card, "border-danger-border ")}>
         <h2 className="text-[15px] font-bold text-destructive">Close {t.name}</h2>
         <p className="text-[13px] text-muted-foreground">Only the Owner can close the business.</p>
       </section>
@@ -298,7 +298,7 @@ function CloseCard() {
   }
 
   return (
-    <section id="close" className="grid gap-6 rounded-xl border border-red-200 bg-card px-[18px] py-4 lg:grid-cols-[1fr_420px] dark:border-red-900">
+    <section id="close" className="grid gap-6 rounded-xl border border-danger-border bg-card px-[18px] py-4 lg:grid-cols-[1fr_420px] ">
       <div className="flex flex-col gap-2">
         <h2 className="text-[15px] font-bold text-destructive">Close {t.name}</h2>
         <ul className="list-disc space-y-0.5 pl-4 text-[13px] leading-relaxed text-foreground/80">
@@ -310,7 +310,7 @@ function CloseCard() {
           <li>Export your data first if you need it.</li>
         </ul>
       </div>
-      <div className="flex flex-col gap-2 rounded-[10px] bg-red-50/60 p-3 dark:bg-red-950/20">
+      <div className="flex flex-col gap-2 rounded-[10px] bg-danger-subtle/60 p-3 dark:bg-danger-subtle/20">
         <label className="text-xs font-semibold" htmlFor="close-name">
           Type <strong>{t.name}</strong> to confirm
         </label>
@@ -355,7 +355,7 @@ function ReopenCard() {
   const [busy, setBusy] = React.useState(false)
   if (!me?.tenant) return null
   return (
-    <section id="close" className={cn(card, "border-amber-300 dark:border-amber-800")}>
+    <section id="close" className={cn(card, "border-warning-border ")}>
       <h2 className="text-[15px] font-bold">{me.tenant.name} is closed</h2>
       <p className="text-[13px]">It&apos;s read-only and nobody else can sign in. Reopen it to continue on the Free plan; data is deleted for good 30 days after closing.</p>
       {me.tenant.isOwner && (

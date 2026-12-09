@@ -55,7 +55,7 @@ function StageStepper({ lead, onMove }: { lead: Detail; onMove: (stageId: string
               className={cn("flex h-10 w-full items-center justify-center gap-1.5 rounded-xl px-3 font-medium whitespace-nowrap transition-colors disabled:cursor-default",
                 current ? cn(tone(s.color).pill, "font-semibold") : done ? "text-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted")}
             >
-              {done ? <Check className="size-3.5 text-emerald-600" aria-hidden /> : <span className={cn("size-2 rounded-full", current ? tone(s.color).dot : "bg-muted-foreground/30")} />}
+              {done ? <Check className="size-3.5 text-success" aria-hidden /> : <span className={cn("size-2 rounded-full", current ? tone(s.color).dot : "bg-muted-foreground/30")} />}
               {s.name}
             </button>
           </li>
@@ -117,7 +117,7 @@ function LeadPage() {
         extra={<LabelChips labels={lead.labels} max={6} />}
         actions={<>
           {lead.phone && <a href={`tel:${lead.phone}`} className={buttonVariants({ variant: "outline" })} onClick={() => setTimeout(() => setLogging("call"), 600)}><Phone /> Call</a>}
-          {lead.phone && <a href={waLink(lead.phone, `Hello ${lead.name},`)} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline" }), "text-emerald-700 dark:text-emerald-300")}><MessageCircle /> WhatsApp</a>}
+          {lead.phone && <a href={waLink(lead.phone, `Hello ${lead.name},`)} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline" }), "text-success ")}><MessageCircle /> WhatsApp</a>}
           {lead.email && <a href={`mailto:${lead.email}`} className={buttonVariants({ variant: "outline" })} onClick={() => setTimeout(() => setLogging("email"), 600)}><Mail /> Email</a>}
           {can("crm.activity.create") && <Button variant="outline" onClick={() => setLogging("note")}><Pencil /> Log activity</Button>}
           {isLead && !closed && can("crm.deal.create") && <Button onClick={() => actions.act("deal", lead)}><Handshake /> Convert to deal</Button>}
@@ -127,7 +127,7 @@ function LeadPage() {
       />
 
       {isLead && <StageStepper lead={lead} onMove={(stageId) => void actions.moveTo(lead, stageId).then(() => toast.success("Stage changed")).catch(() => undefined)} />}
-      {lead.leadStatus === "lost" && <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:bg-rose-500/10 dark:text-rose-200">Lost{lead.lostReason ? `: ${lead.lostReason}` : ""}. {can("crm.lead.edit") && <button type="button" className="font-semibold underline" onClick={() => void actions.reopen(lead)}>Reopen</button>}</p>}
+      {lead.leadStatus === "lost" && <p className="rounded-2xl bg-danger-subtle px-4 py-3 text-sm text-danger dark:bg-danger-solid/10 ">Lost{lead.lostReason ? `: ${lead.lostReason}` : ""}. {can("crm.lead.edit") && <button type="button" className="font-semibold underline" onClick={() => void actions.reopen(lead)}>Reopen</button>}</p>}
 
       <StatGrid items={[
         { label: "Expected value", value: lead.valuePaise ? formatPaise(lead.valuePaise) : "—", hint: lead.products.length ? `${lead.products.length} product${lead.products.length === 1 ? "" : "s"}` : "Add products to work it out", icon: IndianRupee, color: "emerald" },

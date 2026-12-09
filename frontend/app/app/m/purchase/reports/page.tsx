@@ -105,7 +105,7 @@ function Itc() {
       defaultFilters={{ period: "this_month" }}
       summary={(r) => {
         const t = (r.totals ?? {}) as { cgstPaise?: number; sgstPaise?: number; igstPaise?: number; at180Paise?: number }
-        return <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">{r.eligible === false && <span className="text-amber-700 dark:text-amber-300">{String(r.reason ?? "")}</span>}<span>CGST <strong className="text-foreground">{formatPaise(t.cgstPaise ?? 0)}</strong></span><span>SGST <strong className="text-foreground">{formatPaise(t.sgstPaise ?? 0)}</strong></span><span>IGST <strong className="text-foreground">{formatPaise(t.igstPaise ?? 0)}</strong></span>{!!t.at180Paise && <span className="text-destructive">{formatPaise(t.at180Paise)} unpaid over 180 days</span>}</span>
+        return <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">{r.eligible === false && <span className="text-warning ">{String(r.reason ?? "")}</span>}<span>CGST <strong className="text-foreground">{formatPaise(t.cgstPaise ?? 0)}</strong></span><span>SGST <strong className="text-foreground">{formatPaise(t.sgstPaise ?? 0)}</strong></span><span>IGST <strong className="text-foreground">{formatPaise(t.igstPaise ?? 0)}</strong></span>{!!t.at180Paise && <span className="text-destructive">{formatPaise(t.at180Paise)} unpaid over 180 days</span>}</span>
       }}
       columns={[
         { key: "gstin", header: "Supplier GSTIN", hideable: false, csv: (r) => r.gstin ?? "", cell: (r) => <span className="font-mono text-xs">{r.gstin ?? "—"}</span> },

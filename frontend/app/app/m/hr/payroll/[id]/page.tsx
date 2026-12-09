@@ -55,7 +55,7 @@ function PayDialog({ run, slips, onClose, onSaved }: { run: PayrollRun; slips: P
         <form onSubmit={save} className="grid gap-4" noValidate>
           <Field label="Paid from" required hint={bal !== undefined ? `Balance ${formatPaise(bal)}` : undefined}><AccountSelect value={account} onChange={setAccountId} aria-label="Paid from" /></Field>
           <Field label="Paid on" required><Input type="date" value={paidOn} max={todayInIndia()} onChange={(e) => setPaidOn(e.target.value)} /></Field>
-          {bal !== undefined && bal < net && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">This account has less than the net pay. It will show a negative balance.</p>}
+          {bal !== undefined && bal < net && <p className="rounded-xl bg-warning-subtle px-3 py-2 text-sm text-warning dark:bg-warning-solid/10 ">This account has less than the net pay. It will show a negative balance.</p>}
           <FormError message={error} />
           <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}><BadgeIndianRupee /> {busy ? "Paying…" : `Pay ${formatPaise(net)}`}</Button></DialogFooter>
         </form>
@@ -150,10 +150,10 @@ export default function PayrollRunPage() {
     { key: "basic", header: "Basic", align: "right", csv: (p) => p.basicPaise / 100, cell: (p) => <span className="tabular-nums">{formatPaise(p.basicPaise)}</span> },
     { key: "allow", header: "Allowances", align: "right", csv: (p) => (p.grossPaise - p.basicPaise) / 100, cell: (p) => <span className="tabular-nums">{formatPaise(p.grossPaise - p.basicPaise - sum(p.earnings, "overtime"))}</span> },
     { key: "ot", header: "Overtime", align: "right", defaultHidden: true, csv: (p) => sum(p.earnings, "overtime") / 100, cell: (p) => <span className="tabular-nums">{formatPaise(sum(p.earnings, "overtime"))}</span> },
-    { key: "gross", header: "Gross", align: "right", sort: (p) => p.grossPaise, csv: (p) => p.grossPaise / 100, cell: (p) => <span className="font-medium text-emerald-700 tabular-nums dark:text-emerald-300">{formatPaise(p.grossPaise)}</span> },
-    { key: "pf", header: "PF + ESI + PT", align: "right", csv: (p) => (sum(p.deductions, "pf") + sum(p.deductions, "esi") + sum(p.deductions, "pt")) / 100, cell: (p) => <span className="text-rose-700 tabular-nums dark:text-rose-300">{formatPaise(sum(p.deductions, "pf") + sum(p.deductions, "esi") + sum(p.deductions, "pt"))}</span> },
-    { key: "other", header: "Advances & other", align: "right", csv: (p) => (sum(p.deductions, "loan") + sum(p.deductions, "other")) / 100, cell: (p) => <span className="text-rose-700 tabular-nums dark:text-rose-300">{formatPaise(sum(p.deductions, "loan") + sum(p.deductions, "other"))}</span> },
-    { key: "net", header: "Net pay", align: "right", sort: (p) => p.netPaise, csv: (p) => p.netPaise / 100, cell: (p) => <span className="font-semibold text-blue-700 tabular-nums dark:text-blue-300">{formatPaise(p.netPaise)}</span> },
+    { key: "gross", header: "Gross", align: "right", sort: (p) => p.grossPaise, csv: (p) => p.grossPaise / 100, cell: (p) => <span className="font-medium text-success tabular-nums ">{formatPaise(p.grossPaise)}</span> },
+    { key: "pf", header: "PF + ESI + PT", align: "right", csv: (p) => (sum(p.deductions, "pf") + sum(p.deductions, "esi") + sum(p.deductions, "pt")) / 100, cell: (p) => <span className="text-danger tabular-nums ">{formatPaise(sum(p.deductions, "pf") + sum(p.deductions, "esi") + sum(p.deductions, "pt"))}</span> },
+    { key: "other", header: "Advances & other", align: "right", csv: (p) => (sum(p.deductions, "loan") + sum(p.deductions, "other")) / 100, cell: (p) => <span className="text-danger tabular-nums ">{formatPaise(sum(p.deductions, "loan") + sum(p.deductions, "other"))}</span> },
+    { key: "net", header: "Net pay", align: "right", sort: (p) => p.netPaise, csv: (p) => p.netPaise / 100, cell: (p) => <span className="font-semibold text-info tabular-nums ">{formatPaise(p.netPaise)}</span> },
     { key: "status", header: "Status", csv: (p) => p.status, cell: (p) => (p.status === "paid" ? <Pill color="emerald" dot>Paid {formatDate(p.paidOn!)}</Pill> : <Pill color="rose" dot>Unpaid</Pill>) },
     {
       key: "actions", header: "Actions", hideable: false,
@@ -198,9 +198,9 @@ export default function PayrollRunPage() {
       ]} />
       <StatGrid items={[
         { label: "Employees", value: run.employees },
-        { label: "Gross pay", value: formatPaise(run.grossPaise), accent: "text-emerald-700 dark:text-emerald-300" },
-        { label: "Deductions", value: formatPaise(run.deductionsPaise), accent: "text-rose-700 dark:text-rose-300", hint: run.employerPaise ? `+ ${formatPaise(run.employerPaise)} your PF/ESI share` : undefined },
-        { label: "Net pay", value: formatPaise(run.netPaise), accent: "text-blue-700 dark:text-blue-300", hint: run.paidPaise ? `${formatPaise(run.paidPaise)} paid` : "Nothing paid yet" },
+        { label: "Gross pay", value: formatPaise(run.grossPaise), accent: "text-success " },
+        { label: "Deductions", value: formatPaise(run.deductionsPaise), accent: "text-danger ", hint: run.employerPaise ? `+ ${formatPaise(run.employerPaise)} your PF/ESI share` : undefined },
+        { label: "Net pay", value: formatPaise(run.netPaise), accent: "text-info ", hint: run.paidPaise ? `${formatPaise(run.paidPaise)} paid` : "Nothing paid yet" },
       ]} />
       {draft && <p className="rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">Changed attendance, leave or a salary after running? Press <strong>Recalculate</strong>. Bonuses added here stay.</p>}
       <DataList<Payslip>

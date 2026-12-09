@@ -50,7 +50,7 @@ export function LeaveWeek({ version, onOpen }: { version: number; onOpen?: (leav
                 <th key={d.date} className={cn("border-l px-2 py-2 text-center font-medium", d.date === data?.today && "bg-primary/10 text-primary", !d.working && "text-muted-foreground/70")}>
                   <span className="block text-base leading-tight">{Number(d.date.slice(8))}</span>
                   <span className="block text-[11px] font-normal">{DAY_NAMES[d.weekday]}</span>
-                  {d.holiday && <span className="mt-0.5 block truncate rounded bg-amber-100 px-1 text-[10px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-200" title={d.holiday}>{d.holiday}</span>}
+                  {d.holiday && <span className="mt-0.5 block truncate rounded bg-warning-subtle px-1 text-[10px] font-medium text-warning dark:bg-warning-solid/15 " title={d.holiday}>{d.holiday}</span>}
                 </th>
               ))}
             </tr>
@@ -65,7 +65,7 @@ export function LeaveWeek({ version, onOpen }: { version: number; onOpen?: (leav
                     <td key={d.date} className={cn("h-12 border-l px-1 py-1 align-middle", d.date === data.today && "bg-primary/5", (!d.working || d.holiday) && "bg-muted/40")}>
                       {l && (
                         <button type="button" onClick={() => onOpen?.(l.id)} title={`${l.type} · ${l.status === "approved" ? "approved" : "waiting"}${l.halfDay ? " · half day" : ""}`}
-                          className={cn("flex h-8 w-full items-center justify-center rounded-lg px-1 text-[11px] font-semibold text-white", tone(l.color).dot, l.status !== "approved" && "opacity-60 [background-image:repeating-linear-gradient(45deg,transparent,transparent_4px,rgba(255,255,255,.35)_4px,rgba(255,255,255,.35)_8px)]")}>
+                          className={cn("flex h-8 w-full items-center justify-center rounded-lg px-1 text-[11px] font-semibold text-primary-foreground", tone(l.color).dot, l.status !== "approved" && "opacity-60 [background-image:repeating-linear-gradient(45deg,transparent,transparent_4px,rgba(255,255,255,.35)_4px,rgba(255,255,255,.35)_8px)]")}>
                           <span className="truncate">{l.code || l.type}{l.halfDay ? " ½" : ""}</span>
                         </button>
                       )}
@@ -78,8 +78,8 @@ export function LeaveWeek({ version, onOpen }: { version: number; onOpen?: (leav
         </table>
       </div>
       <footer className="flex flex-wrap gap-4 border-t px-4 py-2 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded bg-emerald-500" /> Approved</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded bg-emerald-500 opacity-60 [background-image:repeating-linear-gradient(45deg,transparent,transparent_3px,rgba(255,255,255,.4)_3px,rgba(255,255,255,.4)_6px)]" /> Waiting for approval</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded bg-success-solid" /> Approved</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded bg-success-solid opacity-60 [background-image:repeating-linear-gradient(45deg,transparent,transparent_3px,rgba(255,255,255,.4)_3px,rgba(255,255,255,.4)_6px)]" /> Waiting for approval</span>
         <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded bg-muted" /> Weekly off or holiday</span>
       </footer>
     </section>

@@ -82,7 +82,7 @@ function SupplierPage() {
     { key: "subtotal", header: "Subtotal", align: "right", csv: (r) => r.taxablePaise / 100, cell: (r) => money(r.taxablePaise) },
     { key: "tax", header: "Tax", align: "right", csv: (r) => r.taxPaise / 100, cell: (r) => money(r.taxPaise) },
     { key: "total", header: "Total Amount", align: "right", sort: (r) => r.totalPaise, csv: (r) => r.totalPaise / 100, cell: (r) => money(r.totalPaise, "font-semibold") },
-    { key: "balance", header: "Balance", align: "right", sort: (r) => r.balancePaise, csv: (r) => r.balancePaise / 100, cell: (r) => (r.status === "draft" || r.status === "cancelled" ? "—" : money(r.balancePaise, r.balancePaise > 0 ? "text-orange-600 dark:text-orange-300" : "text-emerald-700 dark:text-emerald-300")) },
+    { key: "balance", header: "Balance", align: "right", sort: (r) => r.balancePaise, csv: (r) => r.balancePaise / 100, cell: (r) => (r.status === "draft" || r.status === "cancelled" ? "—" : money(r.balancePaise, r.balancePaise > 0 ? "text-warning " : "text-success ")) },
     { key: "status", header: "Status", csv: (r) => invoiceStatus(r.status), cell: (r) => <StatusBadge status={r.status} label={invoiceStatus(r.status)} /> },
   ]
   const returnCols: Column<Doc>[] = [
@@ -116,7 +116,7 @@ function SupplierPage() {
         subtitle={[s.companyName ? s.name : null, s.gstin, s.stateCode ? stateName(s.stateCode) : null, s.phone, s.email].filter(Boolean).join(" · ") || undefined}
         actions={<>
           {s.phone && <a href={`tel:${s.phone}`} className={buttonVariants({ variant: "outline", size: "icon" })} title={`Call ${s.phone}`} aria-label="Call"><Phone /></a>}
-          {wa && <a href={wa} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline", size: "icon" }), "text-emerald-700 dark:text-emerald-300")} title="WhatsApp" aria-label="WhatsApp"><MessageCircle /></a>}
+          {wa && <a href={wa} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline", size: "icon" }), "text-success ")} title="WhatsApp" aria-label="WhatsApp"><MessageCircle /></a>}
           {canBill && <Link href={`/app/m/purchase/payments?new=1&supplier=${s.id}`} className={buttonVariants({ variant: "outline" })}><IndianRupee /> Pay supplier</Link>}
           {canBill && <Link href={`/app/m/purchase/new?kind=purchase_bill&supplier=${s.id}`} className={buttonVariants()}><FilePlus2 /> New invoice</Link>}
           <ActionMenu items={[

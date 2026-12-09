@@ -22,7 +22,7 @@ export function UpiQr({ upiId, payee, amountPaise, note, size = 96 }: { upiId: s
       cancelled = true
     }
   }, [link, size])
-  if (!src) return <span className="inline-block rounded bg-neutral-100" style={{ width: size, height: size }} aria-hidden />
+  if (!src) return <span className="inline-block rounded bg-muted" style={{ width: size, height: size }} aria-hidden />
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={`UPI QR code to pay ${payee}`} width={size} height={size} className="rounded" />
 }

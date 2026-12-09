@@ -82,11 +82,11 @@ function DealPage() {
         extra={<LabelChips labels={deal.labels} max={6} />}
         actions={<>
           {deal.contact?.phone && <a href={`tel:${deal.contact.phone}`} className={buttonVariants({ variant: "outline" })} onClick={() => setTimeout(() => setLogging("call"), 600)}><Phone /> Call</a>}
-          {deal.contact?.phone && <a href={waLink(deal.contact.phone, `Hello ${deal.contact.name},`)} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline" }), "text-emerald-700 dark:text-emerald-300")}><MessageCircle /> WhatsApp</a>}
+          {deal.contact?.phone && <a href={waLink(deal.contact.phone, `Hello ${deal.contact.name},`)} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline" }), "text-success ")}><MessageCircle /> WhatsApp</a>}
           {can("crm.activity.create") && <Button variant="outline" onClick={() => setLogging("note")}><Pencil /> Log activity</Button>}
           {deal.contact?.type === "customer" && can("sales.quotation.create") && <Link href={`/app/m/sales/new?contact=${deal.contactId}`} className={buttonVariants({ variant: "outline" })}><FileText /> Make quotation</Link>}
           {open && can("crm.deal.edit") && <Button variant="outline" className="text-destructive" onClick={() => actions.act("lost", deal)}><XCircle /> Lost</Button>}
-          {open && can("crm.deal.edit") && <Button className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => actions.act("won", deal)}><Trophy /> Won</Button>}
+          {open && can("crm.deal.edit") && <Button className="bg-success-solid text-primary-foreground hover:bg-success-solid" onClick={() => actions.act("won", deal)}><Trophy /> Won</Button>}
           {!open && can("crm.deal.edit") && <Button variant="outline" onClick={() => void actions.reopen(deal)}><RotateCcw /> Reopen</Button>}
           <DealMenu deal={deal} actions={actions} view={false} />
         </>}
@@ -100,7 +100,7 @@ function DealPage() {
               <li key={s.id} className="min-w-32 flex-1">
                 <button type="button" disabled={!open || current || !can("crm.deal.edit")} onClick={() => void actions.moveTo(deal, s.id).then(() => toast.success(`Moved to ${s.name}`)).catch(() => undefined)} title={open ? `Move to ${s.name}` : "Reopen the deal to move it"}
                   className={cn("flex h-11 w-full flex-col items-center justify-center rounded-xl px-3 leading-tight font-medium whitespace-nowrap transition-colors disabled:cursor-default", current && open ? cn(tone(s.color).pill, "font-semibold") : i < at ? "text-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted")}>
-                  <span className="flex items-center gap-1.5">{i < at && <Check className="size-3.5 text-emerald-600" aria-hidden />}{s.name}</span>
+                  <span className="flex items-center gap-1.5">{i < at && <Check className="size-3.5 text-success" aria-hidden />}{s.name}</span>
                   {s.probability != null && <span className="text-[10px] font-normal opacity-70">{s.probability}%</span>}
                 </button>
               </li>

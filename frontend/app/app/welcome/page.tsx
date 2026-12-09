@@ -114,7 +114,7 @@ export default function WelcomePage() {
           <span
             className={cn(
               "grid size-24 place-items-center rounded-[1.75rem] text-3xl font-extrabold text-primary-foreground shadow-lg transition-colors duration-500",
-              finished ? "bg-emerald-600" : failed ? "bg-destructive" : "bg-primary motion-safe:animate-pulse"
+              finished ? "bg-success-solid" : failed ? "bg-destructive" : "bg-primary motion-safe:animate-pulse"
             )}
           >
             {finished ? <Check className="size-10" /> : initials(name)}
@@ -144,8 +144,8 @@ export default function WelcomePage() {
               <span
                 className={cn(
                   "grid size-6 shrink-0 place-items-center rounded-full",
-                  s.state === "done" && "bg-emerald-600 text-white",
-                  s.state === "failed" && "bg-destructive text-white",
+                  s.state === "done" && "bg-success-solid text-primary-foreground",
+                  s.state === "failed" && "bg-destructive text-primary-foreground",
                   s.state === "waiting" && "border-2 border-muted-foreground/30"
                 )}
               >

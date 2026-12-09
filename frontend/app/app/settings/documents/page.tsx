@@ -234,7 +234,7 @@ function LookAndPreview({ tenant, workspace, refresh }: { tenant: SetupTenant; w
         <section id="signature" className="ui-surface px-[18px] py-4 text-[13px]">
           <SectionHead icon={PenLine} title="Signature" description="Printed above “Authorised signatory”. Leave it empty to sign by hand." />
           <SignatureField value={draft.signatureUrl} onChange={(v) => set({ signatureUrl: v })} disabled={!editable} />
-          {draft.signatureUrl && !draft.showSignatory && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">Turn on “Authorised signatory” above to print the signature.</p>}
+          {draft.signatureUrl && !draft.showSignatory && <p className="mt-2 text-xs text-warning ">Turn on “Authorised signatory” above to print the signature.</p>}
         </section>
 
         <section id="terms" className="ui-surface px-[18px] py-4">
@@ -281,7 +281,7 @@ function SignatureField({ value, onChange, disabled }: { value: string | null; o
   }
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-xl border border-dashed p-3">
-      <span className="grid h-16 w-44 shrink-0 place-items-center overflow-hidden rounded-lg border bg-white text-xs text-neutral-400">
+      <span className="grid h-16 w-44 shrink-0 place-items-center overflow-hidden rounded-lg border bg-card text-xs text-muted-foreground">
         {value && link ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={link.url} alt="Signature" className="max-h-14 max-w-40 object-contain" />
@@ -311,10 +311,10 @@ function SignatureField({ value, onChange, disabled }: { value: string | null; o
 }
 
 function Thumb({ kind, brand }: { kind: string; brand: string }) {
-  const ln = "h-1.5 rounded-[3px] bg-neutral-200"
+  const ln = "h-1.5 rounded-[3px] bg-muted"
   if (kind === "modern") {
     return (
-      <div className="h-[92px] overflow-hidden rounded-md border-t-4 bg-white p-2 ring-1 ring-black/5" style={{ borderTopColor: brand }}>
+      <div className="h-[92px] overflow-hidden rounded-md border-t-4 bg-card p-2 ring-1 ring-black/5" style={{ borderTopColor: brand }}>
         <div className="mb-1.5 flex justify-between">
           <div className="h-2 w-1/3 rounded-[3px]" style={{ background: brand }} />
           <div className="h-2 w-1/4 rounded-[3px]" style={{ background: brand }} />
@@ -330,25 +330,25 @@ function Thumb({ kind, brand }: { kind: string; brand: string }) {
   }
   if (kind === "compact") {
     return (
-      <div className="flex h-[92px] flex-col gap-[3px] rounded-md bg-white p-2 ring-1 ring-black/5">
-        <div className="mb-0.5 h-1.5 w-[40%] rounded-[3px] bg-neutral-400" />
+      <div className="flex h-[92px] flex-col gap-[3px] rounded-md bg-card p-2 ring-1 ring-black/5">
+        <div className="mb-0.5 h-1.5 w-[40%] rounded-[3px] bg-muted-foreground" />
         {Array.from({ length: 7 }, (_, i) => (
-          <div key={i} className={cn("h-1 rounded-[2px] bg-neutral-200", i === 6 && "w-[60%]")} />
+          <div key={i} className={cn("h-1 rounded-[2px] bg-muted", i === 6 && "w-[60%]")} />
         ))}
       </div>
     )
   }
   return (
-    <div className="flex h-[92px] flex-col gap-[5px] rounded-md bg-white p-2 ring-1 ring-black/5">
+    <div className="flex h-[92px] flex-col gap-[5px] rounded-md bg-card p-2 ring-1 ring-black/5">
       <div className="flex justify-between">
-        <div className="h-2 w-1/3 rounded-[3px] bg-neutral-500" />
-        <div className="h-2 w-1/4 rounded-[3px] bg-neutral-500" />
+        <div className="h-2 w-1/3 rounded-[3px] bg-muted-foreground" />
+        <div className="h-2 w-1/4 rounded-[3px] bg-muted-foreground" />
       </div>
-      <div className="h-px bg-neutral-300" />
+      <div className="h-px bg-muted-foreground" />
       <div className={ln} />
       <div className={cn(ln, "w-4/5")} />
       <div className={ln} />
-      <div className="ml-auto h-1.5 w-1/3 rounded-[3px] bg-neutral-500" />
+      <div className="ml-auto h-1.5 w-1/3 rounded-[3px] bg-muted-foreground" />
     </div>
   )
 }

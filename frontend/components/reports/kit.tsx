@@ -41,7 +41,7 @@ export const thisMonth = () => todayInIndia().slice(0, 7)
 export const lastMonth = () => { const t = todayInIndia(); const d = new Date(Date.UTC(Number(t.slice(0, 4)), Number(t.slice(5, 7)) - 2, 1)); return d.toISOString().slice(0, 7) }
 
 export const Money = ({ p, strong, tone }: { p: number; strong?: boolean; tone?: "loss" | "gain" | "auto" }) => (
-  <span className={cn("tabular-nums", strong && "font-semibold", tone === "loss" || (tone === "auto" && p < 0) ? "text-destructive" : tone === "gain" ? "text-emerald-600 dark:text-emerald-400" : "", !p && !tone && "text-muted-foreground")}>{p ? formatPaise(p) : "—"}</span>
+  <span className={cn("tabular-nums", strong && "font-semibold", tone === "loss" || (tone === "auto" && p < 0) ? "text-destructive" : tone === "gain" ? "text-success " : "", !p && !tone && "text-muted-foreground")}>{p ? formatPaise(p) : "—"}</span>
 )
 export const hours = (min: number) => (min ? `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}` : "—")
 export const qtyText = (q: number) => (q ? Number(q.toFixed(3)).toLocaleString("en-IN") : "—")

@@ -172,7 +172,7 @@ export default function TaskPage() {
             <div className="grid gap-2 px-5 pt-4 pb-3">
               <p className="flex items-baseline justify-between text-sm"><span className="text-muted-foreground">Logged</span><span className="text-xl font-bold tabular-nums">{fmtMin(t.loggedMin)}</span></p>
               {t.estimateMin != null && <>
-                <span className="h-2 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", (estimate ?? 0) > 100 ? "bg-rose-500" : "bg-emerald-500")} style={{ width: `${Math.min(100, estimate ?? 0)}%` }} /></span>
+                <span className="h-2 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", (estimate ?? 0) > 100 ? "bg-danger-solid" : "bg-success-solid")} style={{ width: `${Math.min(100, estimate ?? 0)}%` }} /></span>
                 <p className="text-xs text-muted-foreground">{estimate}% of the {fmtMin(t.estimateMin)} estimate</p>
               </>}
             </div>

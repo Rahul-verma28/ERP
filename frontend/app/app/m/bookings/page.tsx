@@ -86,7 +86,7 @@ function CalendarPage() {
         </div>
       </div>
       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-        {(["scheduled", "confirmed", "completed", "no_show", "cancelled"] as const).map((k) => <span key={k} className="flex items-center gap-1.5"><span className={cn("size-2.5 rounded-sm border-2", { scheduled: "border-dashed border-amber-500", confirmed: "border-blue-500 bg-blue-500", completed: "border-emerald-500 bg-emerald-500", no_show: "border-rose-500 bg-rose-500", cancelled: "border-slate-400 bg-slate-300" }[k])} />{STATUS[k].label}</span>)}
+        {(["scheduled", "confirmed", "completed", "no_show", "cancelled"] as const).map((k) => <span key={k} className="flex items-center gap-1.5"><span className={cn("size-2.5 rounded-sm border-2", { scheduled: "border-dashed border-warning-border", confirmed: "border-info-border bg-info-solid", completed: "border-success-border bg-success-solid", no_show: "border-danger-border bg-danger-solid", cancelled: "border-input bg-muted-foreground" }[k])} />{STATUS[k].label}</span>)}
         <span>· Colours follow the service</span>
       </div>
       {!res.data || !staff.data ? <div className="grid place-items-center py-24"><Spinner /></div> : mode === "month" ? (

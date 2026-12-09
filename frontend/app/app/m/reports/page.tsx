@@ -75,8 +75,8 @@ const GROUPS: Group[] = [
 ]
 
 const TINT: Record<string, string> = {
-  blue: "bg-blue-500/10 text-blue-600 dark:text-blue-300", amber: "bg-amber-500/10 text-amber-600 dark:text-amber-300", emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300",
-  violet: "bg-violet-500/10 text-violet-600 dark:text-violet-300", rose: "bg-rose-500/10 text-rose-600 dark:text-rose-300", cyan: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-300", slate: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
+  blue: "bg-info-solid/10 text-info ", amber: "bg-warning-solid/10 text-warning ", emerald: "bg-success-solid/10 text-success ",
+  violet: "bg-highlight-solid/10 text-highlight ", rose: "bg-danger-solid/10 text-danger ", cyan: "bg-info-solid/10 text-info ", slate: "bg-muted-foreground/10 text-muted-foreground",
 }
 const STORE = "reports:starred"
 const EVENT = "reports:starred"
@@ -94,7 +94,7 @@ function Card({ r, color, starred, onStar }: { r: Report; color: string; starred
         <span className="mt-0.5 block text-sm text-muted-foreground">{r.description}</span>
       </Link>
       <button type="button" onClick={onStar} aria-label={starred ? `Unstar ${r.title}` : `Star ${r.title}`} aria-pressed={starred}
-        className={cn("relative z-10 -m-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted", starred ? "text-amber-500" : "opacity-60 group-hover:opacity-100")}>
+        className={cn("relative z-10 -m-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted", starred ? "text-warning" : "opacity-60 group-hover:opacity-100")}>
         <Star className={cn("size-4", starred && "fill-current")} />
       </button>
     </div>
@@ -131,7 +131,7 @@ export default function ReportCentrePage() {
       {!groups.length && <EmptyState icon={Search} title="No report matches" description="Try another word, like sales, stock or salary." />}
       {starred.length > 0 && (
         <section className="grid gap-3">
-          <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase"><Star className="size-4 fill-amber-500 text-amber-500" /> Starred</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase"><Star className="size-4 fill-warning-solid text-warning" /> Starred</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{starred.map(({ r, color }) => <Card key={r.key} r={r} color={color} starred onStar={() => toggle(r.key)} />)}</div>
         </section>
       )}

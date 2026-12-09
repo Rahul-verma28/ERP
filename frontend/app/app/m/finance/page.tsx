@@ -55,11 +55,11 @@ export default function FinanceOverviewPage() {
       <StatGrid items={[
         { label: "Cash in hand", value: formatPaise(data.cashPaise), accent: data.cashPaise < 0 ? "text-destructive" : undefined },
         { label: "In bank and UPI", value: formatPaise(data.bankPaise), accent: data.bankPaise < 0 ? "text-destructive" : undefined },
-        { label: "Money in this month", value: formatPaise(data.month.inPaise), accent: "text-emerald-700 dark:text-emerald-300", href: "/app/m/finance/reports?tab=cash" },
-        { label: "Money out this month", value: formatPaise(data.month.outPaise), accent: "text-rose-700 dark:text-rose-300", href: "/app/m/finance/reports?tab=cash" },
+        { label: "Money in this month", value: formatPaise(data.month.inPaise), accent: "text-success ", href: "/app/m/finance/reports?tab=cash" },
+        { label: "Money out this month", value: formatPaise(data.month.outPaise), accent: "text-danger ", href: "/app/m/finance/reports?tab=cash" },
       ]} />
       <StatGrid items={[
-        { label: data.month.profitPaise < 0 ? "Loss this month" : "Profit this month", value: formatPaise(Math.abs(data.month.profitPaise)), hint: "Sales − purchases − expenses", accent: data.month.profitPaise < 0 ? "text-destructive" : "text-emerald-700 dark:text-emerald-300", href: "/app/m/finance/reports" },
+        { label: data.month.profitPaise < 0 ? "Loss this month" : "Profit this month", value: formatPaise(Math.abs(data.month.profitPaise)), hint: "Sales − purchases − expenses", accent: data.month.profitPaise < 0 ? "text-destructive" : "text-success ", href: "/app/m/finance/reports" },
         { label: "Expenses this month", value: formatPaise(data.month.expensesPaise), hint: "Before GST you claim back", href: "/app/m/finance/expenses" },
         { label: "Customers owe you", value: formatPaise(data.receivablePaise), href: "/app/m/sales/reports" },
         { label: "You owe suppliers", value: formatPaise(data.payablePaise), href: "/app/m/purchase/reports" },
@@ -76,7 +76,7 @@ export default function FinanceOverviewPage() {
                   {a.isDefault && <Pill color="blue">Default</Pill>}
                 </div>
                 <p className={cn("text-2xl font-bold tabular-nums", a.balancePaise < 0 && "text-destructive")}>{formatPaise(a.balancePaise)}</p>
-                <p className="flex justify-between text-xs text-muted-foreground"><span className="text-emerald-700 dark:text-emerald-300">+{formatPaise(a.inThisMonthPaise)}</span><span className="text-rose-700 dark:text-rose-300">−{formatPaise(a.outThisMonthPaise)}</span><span>this month</span></p>
+                <p className="flex justify-between text-xs text-muted-foreground"><span className="text-success ">+{formatPaise(a.inThisMonthPaise)}</span><span className="text-danger ">−{formatPaise(a.outThisMonthPaise)}</span><span>this month</span></p>
               </Link>
             )
           })}
@@ -92,8 +92,8 @@ export default function FinanceOverviewPage() {
                 return (
                   <li key={m.month} className="grid gap-1 text-sm">
                     <span className="text-xs text-muted-foreground">{new Date(`${m.month}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</span>
-                    <span className="flex items-center gap-2"><span className="h-2.5 rounded-full bg-emerald-500" style={{ width: `${(m.inPaise / max) * 70 + 1}%` }} /><span className="tabular-nums">{formatPaise(m.inPaise)} in</span></span>
-                    <span className="flex items-center gap-2"><span className="h-2.5 rounded-full bg-rose-500" style={{ width: `${(m.outPaise / max) * 70 + 1}%` }} /><span className="tabular-nums">{formatPaise(m.outPaise)} out</span></span>
+                    <span className="flex items-center gap-2"><span className="h-2.5 rounded-full bg-success-solid" style={{ width: `${(m.inPaise / max) * 70 + 1}%` }} /><span className="tabular-nums">{formatPaise(m.inPaise)} in</span></span>
+                    <span className="flex items-center gap-2"><span className="h-2.5 rounded-full bg-danger-solid" style={{ width: `${(m.outPaise / max) * 70 + 1}%` }} /><span className="tabular-nums">{formatPaise(m.outPaise)} out</span></span>
                   </li>
                 )
               })}
@@ -106,7 +106,7 @@ export default function FinanceOverviewPage() {
               {data.recentExpenses.map((e) => (
                 <li key={e.id}>
                   <Link href={`/app/m/finance/expenses/${e.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-muted/40">
-                    <span className="flex min-w-0 items-center gap-2.5"><span className="grid size-8 place-items-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"><Receipt className="size-4" /></span><span className="min-w-0"><span className="block font-medium">{e.category}</span><span className="block truncate text-xs text-muted-foreground">{formatDate(e.paidOn)}{e.payee ? ` · ${e.payee}` : ""}</span></span></span>
+                    <span className="flex min-w-0 items-center gap-2.5"><span className="grid size-8 place-items-center rounded-lg bg-danger-subtle text-danger dark:bg-danger-solid/15 "><Receipt className="size-4" /></span><span className="min-w-0"><span className="block font-medium">{e.category}</span><span className="block truncate text-xs text-muted-foreground">{formatDate(e.paidOn)}{e.payee ? ` · ${e.payee}` : ""}</span></span></span>
                     <span className="font-semibold tabular-nums">{formatPaise(e.amountPaise)}</span>
                   </Link>
                 </li>

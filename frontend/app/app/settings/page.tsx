@@ -112,7 +112,7 @@ function Organization() {
       </div>
       <FormatsCard key={`f-${key}-${pkey}`} tenant={t} profile={ws.data.profile} onSaved={reload} />
       {!me?.tenant?.billingStateCode && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-[13px] text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100" role="status">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warning-border bg-warning-subtle px-5 py-3.5 text-[13px] text-warning dark:bg-warning-subtle/40 " role="status">
           <span>
             <strong>Taxes needs attention:</strong> add your state so invoices charge CGST + SGST or IGST correctly.
           </span>
@@ -156,13 +156,13 @@ function IdentityCard({ tenant, profile }: { tenant: Tenant; profile: Profile })
   return (
     <section className="ui-surface flex flex-wrap items-center gap-x-8 gap-y-5 overflow-hidden px-5 py-5">
       <div className="flex min-w-0 flex-1 items-center gap-4">
-        <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border bg-white">
+        <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border bg-card">
           <FileImg
             value={tenant.logoUrl}
             alt={`${tenant.name} logo`}
             className="size-full object-contain"
             fallback={
-              <span className="grid size-full place-items-center text-lg font-bold text-white" style={{ background: brand }}>
+              <span className="grid size-full place-items-center text-lg font-bold text-primary-foreground" style={{ background: brand }}>
                 {initials(tenant.name)}
               </span>
             }
@@ -174,7 +174,7 @@ function IdentityCard({ tenant, profile }: { tenant: Tenant; profile: Profile })
           <div className="mt-2 flex flex-wrap gap-1.5">
             {tenant.gstin ? (
               <span className={chip}>
-                <BadgeCheck className="size-3.5 text-emerald-600" aria-hidden /> GSTIN <span className="font-mono">{tenant.gstin}</span>
+                <BadgeCheck className="size-3.5 text-success" aria-hidden /> GSTIN <span className="font-mono">{tenant.gstin}</span>
               </span>
             ) : (
               <span className={cn(chip, "text-muted-foreground")}>Not GST registered</span>
@@ -199,14 +199,14 @@ function IdentityCard({ tenant, profile }: { tenant: Tenant; profile: Profile })
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={checks.length} aria-valuenow={done} aria-label="Profile completeness">
-          <div className={cn("h-full rounded-full transition-all", done === checks.length ? "bg-emerald-500" : "bg-primary")} style={{ width: `${(done / checks.length) * 100}%` }} />
+          <div className={cn("h-full rounded-full transition-all", done === checks.length ? "bg-success-solid" : "bg-primary")} style={{ width: `${(done / checks.length) * 100}%` }} />
         </div>
         <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
           {checks.map((c) => (
             <li key={c.label}>
               {c.done ? (
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
-                  <Check className="size-3 text-emerald-600" aria-hidden /> {c.label}
+                  <Check className="size-3 text-success" aria-hidden /> {c.label}
                 </span>
               ) : (
                 <Link href={c.href} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">

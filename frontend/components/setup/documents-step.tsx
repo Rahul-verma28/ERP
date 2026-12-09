@@ -171,19 +171,19 @@ export function InvoicePreview({
   return (
     <aside className="h-fit rounded-3xl bg-muted/60 p-4 xl:sticky xl:top-4" aria-label="Invoice preview">
       <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Live preview</p>
-      <div className={cn("grid gap-3 rounded-xl bg-white p-4 text-[11px] leading-snug text-neutral-900 shadow-sm", t === "compact" && "gap-2 p-3 text-[10px]")}>
-        <div className={cn("flex items-start justify-between gap-3", t === "modern" && "-mx-4 -mt-4 rounded-t-xl p-4 text-white")} style={t === "modern" ? { background: brand ?? "#2450D8" } : undefined}>
+      <div className={cn("grid gap-3 rounded-xl bg-card p-4 text-[11px] leading-snug text-foreground shadow-sm", t === "compact" && "gap-2 p-3 text-[10px]")}>
+        <div className={cn("flex items-start justify-between gap-3", t === "modern" && "-mx-4 -mt-4 rounded-t-xl p-4 text-primary-foreground")} style={t === "modern" ? { background: brand ?? "#2450D8" } : undefined}>
           <div className="flex items-center gap-2">
             {tenant.logoUrl ? (
               <FileImg value={tenant.logoUrl} className="size-8 rounded object-contain" />
             ) : (
-              <span className="grid size-8 place-items-center rounded-md text-[10px] font-bold text-white" style={{ background: t === "modern" ? "rgba(255,255,255,.2)" : (brand ?? "#2450D8") }}>
+              <span className="grid size-8 place-items-center rounded-md text-[10px] font-bold text-primary-foreground" style={{ background: t === "modern" ? "rgba(255,255,255,.2)" : (brand ?? "#2450D8") }}>
                 {initials(tenant.name)}
               </span>
             )}
             <div>
               <p className="text-xs font-bold">{tenant.legalName || tenant.name}</p>
-              {tenant.gstin && <p className={t === "modern" ? "text-white/80" : "text-neutral-500"}>GSTIN {tenant.gstin}</p>}
+              {tenant.gstin && <p className={t === "modern" ? "text-primary-foreground/80" : "text-muted-foreground"}>GSTIN {tenant.gstin}</p>}
             </div>
           </div>
           <div className="text-right">
@@ -191,8 +191,8 @@ export function InvoicePreview({
             <p className="font-mono">{number}</p>
           </div>
         </div>
-        <p className="border-t pt-2 text-neutral-500">Bill to: Meera Kulkarni</p>
-        <div className="grid grid-cols-[3fr_1fr_1fr] gap-1 bg-neutral-100 px-1 py-1 font-semibold">
+        <p className="border-t pt-2 text-muted-foreground">Bill to: Meera Kulkarni</p>
+        <div className="grid grid-cols-[3fr_1fr_1fr] gap-1 bg-muted px-1 py-1 font-semibold">
           <span>Item</span>
           <span>HSN/SAC</span>
           <span className="text-right">Amount</span>
@@ -202,7 +202,7 @@ export function InvoicePreview({
           <span>999721</span>
           <span className="text-right">1,500.00</span>
         </div>
-        <div className="grid grid-cols-[3fr_1fr_1fr] gap-1 px-1 text-neutral-500">
+        <div className="grid grid-cols-[3fr_1fr_1fr] gap-1 px-1 text-muted-foreground">
           <span>{intra ? "CGST 9% + SGST 9%" : "IGST 18%"}</span>
           <span />
           <span className="text-right">270.00</span>
@@ -214,7 +214,7 @@ export function InvoicePreview({
         {(bank || upi) && (
           <div className="flex gap-3 border-t pt-2">
             {showQr && upi && !upiRule(upi) && <UpiQr upiId={upi} payee={tenant.legalName || tenant.name} amountPaise={177000} size={56} />}
-            <div className="text-neutral-600">
+            <div className="text-muted-foreground">
               {upi && <p>UPI: {upi}</p>}
               {bank && (
                 <p>
@@ -224,7 +224,7 @@ export function InvoicePreview({
             </div>
           </div>
         )}
-        {prefs.documents.terms && <p className="whitespace-pre-wrap text-neutral-500">{prefs.documents.terms}</p>}
+        {prefs.documents.terms && <p className="whitespace-pre-wrap text-muted-foreground">{prefs.documents.terms}</p>}
       </div>
     </aside>
   )

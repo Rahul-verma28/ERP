@@ -160,7 +160,7 @@ function ProfilePhoto({ name, url, onChanged }: { name: string; url: string | nu
       <button type="button" disabled={busy} onClick={() => input.current?.click()} className="relative grid size-20 place-items-center overflow-hidden rounded-2xl bg-primary text-2xl font-bold text-primary-foreground shadow-md ring-4 ring-card" aria-label={url ? "Change photo" : "Add photo"} title={url ? "Change photo" : "Add photo"}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {url ? <img src={url} alt="" className="size-full object-cover" /> : initials(name)}
-        <span className="absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">{busy ? <Loader2 className="size-5 animate-spin" /> : <Camera className="size-5" />}</span>
+        <span className="absolute inset-0 grid place-items-center bg-black/45 text-primary-foreground opacity-0 transition-opacity group-hover:opacity-100">{busy ? <Loader2 className="size-5 animate-spin" /> : <Camera className="size-5" />}</span>
       </button>
       {url && !busy && <button type="button" onClick={() => void remove()} className="absolute -right-2 -bottom-2 grid size-7 place-items-center rounded-full border bg-card text-muted-foreground shadow-sm hover:text-destructive" aria-label="Remove photo" title="Remove photo"><X className="size-3.5" /></button>}
     </span>
@@ -193,7 +193,7 @@ function Hero({ account, role, onEdit, onPhoto }: { account: AccountOverview; ro
           {facts.map((f) => (
             <div key={f.label}>
               <dt className="text-xs text-muted-foreground">{f.label}</dt>
-              <dd className={cn("text-sm font-semibold", f.good && "text-emerald-700 dark:text-emerald-400")}>{f.value}</dd>
+              <dd className={cn("text-sm font-semibold", f.good && "text-success ")}>{f.value}</dd>
             </div>
           ))}
         </dl>
@@ -216,9 +216,9 @@ function Section({ id, title, hint, children }: { id: string; title: string; hin
 
 function Verified({ ok }: { ok: boolean }) {
   return ok ? (
-    <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-[11px] font-semibold text-emerald-700 dark:text-emerald-400"><BadgeCheck className="size-3.5" aria-hidden /> Verified</span>
+    <span className="ml-1 inline-flex items-center gap-0.5 align-middle text-[11px] font-semibold text-success "><BadgeCheck className="size-3.5" aria-hidden /> Verified</span>
   ) : (
-    <span className="ml-1 align-middle text-[11px] font-semibold text-amber-700 dark:text-amber-400">Not verified</span>
+    <span className="ml-1 align-middle text-[11px] font-semibold text-warning ">Not verified</span>
   )
 }
 

@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils"
 
 const HOURS = [5, 6, 7, 8, 9, 10, 11]
 const hourText = (h: number) => `${h}:00 AM`
-const DOT = { watch: "bg-amber-500", good: "bg-emerald-500", info: "bg-muted-foreground/40" }
+const DOT = { watch: "bg-warning-solid", good: "bg-success-solid", info: "bg-muted-foreground/40" }
 
 /** The sidebar row: "Morning summary · On, 8:00 AM" */
 export function MorningSummaryButton() {

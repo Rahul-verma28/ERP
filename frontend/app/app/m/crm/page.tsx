@@ -34,7 +34,7 @@ const VIEW_KEY = "crm-leads-view"
 function FollowUp({ date, today }: { date: string | null; today: string }) {
   const d = dueLabel(date, today)
   if (!d) return <span className="text-muted-foreground">—</span>
-  return <span className={cn("text-sm", d.late ? "font-medium text-destructive" : d.soon ? "font-medium text-amber-700 dark:text-amber-300" : "")}>{formatDate(date!)}<span className="block text-xs font-normal">{d.text}</span></span>
+  return <span className={cn("text-sm", d.late ? "font-medium text-destructive" : d.soon ? "font-medium text-warning " : "")}>{formatDate(date!)}<span className="block text-xs font-normal">{d.text}</span></span>
 }
 
 function StageDialog({ count, stages, onClose, onConfirm }: { count: number; stages: { id: string; name: string }[]; onClose: () => void; onConfirm: (stageId: string) => Promise<void> }) {
@@ -90,7 +90,7 @@ function LeadCard({ lead, actions, today }: { lead: Lead; actions: ReturnType<ty
       <LabelChips labels={lead.labels} />
       <div className="flex items-center justify-between gap-2 border-t pt-2">
         <span className="font-semibold tabular-nums">{lead.valuePaise ? formatPaise(lead.valuePaise) : <span className="font-normal text-muted-foreground">No value</span>}</span>
-        {due && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", due.late ? "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300" : due.soon ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : "bg-muted text-muted-foreground")}>{due.text}</span>}
+        {due && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", due.late ? "bg-danger-subtle text-danger dark:bg-danger-solid/15 " : due.soon ? "bg-warning-subtle text-warning dark:bg-warning-solid/15 " : "bg-muted text-muted-foreground")}>{due.text}</span>}
       </div>
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-0.5"><ReachButtons lead={lead} actions={actions} size="icon-xs" /></span>

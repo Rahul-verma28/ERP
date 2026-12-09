@@ -44,7 +44,7 @@ export function MonthCalendar({ items, month, onMonth, onPick, onDay, legend }: 
                 <div className="grid gap-0.5">
                   {here.slice(0, 3).map((x) => (
                     <button key={x.id} type="button" title={[x.title, x.sub].filter(Boolean).join(" · ")} onClick={(e) => { e.stopPropagation(); onPick?.(x.id) }}
-                      className={cn("truncate rounded-md px-1.5 py-0.5 text-left text-[11px] font-medium text-white", tone(x.color).dot, x.striped && "opacity-60")}>
+                      className={cn("truncate rounded-md px-1.5 py-0.5 text-left text-[11px] font-medium text-primary-foreground", tone(x.color).dot, x.striped && "opacity-60")}>
                       {x.title}
                     </button>
                   ))}

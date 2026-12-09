@@ -155,7 +155,7 @@ export function ReachButtons({ lead, actions, size = "icon-sm" }: { lead: Lead; 
   return (
     <>
       {lead.phone ? <a href={`tel:${lead.phone}`} className={icon} title={`Call ${lead.phone}`} aria-label={`Call ${lead.name}`} onClick={(e) => { e.stopPropagation(); if (can("crm.activity.create")) setTimeout(() => actions.act("activity", lead), 600) }}><Phone /></a> : <span className={off} aria-hidden><Phone /></span>}
-      {lead.phone ? <a href={waLink(lead.phone, `Hello ${lead.name},`)} target="_blank" rel="noreferrer" className={cn(icon, "text-emerald-600 dark:text-emerald-400")} title="WhatsApp" aria-label={`WhatsApp ${lead.name}`} onClick={(e) => e.stopPropagation()}><MessageCircle /></a> : <span className={off} aria-hidden><MessageCircle /></span>}
+      {lead.phone ? <a href={waLink(lead.phone, `Hello ${lead.name},`)} target="_blank" rel="noreferrer" className={cn(icon, "text-success ")} title="WhatsApp" aria-label={`WhatsApp ${lead.name}`} onClick={(e) => e.stopPropagation()}><MessageCircle /></a> : <span className={off} aria-hidden><MessageCircle /></span>}
     </>
   )
 }

@@ -320,7 +320,7 @@ function Notifications() {
         aria-label={data?.unread ? `${data.unread} unread notifications` : "Notifications"}
       >
         <Bell className="size-4" />
-        {!!data?.unread && <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-white tabular-nums">{data.unread > 9 ? "9+" : data.unread}</span>}
+        {!!data?.unread && <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-primary-foreground tabular-nums">{data.unread > 9 ? "9+" : data.unread}</span>}
       </button>
       <SidePanel
         open={panel}
@@ -413,7 +413,7 @@ function Banners() {
         </div>
       )}
       {sub?.status === "past_due" && (
-        <div className="bg-destructive px-4 py-2 text-center text-sm text-white">
+        <div className="bg-destructive px-4 py-2 text-center text-sm text-primary-foreground">
           Your last payment failed. Update your payment method to keep paid modules active.
         </div>
       )}
@@ -428,7 +428,7 @@ function Banners() {
         </div>
       )}
       {me.security.mfaRequired && !me.security.mfaEnabled && me.security.deadline && (
-        <div className="flex flex-wrap items-center justify-center gap-x-3 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100" role="status">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 bg-warning-subtle px-4 py-2 text-center text-sm text-warning " role="status">
           <span>
             {me.security.requiredBy[0]} requires two-step verification. Set it up within <strong>{daysUntil(me.security.deadline)}</strong> to keep access.
           </span>
@@ -438,7 +438,7 @@ function Banners() {
         </div>
       )}
       {!me.user.emailVerified && (
-        <div className="flex flex-wrap items-center justify-center gap-x-3 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 bg-warning-subtle px-4 py-2 text-center text-sm text-warning ">
           <span>Please verify {me.user.email}. Verification is needed before your first payment.</span>
           <button
             className="font-semibold underline underline-offset-4 disabled:no-underline disabled:opacity-70"

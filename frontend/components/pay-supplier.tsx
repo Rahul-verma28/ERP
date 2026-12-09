@@ -173,7 +173,7 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
       <Dialog open onOpenChange={(o) => !o && onSaved(saved)}>
         <DialogContent className="sm:max-w-md">
           <div className="grid justify-items-center gap-2 pt-2 text-center">
-            <CheckCircle2 className="size-12 text-emerald-600 dark:text-emerald-400" aria-hidden />
+            <CheckCircle2 className="size-12 text-success " aria-hidden />
             <DialogTitle>Payment saved</DialogTitle>
             <DialogDescription>{saved.number} · {formatPaise(saved.amountPaise)} to {saved.supplier}</DialogDescription>
           </div>

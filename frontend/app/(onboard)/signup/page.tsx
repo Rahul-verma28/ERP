@@ -357,9 +357,9 @@ function Spinner() {
 const STRENGTH = [
   { label: "", tone: "bg-muted" },
   { label: "Weak", tone: "bg-destructive" },
-  { label: "Fair", tone: "bg-amber-500" },
-  { label: "Good", tone: "bg-emerald-500" },
-  { label: "Strong", tone: "bg-emerald-600" },
+  { label: "Fair", tone: "bg-warning-solid" },
+  { label: "Good", tone: "bg-success-solid" },
+  { label: "Strong", tone: "bg-success-solid" },
 ]
 
 function YouScreen({
@@ -615,7 +615,7 @@ function BusinessScreen({ form, addBusiness, onSubmit }: { form: SignupForm; add
             "Just the basics for your bills. You can change these later in Settings."
           ) : (
             <>
-              <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 font-medium text-success ">
                 <ShieldCheck className="size-3.5" /> Mobile verified.
               </span>{" "}
               Now a few details for your bills.

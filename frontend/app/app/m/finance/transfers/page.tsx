@@ -37,7 +37,7 @@ export default function TransfersPage() {
     },
     { key: "ref", header: "Reference", csv: (r) => r.reference ?? "", cell: (r) => <span>{r.reference ? <span className="font-mono text-xs">{r.reference}</span> : "—"}{r.notes && <span className="block max-w-56 truncate text-xs text-muted-foreground">{r.notes}</span>}</span> },
     { key: "createdBy", header: "Entered by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => r.createdByName ?? "—" },
-    { key: "charges", header: "Charges", align: "right", csv: (r) => (r.chargesPaise / 100).toFixed(2), cell: (r) => (r.chargesPaise ? <span className="text-amber-700 tabular-nums dark:text-amber-300">{formatPaise(r.chargesPaise)}</span> : <span className="text-muted-foreground">—</span>) },
+    { key: "charges", header: "Charges", align: "right", csv: (r) => (r.chargesPaise / 100).toFixed(2), cell: (r) => (r.chargesPaise ? <span className="text-warning tabular-nums ">{formatPaise(r.chargesPaise)}</span> : <span className="text-muted-foreground">—</span>) },
     { key: "amount", header: "Amount", align: "right", sort: (r) => r.amountPaise, csv: (r) => (r.amountPaise / 100).toFixed(2), cell: (r) => <span className="font-semibold tabular-nums">{formatPaise(r.amountPaise)}</span> },
     {
       key: "actions", header: "Actions", hideable: false,

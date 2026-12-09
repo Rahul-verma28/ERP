@@ -34,8 +34,8 @@ export default function SupportFormPage({ params }: { params: Promise<{ slug: st
   React.useEffect(() => { api.get<FormData>(`/public/support/${slug}`).then(setPage).catch(() => setGone(true)) }, [slug])
   const set = (k: keyof typeof f, v: string) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); setError(null) }
 
-  if (gone) return <Shell><div className="grid place-items-center gap-2 py-20 text-center"><LifeBuoy className="size-10 text-neutral-400" /><p className="font-semibold">This request form is not open</p><p className="text-sm text-neutral-500">Please call the business for help.</p></div></Shell>
-  if (!page) return <Shell><p className="py-20 text-center text-sm text-neutral-500">Loading…</p></Shell>
+  if (gone) return <Shell><div className="grid place-items-center gap-2 py-20 text-center"><LifeBuoy className="size-10 text-muted-foreground" /><p className="font-semibold">This request form is not open</p><p className="text-sm text-muted-foreground">Please call the business for help.</p></div></Shell>
+  if (!page) return <Shell><p className="py-20 text-center text-sm text-muted-foreground">Loading…</p></Shell>
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -62,38 +62,38 @@ export default function SupportFormPage({ params }: { params: Promise<{ slug: st
     const link = `${window.location.origin}/request/${done.token}`
     return (
       <Shell page={page}>
-        <div className="grid justify-items-center gap-3 rounded-3xl bg-white p-6 py-10 text-center shadow-sm">
-          <CheckCircle2 className="size-14 text-emerald-500" />
+        <div className="grid justify-items-center gap-3 rounded-3xl bg-card p-6 py-10 text-center shadow-sm">
+          <CheckCircle2 className="size-14 text-success" />
           <h2 className="text-xl font-bold">Request received</h2>
-          <p className="text-sm text-neutral-600">Your request number is <strong className="font-mono">{done.number}</strong>. {page.business.name} will get back to you soon.</p>
+          <p className="text-sm text-muted-foreground">Your request number is <strong className="font-mono">{done.number}</strong>. {page.business.name} will get back to you soon.</p>
           <div className="mt-2 grid w-full max-w-sm gap-2">
-            <a href={link} className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">Follow your request</a>
-            <button type="button" onClick={() => void navigator.clipboard?.writeText(link)} className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-emerald-700"><Copy className="size-4" /> Copy the link to keep it</button>
+            <a href={link} className="inline-flex h-11 items-center justify-center rounded-xl bg-success-solid px-4 text-sm font-semibold text-primary-foreground hover:bg-success-solid">Follow your request</a>
+            <button type="button" onClick={() => void navigator.clipboard?.writeText(link)} className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-success"><Copy className="size-4" /> Copy the link to keep it</button>
           </div>
-          <p className="text-xs text-neutral-500">Anyone with the link can see this request, so keep it to yourself.</p>
+          <p className="text-xs text-muted-foreground">Anyone with the link can see this request, so keep it to yourself.</p>
         </div>
       </Shell>
     )
   }
 
-  const input = "h-11 bg-white"
+  const input = "h-11 bg-card"
   const field = (k: keyof typeof f, label: string, el: React.ReactNode, req = false) => (
-    <label className="grid gap-1 text-sm"><span className="font-medium">{label}{req && <span className="text-rose-600"> *</span>}</span>{el}{errors[k] && <span className="text-xs text-rose-600">{errors[k]}</span>}</label>
+    <label className="grid gap-1 text-sm"><span className="font-medium">{label}{req && <span className="text-danger"> *</span>}</span>{el}{errors[k] && <span className="text-xs text-danger">{errors[k]}</span>}</label>
   )
   return (
     <Shell page={page}>
       {page.articles.length > 0 && (
-        <section className="grid gap-2 rounded-3xl bg-white p-5 shadow-sm">
-          <h2 className="flex items-center gap-2 font-semibold"><BookOpen className="size-4 text-emerald-600" /> Before you write: quick answers</h2>
+        <section className="grid gap-2 rounded-3xl bg-card p-5 shadow-sm">
+          <h2 className="flex items-center gap-2 font-semibold"><BookOpen className="size-4 text-success" /> Before you write: quick answers</h2>
           {page.articles.map((a) => (
             <div key={a.id} className="rounded-2xl border">
               <button type="button" onClick={() => setOpenArticle(openArticle === a.id ? null : a.id)} aria-expanded={openArticle === a.id} className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-medium">{a.title}<ChevronDown className={cn("size-4 shrink-0 transition-transform", openArticle === a.id && "rotate-180")} /></button>
-              {openArticle === a.id && <p className="border-t px-4 py-3 text-sm whitespace-pre-wrap text-neutral-600">{a.body}</p>}
+              {openArticle === a.id && <p className="border-t px-4 py-3 text-sm whitespace-pre-wrap text-muted-foreground">{a.body}</p>}
             </div>
           ))}
         </section>
       )}
-      <form onSubmit={submit} className="grid gap-4 rounded-3xl bg-white p-5 shadow-sm" noValidate>
+      <form onSubmit={submit} className="grid gap-4 rounded-3xl bg-card p-5 shadow-sm" noValidate>
         <h2 className="font-semibold">Tell us what happened</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {field("name", "Your name", <Input className={input} value={f.name} maxLength={120} onChange={(e) => set("name", e.target.value)} aria-invalid={!!errors.name} />, true)}
@@ -101,12 +101,12 @@ export default function SupportFormPage({ params }: { params: Promise<{ slug: st
         </div>
         {field("email", "Email", <Input className={input} type="email" value={f.email} maxLength={160} onChange={(e) => set("email", e.target.value)} placeholder="If you'd like replies by email" aria-invalid={!!errors.email} />)}
         <div className="grid gap-1 text-sm">
-          <span className="font-medium">What is it about<span className="text-rose-600"> *</span></span>
-          <div className="flex flex-wrap gap-2">{page.categories.map((c) => <button key={c.key} type="button" onClick={() => set("category", c.key)} className={cn("rounded-full border px-3 py-1.5 text-sm", f.category === c.key ? "border-emerald-600 bg-emerald-50 font-medium text-emerald-800" : "bg-white hover:border-emerald-500")}>{c.label}</button>)}</div>
-          {errors.category && <span className="text-xs text-rose-600">{errors.category}</span>}
+          <span className="font-medium">What is it about<span className="text-danger"> *</span></span>
+          <div className="flex flex-wrap gap-2">{page.categories.map((c) => <button key={c.key} type="button" onClick={() => set("category", c.key)} className={cn("rounded-full border px-3 py-1.5 text-sm", f.category === c.key ? "border-success-border bg-success-subtle font-medium text-success" : "bg-card hover:border-success-border")}>{c.label}</button>)}</div>
+          {errors.category && <span className="text-xs text-danger">{errors.category}</span>}
         </div>
         {field("subject", "In one line", <Input className={input} value={f.subject} maxLength={200} onChange={(e) => set("subject", e.target.value)} placeholder="e.g. Fan stopped working" aria-invalid={!!errors.subject} />, true)}
-        {field("description", "Details", <Textarea rows={4} className="bg-white" maxLength={3000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="When it started, what you have tried" aria-invalid={!!errors.description} />, true)}
+        {field("description", "Details", <Textarea rows={4} className="bg-card" maxLength={3000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="When it started, what you have tried" aria-invalid={!!errors.description} />, true)}
         <div className="grid gap-3 sm:grid-cols-2">
           {field("invoiceNumber", "Bill / invoice number", <Input className={input} value={f.invoiceNumber} maxLength={40} onChange={(e) => set("invoiceNumber", e.target.value)} placeholder="If you have it" />)}
           {field("serial", "Serial / IMEI number", <Input className={input} value={f.serial} maxLength={60} onChange={(e) => set("serial", e.target.value)} placeholder="For warranty" />)}
@@ -115,8 +115,8 @@ export default function SupportFormPage({ params }: { params: Promise<{ slug: st
           <span className="font-medium">Photos or bill</span>
           <CustomerFiles path={`/public/support/${slug}/files`} files={files} onChange={setFiles} />
         </div>
-        {error && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
-        <Button type="submit" disabled={busy} className="h-11 bg-emerald-600 text-white hover:bg-emerald-700">{busy ? "Sending…" : "Send request"}</Button>
+        {error && <p className="rounded-xl bg-danger-subtle px-3 py-2 text-sm text-danger">{error}</p>}
+        <Button type="submit" disabled={busy} className="h-11 bg-success-solid text-primary-foreground hover:bg-success-solid">{busy ? "Sending…" : "Send request"}</Button>
       </form>
     </Shell>
   )
@@ -124,21 +124,21 @@ export default function SupportFormPage({ params }: { params: Promise<{ slug: st
 
 function Shell({ page, children }: { page?: FormData; children: React.ReactNode }) {
   return (
-    <div className="light-scope min-h-svh bg-neutral-100 px-4 py-6 text-neutral-900">
+    <div className="light-scope min-h-svh bg-muted px-4 py-6 text-foreground">
       <div className="mx-auto grid max-w-xl gap-5">
         {page && (
-          <header className="grid gap-1 rounded-3xl bg-white p-5 shadow-sm">
+          <header className="grid gap-1 rounded-3xl bg-card p-5 shadow-sm">
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {page.business.logoUrl ? <img src={page.business.logoUrl} alt="" className="size-12 rounded-xl object-cover" /> : <span className="grid size-12 place-items-center rounded-xl bg-emerald-600 text-lg font-bold text-white">{page.business.name.slice(0, 1)}</span>}
-              <div className="min-w-0"><h1 className="truncate text-lg font-bold">{page.title}</h1><p className="flex items-center gap-1 text-xs text-neutral-500">{page.business.name}{page.business.city && <><MapPin className="size-3" />{page.business.city}</>}</p></div>
+              {page.business.logoUrl ? <img src={page.business.logoUrl} alt="" className="size-12 rounded-xl object-cover" /> : <span className="grid size-12 place-items-center rounded-xl bg-success-solid text-lg font-bold text-primary-foreground">{page.business.name.slice(0, 1)}</span>}
+              <div className="min-w-0"><h1 className="truncate text-lg font-bold">{page.title}</h1><p className="flex items-center gap-1 text-xs text-muted-foreground">{page.business.name}{page.business.city && <><MapPin className="size-3" />{page.business.city}</>}</p></div>
             </div>
-            {page.intro && <p className="mt-2 text-sm text-neutral-600">{page.intro}</p>}
-            {page.business.phone && <a href={`tel:${page.business.phone}`} className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-emerald-700"><Phone className="size-4" /> {page.business.phone}</a>}
+            {page.intro && <p className="mt-2 text-sm text-muted-foreground">{page.intro}</p>}
+            {page.business.phone && <a href={`tel:${page.business.phone}`} className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-success"><Phone className="size-4" /> {page.business.phone}</a>}
           </header>
         )}
         <main className="grid gap-4">{children}</main>
-        <p className="text-center text-[11px] text-neutral-400">Support by AHEAD</p>
+        <p className="text-center text-[11px] text-muted-foreground">Support by AHEAD</p>
       </div>
     </div>
   )

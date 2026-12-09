@@ -119,7 +119,7 @@ export function TeamStep({ complete, back }: StepProps) {
             <div>
               <Input value={r.contact} onChange={(e) => set(r.id, { contact: e.target.value })} onBlur={() => setTouched(true)} placeholder="name@email.com or 98765 43210" aria-label={`Email or mobile, row ${i + 1}`} aria-invalid={!!errors[i] || undefined} disabled={r.sent} />
               {errors[i] && <p className="mt-1 text-xs text-destructive">{errors[i]}</p>}
-              {r.sent && <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">Invite sent</p>}
+              {r.sent && <p className="mt-1 text-xs text-success ">Invite sent</p>}
             </div>
             <NativeSelect value={r.roleId} onChange={(e) => set(r.id, { roleId: e.target.value })} aria-label={`Role, row ${i + 1}`} disabled={r.sent}>
               <option value="">Choose role</option>

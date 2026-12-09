@@ -193,7 +193,7 @@ function GstSheet({ query }: { query: string }) {
   const figures = [["Invoices", t.invoices], ["Credit notes", t.creditNotes], ["Debit notes", t.debitNotes], ["Taxable", formatPaise(t.taxablePaise)], ["CGST", formatPaise(t.cgstPaise)], ["SGST", formatPaise(t.sgstPaise)], ["IGST", formatPaise(t.igstPaise)], ["Round off", formatPaise(t.roundOffPaise)], ["Total", formatPaise(t.totalPaise)], ...(t.billOfSupplyPaise ? [["Bills without GST (not in these sheets)", formatPaise(t.billOfSupplyPaise)]] : []), ...(t.stockWrittenOffPaise ? [["Stock written off at cost: ITC to reverse, Sec 17(5)(h)", formatPaise(t.stockWrittenOffPaise)]] : [])] as (readonly [string, string | number])[]
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-subtle p-3 text-sm text-warning ">
         <p>This is a working sheet for your CA. AHEAD does not file GST; check it with your CA before filing.</p>
         {can("reports.report.export") && (
           <Button variant="outline" size="sm" onClick={() => downloadApiFile(`/reports/gst/download?${query}`, "gst-report.xlsx").catch((e) => toast.error(errorMessage(e)))}><Download /> Download Excel</Button>

@@ -11,5 +11,5 @@ export function SlaCell({ t, now }: { t: Pick<TicketRow, "status" | "firstRespon
   const fix = slaText(t.resolveDue, t.resolvedAt, now)
   const s = first ?? fix
   if (!s) return <span className="text-muted-foreground">—</span>
-  return <span className={cn("inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap", s.late ? "text-destructive" : s.soon ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground")}><AlarmClock className="size-3.5" />{first ? "Reply" : "Fix"} {s.text}</span>
+  return <span className={cn("inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap", s.late ? "text-destructive" : s.soon ? "text-warning " : "text-muted-foreground")}><AlarmClock className="size-3.5" />{first ? "Reply" : "Fix"} {s.text}</span>
 }

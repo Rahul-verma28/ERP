@@ -66,7 +66,7 @@ export default function ReorderPage() {
                       <tr key={r.itemId} className="border-t align-middle">
                         <td className="py-2 pr-3"><input type="checkbox" checked={p.on} onChange={(e) => set(r.itemId, { on: e.target.checked })} aria-label={`Order ${r.name}`} /></td>
                         <td className="py-2 pr-3 font-medium"><Link href={`/app/m/catalog/${r.itemId}?tab=stock`} className="hover:underline">{r.name}</Link></td>
-                        <td className="py-2 pr-3 text-right tabular-nums text-amber-700 dark:text-amber-300">{qty(r.available)} {r.unit}</td>
+                        <td className="py-2 pr-3 text-right tabular-nums text-warning ">{qty(r.available)} {r.unit}</td>
                         <td className="py-2 pr-3 text-right tabular-nums">{qty(r.reorderLevel)}</td>
                         <td className="py-2 pr-3 text-right tabular-nums">{r.onOrder ? qty(r.onOrder) : "—"}</td>
                         <td className="py-2 pr-3"><Input value={p.quantity} onChange={(e) => set(r.itemId, { quantity: e.target.value.replace(/[^\d.]/g, ""), on: true })} inputMode="decimal" className="h-9 w-24" aria-label={`Quantity of ${r.name}`} /></td>

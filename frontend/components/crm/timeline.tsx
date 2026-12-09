@@ -44,7 +44,7 @@ export function TaskList({ items, onToggle, emptyHint }: { items: Activity[]; on
         const late = !t.completedAt && t.dueAt && new Date(t.dueAt).getTime() < now
         return (
           <li key={t.id} className="flex items-start gap-3 px-4 py-3">
-            <button type="button" onClick={() => onToggle(t)} aria-label={t.completedAt ? `Mark ${t.title} not done` : `Mark ${t.title} done`} className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", t.completedAt ? "border-emerald-500 bg-emerald-500 text-white" : "hover:border-primary")}>{t.completedAt && <Check className="size-3.5" />}</button>
+            <button type="button" onClick={() => onToggle(t)} aria-label={t.completedAt ? `Mark ${t.title} not done` : `Mark ${t.title} done`} className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", t.completedAt ? "border-success-border bg-success-solid text-primary-foreground" : "hover:border-primary")}>{t.completedAt && <Check className="size-3.5" />}</button>
             <div className="min-w-0 flex-1">
               <p className={cn("font-medium", t.completedAt && "text-muted-foreground line-through")}>{t.title}</p>
               {t.body && <p className="text-sm text-muted-foreground">{t.body}</p>}

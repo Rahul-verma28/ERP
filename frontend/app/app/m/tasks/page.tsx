@@ -71,8 +71,8 @@ function TasksPage() {
     const open = t.status === "todo" || t.status === "in_progress"
     return (
       <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-        {canEdit && t.status === "todo" && <Button variant="ghost" size="icon-sm" className="text-blue-700 dark:text-blue-300" title="Start" aria-label={`Start ${t.title}`} onClick={() => void setStatus(t, "in_progress").catch(() => {})}><Play /></Button>}
-        {canEdit && open && <Button variant="ghost" size="icon-sm" className="text-emerald-700 dark:text-emerald-300" title="Mark done" aria-label={`Mark ${t.title} done`} onClick={() => void setStatus(t, "done").catch(() => {})}><CheckCheck /></Button>}
+        {canEdit && t.status === "todo" && <Button variant="ghost" size="icon-sm" className="text-info " title="Start" aria-label={`Start ${t.title}`} onClick={() => void setStatus(t, "in_progress").catch(() => {})}><Play /></Button>}
+        {canEdit && open && <Button variant="ghost" size="icon-sm" className="text-success " title="Mark done" aria-label={`Mark ${t.title} done`} onClick={() => void setStatus(t, "done").catch(() => {})}><CheckCheck /></Button>}
         <Link href={`/app/m/tasks/${t.id}`} className={icon} title="Open" aria-label={`Open ${t.title}`}><Eye /></Link>
         {canEdit && open && <Button variant="ghost" size="icon-sm" title="Edit" aria-label={`Edit ${t.title}`} onClick={() => setEditing({ task: t })}><Pencil /></Button>}
         <ActionMenu label={`More actions for ${t.title}`} items={[
@@ -190,7 +190,7 @@ function TasksPage() {
           ) : (
             <div className="ui-surface p-4">
               <MonthCalendar month={month} onMonth={setMonth} onPick={(id) => router.push(`/app/m/tasks/${id}`)} onDay={can("tasks.task.create") ? (d) => setEditing({ defaults: { dueAt: new Date(`${d}T18:00:00+05:30`).toISOString() } }) : undefined}
-                legend={<span className="flex gap-3 text-xs text-muted-foreground">{(["urgent", "high", "medium", "low"] as const).map((p) => <span key={p} className="flex items-center gap-1"><span className={cn("size-2.5 rounded-sm", { urgent: "bg-rose-500", high: "bg-amber-500", medium: "bg-blue-500", low: "bg-slate-400" }[p])} />{PRIORITY[p].label}</span>)}</span>}
+                legend={<span className="flex gap-3 text-xs text-muted-foreground">{(["urgent", "high", "medium", "low"] as const).map((p) => <span key={p} className="flex items-center gap-1"><span className={cn("size-2.5 rounded-sm", { urgent: "bg-danger-solid", high: "bg-warning-solid", medium: "bg-info-solid", low: "bg-muted-foreground" }[p])} />{PRIORITY[p].label}</span>)}</span>}
                 items={live.filter((t) => t.dueAt).map((t) => { const d = new Date(new Date(t.dueAt!).getTime() + 330 * 60_000).toISOString().slice(0, 10); return { id: t.id, title: t.title, from: d, to: d, color: PRIORITY[t.priority].color, striped: t.status === "done", sub: t.assigneeName } })} />
             </div>
           )}

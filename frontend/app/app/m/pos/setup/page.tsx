@@ -57,7 +57,7 @@ export default function CountersPage() {
                 </span>
                 {!c.isActive ? <Pill color="slate">Inactive</Pill> : c.openShift ? <Pill color="emerald" dot>Open</Pill> : <Pill color="blue">Ready</Pill>}
               </div>
-              {c.openShift && <Link href={`/app/m/pos/shifts/${c.openShift.id}`} className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 hover:underline dark:bg-emerald-500/10 dark:text-emerald-300">{c.openShift.number} open by {c.openShift.by} since {formatDateTime(c.openShift.at)}</Link>}
+              {c.openShift && <Link href={`/app/m/pos/shifts/${c.openShift.id}`} className="rounded-xl bg-success-subtle px-3 py-2 text-xs text-success hover:underline dark:bg-success-solid/10 ">{c.openShift.number} open by {c.openShift.by} since {formatDateTime(c.openShift.at)}</Link>}
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
                 <dt className="text-muted-foreground">Branch</dt><dd className="truncate">{name(d.branches, c.branchId, "Any")}</dd>
                 <dt className="text-muted-foreground">Warehouse</dt><dd className="truncate">{name(d.locations, c.locationId, "Default")}</dd>

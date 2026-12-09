@@ -40,7 +40,7 @@ export default function SuppliersPage() {
   const icon = buttonVariants({ variant: "ghost", size: "icon-sm" })
   if (!can("inventory.supplier.view")) return <NoAccessPage title="Suppliers" permission="inventory.supplier.view" />
   const canBill = can("inventory.supplier_bill.create")
-  const owe = (p: number) => (p < 0 ? <span className="text-emerald-700 dark:text-emerald-300">{formatPaise(-p)}<span className="block text-[11px]">they owe you</span></span> : p ? formatPaise(p) : <span className="text-muted-foreground">—</span>)
+  const owe = (p: number) => (p < 0 ? <span className="text-success ">{formatPaise(-p)}<span className="block text-[11px]">they owe you</span></span> : p ? formatPaise(p) : <span className="text-muted-foreground">—</span>)
 
   const columns: Column<Supplier>[] = [
     {
@@ -56,12 +56,12 @@ export default function SuppliersPage() {
       ),
     },
     { key: "contact", header: "Contact", csv: (r) => r.phone ?? "", cell: (r) => <span className="text-sm">{r.companyName && <span className="block font-medium">{r.name}</span>}<span className="text-muted-foreground">{r.phone ?? "—"}</span></span> },
-    { key: "gstin", header: "GSTIN", csv: (r) => r.gstin ?? "", cell: (r) => (r.gstin ? <span className="rounded-md bg-violet-50 px-1.5 py-0.5 font-mono text-xs text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">{r.gstin}</span> : <span className="text-xs text-muted-foreground">Not registered</span>) },
+    { key: "gstin", header: "GSTIN", csv: (r) => r.gstin ?? "", cell: (r) => (r.gstin ? <span className="rounded-md bg-highlight-subtle px-1.5 py-0.5 font-mono text-xs text-highlight dark:bg-highlight-solid/10 ">{r.gstin}</span> : <span className="text-xs text-muted-foreground">Not registered</span>) },
     { key: "place", header: "Place", csv: place, cell: (r) => place(r) || "—" },
     { key: "bills", header: "Invoices", align: "right", sort: (r) => r.billCount ?? 0, csv: (r) => r.billCount ?? 0, cell: (r) => <span className="tabular-nums">{r.billCount || "—"}</span> },
     { key: "billed", header: "Total bought", align: "right", sort: (r) => r.billedPaise ?? 0, csv: (r) => (r.billedPaise ?? 0) / 100, cell: (r) => <span className="tabular-nums">{r.billedPaise ? formatPaise(r.billedPaise) : "—"}</span> },
-    { key: "paid", header: "Paid", align: "right", defaultHidden: true, sort: (r) => r.paidPaise ?? 0, csv: (r) => (r.paidPaise ?? 0) / 100, cell: (r) => <span className="tabular-nums text-emerald-700 dark:text-emerald-300">{r.paidPaise ? formatPaise(r.paidPaise) : "—"}</span> },
-    { key: "balance", header: "You owe", align: "right", sort: (r) => r.balancePaise, csv: (r) => r.balancePaise / 100, cell: (r) => <span className={cn("font-semibold tabular-nums", r.balancePaise > 0 && "text-orange-600 dark:text-orange-300")}>{owe(r.balancePaise)}</span> },
+    { key: "paid", header: "Paid", align: "right", defaultHidden: true, sort: (r) => r.paidPaise ?? 0, csv: (r) => (r.paidPaise ?? 0) / 100, cell: (r) => <span className="tabular-nums text-success ">{r.paidPaise ? formatPaise(r.paidPaise) : "—"}</span> },
+    { key: "balance", header: "You owe", align: "right", sort: (r) => r.balancePaise, csv: (r) => r.balancePaise / 100, cell: (r) => <span className={cn("font-semibold tabular-nums", r.balancePaise > 0 && "text-warning ")}>{owe(r.balancePaise)}</span> },
     { key: "overdue", header: "Overdue", align: "right", sort: (r) => r.overduePaise ?? 0, csv: (r) => (r.overduePaise ?? 0) / 100, cell: (r) => (r.overduePaise ? <span className="tabular-nums text-destructive">{formatPaise(r.overduePaise)}<span className="block text-[11px]">{r.overdueCount} invoice{r.overdueCount === 1 ? "" : "s"}</span></span> : <span className="text-muted-foreground">—</span>) },
     { key: "last", header: "Last purchase", sort: (r) => r.lastBillOn ?? "", csv: (r) => r.lastBillOn?.slice(0, 10) ?? "", cell: (r) => (r.lastBillOn ? formatDate(r.lastBillOn) : <span className="text-muted-foreground">Never</span>) },
     { key: "days", header: "Pay within", align: "right", defaultHidden: true, cell: (r) => (r.paymentDays == null ? "—" : `${r.paymentDays} days`), csv: (r) => r.paymentDays ?? "" },
@@ -72,7 +72,7 @@ export default function SuppliersPage() {
           <button type="button" className={icon} title="View" aria-label={`View ${r.name}`} onClick={() => setViewing(r)}><Eye /></button>
           <Link href={`/app/m/purchase/suppliers/${r.id}`} className={icon} title="Statement" aria-label={`Statement of ${r.name}`}><BookOpen /></Link>
           {canBill && <Link href={`/app/m/purchase/new?kind=purchase_bill&supplier=${r.id}`} className={icon} title="New invoice" aria-label={`New invoice from ${r.name}`}><FilePlus2 /></Link>}
-          {canBill && r.balancePaise > 0 && <Link href={`/app/m/purchase/payments?new=1&supplier=${r.id}`} className={cn(icon, "text-emerald-700 dark:text-emerald-300")} title="Pay supplier" aria-label={`Pay ${r.name}`}><IndianRupee /></Link>}
+          {canBill && r.balancePaise > 0 && <Link href={`/app/m/purchase/payments?new=1&supplier=${r.id}`} className={cn(icon, "text-success ")} title="Pay supplier" aria-label={`Pay ${r.name}`}><IndianRupee /></Link>}
           <ActionMenu label={`More actions for ${r.name}`} items={[
             can("inventory.supplier.edit") && { label: "Edit", icon: Pencil, onClick: () => setEditing(r) },
             r.phone && { label: "WhatsApp", icon: MessageCircle, onClick: () => window.open(whatsapp(r.phone!), "_blank", "noopener") },

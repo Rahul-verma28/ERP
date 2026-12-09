@@ -66,7 +66,7 @@ function TicketsPage() {
       <span className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
         <Link href={`/app/m/support/${t.id}`} className={icon} title="Open" aria-label={`Open ${t.number}`}><Eye /></Link>
         {canEdit && open && !t.assigneeId && me && agents?.data.some((a) => a.id === me) && <Button variant="ghost" size="icon-sm" title="Take it" aria-label={`Take ${t.number}`} onClick={() => void patch(t, { assigneeId: me }, `${t.number} is yours`)}><UserCheck /></Button>}
-        {canEdit && open && <Button variant="ghost" size="icon-sm" title="Resolve" aria-label={`Resolve ${t.number}`} className="text-emerald-600" onClick={() => setResolving({ t, to: "resolved" })}><CheckCircle2 /></Button>}
+        {canEdit && open && <Button variant="ghost" size="icon-sm" title="Resolve" aria-label={`Resolve ${t.number}`} className="text-success" onClick={() => setResolving({ t, to: "resolved" })}><CheckCircle2 /></Button>}
         <ActionMenu items={[
           { label: "Open and reply", icon: Pencil, href: `/app/m/support/${t.id}` },
           t.phone && { label: "WhatsApp the customer", icon: MessageCircle, onClick: () => window.open(waLink(t.phone!, `Hello ${t.customer}, about your request ${t.number}: `), "_blank") },
@@ -82,7 +82,7 @@ function TicketsPage() {
   }
 
   const columns: Column<TicketRow>[] = [
-    { key: "number", header: "Ticket", hideable: false, sort: (t) => t.number, csv: (t) => t.number, cell: (t) => <span className="grid gap-0.5"><span className="flex items-center gap-1.5"><span className="font-mono text-xs font-semibold text-primary">{t.number}</span>{t.awaitingUs && <span className="size-2 rounded-full bg-blue-500" title="Customer replied" />}</span><span className="max-w-72 truncate font-medium" title={t.subject}>{t.subject}</span></span> },
+    { key: "number", header: "Ticket", hideable: false, sort: (t) => t.number, csv: (t) => t.number, cell: (t) => <span className="grid gap-0.5"><span className="flex items-center gap-1.5"><span className="font-mono text-xs font-semibold text-primary">{t.number}</span>{t.awaitingUs && <span className="size-2 rounded-full bg-info-solid" title="Customer replied" />}</span><span className="max-w-72 truncate font-medium" title={t.subject}>{t.subject}</span></span> },
     { key: "customer", header: "Customer", sort: (t) => t.customer, csv: (t) => t.customer, cell: (t) => <span><span className="font-medium">{t.customer}</span>{t.phone && <span className="block text-xs text-muted-foreground">{t.phone}</span>}</span> },
     { key: "category", header: "Category", csv: (t) => categoryOf(settings?.categories, t.category).label, cell: (t) => { const c = categoryOf(settings?.categories, t.category); return <Pill color={c.color}>{c.label}</Pill> } },
     { key: "priority", header: "Priority", sort: (t) => ["urgent", "high", "medium", "low"].indexOf(t.priority), csv: (t) => PRIORITY[t.priority].label, cell: (t) => <Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill> },
@@ -94,7 +94,7 @@ function TicketsPage() {
     { key: "product", header: "Product", defaultHidden: true, csv: (t) => [t.itemName, t.serial].filter(Boolean).join(" "), cell: (t) => (t.itemName || t.serial ? <span>{t.itemName ?? "—"}{t.serial && <span className="block font-mono text-xs text-muted-foreground">{t.serial}</span>}</span> : "—") },
     { key: "replies", header: "Messages", align: "right", defaultHidden: true, csv: (t) => t.messages, cell: (t) => t.messages || "—" },
     { key: "first", header: "First reply", align: "right", defaultHidden: true, sort: (t) => t.firstMin ?? 1e9, csv: (t) => t.firstMin ?? "", cell: (t) => duration(t.firstMin) },
-    { key: "rating", header: "Rating", align: "right", defaultHidden: true, sort: (t) => t.rating ?? 0, csv: (t) => t.rating ?? "", cell: (t) => (t.rating ? <span className="inline-flex items-center gap-0.5 text-amber-500"><Star className="size-3.5 fill-current" />{t.rating}</span> : "—") },
+    { key: "rating", header: "Rating", align: "right", defaultHidden: true, sort: (t) => t.rating ?? 0, csv: (t) => t.rating ?? "", cell: (t) => (t.rating ? <span className="inline-flex items-center gap-0.5 text-warning"><Star className="size-3.5 fill-current" />{t.rating}</span> : "—") },
     { key: "created", header: "Raised", sort: (t) => t.createdAt, csv: (t) => t.createdAt, cell: (t) => <span className="text-xs text-muted-foreground">{formatDateTime(t.createdAt)}</span> },
     { key: "actions", header: "Actions", hideable: false, cell: actions },
   ]
@@ -165,7 +165,7 @@ function TicketsPage() {
               onMove={async (t, s) => { if (s === "resolved") setResolving({ t, to: "resolved" }); else await patch(t, { status: s }, `${t.number}: ${STATUS[s as TicketStatus].label}`) }}
               empty="Nothing here"
               card={(t) => (
-                <Link href={`/app/m/support/${t.id}`} className={cn("grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-sm hover:border-primary/40", t.overdue && "border-rose-300 dark:border-rose-500/40")}>
+                <Link href={`/app/m/support/${t.id}`} className={cn("grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-sm hover:border-primary/40", t.overdue && "border-danger-border dark:border-danger-border/40")}>
                   <span className="flex items-start justify-between gap-2"><span className="font-mono text-xs font-semibold text-primary">{t.number}</span><Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill></span>
                   <span className="font-medium">{t.subject}</span>
                   <span className="text-xs text-muted-foreground">{t.customer} · {categoryOf(settings?.categories, t.category).label}</span>

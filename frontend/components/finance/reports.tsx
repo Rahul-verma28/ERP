@@ -84,7 +84,7 @@ function Line({ label, value, minus, strong, href, indent }: { label: React.Reac
 }
 
 function Result({ label, value, good }: { label: string; value: number; good: boolean }) {
-  return <div className={cn("flex items-center justify-between px-5 py-3.5 text-base font-bold", good ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-200" : "bg-destructive/10 text-destructive")}><span>{label}</span><span className="tabular-nums">{formatPaise(Math.abs(value))}</span></div>
+  return <div className={cn("flex items-center justify-between px-5 py-3.5 text-base font-bold", good ? "bg-success-solid/10 text-success " : "bg-destructive/10 text-destructive")}><span>{label}</span><span className="tabular-nums">{formatPaise(Math.abs(value))}</span></div>
 }
 
 export function ProfitLoss({ fy }: { fy: number }) {
@@ -99,7 +99,7 @@ export function ProfitLoss({ fy }: { fy: number }) {
           { label: "Net sales", value: formatPaise(data.sales.netPaise) },
           { label: data.grossProfitPaise < 0 ? "Gross loss" : "Gross profit", value: formatPaise(Math.abs(data.grossProfitPaise)), hint: data.sales.netPaise ? `${Math.round((data.grossProfitPaise / data.sales.netPaise) * 100)}% of sales` : undefined },
           { label: "Expenses", value: formatPaise(data.expenses.totalPaise), href: "/app/m/finance/expenses" },
-          { label: loss ? "Net loss" : "Net profit", value: formatPaise(Math.abs(data.netProfitPaise)), accent: loss ? "text-destructive" : "text-emerald-700 dark:text-emerald-300" },
+          { label: loss ? "Net loss" : "Net profit", value: formatPaise(Math.abs(data.netProfitPaise)), accent: loss ? "text-destructive" : "text-success " },
         ]} />
         <Section title="Profit & loss statement" description="From posted invoices, bills, expenses and journal entries. Stock is valued at cost from the stock ledger." flush>
           <div className="divide-y">
@@ -149,8 +149,8 @@ export function BalanceSheet() {
         <StatGrid items={[
           { label: "What you own", value: formatPaise(data.assetsPaise) },
           { label: "What you owe", value: formatPaise(data.liabilitiesPaise) },
-          { label: "Owner's worth", value: formatPaise(data.equityPaise), accent: data.equityPaise < 0 ? "text-destructive" : "text-emerald-700 dark:text-emerald-300" },
-          { label: "Books", value: diff === 0 ? "Balanced" : `Off by ${formatPaise(Math.abs(diff))}`, accent: diff === 0 ? "text-emerald-700 dark:text-emerald-300" : "text-destructive" },
+          { label: "Owner's worth", value: formatPaise(data.equityPaise), accent: data.equityPaise < 0 ? "text-destructive" : "text-success dark:text-success" },
+          { label: "Books", value: diff === 0 ? "Balanced" : `Off by ${formatPaise(Math.abs(diff))}`, accent: diff === 0 ? "text-success " : "text-destructive" },
         ]} />
         <div className="grid gap-4 lg:grid-cols-2">
           {side("Assets", data.assets, data.assetsPaise)}
@@ -185,7 +185,7 @@ export function TrialBalance({ fy }: { fy: number }) {
         header={{ title: "Trial balance", description: "Every ledger's debit or credit balance. The two totals must match." }}
         summary={(r) => {
           const ok = Number(r.debitPaise) === Number(r.creditPaise)
-          return <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted-foreground"><span>Debit <strong className="text-foreground tabular-nums">{formatPaise(Number(r.debitPaise ?? 0))}</strong></span><span>Credit <strong className="text-foreground tabular-nums">{formatPaise(Number(r.creditPaise ?? 0))}</strong></span><span className={cn("flex items-center gap-1 font-medium", ok ? "text-emerald-700 dark:text-emerald-300" : "text-destructive")}><Scale className="size-3.5" />{ok ? "Balanced" : "Not balanced"}</span></span>
+          return <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted-foreground"><span>Debit <strong className="text-foreground tabular-nums">{formatPaise(Number(r.debitPaise ?? 0))}</strong></span><span>Credit <strong className="text-foreground tabular-nums">{formatPaise(Number(r.creditPaise ?? 0))}</strong></span><span className={cn("flex items-center gap-1 font-medium", ok ? "text-success " : "text-destructive")}><Scale className="size-3.5" />{ok ? "Balanced" : "Not balanced"}</span></span>
         }}
         columns={[
           { key: "code", header: "Code", csv: (r) => r.code, cell: (r) => <span className="font-mono text-xs text-muted-foreground">{r.code}</span> },
@@ -222,8 +222,8 @@ export function GstSummary({ fy }: { fy: number }) {
         {data.composition && <p className="rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">Composition scheme: no input credit (Section 10(4)). You pay the composition rate on turnover in CMP-08.</p>}
         <StatGrid items={[
           { label: "GST on sales", value: formatPaise(total(data.outputTotal) + total(data.rcm)), hint: total(data.rcm) ? `Includes ${formatPaise(total(data.rcm))} reverse charge` : undefined },
-          { label: "Input credit", value: formatPaise(total(data.inputTotal)), accent: "text-emerald-700 dark:text-emerald-300" },
-          { label: data.netPaise >= 0 ? "GST to pay" : "Credit to carry forward", value: formatPaise(Math.abs(data.netPaise)), accent: data.netPaise > 0 ? "text-rose-700 dark:text-rose-300" : undefined },
+          { label: "Input credit", value: formatPaise(total(data.inputTotal)), accent: "text-success " },
+          { label: data.netPaise >= 0 ? "GST to pay" : "Credit to carry forward", value: formatPaise(Math.abs(data.netPaise)), accent: data.netPaise > 0 ? "text-danger " : undefined },
           { label: "Paid or set off", value: formatPaise(data.paidPaise), hint: data.leftPaise > 0 ? `${formatPaise(data.leftPaise)} still to pay` : "Nothing left to pay", href: "/app/m/finance/journals" },
         ]} />
         <Section title="Tax on sales (outward supplies)" flush>
@@ -260,7 +260,7 @@ export function BudgetReport() {
           { label: "Budget", value: formatPaise(data.budgetPaise) },
           { label: "Spent in budgeted heads", value: formatPaise(data.spentInBudgetPaise), accent: data.spentInBudgetPaise > data.budgetPaise && data.budgetPaise > 0 ? "text-destructive" : undefined },
           { label: "All expenses", value: formatPaise(data.spentPaise), href: "/app/m/finance/expenses" },
-          { label: "Over budget", value: String(data.over), hint: data.over ? "categories" : "None", accent: data.over ? "text-destructive" : "text-emerald-700 dark:text-emerald-300" },
+          { label: "Over budget", value: String(data.over), hint: data.over ? "categories" : "None", accent: data.over ? "text-destructive" : "text-success " },
         ]} />
         <Section title="By category" flush>
           {data.data.length === 0 ? <div className="p-6"><EmptyState icon={Scale} title="No budgets yet" description="Set a monthly budget for rent, salaries or any expense head in Finance setup." action={<Link href="/app/m/finance/settings" className="text-sm text-primary hover:underline">Set budgets</Link>} /></div> : (
@@ -270,7 +270,7 @@ export function BudgetReport() {
                 return (
                   <li key={r.id} className="grid gap-1.5 px-5 py-3 text-sm">
                     <span className="flex items-center justify-between gap-3"><Link href={ledgerHref(`exp:${r.name}`)} className="font-medium hover:underline">{r.name}</Link><span className="tabular-nums">{formatPaise(r.spentPaise)}{r.budgetPaise ? <span className="text-muted-foreground"> of {formatPaise(r.budgetPaise)}</span> : <span className="text-muted-foreground"> · no budget</span>}</span></span>
-                    {pct !== null && <span className="flex items-center gap-2"><span className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", pct > 100 ? "bg-destructive" : pct > 80 ? "bg-amber-500" : "bg-emerald-500")} style={{ width: `${Math.min(pct, 100)}%` }} /></span><span className={cn("w-12 text-right text-xs tabular-nums", pct > 100 && "font-semibold text-destructive")}>{pct}%</span></span>}
+                    {pct !== null && <span className="flex items-center gap-2"><span className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", pct > 100 ? "bg-destructive" : pct > 80 ? "bg-warning-solid" : "bg-success-solid")} style={{ width: `${Math.min(pct, 100)}%` }} /></span><span className={cn("w-12 text-right text-xs tabular-nums", pct > 100 && "font-semibold text-destructive")}>{pct}%</span></span>}
                   </li>
                 )
               })}
@@ -293,8 +293,8 @@ export function CashFlow({ fy }: { fy: number }) {
       {error ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <PageLoading /> : <>
         <StatGrid items={[
           { label: "Opening balance", value: formatPaise(data.openingPaise) },
-          { label: "Money in", value: formatPaise(data.inPaise), accent: "text-emerald-700 dark:text-emerald-300" },
-          { label: "Money out", value: formatPaise(data.outPaise), accent: "text-rose-700 dark:text-rose-300" },
+          { label: "Money in", value: formatPaise(data.inPaise), accent: "text-success " },
+          { label: "Money out", value: formatPaise(data.outPaise), accent: "text-danger " },
           { label: "Closing balance", value: formatPaise(data.closingPaise), accent: data.closingPaise < 0 ? "text-destructive" : undefined, href: "/app/m/finance/accounts" },
         ]} />
         <div className="grid gap-4 lg:grid-cols-2">
@@ -320,8 +320,8 @@ export function CashFlow({ fy }: { fy: number }) {
                   {data.byMonth.map((m) => (
                     <tr key={m.month}>
                       <td className="px-5 py-2.5">{new Date(`${m.month}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</td>
-                      <td className="px-5 py-2.5 text-right text-emerald-700 tabular-nums dark:text-emerald-300">{formatPaise(m.inPaise)}</td>
-                      <td className="px-5 py-2.5 text-right text-rose-700 tabular-nums dark:text-rose-300">{formatPaise(m.outPaise)}</td>
+                      <td className="px-5 py-2.5 text-right text-success tabular-nums ">{formatPaise(m.inPaise)}</td>
+                      <td className="px-5 py-2.5 text-right text-danger tabular-nums ">{formatPaise(m.outPaise)}</td>
                       <td className={cn("px-5 py-2.5 text-right font-semibold tabular-nums", m.netPaise < 0 && "text-destructive")}>{formatPaise(m.netPaise)}</td>
                     </tr>
                   ))}
@@ -363,14 +363,14 @@ export function DayBook() {
           </div>
         ),
       }}
-      summary={(r) => <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground"><span>{formatDate(date)}</span><span>In <strong className="text-emerald-700 tabular-nums dark:text-emerald-300">{formatPaise(Number(r.inPaise ?? 0))}</strong></span><span>Out <strong className="text-rose-700 tabular-nums dark:text-rose-300">{formatPaise(Number(r.outPaise ?? 0))}</strong></span></span>}
+      summary={(r) => <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground"><span>{formatDate(date)}</span><span>In <strong className="text-success tabular-nums ">{formatPaise(Number(r.inPaise ?? 0))}</strong></span><span>Out <strong className="text-danger tabular-nums ">{formatPaise(Number(r.outPaise ?? 0))}</strong></span></span>}
       columns={[
         { key: "type", header: "Entry", hideable: false, csv: (r) => r.type, cell: (r) => <span className="grid gap-0.5"><span className="font-medium">{r.type}</span>{r.cancelled && <Pill color="slate">Cancelled</Pill>}</span> },
         { key: "number", header: "Number", csv: (r) => r.number ?? "", cell: (r) => (r.number ? <span className="font-mono text-xs">{r.number}</span> : "—") },
         { key: "party", header: "With", csv: (r) => r.party ?? "", cell: (r) => r.party ?? "—" },
         { key: "account", header: "Account", csv: (r) => r.account ?? "", cell: (r) => r.account ?? <span className="text-muted-foreground">On credit</span> },
-        { key: "in", header: "In", align: "right", csv: (r) => (r.direction === "in" ? r.amountPaise / 100 : ""), cell: (r) => (r.direction === "in" ? <span className={cn("tabular-nums text-emerald-700 dark:text-emerald-300", r.cancelled && "line-through opacity-60")}>{formatPaise(r.amountPaise)}</span> : "") },
-        { key: "out", header: "Out", align: "right", csv: (r) => (r.direction === "out" ? r.amountPaise / 100 : ""), cell: (r) => (r.direction === "out" ? <span className={cn("tabular-nums text-rose-700 dark:text-rose-300", r.cancelled && "line-through opacity-60")}>{formatPaise(r.amountPaise)}</span> : "") },
+        { key: "in", header: "In", align: "right", csv: (r) => (r.direction === "in" ? r.amountPaise / 100 : ""), cell: (r) => (r.direction === "in" ? <span className={cn("tabular-nums text-success ", r.cancelled && "line-through opacity-60")}>{formatPaise(r.amountPaise)}</span> : "") },
+        { key: "out", header: "Out", align: "right", csv: (r) => (r.direction === "out" ? r.amountPaise / 100 : ""), cell: (r) => (r.direction === "out" ? <span className={cn("tabular-nums text-danger ", r.cancelled && "line-through opacity-60")}>{formatPaise(r.amountPaise)}</span> : "") },
       ]}
       searchPlaceholder="Search entry, number or name"
       rowClick={(r) => { if (r.href) router.push(r.href) }}

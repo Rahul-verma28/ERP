@@ -91,14 +91,14 @@ export default function AutoRemindersPage() {
             <div className="flex items-center gap-2.5 text-xs text-muted-foreground" title="Every reminder sent this month counts, on any channel">
               Sent this month
               <span className="h-1.5 w-32 overflow-hidden rounded-full bg-muted" aria-hidden>
-                <span className={cn("block h-full", pct >= 90 ? "bg-amber-500" : "bg-primary")} style={{ width: `${pct}%` }} />
+                <span className={cn("block h-full", pct >= 90 ? "bg-warning-solid" : "bg-primary")} style={{ width: `${pct}%` }} />
               </span>
               <span className="tabular-nums">{formatNumber(d.usage.sent)} / {formatNumber(d.usage.max)}</span>
             </div>
           </div>
 
           {d.paused && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/60 bg-amber-500/5 px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border/60 bg-warning-solid/5 px-4 py-3 text-sm">
               <span><b>All reminders are paused.</b> Nothing is being sent until you resume.</span>
               {canEdit && can("tenant.settings.edit") && <Button size="sm" onClick={() => void resume()}>Resume</Button>}
             </div>

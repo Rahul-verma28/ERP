@@ -42,7 +42,7 @@ export function ThemePresetGrid({ value, brandColor, onChange }: { value: string
             </span>
             <span className="flex items-center gap-2 px-3.5 py-3">
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.name}</span>
-              <span className="rounded-md px-2 py-0.5 text-[11px] font-semibold text-white" style={{ background: p.primary }}>Button</span>
+              <span className="rounded-md px-2 py-0.5 text-[11px] font-semibold text-primary-foreground" style={{ background: p.primary }}>Button</span>
             </span>
             {on && <Tick />}
           </button>

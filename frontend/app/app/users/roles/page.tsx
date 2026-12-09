@@ -51,7 +51,7 @@ export default function RolesPage() {
   return (
     <div className="flex flex-col gap-4">
       {freePlan && (
-        <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-[13px] text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+        <p className="rounded-xl border border-warning-border bg-warning-subtle px-4 py-2.5 text-[13px] text-warning dark:bg-warning-subtle/40 ">
           Your own roles need a paid plan. Ready-made roles keep working.{" "}
           {can("tenant.billing.view") && <Link href="/app/billing" className="font-semibold underline">See plans</Link>}
         </p>

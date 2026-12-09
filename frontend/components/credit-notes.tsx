@@ -70,8 +70,8 @@ function creditNoteDeadline(invoiceDate: string) {
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?"
 const PILL = {
-  green: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
-  orange: "bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300",
+  green: "bg-success-subtle text-success dark:bg-success-solid/15 ",
+  orange: "bg-warning-subtle text-warning dark:bg-warning-solid/15 ",
   grey: "bg-muted text-muted-foreground",
   blue: "bg-primary/10 text-primary",
 }
@@ -191,7 +191,7 @@ export function CreditNoteList({ kind = "credit_note" }: { kind?: "credit_note" 
     { key: "amount", header: "Amount", align: "right", sort: (r) => r.totalPaise, csv: (r) => (r.totalPaise / 100).toFixed(2), cell: (r) => <span className="font-semibold tabular-nums">{formatPaise(r.totalPaise)}</span> },
     {
       key: "left", header: debit ? "Due" : "Credit left", align: "right", sort: (r) => left(r), csv: (r) => (left(r) / 100).toFixed(2),
-      cell: (r) => <span className={cn("font-medium tabular-nums", left(r) > 0 && "text-orange-600 dark:text-orange-300")}>{formatPaise(left(r))}</span>,
+      cell: (r) => <span className={cn("font-medium tabular-nums", left(r) > 0 && "text-warning ")}>{formatPaise(left(r))}</span>,
     },
     {
       key: "status", header: "Status", csv: (r) => status(r).label,

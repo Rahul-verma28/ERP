@@ -39,6 +39,31 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    /* Status roles: text (--x), tint background (--x-subtle), solid fill (--x-solid), outline (--x-border) */
+    --color-success: var(--success);
+    --color-success-subtle: var(--success-subtle);
+    --color-success-solid: var(--success-solid);
+    --color-success-border: var(--success-border);
+    --color-warning: var(--warning);
+    --color-warning-subtle: var(--warning-subtle);
+    --color-warning-solid: var(--warning-solid);
+    --color-warning-border: var(--warning-border);
+    --color-danger: var(--danger);
+    --color-danger-subtle: var(--danger-subtle);
+    --color-danger-solid: var(--danger-solid);
+    --color-danger-border: var(--danger-border);
+    --color-info: var(--info);
+    --color-info-subtle: var(--info-subtle);
+    --color-info-solid: var(--info-solid);
+    --color-info-border: var(--info-border);
+    --color-highlight: var(--highlight);
+    --color-highlight-subtle: var(--highlight-subtle);
+    --color-highlight-solid: var(--highlight-solid);
+    --color-highlight-border: var(--highlight-border);
+    /* Stacking scale: overlays keep one order everywhere */
+    --z-raised: 1;
+    --z-popover: 60;
+    --z-tooltip: 100;
     /* Wireframe scale: inputs/buttons 8px, chips 10px, cards 12px, dialogs 14px */
     --radius-sm: 4px;
     --radius-md: 6px;
@@ -86,6 +111,26 @@
     --sidebar-accent-foreground: #1D3FA8;
     --sidebar-border: #D9DDE3;
     --sidebar-ring: #2450D8;
+    --success: #047857;
+    --success-subtle: #ECFDF5;
+    --success-solid: #059669;
+    --success-border: #A7F3D0;
+    --warning: #B45309;
+    --warning-subtle: #FFFBEB;
+    --warning-solid: #F59E0B;
+    --warning-border: #FDE68A;
+    --danger: #B91C1C;
+    --danger-subtle: #FEF2F2;
+    --danger-solid: #DC2626;
+    --danger-border: #FECACA;
+    --info: #1D4ED8;
+    --info-subtle: #EFF6FF;
+    --info-solid: #2563EB;
+    --info-border: #BFDBFE;
+    --highlight: #6D28D9;
+    --highlight-subtle: #F5F3FF;
+    --highlight-solid: #7C3AED;
+    --highlight-border: #DDD6FE;
     --shadow-card: 0 1px 2px rgb(22 24 29 / 0.05), 0 8px 24px rgb(22 24 29 / 0.05);
     --shadow-card-hover: 0 2px 4px rgb(22 24 29 / 0.07), 0 14px 30px rgb(22 24 29 / 0.09);
 }
@@ -123,6 +168,26 @@
     --sidebar-border: #2A2F38;
     --sidebar-ring: #5B82F0;
     --shadow-card: 0 0 0 1px var(--border);
+    --success: #34D399;
+    --success-subtle: #022C22;
+    --success-solid: #10B981;
+    --success-border: #065F46;
+    --warning: #FBBF24;
+    --warning-subtle: #451A03;
+    --warning-solid: #F59E0B;
+    --warning-border: #92400E;
+    --danger: #F87171;
+    --danger-subtle: #450A0A;
+    --danger-solid: #EF4444;
+    --danger-border: #7F1D1D;
+    --info: #60A5FA;
+    --info-subtle: #172554;
+    --info-solid: #3B82F6;
+    --info-border: #1E40AF;
+    --highlight: #C4B5FD;
+    --highlight-subtle: #2E1065;
+    --highlight-solid: #8B5CF6;
+    --highlight-border: #5B21B6;
     --shadow-card-hover: 0 0 0 1px var(--input), 0 10px 24px rgb(0 0 0 / 0.35);
 }
 

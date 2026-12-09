@@ -49,7 +49,7 @@ export default function RecurringPage() {
   const columns: Column<Recurring>[] = [
     { key: "name", header: "Name", hideable: false, sort: (r) => r.name, csv: (r) => r.name, cell: (r) => <span><span className="font-medium">{r.name}</span><span className="block text-xs text-muted-foreground">{r.category}{r.template.payee ? ` · ${r.template.payee}` : ""}</span></span> },
     { key: "every", header: "How often", csv: (r) => EVERY_LABEL[r.every], cell: (r) => EVERY_LABEL[r.every] },
-    { key: "next", header: "Next due", sort: (r) => r.nextOn, csv: (r) => r.nextOn.slice(0, 10), cell: (r) => <span className={r.isDue ? "font-medium text-amber-700 dark:text-amber-300" : ""}>{formatDate(r.nextOn)}{r.endsOn && <span className="block text-xs text-muted-foreground">Ends {formatDate(r.endsOn)}</span>}</span> },
+    { key: "next", header: "Next due", sort: (r) => r.nextOn, csv: (r) => r.nextOn.slice(0, 10), cell: (r) => <span className={r.isDue ? "font-medium text-warning " : ""}>{formatDate(r.nextOn)}{r.endsOn && <span className="block text-xs text-muted-foreground">Ends {formatDate(r.endsOn)}</span>}</span> },
     { key: "account", header: "Paid from", csv: (r) => accounts.data?.data.find((a) => a.id === r.template.accountId)?.name ?? "", cell: (r) => accounts.data?.data.find((a) => a.id === r.template.accountId)?.name ?? "—" },
     { key: "status", header: "Status", csv: (r) => (r.isDue ? "Due" : r.isActive ? "Active" : "Paused"), cell: status },
     { key: "amount", header: "Amount", align: "right", sort: (r) => r.amountPaise, csv: (r) => r.amountPaise / 100, cell: (r) => <span className="font-semibold tabular-nums">{formatPaise(r.amountPaise)}</span> },

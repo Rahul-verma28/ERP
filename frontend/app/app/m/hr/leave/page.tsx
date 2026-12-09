@@ -76,8 +76,8 @@ function Leave() {
       cell: (l) => (
         <span className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
           {approve && l.status === "pending" && <>
-            <Button size="icon-sm" variant="ghost" title="Approve" aria-label={`Approve leave of ${l.employee}`} className="text-emerald-600 dark:text-emerald-400" onClick={() => setDeciding({ leave: l, status: "approved" })}><CheckCircle2 /></Button>
-            <Button size="icon-sm" variant="ghost" title="Reject" aria-label={`Reject leave of ${l.employee}`} className="text-rose-600 dark:text-rose-400" onClick={() => setDeciding({ leave: l, status: "rejected" })}><XCircle /></Button>
+            <Button size="icon-sm" variant="ghost" title="Approve" aria-label={`Approve leave of ${l.employee}`} className="text-success " onClick={() => setDeciding({ leave: l, status: "approved" })}><CheckCircle2 /></Button>
+            <Button size="icon-sm" variant="ghost" title="Reject" aria-label={`Reject leave of ${l.employee}`} className="text-danger " onClick={() => setDeciding({ leave: l, status: "rejected" })}><XCircle /></Button>
           </>}
           <Button size="icon-sm" variant="ghost" title="View" aria-label={`View leave of ${l.employee}`} onClick={() => setViewing(l)}><Eye /></Button>
           {l.status === "pending" && <Button size="icon-sm" variant="ghost" title="Edit" aria-label={`Edit leave of ${l.employee}`} onClick={() => setEditing(l)}><Pencil /></Button>}

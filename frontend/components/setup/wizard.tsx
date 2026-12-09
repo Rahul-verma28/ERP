@@ -68,7 +68,7 @@ function SettingsFooter({ saving, error, note, dirty }: { saving: boolean; error
         <div className="flex items-center justify-end gap-2">
           {note && <span className="mr-auto text-xs text-muted-foreground">{note}</span>}
           {dirty === false && !note && <span className="mr-auto text-xs text-muted-foreground">No changes to save</span>}
-          {dirty && <span className="mr-auto flex items-center gap-2 text-xs font-medium text-amber-700 dark:text-amber-400"><span className="size-1.5 rounded-full bg-amber-500" />Not saved yet</span>}
+          {dirty && <span className="mr-auto flex items-center gap-2 text-xs font-medium text-warning "><span className="size-1.5 rounded-full bg-warning-solid" />Not saved yet</span>}
           <Button type="submit" disabled={saving || dirty === false}>
             {saving ? (
               <>

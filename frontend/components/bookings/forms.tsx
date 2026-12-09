@@ -159,7 +159,7 @@ export function AppointmentDialog({ appt, defaults, onClose, onSaved }: {
                 ) : <p className="text-xs text-muted-foreground">No free time that day. Try another day or person.</p>}
               </div>
             )}
-            {outside && <label className="flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm sm:col-span-2 dark:bg-amber-500/10"><span>Book outside working hours anyway</span><Switch checked={f.outsideHours} onCheckedChange={(v) => set("outsideHours", v)} aria-label="Outside working hours" /></label>}
+            {outside && <label className="flex items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-subtle px-3 py-2 text-sm sm:col-span-2 dark:bg-warning-solid/10"><span>Book outside working hours anyway</span><Switch checked={f.outsideHours} onCheckedChange={(v) => set("outsideHours", v)} aria-label="Outside working hours" /></label>}
             {!edit && kind === "appointment" && <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span><span className="font-medium">Already confirmed with the customer</span><span className="block text-xs text-muted-foreground">Otherwise it shows as booked until you confirm</span></span><Switch checked={f.status === "confirmed"} onCheckedChange={(v) => set("status", v ? "confirmed" : "scheduled")} aria-label="Confirmed" /></label>}
             <Field label="Notes" className="sm:col-span-2"><Textarea rows={2} maxLength={2000} value={f.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Anything the staff should know" /></Field>
             <Field label="File" className="sm:col-span-2" hint="Optional: a report, prescription or reference photo"><FileField value={f.attachmentUrl} onChange={(v) => set("attachmentUrl", v ?? "")} prompt="Upload a file" /></Field>
@@ -246,11 +246,11 @@ export function AppointmentView({ appt: a, onClose, onChanged }: { appt: Appoint
       ]}
       footer={<>
         {a.customerPhone && <a href={`tel:${a.customerPhone}`} className={buttonVariants({ variant: "outline", size: "icon" })} title="Call" aria-label="Call"><Phone /></a>}
-        {wa && isOpen(a.status) && <a href={wa} target="_blank" rel="noreferrer" className={cn(btn, "text-emerald-700 dark:text-emerald-300")} onClick={() => void api.post(`/appointments/${a.id}/reminded`).then(onChanged).catch(() => {})}><MessageCircle /> Remind</a>}
+        {wa && isOpen(a.status) && <a href={wa} target="_blank" rel="noreferrer" className={cn(btn, "text-success ")} onClick={() => void api.post(`/appointments/${a.id}/reminded`).then(onChanged).catch(() => {})}><MessageCircle /> Remind</a>}
         {canEdit && isOpen(a.status) && <Button variant="outline" onClick={() => setEditing(true)}><Pencil /> Change</Button>}
         {canEdit && a.status === "scheduled" && <Button variant="outline" disabled={busy} onClick={() => void act("confirm", "Confirmed")}><Check /> Confirm</Button>}
         {canEdit && isOpen(a.status) && a.kind === "appointment" && started && !a.checkedInAt && <Button variant="outline" disabled={busy} onClick={() => void act("check_in", "Checked in")}><LogIn /> Arrived</Button>}
-        {canEdit && isOpen(a.status) && a.kind === "appointment" && started && <Button variant="outline" disabled={busy} className="text-rose-700 dark:text-rose-300" onClick={() => void act("no_show", "Marked no-show")}><UserX /> No-show</Button>}
+        {canEdit && isOpen(a.status) && a.kind === "appointment" && started && <Button variant="outline" disabled={busy} className="text-danger " onClick={() => void act("no_show", "Marked no-show")}><UserX /> No-show</Button>}
         {canEdit && isOpen(a.status) && started && <Button disabled={busy} onClick={() => void act("complete", "Completed")}><CheckCheck /> Complete</Button>}
         {a.status === "completed" && !a.invoiceId && a.itemId && can("billing.invoice.create") && <Button disabled={busy} onClick={() => void invoice()}><FileText /> Make invoice</Button>}
         {canEdit && isOpen(a.status) && <Button variant="outline" className="text-destructive" onClick={() => setCancelling(true)}><Ban /> Cancel</Button>}

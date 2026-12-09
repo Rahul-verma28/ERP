@@ -45,7 +45,7 @@ function ApprovalsPage() {
       key: "actions", header: "Actions", hideable: false,
       cell: (a) => (
         <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-          {canDecide(a) && <Button variant="ghost" size="icon-sm" className="text-emerald-700 dark:text-emerald-300" title="Approve" aria-label={`Approve ${a.number}`} onClick={() => setDeciding({ request: a, decision: "approved" })}><Check /></Button>}
+          {canDecide(a) && <Button variant="ghost" size="icon-sm" className="text-success " title="Approve" aria-label={`Approve ${a.number}`} onClick={() => setDeciding({ request: a, decision: "approved" })}><Check /></Button>}
           {canDecide(a) && <Button variant="ghost" size="icon-sm" className="text-destructive" title="Reject" aria-label={`Reject ${a.number}`} onClick={() => setDeciding({ request: a, decision: "rejected" })}><X /></Button>}
           <Button variant="ghost" size="icon-sm" title="View" aria-label={`View ${a.number}`} onClick={() => setViewing(a)}><Eye /></Button>
           {a.mine && a.status === "pending" && <Button variant="ghost" size="icon-sm" title="Withdraw" aria-label={`Withdraw ${a.number}`} onClick={() => setWithdrawing(a)}><Undo2 /></Button>}

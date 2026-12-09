@@ -29,7 +29,7 @@ interface Edit { status: Mark | null; clockIn: string; clockOut: string; notes: 
 
 const shift = (d: string, n: number) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
 const BUTTONS: [Mark, string, string][] = [["present", "P", "Present"], ["absent", "A", "Absent"], ["half_day", "H", "Half day"], ["week_off", "WO", "Weekly off"]]
-const ON: Record<Mark, string> = { present: "bg-emerald-600 text-white border-emerald-600", absent: "bg-rose-600 text-white border-rose-600", half_day: "bg-amber-500 text-white border-amber-500", week_off: "bg-slate-500 text-white border-slate-500" }
+const ON: Record<Mark, string> = { present: "bg-success-solid text-primary-foreground border-success-border", absent: "bg-danger-solid text-primary-foreground border-danger-border", half_day: "bg-warning-solid text-primary-foreground border-warning-border", week_off: "bg-muted-foreground text-primary-foreground border-border" }
 
 export default function AttendancePage() {
   const { can } = useAuth()
@@ -90,7 +90,7 @@ export default function AttendancePage() {
         {error ? <PageError error={error} onRetry={() => void reload()} /> : !data ? <PageLoading /> : <>
           <StatGrid items={[
             { label: `${DAY_NAMES[new Date(`${date}T00:00:00Z`).getUTCDay()]}, ${formatDate(date)}`, value: data.holiday ? data.holiday : data.weekOff ? "Weekly off" : `${data.counts.total} working`, hint: data.holiday ? "Holiday" : undefined },
-            { label: "Present", value: data.counts.present + data.counts.half_day, hint: data.counts.half_day ? `${data.counts.half_day} half day` : data.counts.late ? `${data.counts.late} late` : undefined, accent: "text-emerald-700 dark:text-emerald-300" },
+            { label: "Present", value: data.counts.present + data.counts.half_day, hint: data.counts.half_day ? `${data.counts.half_day} half day` : data.counts.late ? `${data.counts.late} late` : undefined, accent: "text-success " },
             { label: "Absent", value: data.counts.absent, accent: data.counts.absent ? "text-destructive" : undefined },
             { label: "On leave · not marked", value: `${data.counts.leave} · ${data.counts.unmarked}` },
           ]} />

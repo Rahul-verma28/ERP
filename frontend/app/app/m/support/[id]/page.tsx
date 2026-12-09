@@ -50,8 +50,8 @@ function Thread({ t, agent }: { t: Ticket; agent: (id: string | null) => string 
         return (
           <li key={m.id} className={cn("flex gap-3", mine && "flex-row-reverse")}>
             <Avatar name={m.by} className="size-8 shrink-0" />
-            <div className={cn("max-w-[85%] rounded-2xl border px-4 py-2.5 text-sm", m.kind === "note" ? "border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10" : m.kind === "reply" ? "border-primary/20 bg-primary/5" : "bg-card")}>
-              <p className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><span className="font-semibold text-foreground">{m.by}</span>{m.kind === "note" && <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300"><Lock className="size-3" /> Internal note</span>}{m.kind === "reply" && m.meta?.channel && m.meta.channel !== "portal" ? <span>· sent on {String(m.meta.channel) === "whatsapp" ? "WhatsApp" : String(m.meta.channel)}</span> : null}<span>· {formatDateTime(m.createdAt)}</span></p>
+            <div className={cn("max-w-[85%] rounded-2xl border px-4 py-2.5 text-sm", m.kind === "note" ? "border-warning-border bg-warning-subtle dark:border-warning-border/30 dark:bg-warning-solid/10" : m.kind === "reply" ? "border-primary/20 bg-primary/5" : "bg-card")}>
+              <p className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><span className="font-semibold text-foreground">{m.by}</span>{m.kind === "note" && <span className="inline-flex items-center gap-1 text-warning "><Lock className="size-3" /> Internal note</span>}{m.kind === "reply" && m.meta?.channel && m.meta.channel !== "portal" ? <span>· sent on {String(m.meta.channel) === "whatsapp" ? "WhatsApp" : String(m.meta.channel)}</span> : null}<span>· {formatDateTime(m.createdAt)}</span></p>
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
             </div>
           </li>
@@ -94,7 +94,7 @@ function ReplyBox({ t, onSent }: { t: Ticket; onSent: () => void }) {
     }
   }
   return (
-    <div className={cn("grid gap-3 rounded-2xl border p-3", kind === "note" ? "border-amber-200 bg-amber-50/50 dark:border-amber-500/30 dark:bg-amber-500/5" : "bg-card")}>
+    <div className={cn("grid gap-3 rounded-2xl border p-3", kind === "note" ? "border-warning-border bg-warning-subtle/50 dark:border-warning-border/30 dark:bg-warning-solid/5" : "bg-card")}>
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex rounded-xl border bg-background p-0.5 text-sm" role="radiogroup" aria-label="Reply or note">
           {(["reply", "note"] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("rounded-[10px] px-3 py-1 font-medium text-muted-foreground", kind === k && "bg-primary text-primary-foreground")}>{k === "reply" ? "Reply to customer" : "Internal note"}</button>)}
@@ -111,7 +111,7 @@ ${lastAsk}` : null} disabled={busy} />}
           <div className="w-52"><NativeSelect value={then} onChange={(e) => setThen(e.target.value as typeof then)} aria-label="After sending"><option value="">Keep it open</option><option value="pending">Then wait for the customer</option><option value="on_hold">Then put on hold</option><option value="resolved">Then mark resolved</option></NativeSelect></div>
         )}
         <span className="ml-auto flex flex-wrap gap-2">
-          {kind === "reply" && t.customer.phone && <Button type="button" variant="outline" disabled={busy} className="text-emerald-700 dark:text-emerald-300" onClick={() => void send("whatsapp")}><MessageCircle /> WhatsApp</Button>}
+          {kind === "reply" && t.customer.phone && <Button type="button" variant="outline" disabled={busy} className="text-success " onClick={() => void send("whatsapp")}><MessageCircle /> WhatsApp</Button>}
           {kind === "reply" && t.customer.email && <Button type="button" variant="outline" disabled={busy} onClick={() => void send("email")}><Mail /> Email</Button>}
           <Button type="button" disabled={busy} onClick={() => void send("portal")}>{busy ? "Saving…" : kind === "note" ? <><Lock /> Add note</> : <><Send /> Save reply</>}</Button>
         </span>
@@ -174,7 +174,7 @@ function TicketPage() {
         extra={t.labels.length ? <span className="flex flex-wrap gap-1">{t.labels.map((l) => <span key={l} className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">{l}</span>)}</span> : undefined}
         actions={<>
           {canEdit && open && !t.assigneeId && me && agents?.data.some((a) => a.id === me) && <Button variant="outline" disabled={busy} onClick={() => void patch({ assigneeId: me }, "It's yours")}><UserCheck /> Take it</Button>}
-          {canEdit && open && <Button className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setResolving("resolved")}><CheckCircle2 /> Resolve</Button>}
+          {canEdit && open && <Button className="bg-success-solid text-primary-foreground hover:bg-success-solid" onClick={() => setResolving("resolved")}><CheckCircle2 /> Resolve</Button>}
           {canEdit && !open && <Button variant="outline" disabled={busy} onClick={() => void patch({ status: "open" }, "Reopened")}><RotateCcw /> Reopen</Button>}
           {canEdit && t.status !== "closed" && <Button variant="outline" onClick={() => setEditing(true)}><Pencil /> Edit</Button>}
           <ActionMenu items={[
@@ -241,7 +241,7 @@ function TicketPage() {
                     ["Invoice", t.invoice ? <Link href={`/app/m/billing/${t.invoice.id}`} className="font-mono text-xs text-primary hover:underline">{t.invoice.number} · {formatDate(t.invoice.issueDate)} · {formatPaise(t.invoice.totalPaise)}</Link> : null],
                   ]} />
                   {t.warranty ? (
-                    <div className={cn("flex items-start gap-2 rounded-xl border px-3 py-2 text-sm", t.warranty.inWarranty ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200" : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200")}>
+                    <div className={cn("flex items-start gap-2 rounded-xl border px-3 py-2 text-sm", t.warranty.inWarranty ? "border-success-border bg-success-subtle text-success dark:border-success-border/30 dark:bg-success-solid/10 " : "border-danger-border bg-danger-subtle text-danger dark:border-danger-border/30 dark:bg-danger-solid/10 ")}>
                       {t.warranty.inWarranty ? <ShieldCheck className="mt-0.5 size-4 shrink-0" /> : <ShieldX className="mt-0.5 size-4 shrink-0" />}
                       <span><span className="font-semibold">{t.warranty.inWarranty ? "In warranty" : "Out of warranty"}</span> till {formatDate(t.warranty.endsOn)}<span className="block text-xs opacity-80">Sold {formatDate(t.warranty.soldOn)}{t.warranty.fromSerial && t.warranty.invoice ? ` on ${t.warranty.invoice.number}` : ""} · {t.warranty.months} months</span></span>
                     </div>

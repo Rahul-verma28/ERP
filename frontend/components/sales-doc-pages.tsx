@@ -148,10 +148,10 @@ const STATUS_FILTERS: Record<Kind, { value: string; label: string }[]> = {
 const PILL_TONE: Record<string, string> = { red: "rose", amber: "amber", gray: "slate", green: "emerald", blue: "blue" }
 
 const PILL: Record<string, string> = {
-  red: "bg-[#FDECEA] text-[#B42318] dark:bg-red-950 dark:text-red-200",
-  amber: "bg-[#FFF3D6] text-[#8A5A00] dark:bg-amber-950 dark:text-amber-200",
+  red: "bg-[#FDECEA] text-[#B42318] dark:bg-danger-subtle dark:text-danger",
+  amber: "bg-[#FFF3D6] text-[#8A5A00] dark:bg-warning-subtle dark:text-warning",
   gray: "bg-muted text-foreground/80",
-  green: "bg-[#E6F4EC] text-[#1F7A4D] dark:bg-emerald-950 dark:text-emerald-200",
+  green: "bg-[#E6F4EC] text-[#1F7A4D] dark:bg-success-subtle dark:text-success",
   blue: "bg-accent text-accent-foreground",
 }
 
@@ -270,15 +270,15 @@ export function SalesDocList({ kind }: { kind: Kind }) {
     { key: "amount", header: "Total", align: "right", sort: (r) => r.totalPaise, csv: (r) => (r.totalPaise / 100).toFixed(2), cell: (r) => <span className="font-semibold tabular-nums">{formatPaise(r.totalPaise)}</span> },
     ...(kind === "invoice"
       ? [
-          { key: "received", header: "Received", align: "right" as const, defaultHidden: true, sort: (r: Row) => r.paidPaise, csv: (r: Row) => (r.paidPaise / 100).toFixed(2), cell: (r: Row) => <span className="tabular-nums text-emerald-700 dark:text-emerald-300">{r.paidPaise ? formatPaise(r.paidPaise) : "—"}</span> },
+          { key: "received", header: "Received", align: "right" as const, defaultHidden: true, sort: (r: Row) => r.paidPaise, csv: (r: Row) => (r.paidPaise / 100).toFixed(2), cell: (r: Row) => <span className="tabular-nums text-success ">{r.paidPaise ? formatPaise(r.paidPaise) : "—"}</span> },
           {
             key: "balance", header: "Balance", align: "right" as const, sort: (r: Row) => due(r), csv: (r: Row) => (due(r) / 100).toFixed(2),
             cell: (r: Row) => {
               const pct = r.totalPaise ? Math.min(100, Math.round((r.paidPaise / r.totalPaise) * 100)) : 0
               return (
                 <span className="grid min-w-24 justify-items-end gap-1">
-                  <span className={cn("font-medium tabular-nums", r.status === "paid" ? "text-emerald-700 dark:text-emerald-300" : due(r) > 0 && "text-orange-600 dark:text-orange-300")}>{r.status === "draft" ? "—" : formatPaise(due(r))}</span>
-                  {!["draft", "cancelled"].includes(r.status) && <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" title={`${pct}% received`}><span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} /></span>}
+                  <span className={cn("font-medium tabular-nums", r.status === "paid" ? "text-success " : due(r) > 0 && "text-warning ")}>{r.status === "draft" ? "—" : formatPaise(due(r))}</span>
+                  {!["draft", "cancelled"].includes(r.status) && <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" title={`${pct}% received`}><span className="block h-full rounded-full bg-success-solid" style={{ width: `${pct}%` }} /></span>}
                 </span>
               )
             },
@@ -307,7 +307,7 @@ export function SalesDocList({ kind }: { kind: Kind }) {
         return (
           <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
             {post && <Button variant="ghost" size="icon-sm" disabled={busy === r.id} title="Post invoice" aria-label={`Post draft for ${r.buyer?.name}`} onClick={() => act(r, `/invoices/${r.id}/issue`, "Invoice posted")}><Send /></Button>}
-            {pay && <Link href={`/app/m/billing/${r.id}?pay=1`} className={cn(icon, "text-emerald-600 dark:text-emerald-400")} title="Receive payment" aria-label={`Receive payment on ${r.number}`}><IndianRupee /></Link>}
+            {pay && <Link href={`/app/m/billing/${r.id}?pay=1`} className={cn(icon, "text-success ")} title="Receive payment" aria-label={`Receive payment on ${r.number}`}><IndianRupee /></Link>}
             {quoteToInvoice && <Button variant="ghost" size="icon-sm" disabled={busy === r.id} title="Convert to invoice" aria-label={`Convert ${r.number} to invoice`} onClick={() => act(r, `/quotations/${r.id}/convert`, "Draft invoice made from the quotation", (d) => router.push(`/app/m/billing/${d.id}`))}><FileOutput /></Button>}
             {challanToInvoice && <Button variant="ghost" size="icon-sm" disabled={busy === r.id} title="Make invoice" aria-label={`Make invoice from ${r.number}`} onClick={() => act(r, `/delivery-challans/${r.id}/invoice`, "Draft invoice made from the challan", (d) => router.push(`/app/m/billing/${d.id}`))}><FileOutput /></Button>}
             {orderToInvoice && <Link href={`/app/m/sales/orders/${r.id}`} className={icon} title="Make invoice" aria-label={`Make invoice from ${r.number}`}><FileOutput /></Link>}
@@ -564,7 +564,7 @@ export function SalesDocDetail({ kind, id }: { kind: Kind; id: string }) {
   }
   const at = order[kind].findIndex(([k]) => k === doc.status)
   const steps: Step[] = order[kind].map(([k, label], i) => ({ key: k, label, state: at < 0 ? "todo" : i < at ? "done" : i === at ? "current" : "todo", color: k === "paid" || k === "converted" || k === "completed" || k === "accepted" ? "emerald" : k === "partially_paid" || k === "part_invoiced" ? "amber" : k === "draft" ? "slate" : "blue" }))
-  const end = cancelled ? <span className="flex h-11 items-center justify-center rounded-xl bg-muted px-3 font-semibold text-muted-foreground line-through">Cancelled</span> : doc.status === "declined" ? <span className="flex h-11 items-center justify-center rounded-xl bg-rose-100 px-3 font-semibold text-rose-800 dark:bg-rose-500/15 dark:text-rose-300">Declined</span> : undefined
+  const end = cancelled ? <span className="flex h-11 items-center justify-center rounded-xl bg-muted px-3 font-semibold text-muted-foreground line-through">Cancelled</span> : doc.status === "declined" ? <span className="flex h-11 items-center justify-center rounded-xl bg-danger-subtle px-3 font-semibold text-danger dark:bg-danger-solid/15 ">Declined</span> : undefined
 
   const primary =
     kind === "invoice" && doc.status === "draft" && can("billing.invoice.create") ? <Button disabled={busy} onClick={postInvoice}><Send /> Post invoice</Button>
@@ -613,8 +613,8 @@ export function SalesDocDetail({ kind, id }: { kind: Kind; id: string }) {
       <StatGrid items={
         kind === "invoice" ? [
           { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
-          { label: "Received", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-emerald-700 dark:text-emerald-300" : undefined },
-          { label: "Balance due", value: doc.status === "draft" || cancelled ? "—" : formatPaise(Math.max(0, balance)), accent: late ? "text-destructive" : balance > 0 && open ? "text-orange-600 dark:text-orange-300" : undefined, hint: late ? "Overdue" : undefined },
+          { label: "Received", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-success " : undefined },
+          { label: "Balance due", value: doc.status === "draft" || cancelled ? "—" : formatPaise(Math.max(0, balance)), accent: late ? "text-destructive" : balance > 0 && open ? "text-warning " : undefined, hint: late ? "Overdue" : undefined },
           { label: "Due date", value: doc.dueDate ? formatDate(doc.dueDate) : "On receipt", accent: late ? "text-destructive" : undefined },
         ] : [
           { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },

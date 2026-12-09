@@ -50,10 +50,10 @@ export default function LeaveBalancesPage() {
                       const l = r.leave.find((x) => x.typeId === t.id)
                       return (
                         <tr key={t.id}>
-                          <td className="px-4 py-2"><span className="flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(t.color).dot)} />{t.name}{l?.pending ? <span className="text-xs text-amber-700 dark:text-amber-300">({l.pending} waiting)</span> : null}</span></td>
+                          <td className="px-4 py-2"><span className="flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(t.color).dot)} />{t.name}{l?.pending ? <span className="text-xs text-warning ">({l.pending} waiting)</span> : null}</span></td>
                           <td className="px-2 py-2 text-right tabular-nums">{t.daysPerYear || "∞"}</td>
-                          <td className={cn("px-2 py-2 text-right tabular-nums", l?.used ? "text-rose-600 dark:text-rose-300" : "text-muted-foreground")}>{l?.used ?? 0}</td>
-                          <td className={cn("px-4 py-2 text-right font-semibold tabular-nums", l?.left === 0 ? "text-destructive" : "text-emerald-700 dark:text-emerald-300")}>{l?.left ?? "∞"}</td>
+                          <td className={cn("px-2 py-2 text-right tabular-nums", l?.used ? "text-danger " : "text-muted-foreground")}>{l?.used ?? 0}</td>
+                          <td className={cn("px-4 py-2 text-right font-semibold tabular-nums", l?.left === 0 ? "text-destructive" : "text-success ")}>{l?.left ?? "∞"}</td>
                         </tr>
                       )
                     })}

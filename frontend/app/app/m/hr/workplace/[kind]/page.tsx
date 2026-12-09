@@ -173,8 +173,8 @@ function Workplace() {
       cell: (p) => (
         <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
           {edit && p.status === "pending" && <>
-            <Button variant="ghost" size="icon-sm" title="Approve" aria-label={`Approve ${p.title}`} className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400" onClick={() => void decide(p, "approved")}><CheckCircle2 /></Button>
-            <Button variant="ghost" size="icon-sm" title="Reject" aria-label={`Reject ${p.title}`} className="text-rose-600 hover:text-rose-700 dark:text-rose-400" onClick={() => void decide(p, "rejected")}><XCircle /></Button>
+            <Button variant="ghost" size="icon-sm" title="Approve" aria-label={`Approve ${p.title}`} className="text-success hover:text-success " onClick={() => void decide(p, "approved")}><CheckCircle2 /></Button>
+            <Button variant="ghost" size="icon-sm" title="Reject" aria-label={`Reject ${p.title}`} className="text-danger hover:text-danger " onClick={() => void decide(p, "rejected")}><XCircle /></Button>
           </>}
           <Button variant="ghost" size="icon-sm" title="View" aria-label={`View ${p.title}`} onClick={() => setViewing(p)}><Eye /></Button>
           {edit && <Button variant="ghost" size="icon-sm" title="Edit" aria-label={`Edit ${p.title}`} onClick={() => setEditing(p)}><Pencil /></Button>}

@@ -50,7 +50,7 @@ export function TaskBar({ tasks }: { tasks: { done: number; total: number } }) {
   return (
     <span className="grid w-24 gap-1">
       <span className="flex justify-between text-xs tabular-nums"><span>{tasks.done}/{tasks.total}</span><span className="text-muted-foreground">{pct}%</span></span>
-      <span className="h-1.5 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", pct === 100 ? "bg-emerald-500" : "bg-primary")} style={{ width: `${pct}%` }} /></span>
+      <span className="h-1.5 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", pct === 100 ? "bg-success-solid" : "bg-primary")} style={{ width: `${pct}%` }} /></span>
     </span>
   )
 }
@@ -241,7 +241,7 @@ export function LeadDialog({ lead, onClose, onSaved, initialStageId }: { lead?: 
             </div>
           </FormSection>
           {dup && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warning-subtle px-4 py-3 text-sm text-warning dark:bg-warning-solid/10 ">
               <span>{dup.name}</span>
               <span className="flex gap-2">
                 <Link href={`/app/m/crm/${dup.id}`} className="font-medium underline">Open it</Link>

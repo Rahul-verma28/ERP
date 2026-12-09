@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils"
 // A row of tinted summary cards over a list: a number, what it is, and its share of the total.
 
 const TINT: Record<string, string> = {
-  blue: "from-blue-50 to-blue-100/60 border-blue-200 text-blue-700 dark:from-blue-500/10 dark:to-blue-500/5 dark:border-blue-500/25 dark:text-blue-300",
-  emerald: "from-emerald-50 to-emerald-100/60 border-emerald-200 text-emerald-700 dark:from-emerald-500/10 dark:to-emerald-500/5 dark:border-emerald-500/25 dark:text-emerald-300",
-  violet: "from-violet-50 to-violet-100/60 border-violet-200 text-violet-700 dark:from-violet-500/10 dark:to-violet-500/5 dark:border-violet-500/25 dark:text-violet-300",
-  rose: "from-rose-50 to-rose-100/60 border-rose-200 text-rose-700 dark:from-rose-500/10 dark:to-rose-500/5 dark:border-rose-500/25 dark:text-rose-300",
-  amber: "from-amber-50 to-amber-100/60 border-amber-200 text-amber-700 dark:from-amber-500/10 dark:to-amber-500/5 dark:border-amber-500/25 dark:text-amber-300",
-  slate: "from-slate-50 to-slate-100/60 border-slate-200 text-slate-700 dark:from-slate-500/10 dark:to-slate-500/5 dark:border-slate-500/25 dark:text-slate-300",
+  blue: "from-info-subtle to-info-subtle/60 border-info-border text-info dark:from-info-solid/10 dark:to-info-solid/5 dark:border-info-border/25 ",
+  emerald: "from-success-subtle to-success-subtle/60 border-success-border text-success dark:from-success-solid/10 dark:to-success-solid/5 dark:border-success-border/25 ",
+  violet: "from-highlight-subtle to-highlight-subtle/60 border-highlight-border text-highlight dark:from-highlight-solid/10 dark:to-highlight-solid/5 dark:border-highlight-border/25 ",
+  rose: "from-danger-subtle to-danger-subtle/60 border-danger-border text-danger dark:from-danger-solid/10 dark:to-danger-solid/5 dark:border-danger-border/25 ",
+  amber: "from-warning-subtle to-warning-subtle/60 border-warning-border text-warning dark:from-warning-solid/10 dark:to-warning-solid/5 dark:border-warning-border/25 ",
+  slate: "from-muted to-muted/60 border-border text-foreground",
 }
 
 export interface SummaryCard { label: string; value: number | string; hint?: string; color: keyof typeof TINT | string; icon: LucideIcon; href?: string }

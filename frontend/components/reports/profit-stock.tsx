@@ -45,7 +45,7 @@ export function ProfitByItem() {
         { key: "sales", header: "Sales", align: "right", sort: (r) => r.salesPaise, csv: (r) => r.salesPaise / 100, cell: (r) => <Money p={r.salesPaise} /> },
         { key: "cost", header: "Cost", align: "right", sort: (r) => r.costPaise, csv: (r) => r.costPaise / 100, cell: (r) => <Money p={r.costPaise} /> },
         { key: "profit", header: "Profit", align: "right", sort: (r) => r.profitPaise, csv: (r) => r.profitPaise / 100, cell: (r) => <Money p={r.profitPaise} strong tone="auto" /> },
-        { key: "margin", header: "Margin", align: "right", sort: (r) => r.marginPct, csv: (r) => r.marginPct, cell: (r) => <span className={cn("tabular-nums", r.marginPct < 0 ? "text-destructive" : r.marginPct < 10 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400")}>{r.marginPct}%</span> },
+        { key: "margin", header: "Margin", align: "right", sort: (r) => r.marginPct, csv: (r) => r.marginPct, cell: (r) => <span className={cn("tabular-nums", r.marginPct < 0 ? "text-destructive" : r.marginPct < 10 ? "text-warning " : "text-success ")}>{r.marginPct}%</span> },
       ]}
       searchPlaceholder="Search item, SKU or category"
       rowHref={(r) => `/app/m/catalog/${r.id}`}
@@ -79,8 +79,8 @@ export function StockMovement() {
       columns={[
         { key: "name", header: "Item", hideable: false, sort: (r) => r.name, csv: (r) => r.name, cell: item },
         { key: "open", header: "Opening", align: "right", sort: (r) => r.openQty, csv: (r) => r.openQty, cell: (r) => <span className="tabular-nums">{qtyText(r.openQty)}</span> },
-        { key: "in", header: "In", align: "right", sort: (r) => r.inQty, csv: (r) => r.inQty, cell: (r) => <span className="tabular-nums text-emerald-600 dark:text-emerald-400" title={breakdown(r.ins)}>{r.inQty ? `+${qtyText(r.inQty)}` : "—"}</span> },
-        { key: "out", header: "Out", align: "right", sort: (r) => r.outQty, csv: (r) => r.outQty, cell: (r) => <span className="tabular-nums text-amber-600 dark:text-amber-400" title={breakdown(r.outs)}>{r.outQty ? `−${qtyText(r.outQty)}` : "—"}</span> },
+        { key: "in", header: "In", align: "right", sort: (r) => r.inQty, csv: (r) => r.inQty, cell: (r) => <span className="tabular-nums text-success " title={breakdown(r.ins)}>{r.inQty ? `+${qtyText(r.inQty)}` : "—"}</span> },
+        { key: "out", header: "Out", align: "right", sort: (r) => r.outQty, csv: (r) => r.outQty, cell: (r) => <span className="tabular-nums text-warning " title={breakdown(r.outs)}>{r.outQty ? `−${qtyText(r.outQty)}` : "—"}</span> },
         { key: "close", header: "Closing", align: "right", sort: (r) => r.closeQty, csv: (r) => r.closeQty, cell: (r) => <span className="font-semibold tabular-nums">{qtyText(r.closeQty)} <span className="text-xs font-normal text-muted-foreground">{r.unit}</span></span> },
         { key: "detail", header: "How it moved", defaultHidden: true, csv: (r) => [breakdown(r.ins), breakdown(r.outs)].filter(Boolean).join(" | "), cell: (r) => <span className="text-xs text-muted-foreground">{[breakdown(r.ins), breakdown(r.outs)].filter(Boolean).join(" · ") || "—"}</span> },
         { key: "inValue", header: "In value", align: "right", defaultHidden: true, csv: (r) => r.inPaise / 100, cell: (r) => <Money p={r.inPaise} /> },

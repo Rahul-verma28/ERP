@@ -111,10 +111,10 @@ export default function HrDashboardPage() {
           <p className="text-sm text-muted-foreground">{a.holiday ? `Today is a holiday: ${a.holiday}` : !a.working ? "Today is a weekly off" : "Attendance today"}</p>
           <p className="text-4xl font-bold tabular-nums">{rate}%<span className="ml-2 text-base font-medium text-muted-foreground">present</span></p>
           <div className="flex h-2.5 overflow-hidden rounded-full bg-muted">
-            <span className="bg-emerald-500" style={{ width: `${a.total ? (a.present / a.total) * 100 : 0}%` }} />
-            <span className="bg-amber-500" style={{ width: `${a.total ? (a.half_day / a.total) * 100 : 0}%` }} />
-            <span className="bg-violet-500" style={{ width: `${a.total ? (a.leave / a.total) * 100 : 0}%` }} />
-            <span className="bg-rose-500" style={{ width: `${a.total ? (a.absent / a.total) * 100 : 0}%` }} />
+            <span className="bg-success-solid" style={{ width: `${a.total ? (a.present / a.total) * 100 : 0}%` }} />
+            <span className="bg-warning-solid" style={{ width: `${a.total ? (a.half_day / a.total) * 100 : 0}%` }} />
+            <span className="bg-highlight-solid" style={{ width: `${a.total ? (a.leave / a.total) * 100 : 0}%` }} />
+            <span className="bg-danger-solid" style={{ width: `${a.total ? (a.absent / a.total) * 100 : 0}%` }} />
           </div>
           <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground"><span>● {a.present} present</span><span>● {a.half_day} half day</span><span>● {a.leave} on leave</span><span>● {a.absent} absent</span>{a.late > 0 && <span>{a.late} late</span>}<span>{a.unmarked} not marked</span></p>
         </div>
@@ -141,7 +141,7 @@ export default function HrDashboardPage() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Section title="Events & holidays" description="Company events and holidays. Click one to see it." action={<Link href="/app/m/hr/workplace/event?view=calendar" className={buttonVariants({ variant: "ghost", size: "sm" })}>All events</Link>}>
           <MonthCalendar month={calMonth} onMonth={setCalMonth} onPick={(id) => setPicked(data.calendar.find((c) => c.id === id) ?? null)}
-            legend={<span className="flex gap-3 text-xs text-muted-foreground"><span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-blue-500" />Event</span><span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-rose-500" />Holiday</span></span>}
+            legend={<span className="flex gap-3 text-xs text-muted-foreground"><span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-info-solid" />Event</span><span className="flex items-center gap-1"><span className="size-2.5 rounded-sm bg-danger-solid" />Holiday</span></span>}
             items={data.calendar.map((c) => ({ id: c.id, title: `${c.time ? `${c.time} ` : ""}${c.title}`, from: c.from, to: c.to, color: c.kind === "holiday" ? "rose" : "blue", striped: c.pending, sub: c.place }))} />
         </Section>
         <div className="grid content-start gap-5">
@@ -157,7 +157,7 @@ export default function HrDashboardPage() {
               <div className="grid gap-2">
                 <p className="text-2xl font-bold tabular-nums">{formatPaise(data.payroll.netPaise)}</p>
                 <p className="text-sm text-muted-foreground">{RUN_STATUS[data.payroll.status]?.label} · {data.payroll.employees} employees · {formatPaise(data.payroll.paidPaise)} paid</p>
-                <span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-emerald-500" style={{ width: `${data.payroll.netPaise ? Math.min(100, (data.payroll.paidPaise / data.payroll.netPaise) * 100) : 0}%` }} /></span>
+                <span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-success-solid" style={{ width: `${data.payroll.netPaise ? Math.min(100, (data.payroll.paidPaise / data.payroll.netPaise) * 100) : 0}%` }} /></span>
               </div>
             ) : <p className="text-sm text-muted-foreground">Not run yet for this month.</p>}
           </Section>
@@ -195,9 +195,9 @@ export default function HrDashboardPage() {
         <Section title="Coming up" flush>
           {data.holidays.length + data.birthdays.length + data.anniversaries.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Nothing in the next 60 days.</p> : (
             <ul className="divide-y">
-              {data.holidays.map((h) => <li key={h.id} className="flex items-center gap-3 px-5 py-3 text-sm"><span className="grid size-8 place-items-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"><PartyPopper className="size-4" /></span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{h.name}</span><span className="text-xs text-muted-foreground">Holiday · {formatDate(h.fromDate)}</span></span></li>)}
-              {data.birthdays.map((b) => <li key={`b-${b.id}`} className="flex items-center gap-3 px-5 py-3 text-sm"><span className="grid size-8 place-items-center rounded-lg bg-pink-100 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300"><Cake className="size-4" /></span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{b.name}</span><span className="text-xs text-muted-foreground">Birthday · {formatDate(b.date)}</span></span></li>)}
-              {data.anniversaries.map((b) => <li key={`a-${b.id}`} className="flex items-center gap-3 px-5 py-3 text-sm"><span className="grid size-8 place-items-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"><Users className="size-4" /></span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{b.name}</span><span className="text-xs text-muted-foreground">{b.years} year{b.years === 1 ? "" : "s"} with you · {formatDate(b.date)}</span></span></li>)}
+              {data.holidays.map((h) => <li key={h.id} className="flex items-center gap-3 px-5 py-3 text-sm"><span className="grid size-8 place-items-center rounded-lg bg-info-subtle text-info dark:bg-info-solid/15 "><PartyPopper className="size-4" /></span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{h.name}</span><span className="text-xs text-muted-foreground">Holiday · {formatDate(h.fromDate)}</span></span></li>)}
+              {data.birthdays.map((b) => <li key={`b-${b.id}`} className="flex items-center gap-3 px-5 py-3 text-sm"><span className="grid size-8 place-items-center rounded-lg bg-highlight-subtle text-highlight dark:bg-highlight-solid/15 "><Cake className="size-4" /></span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{b.name}</span><span className="text-xs text-muted-foreground">Birthday · {formatDate(b.date)}</span></span></li>)}
+              {data.anniversaries.map((b) => <li key={`a-${b.id}`} className="flex items-center gap-3 px-5 py-3 text-sm"><span className="grid size-8 place-items-center rounded-lg bg-success-subtle text-success dark:bg-success-solid/15 "><Users className="size-4" /></span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{b.name}</span><span className="text-xs text-muted-foreground">{b.years} year{b.years === 1 ? "" : "s"} with you · {formatDate(b.date)}</span></span></li>)}
             </ul>
           )}
         </Section>
@@ -215,7 +215,7 @@ export default function HrDashboardPage() {
         <Section title="Notice board" action={<Link href="/app/m/hr/workplace/announcement" className={buttonVariants({ variant: "ghost", size: "sm" })}>See all</Link>} flush>
           {data.posts.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">No announcements or events.</p> : (
             <ul className="divide-y">{data.posts.map((p) => (
-              <li key={p.id}><Link href={`/app/m/hr/workplace/${p.kind}`} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-muted/40"><span className={cn("grid size-8 place-items-center rounded-lg", p.kind === "event" ? "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300")}>{p.kind === "event" ? <CalendarDays className="size-4" /> : <Megaphone className="size-4" />}</span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.title}</span><span className="text-xs text-muted-foreground">{[p.category, p.startsOn && formatDate(p.startsOn)].filter(Boolean).join(" · ")}</span></span>{p.priority === "high" && <Pill color="rose">Important</Pill>}</Link></li>
+              <li key={p.id}><Link href={`/app/m/hr/workplace/${p.kind}`} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-muted/40"><span className={cn("grid size-8 place-items-center rounded-lg", p.kind === "event" ? "bg-highlight-subtle text-highlight dark:bg-highlight-solid/15 " : "bg-warning-subtle text-warning dark:bg-warning-solid/15 ")}>{p.kind === "event" ? <CalendarDays className="size-4" /> : <Megaphone className="size-4" />}</span><span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.title}</span><span className="text-xs text-muted-foreground">{[p.category, p.startsOn && formatDate(p.startsOn)].filter(Boolean).join(" · ")}</span></span>{p.priority === "high" && <Pill color="rose">Important</Pill>}</Link></li>
             ))}</ul>
           )}
         </Section>

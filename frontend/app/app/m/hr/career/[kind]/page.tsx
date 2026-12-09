@@ -188,7 +188,7 @@ export default function CareerPage() {
       { key: "eff", header: "Effective date", sort: (r) => r.effectiveOn ?? "", csv: (r) => r.effectiveOn?.slice(0, 10) ?? "", cell: (r) => date(r.effectiveOn) },
     ],
     award: [
-      { key: "type", header: "Award type", csv: (r) => r.typeName ?? "", cell: (r) => <span className="flex items-center gap-1.5"><Award className="size-4 text-amber-500" />{typePill(r)}</span> },
+      { key: "type", header: "Award type", csv: (r) => r.typeName ?? "", cell: (r) => <span className="flex items-center gap-1.5"><Award className="size-4 text-warning" />{typePill(r)}</span> },
       { key: "date", header: "Award date", sort: (r) => r.onDate, csv: (r) => r.onDate.slice(0, 10), cell: (r) => formatDate(r.onDate) },
       { key: "desc", header: "For", csv: (r) => r.description ?? "", cell: (r) => <span className="block max-w-64 truncate text-sm text-muted-foreground" title={r.description ?? ""}>{r.description ?? "—"}</span> },
       { key: "cert", header: "Certificate", cell: (r) => <a href={`/print/award/${r.id}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"><FileBadge className="size-3.5" /> View certificate</a> },
@@ -232,8 +232,8 @@ export default function CareerPage() {
         const first = next.find((s) => (k.done ?? []).includes(s) || s === "resolved" || s === "acknowledged")
         return (
           <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-            {can("hr.career.approve") && !done(r) && first && k.statuses[0] === r.status && <Button variant="ghost" size="icon-sm" title={ACTION_STATUS[first].label.replace("Approved", "Approve").replace("Accepted", "Accept").replace("Resolved", "Resolve")} aria-label={`Approve for ${r.employee}`} className="text-emerald-600 dark:text-emerald-400" onClick={() => setMoving({ record: r, status: first })}><CheckCircle2 /></Button>}
-            {can("hr.career.approve") && !done(r) && next.includes("rejected") && <Button variant="ghost" size="icon-sm" title="Reject" aria-label={`Reject for ${r.employee}`} className="text-rose-600 dark:text-rose-400" onClick={() => setMoving({ record: r, status: "rejected" })}><XCircle /></Button>}
+            {can("hr.career.approve") && !done(r) && first && k.statuses[0] === r.status && <Button variant="ghost" size="icon-sm" title={ACTION_STATUS[first].label.replace("Approved", "Approve").replace("Accepted", "Accept").replace("Resolved", "Resolve")} aria-label={`Approve for ${r.employee}`} className="text-success " onClick={() => setMoving({ record: r, status: first })}><CheckCircle2 /></Button>}
+            {can("hr.career.approve") && !done(r) && next.includes("rejected") && <Button variant="ghost" size="icon-sm" title="Reject" aria-label={`Reject for ${r.employee}`} className="text-danger " onClick={() => setMoving({ record: r, status: "rejected" })}><XCircle /></Button>}
             <Button variant="ghost" size="icon-sm" title="View" aria-label={`View ${k.one} of ${r.employee}`} onClick={() => setViewing(r)}><Eye /></Button>
             {can("hr.career.edit") && !done(r) && <Button variant="ghost" size="icon-sm" title="Edit" aria-label={`Edit ${k.one} of ${r.employee}`} onClick={() => setEditing(r)}><Pencil /></Button>}
             <ActionMenu label={`More actions for ${r.employee}`} items={[

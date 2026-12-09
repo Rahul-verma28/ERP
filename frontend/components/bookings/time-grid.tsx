@@ -9,13 +9,13 @@ import { dayOf, isOpen, timeOf, type Appointment } from "@/lib/bookings"
 
 const ROW = 48 // px per hour
 const TINT: Record<string, string> = {
-  blue: "border-blue-400 bg-blue-50 text-blue-950 dark:bg-blue-500/15 dark:text-blue-100",
-  emerald: "border-emerald-400 bg-emerald-50 text-emerald-950 dark:bg-emerald-500/15 dark:text-emerald-100",
-  violet: "border-violet-400 bg-violet-50 text-violet-950 dark:bg-violet-500/15 dark:text-violet-100",
-  amber: "border-amber-400 bg-amber-50 text-amber-950 dark:bg-amber-500/15 dark:text-amber-100",
-  rose: "border-rose-400 bg-rose-50 text-rose-950 dark:bg-rose-500/15 dark:text-rose-100",
-  cyan: "border-cyan-400 bg-cyan-50 text-cyan-950 dark:bg-cyan-500/15 dark:text-cyan-100",
-  slate: "border-slate-400 bg-slate-50 text-slate-900 dark:bg-slate-500/15 dark:text-slate-100",
+  blue: "border-info-border bg-info-subtle text-info dark:bg-info-solid/15 ",
+  emerald: "border-success-border bg-success-subtle text-success dark:bg-success-solid/15 ",
+  violet: "border-highlight-border bg-highlight-subtle text-highlight dark:bg-highlight-solid/15 ",
+  amber: "border-warning-border bg-warning-subtle text-warning dark:bg-warning-solid/15 ",
+  rose: "border-danger-border bg-danger-subtle text-danger dark:bg-danger-solid/15 ",
+  cyan: "border-info-border bg-info-subtle text-info dark:bg-info-solid/15 ",
+  slate: "border-input bg-muted text-foreground",
 }
 
 export interface GridColumn { key: string; label: string; sub?: string; date: string; staffId?: string; today?: boolean; off?: boolean }
@@ -58,7 +58,7 @@ export function TimeGrid({ columns, items, startHour = 8, endHour = 21, columnOf
                   ))}
                 </div>
               ))}
-              {c.today && nowMin >= startHour * 60 && nowMin <= endHour * 60 && <span className="pointer-events-none absolute right-0 left-0 z-[5] border-t-2 border-rose-500" style={{ top: ((nowMin - startHour * 60) / 60) * ROW }} />}
+              {c.today && nowMin >= startHour * 60 && nowMin <= endHour * 60 && <span className="pointer-events-none absolute right-0 left-0 z-[5] border-t-2 border-danger-border" style={{ top: ((nowMin - startHour * 60) / 60) * ROW }} />}
               {here.map((a) => {
                 const s = Math.max(minutesOf(a.startAt), startHour * 60)
                 const e = Math.min(dayOf(a.endAt) === c.date ? minutesOf(a.endAt) : 1440, endHour * 60)

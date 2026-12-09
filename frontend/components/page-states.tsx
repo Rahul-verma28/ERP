@@ -95,13 +95,13 @@ const VIEW_ONLY_HINT = "View only on your plan: you can see and export, upgrade 
 export function ViewOnlyTag({ variant = "pill", className }: { variant?: "icon" | "pill"; className?: string }) {
   if (variant === "icon")
     return (
-      <span title={VIEW_ONLY_HINT} className={cn("grid size-5 shrink-0 place-items-center rounded-md bg-amber-500/12 text-amber-600 dark:text-amber-400", className)}>
+      <span title={VIEW_ONLY_HINT} className={cn("grid size-5 shrink-0 place-items-center rounded-md bg-warning-solid/12 text-warning ", className)}>
         <Eye className="size-3" aria-hidden />
         <span className="sr-only">View only</span>
       </span>
     )
   return (
-    <span title={VIEW_ONLY_HINT} className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400", className)}>
+    <span title={VIEW_ONLY_HINT} className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-warning-solid/12 px-2 py-0.5 text-[11px] font-medium text-warning ", className)}>
       <Eye className="size-3" aria-hidden /> View only
     </span>
   )
@@ -110,9 +110,9 @@ export function ViewOnlyTag({ variant = "pill", className }: { variant?: "icon" 
 /** Banner on a module that is view only on the current plan (after the trial, or a plan change). */
 export function ReadOnlyBanner({ name, canUpgrade }: { name: string; canUpgrade: boolean }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/8 px-4 py-3 text-sm">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning-border/25 bg-warning-solid/8 px-4 py-3 text-sm">
       <span className="flex items-start gap-3">
-        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-warning-solid/15 text-warning ">
           <Eye className="size-4" />
         </span>
         <span>

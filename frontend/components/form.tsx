@@ -74,7 +74,7 @@ export function Field({
           </p>
         )}
         {line === "success" && (
-          <p id={`${id}-success`} className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+          <p id={`${id}-success`} className="flex items-center gap-1 text-xs text-success ">
             <CheckCircle2 className="size-3" aria-hidden /> {success}
           </p>
         )}

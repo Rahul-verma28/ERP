@@ -18,7 +18,7 @@ import { NoAccessPage } from "@/components/page-states"
 interface Row { id: string; label: string; color?: string; total: number; open: number; resolved: number; overdue: number; avgFirstMin: number | null; avgResolveMin: number | null; slaMetPct: number | null; csat: number | null; rated: number }
 const BY = [["category", "By Category"], ["agent", "By Person"], ["channel", "By Channel"], ["customer", "By Customer"], ["day", "By Day"]] as const
 const HEAD: Record<string, string> = { category: "Category", agent: "Handled by", channel: "Came in by", customer: "Customer", day: "Day" }
-const pct = (v: number | null) => (v === null ? <span className="text-muted-foreground">—</span> : <span className={cn("tabular-nums", v < 70 ? "text-destructive" : v < 90 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400")}>{v}%</span>)
+const pct = (v: number | null) => (v === null ? <span className="text-muted-foreground">—</span> : <span className={cn("tabular-nums", v < 70 ? "text-destructive" : v < 90 ? "text-warning " : "text-success ")}>{v}%</span>)
 
 function Report() {
   const { can, me } = useAuth()
@@ -58,7 +58,7 @@ function Report() {
         { key: "first", header: "First reply", align: "right", sort: (r) => r.avgFirstMin ?? 1e9, csv: (r) => r.avgFirstMin ?? "", cell: (r) => duration(r.avgFirstMin) },
         { key: "fix", header: "Fixed in", align: "right", sort: (r) => r.avgResolveMin ?? 1e9, csv: (r) => r.avgResolveMin ?? "", cell: (r) => duration(r.avgResolveMin) },
         { key: "sla", header: "Within SLA", align: "right", sort: (r) => r.slaMetPct ?? -1, csv: (r) => r.slaMetPct ?? "", cell: (r) => pct(r.slaMetPct) },
-        { key: "csat", header: "Rating", align: "right", sort: (r) => r.csat ?? 0, csv: (r) => r.csat ?? "", cell: (r) => (r.csat ? <span className="inline-flex items-center gap-1 tabular-nums"><Star className="size-3.5 fill-amber-400 text-amber-400" />{r.csat}<span className="text-xs text-muted-foreground">({r.rated})</span></span> : <span className="text-muted-foreground">—</span>) },
+        { key: "csat", header: "Rating", align: "right", sort: (r) => r.csat ?? 0, csv: (r) => r.csat ?? "", cell: (r) => (r.csat ? <span className="inline-flex items-center gap-1 tabular-nums"><Star className="size-3.5 fill-warning-solid text-warning" />{r.csat}<span className="text-xs text-muted-foreground">({r.rated})</span></span> : <span className="text-muted-foreground">—</span>) },
       ]}
       searchPlaceholder={`Search ${HEAD[by].toLowerCase()}`}
       rowHref={(r) => (by === "agent" && r.id !== "none" ? `/app/m/support?view=all&assigneeId=${r.id}` : by === "customer" && !r.id.startsWith("g:") ? `/app/m/sales/customers/${r.id}` : "/app/m/support?view=all")}

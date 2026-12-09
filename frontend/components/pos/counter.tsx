@@ -268,7 +268,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
                     <button key={it.id} type="button" onClick={() => add(it)} className="group flex flex-col overflow-hidden rounded-xl border text-left transition-colors hover:border-primary">
                       <span className="relative grid aspect-[4/3] place-items-center bg-muted/50">
                         <FileImg value={it.imageUrl} className="size-full object-cover" fallback={<Package className="size-7 text-muted-foreground/60" />} />
-                        {it.trackStock && <span className={cn("absolute top-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold", out ? "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300" : it.stock < 5 ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300" : "bg-white/90 text-neutral-700")}>{out ? "Out" : `${Number(it.stock.toFixed(2))} ${it.unit}`}</span>}
+                        {it.trackStock && <span className={cn("absolute top-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold", out ? "bg-danger-subtle text-danger dark:bg-danger-solid/20 " : it.stock < 5 ? "bg-warning-subtle text-warning dark:bg-warning-solid/20 " : "bg-card/90 text-foreground")}>{out ? "Out" : `${Number(it.stock.toFixed(2))} ${it.unit}`}</span>}
                       </span>
                       <span className="grid gap-0.5 p-2">
                         <span className="line-clamp-2 text-sm leading-snug font-medium">{it.name}</span>
@@ -287,7 +287,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
           <button type="button" onClick={() => setDialog("customer")} className="flex items-center gap-3 border-b px-4 py-3 text-left hover:bg-muted/40">
             <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><User className="size-4" /></span>
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{cart.customer?.name ?? "Walk-in customer"}</span><span className="text-xs text-muted-foreground">{cart.customer?.phone ?? (shift.counter.needCustomer ? "Name and phone needed (F4)" : "Tap to add a customer (F4)")}</span></span>
-            {cart.customer?.id && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">Customer</span>}
+            {cart.customer?.id && <span className="rounded-full bg-success-subtle px-2 py-0.5 text-[11px] font-semibold text-success dark:bg-success-solid/15 ">Customer</span>}
           </button>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {!cart.lines.length ? (
@@ -303,7 +303,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm leading-snug font-medium">{l.name}</span>
                           <span className="text-xs text-muted-foreground tabular-nums">{formatPaise(l.unitPricePaise)} / {l.unit}{l.discountPaise > 0 && ` · ${formatPaise(l.discountPaise)} off`}{l.unitPricePaise < l.listPricePaise && " · price changed"}</span>
-                          {short && <span className="block text-xs text-amber-700 dark:text-amber-400">Only {Number(l.stock.toFixed(2))} in stock here</span>}
+                          {short && <span className="block text-xs text-warning ">Only {Number(l.stock.toFixed(2))} in stock here</span>}
                           {l.tracking === "serial" && <button type="button" onClick={() => setSerialFor(l)} className="block text-xs font-medium text-primary hover:underline">{l.serials.length ? `Serials: ${l.serials.join(", ")}` : "Choose serial numbers"}</button>}
                         </span>
                         <span className="text-sm font-semibold tabular-nums">{formatPaise(lineTotal)}</span>
@@ -331,7 +331,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
               <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Bill discount</span><MoneyInput className="w-32" value={cart.billDiscountPaise} onChange={(v) => setCart((c) => ({ ...c, billDiscountPaise: Math.max(0, v ?? 0) }))} aria-label="Bill discount" /></div>
               {!reg.rules.noTax && <p className="flex justify-between text-muted-foreground"><span>GST {reg.rules.pricesIncludeTax ? "(included)" : ""}</span><span className="tabular-nums">{formatPaise(t.tax)}</span></p>}
               {t.roundOff !== 0 && <p className="flex justify-between text-muted-foreground"><span>Round off</span><span className="tabular-nums">{formatPaise(t.roundOff)}</span></p>}
-              {t.given > 0 && <p className={cn("flex justify-between text-xs", overLimit ? "text-destructive" : "text-emerald-700 dark:text-emerald-400")}><span>You save{limit != null ? ` (limit ${limit}%)` : ""}</span><span className="tabular-nums">{formatPaise(t.given)}</span></p>}
+              {t.given > 0 && <p className={cn("flex justify-between text-xs", overLimit ? "text-destructive" : "text-success ")}><span>You save{limit != null ? ` (limit ${limit}%)` : ""}</span><span className="tabular-nums">{formatPaise(t.given)}</span></p>}
             </div>
             <p className="flex items-baseline justify-between"><span className="font-semibold">To pay</span><span className="text-3xl font-bold tabular-nums">{formatPaise(t.payable)}</span></p>
             {overLimit && <p className="text-xs text-destructive">More than this counter&apos;s {limit}% discount. A manager has to finish this bill.</p>}

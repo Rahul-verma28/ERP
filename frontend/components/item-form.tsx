@@ -103,8 +103,8 @@ function Preview({ form, category }: { form: Form; category?: string }) {
             <p className="flex items-center gap-1 text-xs text-muted-foreground"><Tag className="size-3" aria-hidden />{form.sku || "No SKU"}</p>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-emerald-50 p-2.5 dark:bg-emerald-950/40"><p className="text-[10px] text-muted-foreground uppercase">Sale price</p><p className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-300">{formatPaise(form.pricePaise ?? 0)}</p></div>
-            <div className="rounded-xl bg-amber-50 p-2.5 dark:bg-amber-950/40"><p className="text-[10px] text-muted-foreground uppercase">Purchase</p><p className="font-semibold text-amber-700 tabular-nums dark:text-amber-300">{formatPaise(form.costPricePaise ?? 0)}</p></div>
+            <div className="rounded-xl bg-success-subtle p-2.5 dark:bg-success-subtle/40"><p className="text-[10px] text-muted-foreground uppercase">Sale price</p><p className="font-semibold text-success tabular-nums ">{formatPaise(form.pricePaise ?? 0)}</p></div>
+            <div className="rounded-xl bg-warning-subtle p-2.5 dark:bg-warning-subtle/40"><p className="text-[10px] text-muted-foreground uppercase">Purchase</p><p className="font-semibold text-warning tabular-nums ">{formatPaise(form.costPricePaise ?? 0)}</p></div>
           </div>
         </div>
       </div>

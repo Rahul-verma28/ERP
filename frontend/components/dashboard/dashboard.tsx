@@ -180,7 +180,7 @@ function DashboardView({ config }: { config: DashboardConfig }) {
             className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-[11px] px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", active === t.key && "bg-primary text-primary-foreground hover:text-primary-foreground")}
           >
             {t.label}
-            {t.readOnly && <ViewOnlyTag variant="icon" className={active === t.key ? "bg-white/20 text-current dark:text-current" : undefined} />}
+            {t.readOnly && <ViewOnlyTag variant="icon" className={active === t.key ? "bg-card/20 text-current " : undefined} />}
           </button>
         ))}
       </div>
@@ -190,7 +190,7 @@ function DashboardView({ config }: { config: DashboardConfig }) {
       </div>
 
       {activeTab.readOnly && (
-        <div className="rounded-[10px] border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+        <div className="rounded-[10px] border border-warning-border bg-warning-subtle px-3 py-2.5 text-xs text-warning dark:bg-warning-subtle/40 ">
           {activeTab.label} is view only on your current plan, so new entries can&apos;t be added. Figures already recorded stay visible.{" "}
           {can("tenant.billing.view") ? (
             <Link href="/app/billing" className="font-semibold text-primary underline">

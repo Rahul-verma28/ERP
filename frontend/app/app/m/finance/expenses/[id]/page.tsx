@@ -52,7 +52,7 @@ export default function ExpensePage() {
       <StatGrid items={[
         { label: "Amount paid", value: formatPaise(e.amountPaise) },
         gst ? { label: "Before GST", value: formatPaise(e.taxablePaise ?? 0), hint: "The cost in profit & loss" } : { label: "Cost", value: formatPaise(e.amountPaise), hint: "No GST bill, so all of it is a cost" },
-        gst && { label: "GST to claim back", value: formatPaise(e.gstPaise ?? 0), hint: `${(e.gstRateBp ?? 0) / 100}% on bill ${e.billNo}`, accent: "text-emerald-700 dark:text-emerald-300" },
+        gst && { label: "GST to claim back", value: formatPaise(e.gstPaise ?? 0), hint: `${(e.gstRateBp ?? 0) / 100}% on bill ${e.billNo}`, accent: "text-success " },
         { label: "Paid from", value: e.account ?? "—", href: `/app/m/finance/accounts/${e.accountId}` },
       ]} />
       <Section title="Details">

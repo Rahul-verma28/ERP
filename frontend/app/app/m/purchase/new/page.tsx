@@ -249,7 +249,7 @@ function PurchaseForm({ kind, editId, fromId, supplierId, captureId }: { kind: F
       {capture.data?.draft && (
         <p className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 px-4 py-2.5 text-sm">
           <Sparkles className="size-4 text-primary" /> Filled by AI from the supplier&apos;s bill. Check every field before saving.
-          {unsure.length > 0 && <span className="text-amber-700 dark:text-amber-400">Not clearly readable: {unsure.join(", ")}.</span>}
+          {unsure.length > 0 && <span className="text-warning ">Not clearly readable: {unsure.join(", ")}.</span>}
           {!capture.data.draft.contactId && capture.data.draft.newSupplier?.name && <span className="text-muted-foreground">New supplier: {capture.data.draft.newSupplier.name}{capture.data.draft.newSupplier.gstin ? ` (${capture.data.draft.newSupplier.gstin})` : ""} — add it in Supplier.</span>}
           <Link href={`/app/m/purchase/capture/${capture.data.id}`} className="font-medium text-primary hover:underline">See the checks</Link>
         </p>

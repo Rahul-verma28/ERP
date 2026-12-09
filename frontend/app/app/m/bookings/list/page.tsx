@@ -60,9 +60,9 @@ function ListPage() {
     { key: "source", header: "Came through", defaultHidden: true, csv: (a) => SOURCE[a.source], cell: (a) => <Pill color={a.source === "online" ? "violet" : "slate"}>{SOURCE[a.source]}</Pill> },
     {
       key: "status", header: "Status", csv: (a) => STATUS[a.status].label,
-      cell: (a) => <span className="grid gap-0.5"><Pill color={STATUS[a.status].color} dot>{STATUS[a.status].label}</Pill>{a.checkedInAt && isOpen(a.status) && <span className="text-[11px] text-emerald-700 dark:text-emerald-300">Arrived {timeOf(a.checkedInAt)}</span>}{a.remindedAt && isOpen(a.status) && <span className="text-[11px] text-muted-foreground">Reminded</span>}{a.cancelReason && <span className="max-w-40 truncate text-[11px] text-muted-foreground">{a.cancelReason}</span>}</span>,
+      cell: (a) => <span className="grid gap-0.5"><Pill color={STATUS[a.status].color} dot>{STATUS[a.status].label}</Pill>{a.checkedInAt && isOpen(a.status) && <span className="text-[11px] text-success ">Arrived {timeOf(a.checkedInAt)}</span>}{a.remindedAt && isOpen(a.status) && <span className="text-[11px] text-muted-foreground">Reminded</span>}{a.cancelReason && <span className="max-w-40 truncate text-[11px] text-muted-foreground">{a.cancelReason}</span>}</span>,
     },
-    { key: "invoice", header: "Invoice", csv: (a) => a.invoice?.number ?? "", cell: (a) => (a.invoice ? <Link href={`/app/m/billing/${a.invoice.id}`} onClick={(e) => e.stopPropagation()} className="font-mono text-xs text-primary hover:underline">{a.invoice.number ?? "Draft"}</Link> : a.status === "completed" && a.itemId ? <span className="text-xs font-medium text-amber-700 dark:text-amber-300">Not invoiced</span> : <span className="text-muted-foreground">—</span>) },
+    { key: "invoice", header: "Invoice", csv: (a) => a.invoice?.number ?? "", cell: (a) => (a.invoice ? <Link href={`/app/m/billing/${a.invoice.id}`} onClick={(e) => e.stopPropagation()} className="font-mono text-xs text-primary hover:underline">{a.invoice.number ?? "Draft"}</Link> : a.status === "completed" && a.itemId ? <span className="text-xs font-medium text-warning ">Not invoiced</span> : <span className="text-muted-foreground">—</span>) },
     { key: "made", header: "Booked by", defaultHidden: true, csv: (a) => a.createdByName ?? "", cell: (a) => <span className="text-sm">{a.source === "online" ? "Online" : a.createdByName ?? "—"}<span className="block text-[11px] text-muted-foreground">{formatDateTime(a.createdAt)}</span></span> },
     {
       key: "actions", header: "Actions", hideable: false,
@@ -70,10 +70,10 @@ function ListPage() {
         const wa = a.kind === "appointment" && isOpen(a.status) ? reminderLink(a, me?.tenant?.name ?? "our shop") : null
         return (
           <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-            {canEdit && a.status === "scheduled" && <Button variant="ghost" size="icon-sm" className="text-blue-700 dark:text-blue-300" title="Confirm" aria-label={`Confirm ${a.title}`} onClick={() => void act(a, "confirm", "Confirmed")}><Check /></Button>}
-            {canEdit && isOpen(a.status) && started(a) && <Button variant="ghost" size="icon-sm" className="text-emerald-700 dark:text-emerald-300" title="Complete" aria-label={`Complete ${a.title}`} onClick={() => void act(a, "complete", "Completed")}><CheckCheck /></Button>}
-            {a.status === "completed" && !a.invoiceId && a.itemId && can("billing.invoice.create") && <Button variant="ghost" size="icon-sm" className="text-emerald-700 dark:text-emerald-300" title="Make invoice" aria-label={`Invoice ${a.title}`} onClick={() => void invoice(a)}><FileText /></Button>}
-            {wa && <a href={wa} target="_blank" rel="noreferrer" className={cn(icon, "text-emerald-700 dark:text-emerald-300")} title="Remind on WhatsApp" aria-label="Remind on WhatsApp" onClick={() => void api.post(`/appointments/${a.id}/reminded`).then(reload).catch(() => {})}><MessageCircle /></a>}
+            {canEdit && a.status === "scheduled" && <Button variant="ghost" size="icon-sm" className="text-info " title="Confirm" aria-label={`Confirm ${a.title}`} onClick={() => void act(a, "confirm", "Confirmed")}><Check /></Button>}
+            {canEdit && isOpen(a.status) && started(a) && <Button variant="ghost" size="icon-sm" className="text-success " title="Complete" aria-label={`Complete ${a.title}`} onClick={() => void act(a, "complete", "Completed")}><CheckCheck /></Button>}
+            {a.status === "completed" && !a.invoiceId && a.itemId && can("billing.invoice.create") && <Button variant="ghost" size="icon-sm" className="text-success " title="Make invoice" aria-label={`Invoice ${a.title}`} onClick={() => void invoice(a)}><FileText /></Button>}
+            {wa && <a href={wa} target="_blank" rel="noreferrer" className={cn(icon, "text-success ")} title="Remind on WhatsApp" aria-label="Remind on WhatsApp" onClick={() => void api.post(`/appointments/${a.id}/reminded`).then(reload).catch(() => {})}><MessageCircle /></a>}
             <Button variant="ghost" size="icon-sm" title="View" aria-label={`View ${a.title}`} onClick={() => setViewing(a)}><Eye /></Button>
             <ActionMenu label={`More actions for ${a.title}`} items={[
               canEdit && isOpen(a.status) && { label: "Change time or staff", icon: Pencil, onClick: () => setEditing(a) },

@@ -42,7 +42,7 @@ export default function ExpensesPage() {
     { key: "date", header: "Date", sort: (r) => r.paidOn, csv: (r) => r.paidOn.slice(0, 10), cell: (r) => formatDate(r.paidOn) },
     { key: "category", header: "Category", sort: (r) => r.category, csv: (r) => r.category, cell: (r) => <span className="font-medium">{r.category}</span> },
     { key: "payee", header: "Paid to", csv: (r) => r.payee ?? "", cell: (r) => <span>{r.payee ?? "—"}{(r.vendorGstin || r.notes) && <span className="block max-w-56 truncate text-xs text-muted-foreground">{r.vendorGstin ? <span className="font-mono">{r.vendorGstin}</span> : r.notes}</span>}</span> },
-    { key: "account", header: "Paid from", csv: (r) => r.account ?? "", cell: (r) => (r.account ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">{r.accountKind === "cash" ? <Banknote className="size-3.5" /> : <Landmark className="size-3.5" />}{r.account}</span> : "—") },
+    { key: "account", header: "Paid from", csv: (r) => r.account ?? "", cell: (r) => (r.account ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-info-subtle px-2 py-0.5 text-xs font-medium whitespace-nowrap text-info dark:bg-info-solid/10 ">{r.accountKind === "cash" ? <Banknote className="size-3.5" /> : <Landmark className="size-3.5" />}{r.account}</span> : "—") },
     { key: "method", header: "Paid by", defaultHidden: true, csv: (r) => r.method, cell: (r) => <span className="capitalize">{r.method}</span> },
     { key: "gst", header: "GST bill", csv: (r) => (r.gstPaise ? (r.gstPaise / 100).toFixed(2) : ""), cell: (r) => (r.gstPaise ? <span className="grid gap-0.5"><Pill color="blue">{(r.gstRateBp ?? 0) / 100}% GST</Pill><span className="text-xs text-muted-foreground tabular-nums">{formatPaise(r.gstPaise)} to claim</span></span> : <span className="text-muted-foreground">—</span>) },
     { key: "photo", header: "Bill photo", defaultHidden: true, csv: (r) => (r.receiptUrl ? "Yes" : ""), cell: (r) => <DocLink href={r.receiptUrl} /> },
@@ -71,7 +71,7 @@ export default function ExpensesPage() {
     <>
       <FinanceTabs group="expenses" active="expenses" badge={{ recurring: recurring.data?.due }} />
       {!!recurring.data?.due && (
-        <Link href="/app/m/finance/recurring" className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+        <Link href="/app/m/finance/recurring" className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-warning-border/60 bg-warning-subtle px-4 py-3 text-sm text-warning hover:bg-warning-subtle dark:border-warning-border/30 dark:bg-warning-solid/10 ">
           <span className="flex items-center gap-2"><Repeat className="size-4" /><strong>{recurring.data.due}</strong> repeating expense{recurring.data.due === 1 ? " is" : "s are"} due: {recurring.data.data.filter((r) => r.isDue).map((r) => r.name).slice(0, 3).join(", ")}</span>
           <span className="font-medium">Review and record →</span>
         </Link>

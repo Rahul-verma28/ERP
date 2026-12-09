@@ -101,13 +101,13 @@ export default function GoalsPage() {
     { key: "target", header: "Target", csv: (g) => g.target ?? "", cell: (g) => (g.target ? <span className="font-medium">{g.target}</span> : <span className="text-muted-foreground">—</span>) },
     { key: "progress", header: "Progress", sort: (g) => g.progress, csv: (g) => g.progress, cell: (g) => (
       <span className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        <span className="h-2 w-28 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", g.progress >= 100 ? "bg-emerald-500" : g.status === "overdue" ? "bg-rose-500" : "bg-primary")} style={{ width: `${g.progress}%` }} /></span>
+        <span className="h-2 w-28 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", g.progress >= 100 ? "bg-success-solid" : g.status === "overdue" ? "bg-danger-solid" : "bg-primary")} style={{ width: `${g.progress}%` }} /></span>
         <span className="w-9 text-xs tabular-nums">{g.progress}%</span>
         {edit && g.progress < 100 && <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => void progress(g, Math.min(100, g.progress + 25))}>+25%</Button>}
       </span>
     ) },
     { key: "start", header: "Start date", sort: (g) => g.startsOn, csv: (g) => g.startsOn.slice(0, 10), cell: (g) => formatDate(g.startsOn) },
-    { key: "deadline", header: "End date", sort: (g) => g.endsOn, csv: (g) => g.endsOn.slice(0, 10), cell: (g) => { const left = Math.round((new Date(g.endsOn.slice(0, 10)).getTime() - new Date(todayInIndia()).getTime()) / 86_400_000); return <span>{formatDate(g.endsOn)}{g.status !== "completed" && <span className={cn("block text-xs", left < 0 ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>{left < 0 ? `${-left} days late` : left === 0 ? "Due today" : `${left} days left`}</span>}</span> } },
+    { key: "deadline", header: "End date", sort: (g) => g.endsOn, csv: (g) => g.endsOn.slice(0, 10), cell: (g) => { const left = Math.round((new Date(g.endsOn.slice(0, 10)).getTime() - new Date(todayInIndia()).getTime()) / 86_400_000); return <span>{formatDate(g.endsOn)}{g.status !== "completed" && <span className={cn("block text-xs", left < 0 ? "text-danger " : "text-muted-foreground")}>{left < 0 ? `${-left} days late` : left === 0 ? "Due today" : `${left} days left`}</span>}</span> } },
     { key: "status", header: "Status", csv: (g) => STATUS[g.status].label, cell: (g) => <Pill color={STATUS[g.status].color} dot>{STATUS[g.status].label}</Pill> },
     { key: "actions", header: "Actions", hideable: false, cell: (g) => <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>{edit && <Button variant="ghost" size="icon-sm" title="Edit" aria-label="Edit goal" onClick={() => setEditing(g)}><Pencil /></Button>}<ActionMenu label="More actions" items={[edit && g.progress < 100 && { label: "Mark done", icon: Target, onClick: () => void progress(g, 100) }, "-", can("hr.performance.delete") && { label: "Delete", icon: Trash2, destructive: true, onClick: () => setDeleting(g) }]} /></span> },
   ]

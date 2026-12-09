@@ -170,7 +170,7 @@ export default function SetSalaryPage() {
         { label: "Department", value: e.department ?? "—", color: "violet", icon: Layers },
         { label: "Designation", value: e.designation ?? "—", hint: [e.pf && "PF", e.esi && "ESI", e.pt && "PT"].filter(Boolean).join(" · ") || "No PF, ESI or PT", color: "amber", icon: UserRound },
       ]} />
-      {!e.basicPaise && <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">No salary yet: payroll skips {e.name} until the basic salary is set.</p>}
+      {!e.basicPaise && <p className="rounded-xl border border-warning-border bg-warning-subtle px-4 py-3 text-sm text-warning dark:border-warning-border/30 dark:bg-warning-solid/10 ">No salary yet: payroll skips {e.name} until the basic salary is set.</p>}
       <div className="grid gap-5 xl:grid-cols-2">
         {itemTable("allowance", allowances, allowTotal)}
         {itemTable("deduction", deductions, dedTotal)}

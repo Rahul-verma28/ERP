@@ -104,17 +104,17 @@ export function PayDialog({ payable, customer, allowCredit, upiId, business, bus
           </div>
         </div>
         {upiRow && upiId && (upiRow.amount ?? 0) > 0 && (
-          <div className="flex items-center gap-4 rounded-xl border bg-white p-3 text-neutral-900">
+          <div className="flex items-center gap-4 rounded-xl border bg-card p-3 text-foreground">
             <UpiQr upiId={upiId} payee={business} amountPaise={upiRow.amount ?? 0} size={120} />
             <p className="text-sm">Ask the customer to scan and pay <b>{formatPaise(upiRow.amount ?? 0)}</b>. Check the money has come in before you finish.</p>
           </div>
         )}
         <div className="grid gap-1 rounded-xl bg-muted/50 p-3 text-sm">
-          {change > 0 && <p className="flex justify-between text-base font-semibold text-emerald-700 dark:text-emerald-400"><span>Give back change</span><span className="tabular-nums">{formatPaise(change)}</span></p>}
-          {short > 0 && <p className={cn("flex justify-between font-medium", credit ? "text-amber-700 dark:text-amber-400" : "text-destructive")}><span>{credit ? `On ${customer?.name}'s account` : "Still to pay"}</span><span className="tabular-nums">{formatPaise(short)}</span></p>}
+          {change > 0 && <p className="flex justify-between text-base font-semibold text-success "><span>Give back change</span><span className="tabular-nums">{formatPaise(change)}</span></p>}
+          {short > 0 && <p className={cn("flex justify-between font-medium", credit ? "text-warning " : "text-destructive")}><span>{credit ? `On ${customer?.name}'s account` : "Still to pay"}</span><span className="tabular-nums">{formatPaise(short)}</span></p>}
           {overNonCash && <p className="text-destructive">UPI and card come to more than the bill.</p>}
           {short > 0 && !credit && touched && <p className="text-xs text-muted-foreground">{customer?.id ? "This counter takes full payment." : "Take the full amount, or choose the customer to put the rest on their account."}</p>}
-          {short === 0 && change === 0 && !overNonCash && <p className="flex justify-between text-muted-foreground"><span>Paid in full</span><CheckCircle2 className="size-4 text-emerald-600" /></p>}
+          {short === 0 && change === 0 && !overNonCash && <p className="flex justify-between text-muted-foreground"><span>Paid in full</span><CheckCircle2 className="size-4 text-success" /></p>}
         </div>
         <FormError message={error} />
         <DialogFooter>
@@ -134,14 +134,14 @@ export function DoneDialog({ sale, phone, shareToken, onPrint, onNext }: { sale:
     <Dialog open onOpenChange={(o) => !o && onNext()}>
       <DialogContent className="sm:max-w-md" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onNext() } }}>
         <DialogHeader className="items-center text-center">
-          <span className="grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"><CheckCircle2 className="size-8" /></span>
+          <span className="grid size-14 place-items-center rounded-full bg-success-subtle text-success dark:bg-success-solid/15 "><CheckCircle2 className="size-8" /></span>
           <DialogTitle>Bill {sale.number} done</DialogTitle>
           <DialogDescription>{formatPaise(sale.totalPaise)}{sale.duePaise > 0 ? ` · ${formatPaise(sale.duePaise)} on account` : " · paid"}</DialogDescription>
         </DialogHeader>
         {sale.changePaise > 0 && (
-          <div className="rounded-2xl bg-emerald-50 p-4 text-center dark:bg-emerald-500/10">
-            <p className="text-xs font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-300">Give back</p>
-            <p className="text-4xl font-bold text-emerald-700 tabular-nums dark:text-emerald-300">{formatPaise(sale.changePaise)}</p>
+          <div className="rounded-2xl bg-success-subtle p-4 text-center dark:bg-success-solid/10">
+            <p className="text-xs font-medium tracking-wide text-success uppercase ">Give back</p>
+            <p className="text-4xl font-bold text-success tabular-nums ">{formatPaise(sale.changePaise)}</p>
             <p className="text-xs text-muted-foreground">from {formatPaise(sale.cashGivenPaise)} cash</p>
           </div>
         )}
@@ -440,7 +440,7 @@ export function ReturnDialog({ shiftId, onDone, onClose }: { shiftId: string; on
           <>
             <div className="flex flex-wrap justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2 text-sm">
               <span><b>{bill.number}</b> · {bill.customer}</span>
-              <span className="tabular-nums">{formatPaise(bill.totalPaise)}{bill.duePaise > 0 && <span className="text-amber-700 dark:text-amber-400"> · {formatPaise(bill.duePaise)} owed</span>}</span>
+              <span className="tabular-nums">{formatPaise(bill.totalPaise)}{bill.duePaise > 0 && <span className="text-warning "> · {formatPaise(bill.duePaise)} owed</span>}</span>
             </div>
             <div className="overflow-x-auto rounded-xl border">
               <table className="w-full text-sm">

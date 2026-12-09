@@ -104,7 +104,7 @@ function Documents({ e }: { e: Employee }) {
   async function status(d: HrRecord<Doc>, s: string) { try { await api.post(`/hr/records/emp_doc/${d.id}/status`, { status: s }); toast.success(s === "verified" ? "Marked verified" : "Marked rejected"); void reload() } catch (err) { toast.error(errorMessage(err)) } }
   return (
     <Card title="Documents" icon={FileText} action={can("hr.employee.edit") ? <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus /> Add</Button> : undefined}>
-      {missing.length > 0 && <p className="mb-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-100"><AlertTriangle className="mt-0.5 size-4 shrink-0" /><span>Still to collect: <strong>{missing.join(", ")}</strong></span></p>}
+      {missing.length > 0 && <p className="mb-4 flex items-start gap-2 rounded-xl bg-warning-subtle px-3 py-2 text-sm text-warning dark:bg-warning-solid/10 "><AlertTriangle className="mt-0.5 size-4 shrink-0" /><span>Still to collect: <strong>{missing.join(", ")}</strong></span></p>}
       {docs.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No documents uploaded.</p> : (
         <ul className="divide-y rounded-xl border">
           {docs.map((d) => {
@@ -147,7 +147,7 @@ export function EmployeeOverview({ e }: { e: Employee }) {
           <p className="text-lg font-semibold">{e.name}</p>
           <p className="text-sm text-muted-foreground">{e.email ?? e.phone ?? "—"}</p>
           <div className="flex flex-wrap justify-center gap-1.5"><Pill color={EMP_STATUS[e.status].color} dot>{EMP_STATUS[e.status].label}</Pill><Pill color="slate">{e.code}</Pill></div>
-          {e.status === "on_notice" && e.exitOn && <p className="text-xs text-amber-700 dark:text-amber-300">Last working day {formatDate(e.exitOn)}</p>}
+          {e.status === "on_notice" && e.exitOn && <p className="text-xs text-warning ">Last working day {formatDate(e.exitOn)}</p>}
         </section>
         <Card title="Employment info" icon={Briefcase}>
           <Facts cols={2} items={[

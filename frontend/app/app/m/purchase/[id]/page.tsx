@@ -102,8 +102,8 @@ export default function PurchaseDocPage() {
       {stepList && <Steps steps={stepList} label="Status" end={doc.status === "cancelled" ? <span className="flex h-11 items-center justify-center rounded-xl bg-muted px-3 font-semibold text-muted-foreground line-through">Cancelled</span> : undefined} />}
       <StatGrid items={isBill ? [
         { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
-        { label: "Paid", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-emerald-700 dark:text-emerald-300" : undefined, hint: doc.returnedPaise ? `${formatPaise(doc.returnedPaise)} returned` : undefined },
-        { label: "You owe", value: draft || doc.status === "cancelled" ? "—" : formatPaise(Math.max(0, doc.balancePaise)), accent: late ? "text-destructive" : doc.balancePaise > 0 && live ? "text-orange-600 dark:text-orange-300" : undefined },
+        { label: "Paid", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-success " : undefined, hint: doc.returnedPaise ? `${formatPaise(doc.returnedPaise)} returned` : undefined },
+        { label: "You owe", value: draft || doc.status === "cancelled" ? "—" : formatPaise(Math.max(0, doc.balancePaise)), accent: late ? "text-destructive" : doc.balancePaise > 0 && live ? "text-warning " : undefined },
         { label: "Due date", value: doc.dueDate ? formatDate(doc.dueDate) : "—", accent: late ? "text-destructive" : undefined, hint: late ? "Overdue" : undefined },
       ] : [
         { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },

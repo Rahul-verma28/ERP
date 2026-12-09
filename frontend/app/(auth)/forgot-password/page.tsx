@@ -192,7 +192,7 @@ export default function ForgotPasswordPage() {
     <>
       <AuthTitle icon={<ShieldCheck className="size-6" />} title="Set a new password" subtitle="Choose a password you don't use anywhere else." />
       <form onSubmit={(e) => { e.preventDefault(); void reset() }} className="grid gap-4" noValidate>
-        <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+        <p className="flex items-center gap-2 rounded-xl bg-success-subtle px-3 py-2 text-xs text-success dark:bg-success-subtle/40 ">
           <CheckCircle2 className="size-4 shrink-0" aria-hidden /> Code checked for <b className="font-semibold">{target.trim()}</b>
         </p>
         <Field label="New password" error={show("password")}>

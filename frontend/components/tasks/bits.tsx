@@ -19,7 +19,7 @@ export function Progress({ t }: { t: Task }) {
   const total = (t.checklistTotal ?? 0) + (t.subtaskCount ?? 0)
   const done = (t.checklistDone ?? 0) + (t.subtaskDone ?? 0)
   if (!total) return null
-  return <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground"><ListChecks className="size-3" />{done}/{total}<span className="h-1 w-10 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-emerald-500" style={{ width: `${Math.round((done / total) * 100)}%` }} /></span></span>
+  return <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground"><ListChecks className="size-3" />{done}/{total}<span className="h-1 w-10 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-success-solid" style={{ width: `${Math.round((done / total) * 100)}%` }} /></span></span>
 }
 
 export function ProjectDot({ color, className }: { color: string; className?: string }) {

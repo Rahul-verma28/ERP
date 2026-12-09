@@ -125,7 +125,7 @@ export default function FilesPage() {
         <Section title="Storage" action={can("tenant.billing.view") ? <Link href="/app/billing" className="text-sm font-medium text-primary hover:underline">Plan & billing</Link> : undefined}>
           <div className="grid gap-6">
             <StorageBar usage={lib.usage} />
-            {lib.unusedBytes > 0 && <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">{formatSize(lib.unusedBytes)} is in files nothing uses. They are removed on their own after 2 days{canDelete ? ", or delete them now below" : ""}.</p>}
+            {lib.unusedBytes > 0 && <p className="rounded-xl bg-warning-solid/10 px-3 py-2 text-sm text-warning ">{formatSize(lib.unusedBytes)} is in files nothing uses. They are removed on their own after 2 days{canDelete ? ", or delete them now below" : ""}.</p>}
             <div className="grid gap-6 md:grid-cols-2">
               <Breakdown title="By area" groups={lib.byArea} total={lib.usage.usedBytes} />
               <Breakdown title="By type" groups={lib.byKind} total={lib.usage.usedBytes} />

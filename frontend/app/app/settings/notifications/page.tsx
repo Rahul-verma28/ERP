@@ -193,7 +193,7 @@ function Editor({ data, tab, event, setEvent, onSaved }: { data: Data; tab: "cus
                   <th key={c} className="py-2 text-center font-semibold">
                     {c}
                     <br />
-                    <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">Needs provider</span>
+                    <span className="mt-0.5 inline-block rounded-full bg-warning-subtle px-1.5 py-0.5 text-[10px] font-bold text-warning ">Needs provider</span>
                   </th>
                 ))}
                 <th />

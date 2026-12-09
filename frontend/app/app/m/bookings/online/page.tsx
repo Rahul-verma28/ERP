@@ -95,7 +95,7 @@ export default function OnlineBookingPage() {
               <div className="flex items-center gap-2 rounded-xl border bg-muted/40 px-3 py-2 text-sm"><Globe className="size-4 shrink-0 text-muted-foreground" /><span className="min-w-0 flex-1 truncate font-mono text-xs">{link}</span></div>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" onClick={() => { void navigator.clipboard.writeText(link); toast.success("Link copied") }}><Copy /> Copy link</Button>
-                <a href={wa} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-emerald-700 dark:text-emerald-300")}><MessageCircle /> WhatsApp</a>
+                <a href={wa} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-success ")}><MessageCircle /> WhatsApp</a>
                 <Button type="button" variant="outline" size="sm" onClick={() => setShowQr((v) => !v)}><QrCode /> QR code</Button>
               </div>
               {showQr && <LinkQr link={link} />}
@@ -123,7 +123,7 @@ function LinkQr({ link }: { link: string }) {
   return (
     <div className="mt-2 grid justify-items-center gap-2">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img alt="QR code for the booking page" src={src} className="size-44 rounded-xl border bg-white p-2" />
+      <img alt="QR code for the booking page" src={src} className="size-44 rounded-xl border bg-card p-2" />
       <a href={src} download="booking-qr.png" className="text-xs font-medium text-primary hover:underline">Download QR</a>
     </div>
   )

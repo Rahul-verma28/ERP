@@ -39,7 +39,7 @@ export default function IncomePage() {
     { key: "account", header: "Received in", csv: (r) => r.account ?? "", cell: (r) => r.account ?? "—" },
     { key: "createdBy", header: "Entered by", defaultHidden: true, csv: (r) => r.createdByName ?? "", cell: (r) => r.createdByName ?? "—" },
     { key: "ref", header: "Reference", defaultHidden: true, csv: (r) => r.reference ?? "", cell: (r) => <span className="font-mono text-xs">{r.reference ?? "—"}</span> },
-    { key: "amount", header: "Amount", align: "right", sort: (r) => r.amountPaise, csv: (r) => (r.amountPaise / 100).toFixed(2), cell: (r) => <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-300">{formatPaise(r.amountPaise)}</span> },
+    { key: "amount", header: "Amount", align: "right", sort: (r) => r.amountPaise, csv: (r) => (r.amountPaise / 100).toFixed(2), cell: (r) => <span className="font-semibold text-success tabular-nums ">{formatPaise(r.amountPaise)}</span> },
     {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (

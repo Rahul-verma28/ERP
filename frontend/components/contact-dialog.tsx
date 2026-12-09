@@ -101,7 +101,7 @@ export function ContactDialog(props: Props) {
 
 function DuplicateNote({ duplicate, editing, allow, setAllow, label }: { duplicate: NonNullable<Duplicate>; editing: boolean; allow: boolean; setAllow: (v: boolean) => void; label: string }) {
   return (
-    <div role="status" className="rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 sm:col-span-2 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+    <div role="status" className="rounded-2xl border border-warning-border bg-warning-subtle px-3 py-2 text-sm text-warning sm:col-span-2 ">
       <strong>{duplicate.name}</strong> already has this phone or email.{" "}
       <Link href={duplicate.type === "lead" ? `/app/m/crm/${duplicate.id}` : `/app/m/sales/customers/${duplicate.id}`} className="font-medium underline underline-offset-2">Open {duplicate.type === "lead" ? "lead" : "customer"}</Link>
       {!editing && (

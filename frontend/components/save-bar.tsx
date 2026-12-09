@@ -31,7 +31,7 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, label = "You have un
         )}
       >
         <div className={cn("flex w-full max-w-2xl flex-wrap items-center gap-3 rounded-2xl border bg-popover/95 px-4 py-3 shadow-lg backdrop-blur", dirty && "pointer-events-auto")}>
-          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium"><span className="size-2 shrink-0 rounded-full bg-amber-500" />{label}</span>
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium"><span className="size-2 shrink-0 rounded-full bg-warning-solid" />{label}</span>
           <Button type="button" variant="ghost" onClick={onDiscard} disabled={!dirty || saving} tabIndex={dirty ? 0 : -1}><RotateCcw /> Discard</Button>
           <Button type="button" onClick={onSave} disabled={!dirty || saving || disabled} tabIndex={dirty ? 0 : -1}>{saving && <Loader2 className="animate-spin" />} {saving ? "Saving…" : saveLabel}</Button>
         </div>
@@ -56,7 +56,7 @@ export function InlineSave({ dirty, saving, onSave, onDiscard, saveLabel = "Save
     <>
       {dirty && (
         <div className={cn("flex flex-wrap items-center justify-end gap-2 border-t pt-3", className)}>
-          <span className="mr-auto flex items-center gap-2 text-xs font-medium text-amber-700 dark:text-amber-400"><span className="size-1.5 rounded-full bg-amber-500" />Not saved yet</span>
+          <span className="mr-auto flex items-center gap-2 text-xs font-medium text-warning "><span className="size-1.5 rounded-full bg-warning-solid" />Not saved yet</span>
           <Button type="button" size="sm" variant="ghost" onClick={onDiscard} disabled={saving}>Discard</Button>
           <Button type="button" size="sm" onClick={onSave} disabled={saving || disabled}>{saving && <Loader2 className="animate-spin" />} {saving ? "Saving…" : saveLabel}</Button>
         </div>

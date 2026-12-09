@@ -16,7 +16,7 @@ type Band = "d0_30" | "d31_60" | "d61_90" | "d91_180" | "d180"
 interface Row { id: string; name: string; unit: string; quantity: number; valuePaise: number; bands: Record<Band, number>; lastSale: string | null; daysSinceSale: number | null; status: "moving" | "slow" | "dead" }
 
 const BANDS: [Band, string][] = [["d0_30", "0–30 days"], ["d31_60", "31–60"], ["d61_90", "61–90"], ["d91_180", "91–180"], ["d180", "Over 180"]]
-const STATUS: Record<Row["status"], [string, string]> = { moving: ["Moving", ""], slow: ["Slow", "border-amber-300 text-amber-700 dark:text-amber-300"], dead: ["Dead", "border-red-300 text-red-700 dark:text-red-300"] }
+const STATUS: Record<Row["status"], [string, string]> = { moving: ["Moving", ""], slow: ["Slow", "border-warning-border text-warning "], dead: ["Dead", "border-danger-border text-danger "] }
 
 export function StockAgeingReport() {
   const { can } = useAuth()

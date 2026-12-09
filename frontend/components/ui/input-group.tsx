@@ -43,7 +43,7 @@ export function PasswordStrength({ value, checks }: { value: string; checks: { l
   if (!value) return null
   const met = checks.filter((c) => c.ok).length
   const score = Math.round((met / checks.length) * 4)
-  const tone = score <= 1 ? "bg-red-500" : score === 2 ? "bg-amber-500" : score === 3 ? "bg-lime-500" : "bg-emerald-500"
+  const tone = score <= 1 ? "bg-danger-solid" : score === 2 ? "bg-warning-solid" : score === 3 ? "bg-success-solid" : "bg-success-solid"
   const word = score <= 1 ? "Weak" : score === 2 ? "Fair" : score === 3 ? "Good" : "Strong"
   return (
     <div className="grid gap-2" aria-live="polite">
@@ -52,7 +52,7 @@ export function PasswordStrength({ value, checks }: { value: string; checks: { l
         <span className="w-12 text-right text-xs font-medium text-muted-foreground">{word}</span>
       </div>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-        {checks.map((c) => <li key={c.label} className={cn("flex items-center gap-1.5", c.ok ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground")}><span className={cn("size-1.5 rounded-full", c.ok ? "bg-emerald-500" : "bg-muted-foreground/40")} />{c.label}</li>)}
+        {checks.map((c) => <li key={c.label} className={cn("flex items-center gap-1.5", c.ok ? "text-success " : "text-muted-foreground")}><span className={cn("size-1.5 rounded-full", c.ok ? "bg-success-solid" : "bg-muted-foreground/40")} />{c.label}</li>)}
       </ul>
     </div>
   )

@@ -150,7 +150,7 @@ function List({ kind }: { kind: PurchaseKind }) {
     ...col(bill, { key: "subtotal", header: "Subtotal", align: "right", sort: (r) => r.taxablePaise, csv: (r) => r.taxablePaise / 100, cell: (r) => money(r.taxablePaise) }),
     ...col(bill, { key: "tax", header: "Tax", align: "right", csv: (r) => (r.taxPaise ?? 0) / 100, cell: (r) => <span className="tabular-nums">{formatPaise(r.taxPaise ?? 0)}{r.reverseCharge && <span className="block text-[11px] text-muted-foreground">RCM</span>}</span> }),
     { key: "total", header: bill ? "Total Amount" : "Total", align: "right", sort: (r) => r.totalPaise, csv: (r) => r.totalPaise / 100, cell: (r) => money(r.totalPaise, "font-semibold") },
-    ...col(bill, { key: "paid", header: "Paid", align: "right", defaultHidden: true, sort: (r) => r.paidPaise, csv: (r) => r.paidPaise / 100, cell: (r) => money(r.paidPaise, "text-emerald-700 dark:text-emerald-300") }),
+    ...col(bill, { key: "paid", header: "Paid", align: "right", defaultHidden: true, sort: (r) => r.paidPaise, csv: (r) => r.paidPaise / 100, cell: (r) => money(r.paidPaise, "text-success ") }),
     ...col(bill, {
       key: "balance", header: "Balance", align: "right", sort: (r) => r.balancePaise, csv: (r) => r.balancePaise / 100,
       cell: (r) => {
@@ -158,8 +158,8 @@ function List({ kind }: { kind: PurchaseKind }) {
         const pct = r.totalPaise ? Math.min(100, Math.round(((r.paidPaise + r.returnedPaise) / r.totalPaise) * 100)) : 0
         return (
           <span className="grid min-w-24 justify-items-end gap-1">
-            <span className={cn("font-medium tabular-nums", owed <= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-orange-600 dark:text-orange-300")}>{formatPaise(owed)}</span>
-            {r.status !== "draft" && r.status !== "cancelled" && <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" title={`${pct}% paid`}><span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} /></span>}
+            <span className={cn("font-medium tabular-nums", owed <= 0 ? "text-success " : "text-warning ")}>{formatPaise(owed)}</span>
+            {r.status !== "draft" && r.status !== "cancelled" && <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" title={`${pct}% paid`}><span className="block h-full rounded-full bg-success-solid" style={{ width: `${pct}%` }} /></span>}
           </span>
         )
       },
@@ -171,10 +171,10 @@ function List({ kind }: { kind: PurchaseKind }) {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (
         <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-          {isReturn && r.status === "draft" && can("inventory.supplier_bill.approve") && <Button variant="ghost" size="icon-sm" className="text-emerald-700 dark:text-emerald-300" title="Approve" aria-label={`Approve ${r.number}`} onClick={() => act("approve", r, "Return approved")}><Check /></Button>}
-          {isReturn && r.status === "approved" && canWrite && <Button variant="ghost" size="icon-sm" className="text-emerald-700 dark:text-emerald-300" title="Complete" aria-label={`Complete ${r.number}`} onClick={() => act("complete", r, "Return completed. Stock has gone out.")}><CheckCheck /></Button>}
-          {bill && r.status === "draft" && canWrite && <Button variant="ghost" size="icon-sm" className="text-blue-700 dark:text-blue-300" title="Post" aria-label={`Post ${r.number}`} onClick={() => act("post", r, "Invoice posted. Stock is in.")}><Send /></Button>}
-          {bill && ["unpaid", "part_paid"].includes(r.status) && canWrite && <Link href={`/app/m/purchase/payments?new=1&supplier=${r.contactId}`} className={cn(iconLink, "text-emerald-700 dark:text-emerald-300")} title="Pay supplier" aria-label={`Pay ${r.number}`}><IndianRupee /></Link>}
+          {isReturn && r.status === "draft" && can("inventory.supplier_bill.approve") && <Button variant="ghost" size="icon-sm" className="text-success " title="Approve" aria-label={`Approve ${r.number}`} onClick={() => act("approve", r, "Return approved")}><Check /></Button>}
+          {isReturn && r.status === "approved" && canWrite && <Button variant="ghost" size="icon-sm" className="text-success " title="Complete" aria-label={`Complete ${r.number}`} onClick={() => act("complete", r, "Return completed. Stock has gone out.")}><CheckCheck /></Button>}
+          {bill && r.status === "draft" && canWrite && <Button variant="ghost" size="icon-sm" className="text-info " title="Post" aria-label={`Post ${r.number}`} onClick={() => act("post", r, "Invoice posted. Stock is in.")}><Send /></Button>}
+          {bill && ["unpaid", "part_paid"].includes(r.status) && canWrite && <Link href={`/app/m/purchase/payments?new=1&supplier=${r.contactId}`} className={cn(iconLink, "text-success ")} title="Pay supplier" aria-label={`Pay ${r.number}`}><IndianRupee /></Link>}
           <Link href={`/app/m/purchase/${r.id}`} className={iconLink} title="View" aria-label={`View ${r.number}`}><Eye /></Link>
           <a href={`/print/purchase/${r.id}`} target="_blank" rel="noreferrer" className={iconLink} title="Print or PDF" aria-label={`Print ${r.number}`}><Printer /></a>
           {(bill || isReturn) && r.status === "draft" && canWrite && <Link href={`/app/m/purchase/new?kind=${kind}&edit=${r.id}`} className={iconLink} title="Edit" aria-label={`Edit ${r.number}`}><Pencil /></Link>}

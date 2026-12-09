@@ -322,7 +322,7 @@ function BuyDialog({ plan, cycle: startCycle, extraUserPaise, currentExtra, onCl
                 {quote.lines.map((l) => (
                   <div key={l.description} className="flex justify-between"><dt className="text-muted-foreground">{l.description}{l.quantity > 1 ? ` × ${l.quantity}` : ""}</dt><dd className="tabular-nums">{formatPaise(l.amountPaise)}</dd></div>
                 ))}
-                {quote.discountPaise > 0 && <div className="flex justify-between text-emerald-700 dark:text-emerald-400"><dt>Discount</dt><dd className="tabular-nums">− {formatPaise(quote.discountPaise)}</dd></div>}
+                {quote.discountPaise > 0 && <div className="flex justify-between text-success "><dt>Discount</dt><dd className="tabular-nums">− {formatPaise(quote.discountPaise)}</dd></div>}
                 <div className="flex justify-between"><dt className="text-muted-foreground">GST{quote.igstPaise ? " (IGST)" : " (CGST + SGST)"}</dt><dd className="tabular-nums">{formatPaise(gst)}</dd></div>
                 <div className="mt-1 flex justify-between border-t pt-2 text-base font-semibold"><dt>Total</dt><dd className="tabular-nums">{formatPaise(quote.totalPaise)}</dd></div>
                 {quote.kind === "renewal" && <p className="mt-1 text-xs text-muted-foreground">Continues from the end of your current period.</p>}
@@ -390,7 +390,7 @@ function InvoiceDialog({ id, onClose }: { id: string; onClose: () => void }) {
               <div className="flex justify-between border-t pt-1 font-semibold"><dt>Total</dt><dd className="tabular-nums">{formatPaise(d.totalPaise)}</dd></div>
             </dl>
             {d.order.payments[0] && <p className="text-xs text-muted-foreground">Paid {formatDate(d.order.payments[0].receivedAt)} · {d.order.payments[0].method}{d.order.payments[0].reference ? ` · ${d.order.payments[0].reference}` : ""}</p>}
-            {d.creditNote && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Credited in full by {d.creditNote.number}: {d.creditNote.reason}</p>}
+            {d.creditNote && <p className="rounded-lg bg-warning-subtle px-3 py-2 text-xs text-warning dark:bg-warning-subtle/40 ">Credited in full by {d.creditNote.number}: {d.creditNote.reason}</p>}
           </div>
         ) : (
           <Skeleton className="h-56" />

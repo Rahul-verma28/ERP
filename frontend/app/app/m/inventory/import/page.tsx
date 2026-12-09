@@ -168,7 +168,7 @@ function ImportStock() {
                         <td className="px-3 py-1.5 text-right tabular-nums">{Number.isFinite(r.quantity) ? qty(r.quantity) : "—"}</td>
                         {kind === "opening" && <td className="px-3 py-1.5 text-right tabular-nums">{r.ratePaise !== null ? (r.ratePaise / 100).toFixed(2) : "—"}</td>}
                         <td className="px-3 py-1.5 text-xs text-muted-foreground">{[r.batch && `Batch ${r.batch}`, r.expiry && `exp ${r.expiry}`, r.serials.length ? `${r.serials.length} serials` : null].filter(Boolean).join(" · ") || "—"}</td>
-                        <td className={"px-3 py-1.5 text-xs" + (r.problem ? " text-destructive" : " text-emerald-700 dark:text-emerald-400")}>{r.problem ?? "OK"}</td>
+                        <td className={"px-3 py-1.5 text-xs" + (r.problem ? " text-destructive" : " text-success ")}>{r.problem ?? "OK"}</td>
                       </tr>
                     ))}
                   </tbody>

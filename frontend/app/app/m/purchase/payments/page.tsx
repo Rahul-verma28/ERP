@@ -23,7 +23,7 @@ import { PageLoading, NoAccessPage } from "@/components/page-states"
 
 // Payments made: money paid to suppliers. One payment can clear several of a supplier's invoices.
 
-const PILL = { green: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300", grey: "bg-muted text-muted-foreground" }
+const PILL = { green: "bg-success-subtle text-success dark:bg-success-solid/15 ", grey: "bg-muted text-muted-foreground" }
 
 export default function PaymentsMadePage() {
   const { can, me } = useAuth()
@@ -50,7 +50,7 @@ export default function PaymentsMadePage() {
       ),
     },
     { key: "method", header: "Paid by", csv: (r) => methodLabel(r.method), cell: (r) => <Badge variant="outline">{methodLabel(r.method)}</Badge> },
-    { key: "account", header: "Paid from", csv: (r) => r.accountName ?? "", cell: (r) => (r.accountName ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">{r.accountKind === "cash" ? <Banknote className="size-3.5" /> : <Landmark className="size-3.5" />}{r.accountName}</span> : "—") },
+    { key: "account", header: "Paid from", csv: (r) => r.accountName ?? "", cell: (r) => (r.accountName ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-info-subtle px-2 py-0.5 text-xs font-medium text-info dark:bg-info-solid/10 ">{r.accountKind === "cash" ? <Banknote className="size-3.5" /> : <Landmark className="size-3.5" />}{r.accountName}</span> : "—") },
     { key: "reference", header: "Reference", csv: (r) => r.reference, cell: (r) => <span className="font-mono text-xs">{r.reference ?? "—"}</span> },
     {
       key: "applied", header: "Against", csv: (r) => r.appliedTo.map((a) => a.supplierRef ?? a.number).join(" "),

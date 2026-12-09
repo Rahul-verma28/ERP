@@ -25,7 +25,7 @@ export function DoneStep({ workspace, goTo }: { workspace: Workspace; goTo: (k: 
 
   return (
     <div className="grid max-w-xl content-start gap-4 ui-surface p-9">
-      <span className="grid size-14 place-items-center rounded-full bg-emerald-600 text-white">
+      <span className="grid size-14 place-items-center rounded-full bg-success-solid text-primary-foreground">
         <Check className="size-7" />
       </span>
       <div>
@@ -39,7 +39,7 @@ export function DoneStep({ workspace, goTo }: { workspace: Workspace; goTo: (k: 
           const st = states[s.key]
           return (
             <li key={s.key} className="flex items-center gap-3 px-4 py-3 text-sm">
-              <span className={cn("grid size-6 place-items-center rounded-full", st === "done" ? "bg-emerald-600 text-white" : "border-2 border-dashed border-muted-foreground/40")}>{st === "done" && <Check className="size-3.5" />}</span>
+              <span className={cn("grid size-6 place-items-center rounded-full", st === "done" ? "bg-success-solid text-primary-foreground" : "border-2 border-dashed border-muted-foreground/40")}>{st === "done" && <Check className="size-3.5" />}</span>
               <span className="flex-1">{s.label}</span>
               {st !== "done" && (
                 <button type="button" className="font-medium text-primary underline-offset-2 hover:underline" onClick={() => goTo(s.key)}>

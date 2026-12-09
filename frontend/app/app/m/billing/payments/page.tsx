@@ -24,7 +24,7 @@ import { PageLoading } from "@/components/page-states"
 // on a bill stays with the customer as an advance for a later invoice.
 
 const PILL = {
-  green: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
+  green: "bg-success-subtle text-success dark:bg-success-solid/15 ",
   blue: "bg-primary/10 text-primary",
   grey: "bg-muted text-muted-foreground",
 }
@@ -54,7 +54,7 @@ export default function PaymentsReceivedPage() {
       ),
     },
     { key: "method", header: "Paid by", csv: (r) => methodLabel(r.method), cell: (r) => <Badge variant="outline">{methodLabel(r.method)}</Badge> },
-    { key: "account", header: "Paid into", csv: (r) => r.accountName ?? "", cell: (r) => (r.accountName ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">{r.accountKind === "cash" ? <Banknote className="size-3.5" /> : <Landmark className="size-3.5" />}{r.accountName}</span> : "—") },
+    { key: "account", header: "Paid into", csv: (r) => r.accountName ?? "", cell: (r) => (r.accountName ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-info-subtle px-2 py-0.5 text-xs font-medium whitespace-nowrap text-info dark:bg-info-solid/10 ">{r.accountKind === "cash" ? <Banknote className="size-3.5" /> : <Landmark className="size-3.5" />}{r.accountName}</span> : "—") },
     { key: "reference", header: "Reference", csv: (r) => r.reference, cell: (r) => <span className="font-mono text-xs">{r.reference ?? "—"}</span> },
     {
       key: "applied", header: "Put on", csv: (r) => r.appliedTo.map((a) => a.number).join(" "),

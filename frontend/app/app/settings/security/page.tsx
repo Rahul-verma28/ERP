@@ -125,7 +125,7 @@ function ConfirmPolicy({ pending, onClose, onSaved }: { pending: { policy: Secur
             <div key={label} className="grid grid-cols-3 gap-2 border-t px-3 py-2">
               <span className="font-medium">{label}</span>
               <span className="break-words text-muted-foreground line-through">{before}</span>
-              <span className="break-words text-emerald-700 dark:text-emerald-400">{after}</span>
+              <span className="break-words text-success ">{after}</span>
             </div>
           ))}
         </div>
@@ -163,7 +163,7 @@ function TwoStepPolicy({ data, roles, editable, propose }: { data: SecurityData;
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[15px] font-bold">Two-step verification</h2>
         {data.withoutMfa.length > 0 && (
-          <span className={cn(pill, "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200")} title={data.withoutMfa.map((w) => w.name).join(", ")}>
+          <span className={cn(pill, "bg-warning-subtle text-warning ")} title={data.withoutMfa.map((w) => w.name).join(", ")}>
             {data.withoutMfa.length} {p.mfa.policy === "off" ? "admin" : "person"}
             {data.withoutMfa.length === 1 ? "" : "s"} without it
           </span>
@@ -217,7 +217,7 @@ function TwoStepPolicy({ data, roles, editable, propose }: { data: SecurityData;
         )}
       </p>
       {needsOwn && dirty && (
-        <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+        <p className="rounded-lg bg-warning-subtle px-2.5 py-2 text-xs text-warning ">
           Turn on two-step for yourself first, so you can&apos;t lock yourself out.{" "}
           <Link href="/app/account/two-step" className="font-semibold underline">
             Set it up
@@ -462,7 +462,7 @@ function NetworksPolicy({ data, editable, propose }: { data: SecurityData; edita
             <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} className="font-mono text-sm" />
           </Field>
           {excludesMe && !errors.length && (
-            <label className="flex items-start gap-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+            <label className="flex items-start gap-2 rounded-lg bg-warning-subtle p-2.5 text-xs text-warning ">
               <input type="checkbox" className="mt-0.5 accent-primary" checked={ack} onChange={(e) => setAck(e.target.checked)} />
               This list leaves out your current IP ({data.currentIp}). You&apos;ll lose access from here as soon as it&apos;s saved. I understand.
             </label>
@@ -572,7 +572,7 @@ function SignInHistory() {
   const { data } = useApi<{ data: SignIn[] }>(`/tenant/sign-ins?days=30${failed ? "&failed=1" : ""}`)
   const [exporting, setExporting] = React.useState(false)
   const tone = (o: string) =>
-    o === "success" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : ["locked", "mfa_locked", "expired_password"].includes(o) ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200" : o === "mfa_challenge" ? "bg-muted text-foreground/80" : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"
+    o === "success" ? "bg-success-subtle text-success " : ["locked", "mfa_locked", "expired_password"].includes(o) ? "bg-warning-subtle text-warning " : o === "mfa_challenge" ? "bg-muted text-foreground/80" : "bg-danger-subtle text-danger "
   const exportCsv = async () => {
     setExporting(true)
     try {

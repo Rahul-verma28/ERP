@@ -121,7 +121,7 @@ function SetupWizard() {
                     <span
                       className={cn(
                         "grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] text-[11px] font-bold",
-                        st === "done" && "border-emerald-600 bg-emerald-600 text-white",
+                        st === "done" && "border-success-border bg-success-solid text-primary-foreground",
                         st === "skipped" && "border-dashed border-muted-foreground/60",
                         active && st !== "done" && "border-primary bg-primary text-primary-foreground"
                       )}
@@ -130,7 +130,7 @@ function SetupWizard() {
                     </span>
                     <span className="flex-1">{s.label}</span>
                     {st === "skipped" && <span className="text-[10px] text-muted-foreground">Skipped</span>}
-                    {s.neededForInvoices && st !== "done" && <span className="rounded-full bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">For invoices</span>}
+                    {s.neededForInvoices && st !== "done" && <span className="rounded-full bg-warning-subtle px-1.5 text-[10px] font-semibold text-warning ">For invoices</span>}
                   </button>
                 </li>
               )

@@ -36,7 +36,7 @@ function Toggle({
     >
       <span
         className={cn(
-          "absolute top-1 left-1 size-4 rounded-full bg-white shadow transition-transform",
+          "absolute top-1 left-1 size-4 rounded-full bg-card shadow transition-transform",
           checked && "translate-x-5"
         )}
       />
@@ -81,12 +81,12 @@ function GstStatus({
       className={cn(
         "flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-sm",
         registered
-          ? "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/30"
+          ? "border-success-border bg-success-subtle/60 dark:bg-success-subtle/30"
           : "bg-muted/50"
       )}
     >
       {registered ? (
-        <BadgeCheck className="size-5 shrink-0 text-emerald-600" aria-hidden />
+        <BadgeCheck className="size-5 shrink-0 text-success" aria-hidden />
       ) : (
         <Info className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       )}
