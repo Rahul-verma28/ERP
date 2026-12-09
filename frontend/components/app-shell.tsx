@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { Bell, Check, ChevronDown, ChevronsUpDown, CreditCard, Lock, LogOut, Menu, Search, Settings, UserRound, X, type LucideIcon } from "lucide-react"
+import { Bell, Check, ChevronDown, ChevronsUpDown, CreditCard, Lock, LogOut, Menu, Settings, UserRound, X, type LucideIcon } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
@@ -82,10 +82,10 @@ function SubLink({ s, activeHref, onNavigate, viewOnly }: { s: SubNav; activeHre
   )
 }
 
-function NavFolder({ sub, activeHref, forceOpen, onNavigate, viewOnly }: { sub: SubNav; activeHref: string | null; forceOpen: boolean; onNavigate?: () => void; viewOnly?: (s: SubNav) => boolean }) {
+function NavFolder({ sub, activeHref, onNavigate, viewOnly }: { sub: SubNav; activeHref: string | null; onNavigate?: () => void; viewOnly?: (s: SubNav) => boolean }) {
   const inside = flatSubs(sub.children ?? []).some((c) => c.href === activeHref)
   const [open, setOpen] = React.useState(inside)
-  const shown = forceOpen || open || inside
+  const shown = open || inside
   return (
     <div>
       <button type="button" onClick={() => setOpen(!shown)} aria-expanded={shown} className={cn("flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-[13.5px] text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground", inside && "font-medium text-sidebar-foreground")}>
@@ -102,7 +102,7 @@ function NavFolder({ sub, activeHref, forceOpen, onNavigate, viewOnly }: { sub: 
 }
 
 /** A module with sub-modules: opens in place, and shows where you are */
-function NavGroup({ id, label, icon: Icon, subs, open, onToggle, activeHref, onNavigate, searching, viewOnly }: { id: string; label: string; icon: LucideIcon; subs: SubNav[]; open: boolean; onToggle: (id: string) => void; activeHref: string | null; onNavigate?: () => void; searching?: boolean; viewOnly?: (s: SubNav) => boolean }) {
+function NavGroup({ id, label, icon: Icon, subs, open, onToggle, activeHref, onNavigate, viewOnly }: { id: string; label: string; icon: LucideIcon; subs: SubNav[]; open: boolean; onToggle: (id: string) => void; activeHref: string | null; onNavigate?: () => void; viewOnly?: (s: SubNav) => boolean }) {
   const inside = flatSubs(subs).some((s) => s.href === activeHref)
   // The whole menu is view only: one eye on the menu; only some pages: an eye on each of those
   const leaves = flatSubs(subs)
@@ -124,7 +124,7 @@ function NavGroup({ id, label, icon: Icon, subs, open, onToggle, activeHref, onN
       {open && (
         <div className="ui-rise grid gap-px py-1 pl-8">
           {subs.map((s) => s.children
-            ? <NavFolder key={s.label} sub={s} activeHref={activeHref} forceOpen={!!searching} onNavigate={onNavigate} viewOnly={linkViewOnly} />
+            ? <NavFolder key={s.label} sub={s} activeHref={activeHref} onNavigate={onNavigate} viewOnly={linkViewOnly} />
             : <SubLink key={s.href} s={s} activeHref={activeHref} onNavigate={onNavigate} viewOnly={linkViewOnly?.(s)} />)}
         </div>
       )}
@@ -135,8 +135,6 @@ function NavGroup({ id, label, icon: Icon, subs, open, onToggle, activeHref, onN
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
   const { me, canView, can, term, lockOf } = useAuth()
-  const [query, setQuery] = React.useState("")
-  const q = query.trim().toLowerCase()
   const isAdmin = can("tenant.billing.view") || can("tenant.member.view")
   // Links the person may open; a folder stays only if something inside it does
   const allowed = (subs: SubNav[]): SubNav[] => subs.map((s) => (s.children ? { ...s, children: allowed(s.children) } : s)).filter((s) => (s.children ? s.children.length > 0 : !s.permission || can(s.permission)))
@@ -160,27 +158,23 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const page = current?.id ?? null
   const openId = toggled && toggled.page === page ? toggled.id : page
   const toggle = (id: string) => setToggled({ page, id: openId === id ? null : id })
-  /** Searching opens every matching module and keeps only the pages that match */
-  const matchGroup = (label: string, subs: SubNav[]): SubNav[] => (!q || label.toLowerCase().includes(q) ? subs : subs.map((s) => (s.children ? { ...s, children: s.label.toLowerCase().includes(q) ? s.children : matchGroup("", s.children) } : s)).filter((s) => (s.children ? s.children.length > 0 : s.label.toLowerCase().includes(q))))
-  const hit = (label: string) => !q || label.toLowerCase().includes(q)
   const group = (id: string, label: string, icon: LucideIcon, subs: SubNav[]) => {
-    const shown = matchGroup(label, subs)
-    if (!shown.length) return null
+    if (!subs.length) return null
     const viewOnly = (s: SubNav) => me?.modules?.[subModule(id, s) as ModuleKey]?.status === "read_only"
-    return <NavGroup key={id} id={id} label={label} icon={icon} subs={shown} open={!!q || openId === id} onToggle={toggle} activeHref={current?.href ?? null} onNavigate={onNavigate} searching={!!q} viewOnly={viewOnly} />
+    return <NavGroup key={id} id={id} label={label} icon={icon} subs={subs} open={openId === id} onToggle={toggle} activeHref={current?.href ?? null} onNavigate={onNavigate} viewOnly={viewOnly} />
   }
 
   const entry = (e: NavEntry): React.ReactNode => {
     if (e === "dashboard")
-      return hit(DASHBOARD_NAV.label) ? (
+      return (
         <NavLink key={e} href="/app" active={pathname === "/app"} onClick={onNavigate}>
           <DASHBOARD_NAV.icon className="size-4" /> {DASHBOARD_NAV.label}
         </NavLink>
-      ) : null
+      )
     if (e === "salesgroup") return group("salesgroup", SALES_NAV.label, SALES_NAV.icon, sales)
     if (e === "pos") {
       // Held back by the plan: admins still see it, locked, so they know it exists and can upgrade
-      if (!posSubs.length && isAdmin && lockOf("billing.pos.view") && hit(POS_NAV.label))
+      if (!posSubs.length && isAdmin && lockOf("billing.pos.view"))
         return (
           <NavLink key={e} href="/app/m/pos" active={pathname.startsWith("/app/m/pos")} onClick={onNavigate}>
             <POS_NAV.icon className="size-4" />
@@ -194,13 +188,13 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     if (e === "users") return group("users", USER_NAV.label, USER_NAV.icon, users)
     if (e in hrGroups) { const g = hrGroups[e as keyof typeof hrGroups]; return group(e, g.label, g.icon, hrSubs(e as keyof typeof hrGroups)) }
     if (e === "plan")
-      return can("tenant.billing.view") && hit("Plan & billing") ? (
+      return can("tenant.billing.view") ? (
         <NavLink key={e} href="/app/billing" active={pathname.startsWith("/app/billing")} onClick={onNavigate}>
           <CreditCard className="size-4" /> Plan & billing
         </NavLink>
       ) : null
     if (e === "settings")
-      return can("tenant.settings.view") && hit("Settings") ? (
+      return can("tenant.settings.view") ? (
         <NavLink key={e} href="/app/settings" active={pathname === "/app/settings" || (pathname.startsWith("/app/settings") && !users.some((u) => pathname.startsWith(u.href)))} onClick={onNavigate}>
           <Settings className="size-4" /> Settings
         </NavLink>
@@ -215,7 +209,6 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     if (subs.length > 0) return group(m.key, label, m.icon, subs)
     // A module with its own pages, none of which this role may open: nothing to show
     if (MODULE_SUBS[m.key] && ent?.status !== "inactive") return null
-    if (!hit(label)) return null
     return (
       <NavLink key={m.key} href={`/app/m/${m.key}`} active={pathname.startsWith(`/app/m/${m.key}`)} onClick={onNavigate}>
         <m.icon className="size-4" />
@@ -230,10 +223,6 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <div className="relative px-3 p-2">
-        <Search className="pointer-events-none absolute top-1/2 left-6 mt-1 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search menu…" aria-label="Search menu" className="h-9 w-full rounded-xl border border-sidebar-border bg-transparent pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
-      </div>
       <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 pt-1" aria-label="Main">
         {sections.map((s) => (
           <div key={s.label} className="grid gap-0.5 pt-3">
