@@ -34,7 +34,7 @@ function Pill({ tone = "blue", children }: { tone?: "blue" | "green" | "amber" |
     red: "bg-rose-50 text-rose-700",
     slate: "bg-slate-100 text-slate-600",
   }
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>
+  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium", tones[tone])}>{children}</span>
 }
 
 /* ---------------- Hero: the whole workspace ---------------- */
@@ -71,21 +71,21 @@ export function DashboardMock() {
         <span className="size-2.5 rounded-full bg-rose-300" />
         <span className="size-2.5 rounded-full bg-amber-300" />
         <span className="size-2.5 rounded-full bg-emerald-300" />
-        <div className="mx-auto flex w-full max-w-sm items-center gap-2 rounded-full border border-mk-line bg-white px-3 py-1 text-xs text-mk-soft">
+        <div className="mx-auto flex w-full max-w-sm items-center gap-2 rounded-full border border-mk-line bg-white px-3 py-1 text-[11px] text-mk-soft">
           <Search className="size-3" /> Search customers, invoices, items…
         </div>
       </div>
       <div className="grid md:grid-cols-[190px_1fr]">
         <aside className="hidden border-r border-mk-line bg-mk-bg/60 p-3 md:block">
           <div className="mb-4 flex items-center gap-2 px-2 text-xs font-semibold">
-            <span className="grid size-6 place-items-center rounded-lg bg-mk-deep text-xs text-white">A</span>
+            <span className="grid size-6 place-items-center rounded-lg bg-mk-deep text-[10px] text-white">A</span>
             Sharma Traders
           </div>
           {NAV.map((n) => (
             <div
               key={n.label}
               className={cn(
-                "mb-0.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs",
+                "mb-0.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12px]",
                 n.active ? "bg-white font-medium shadow-sm ring-1 ring-mk-line" : "text-mk-muted"
               )}
             >
@@ -96,15 +96,15 @@ export function DashboardMock() {
         <div className="p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xs text-mk-soft">Good morning, Priya</div>
+              <div className="text-[11px] text-mk-soft">Good morning, Priya</div>
               <div className="text-base font-semibold tracking-tight">Here’s your business today</div>
             </div>
-            <span className="mk-cta hidden rounded-full px-3 py-1.5 text-xs font-medium text-white sm:inline-flex">+ New invoice</span>
+            <span className="mk-cta hidden rounded-full px-3 py-1.5 text-[11px] font-medium text-white sm:inline-flex">+ New invoice</span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {KPIS.map((k) => (
               <div key={k.label} className="rounded-2xl border border-mk-line p-3">
-                <div className="text-xs text-mk-soft">{k.label}</div>
+                <div className="text-[10px] text-mk-soft">{k.label}</div>
                 <div className="mt-1 text-sm font-semibold tracking-tight sm:text-base">{k.value}</div>
                 <div className="mt-1">
                   <Pill tone={k.tone}>{k.delta}</Pill>
@@ -114,19 +114,19 @@ export function DashboardMock() {
           </div>
           <div className="mt-3 grid gap-3 lg:grid-cols-[1.4fr_1fr]">
             <div className="rounded-2xl border border-mk-line p-3">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-[11px]">
                 <span className="font-medium">Sales vs collections</span>
                 <span className="text-mk-soft">Last 6 months</span>
               </div>
               <SalesChart />
             </div>
             <div className="rounded-2xl border border-mk-line p-3">
-              <div className="mb-2 text-xs font-medium">Recent invoices</div>
+              <div className="mb-2 text-[11px] font-medium">Recent invoices</div>
               {INVOICES.map((i) => (
-                <div key={i.no} className="flex items-center justify-between border-t border-mk-line py-1.5 text-xs first:border-0">
+                <div key={i.no} className="flex items-center justify-between border-t border-mk-line py-1.5 text-[11px] first:border-0">
                   <div className="min-w-0">
                     <div className="truncate font-medium">{i.who}</div>
-                    <div className="text-xs text-mk-soft">{i.no}</div>
+                    <div className="text-[10px] text-mk-soft">{i.no}</div>
                   </div>
                   <div className="text-right">
                     <div className="font-medium">{i.amt}</div>
@@ -188,7 +188,7 @@ export function IndustryPickMock() {
         <div
           key={label}
           className={cn(
-            "flex items-center justify-between rounded-xl border px-3 py-2 text-xs",
+            "flex items-center justify-between rounded-xl border px-3 py-2 text-[11px]",
             on ? "border-mk-blue bg-blue-50 font-medium text-mk-deep shadow-[0_6px_20px_-8px_rgb(37_99_235/0.6)]" : "border-mk-line bg-white text-mk-muted"
           )}
         >
@@ -212,7 +212,7 @@ export function ImportMock() {
           </div>
         ))}
       </div>
-      <div className="mk-cta absolute right-8 bottom-3 flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-white">
+      <div className="mk-cta absolute right-8 bottom-3 flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-medium text-white">
         <FileSpreadsheet className="size-3.5" /> 1,248 customers imported
       </div>
     </div>
@@ -222,7 +222,7 @@ export function ImportMock() {
 export function FirstInvoiceMock() {
   return (
     <div aria-hidden className="relative w-full p-5 pt-9">
-      <div className="rounded-xl border border-mk-line bg-white p-3 text-xs">
+      <div className="rounded-xl border border-mk-line bg-white p-3 text-[11px]">
         <div className="flex justify-between pr-11">
           <span className="font-semibold">Tax Invoice</span>
           <span className="text-mk-soft">INV/26-27/0001</span>
@@ -239,7 +239,7 @@ export function FirstInvoiceMock() {
       </div>
       <div className="mk-cta absolute top-2 right-3 grid size-12 place-items-center rounded-full text-center leading-none text-white">
         <span className="text-base font-semibold">90</span>
-        <span className="-mt-2 text-xs">sec</span>
+        <span className="-mt-2 text-[8px]">sec</span>
       </div>
     </div>
   )
@@ -266,11 +266,11 @@ export function PipelineMock() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cols.map((c) => (
           <div key={c.name} className="rounded-2xl bg-mk-bg p-2.5">
-            <div className="mb-2 flex items-center justify-between px-1 text-xs font-medium">
+            <div className="mb-2 flex items-center justify-between px-1 text-[11px] font-medium">
               {c.name} <span className="text-mk-soft">{c.count}</span>
             </div>
             {c.cards.map(([who, what, amt], i) => (
-              <div key={who} className={cn("mb-2 rounded-xl border border-mk-line bg-white p-2.5 text-xs", c.name === "Follow-up today" && i === 0 && "ring-2 ring-blue-200")}>
+              <div key={who} className={cn("mb-2 rounded-xl border border-mk-line bg-white p-2.5 text-[11px]", c.name === "Follow-up today" && i === 0 && "ring-2 ring-blue-200")}>
                 <div className="font-medium">{who}</div>
                 <div className="text-mk-soft">{what}</div>
                 <div className="mt-1.5 flex items-center justify-between">
@@ -297,15 +297,15 @@ export function BillingMock() {
       <Frame className="p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-xs text-mk-soft">Tax Invoice</div>
+            <div className="text-[11px] text-mk-soft">Tax Invoice</div>
             <div className="text-sm font-semibold">INV/26-27/0412</div>
           </div>
-          <div className="text-right text-xs">
+          <div className="text-right text-[11px]">
             <div className="font-medium">Sharma Traders</div>
             <div className="text-mk-soft">GSTIN 27AAACS1234F1Z5</div>
           </div>
         </div>
-        <div className="mt-4 overflow-hidden rounded-xl border border-mk-line text-xs">
+        <div className="mt-4 overflow-hidden rounded-xl border border-mk-line text-[11px]">
           <div className="grid grid-cols-[2fr_1fr_0.6fr_1fr] gap-2 bg-mk-bg px-3 py-2 font-medium text-mk-muted">
             <span>Item</span><span>HSN</span><span>Qty</span><span className="text-right">Amount</span>
           </div>
@@ -315,7 +315,7 @@ export function BillingMock() {
             </div>
           ))}
         </div>
-        <div className="mt-3 ml-auto max-w-56 space-y-1 text-xs text-mk-muted">
+        <div className="mt-3 ml-auto max-w-56 space-y-1 text-[11px] text-mk-muted">
           <div className="flex justify-between"><span>Taxable</span><span>₹28,300.00</span></div>
           <div className="flex justify-between"><span>IGST 5%</span><span>₹1,415.00</span></div>
           <div className="flex justify-between border-t border-mk-line pt-1 text-sm font-semibold text-mk-ink"><span>Total</span><span>₹29,715.00</span></div>
@@ -323,22 +323,22 @@ export function BillingMock() {
       </Frame>
       <div className="flex flex-col gap-4">
         <Frame className="p-4">
-          <div className="flex items-center gap-2 text-xs font-medium">
+          <div className="flex items-center gap-2 text-[11px] font-medium">
             <Bell className="size-3.5 text-mk-blue" /> Payment received
           </div>
-          <div className="mt-3 rounded-2xl bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-950">
+          <div className="mt-3 rounded-2xl bg-emerald-50 p-3 text-[11px] leading-relaxed text-emerald-950">
             ₹48,320 from Sharma Traders by UPI. Receipt RCT/26-27/0388 created and INV/26-27/0412 marked paid.
           </div>
-          <div className="mt-2 flex justify-between text-xs text-mk-soft"><span>Balance due ₹0</span><span>Today · 11:42 AM</span></div>
+          <div className="mt-2 flex justify-between text-[10px] text-mk-soft"><span>Balance due ₹0</span><span>Today · 11:42 AM</span></div>
         </Frame>
         <Frame className="p-4">
-          <div className="text-xs text-mk-soft">Collected this week</div>
+          <div className="text-[11px] text-mk-soft">Collected this week</div>
           <div className="mt-1 text-xl font-semibold tracking-tight">₹3,18,450</div>
           <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-mk-tint">
             <span className="w-[62%] bg-mk-blue" />
             <span className="w-[23%] bg-sky-300" />
           </div>
-          <div className="mt-2 flex gap-3 text-xs text-mk-muted">
+          <div className="mt-2 flex gap-3 text-[10px] text-mk-muted">
             <span>● UPI 62%</span><span className="text-sky-500">● Bank 23%</span><span className="text-slate-400">● Cash 15%</span>
           </div>
         </Frame>
@@ -363,7 +363,7 @@ export function StockMock() {
           <Pill tone="red">4 expiring in 60 days</Pill>
         </div>
       </div>
-      <div className="overflow-hidden rounded-xl border border-mk-line text-xs">
+      <div className="overflow-hidden rounded-xl border border-mk-line text-[11px]">
         <div className="hidden grid-cols-[2fr_1fr_1fr_0.7fr_1fr] gap-2 bg-mk-bg px-3 py-2 font-medium text-mk-muted sm:grid">
           <span>Item</span><span>Batch</span><span>Expiry</span><span>Qty</span><span className="text-right">Status</span>
         </div>
@@ -405,7 +405,7 @@ export function BookingsMock() {
         <div className="text-sm font-semibold">Today · Fri 24 Oct</div>
         <Pill tone="green">No clashes</Pill>
       </div>
-      <div className="grid grid-cols-[52px_repeat(4,1fr)] gap-x-2 text-xs">
+      <div className="grid grid-cols-[52px_repeat(4,1fr)] gap-x-2 text-[10px]">
         <span />
         {staff.map((s) => (
           <span key={s} className="pb-2 text-center font-medium">{s}</span>
@@ -446,18 +446,18 @@ export function AssistantMock() {
   return (
     <div aria-hidden className="relative mx-auto w-full max-w-md">
       <div className="mk-card relative z-30 rounded-3xl p-4">
-        <div className="flex items-center gap-2 text-xs font-medium text-mk-blue">
+        <div className="flex items-center gap-2 text-[11px] font-medium text-mk-blue">
           <Sparkles className="size-3.5" /> Ask AHEAD
         </div>
-        <div className="mt-2 rounded-2xl bg-mk-bg px-3 py-2 text-xs">What should I look at today?</div>
+        <div className="mt-2 rounded-2xl bg-mk-bg px-3 py-2 text-[12px]">What should I look at today?</div>
         <div className="mt-3 rounded-2xl border border-mk-line p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold">{insights[0].title}</span>
+            <span className="text-[12px] font-semibold">{insights[0].title}</span>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-mk-muted">{insights[0].body}</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-mk-muted">{insights[0].body}</p>
           <div className="mt-2 flex items-center justify-between">
             <Pill tone="amber">{insights[0].tag}</Pill>
-            <span className="mk-cta rounded-full px-2.5 py-1 text-xs font-medium text-white">Send reminders</span>
+            <span className="mk-cta rounded-full px-2.5 py-1 text-[10px] font-medium text-white">Send reminders</span>
           </div>
         </div>
       </div>
@@ -467,7 +467,7 @@ export function AssistantMock() {
           className="mk-card absolute inset-x-0 rounded-3xl p-4"
           style={{ bottom: -(idx + 1) * 14, transform: `scale(${0.95 - idx * 0.05})`, zIndex: 20 - idx, opacity: 0.85 - idx * 0.25 }}
         >
-          <div className="text-xs font-semibold text-transparent">{i.title}</div>
+          <div className="text-[12px] font-semibold text-transparent">{i.title}</div>
         </div>
       ))}
     </div>

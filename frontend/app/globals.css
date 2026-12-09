@@ -61,6 +61,9 @@
     --color-highlight-solid: var(--highlight-solid);
     --color-highlight-border: var(--highlight-border);
     /* Stacking scale: overlays keep one order everywhere */
+    /* Sign-in brand panel: fixed in both themes */
+    --color-brand-panel: #0b0f24;
+    --color-brand-panel-raised: #161c3d;
     --z-raised: 1;
     --z-popover: 60;
     --z-tooltip: 100;
@@ -113,23 +116,23 @@
     --sidebar-ring: #2450D8;
     --success: #047857;
     --success-subtle: #ECFDF5;
-    --success-solid: #059669;
+    --success-solid: #047857;
     --success-border: #A7F3D0;
     --warning: #B45309;
     --warning-subtle: #FFFBEB;
-    --warning-solid: #F59E0B;
+    --warning-solid: #B45309;
     --warning-border: #FDE68A;
     --danger: #B91C1C;
     --danger-subtle: #FEF2F2;
-    --danger-solid: #DC2626;
+    --danger-solid: #B91C1C;
     --danger-border: #FECACA;
     --info: #1D4ED8;
     --info-subtle: #EFF6FF;
-    --info-solid: #2563EB;
+    --info-solid: #1D4ED8;
     --info-border: #BFDBFE;
     --highlight: #6D28D9;
     --highlight-subtle: #F5F3FF;
-    --highlight-solid: #7C3AED;
+    --highlight-solid: #6D28D9;
     --highlight-border: #DDD6FE;
     --shadow-card: 0 1px 2px rgb(22 24 29 / 0.05), 0 8px 24px rgb(22 24 29 / 0.05);
     --shadow-card-hover: 0 2px 4px rgb(22 24 29 / 0.07), 0 14px 30px rgb(22 24 29 / 0.09);
@@ -170,23 +173,23 @@
     --shadow-card: 0 0 0 1px var(--border);
     --success: #34D399;
     --success-subtle: #022C22;
-    --success-solid: #10B981;
+    --success-solid: #047857;
     --success-border: #065F46;
     --warning: #FBBF24;
     --warning-subtle: #451A03;
-    --warning-solid: #F59E0B;
+    --warning-solid: #B45309;
     --warning-border: #92400E;
     --danger: #F87171;
     --danger-subtle: #450A0A;
-    --danger-solid: #EF4444;
+    --danger-solid: #B91C1C;
     --danger-border: #7F1D1D;
     --info: #60A5FA;
     --info-subtle: #172554;
-    --info-solid: #3B82F6;
+    --info-solid: #1D4ED8;
     --info-border: #1E40AF;
     --highlight: #C4B5FD;
     --highlight-subtle: #2E1065;
-    --highlight-solid: #8B5CF6;
+    --highlight-solid: #6D28D9;
     --highlight-border: #5B21B6;
     --shadow-card-hover: 0 0 0 1px var(--input), 0 10px 24px rgb(0 0 0 / 0.35);
 }

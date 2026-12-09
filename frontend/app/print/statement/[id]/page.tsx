@@ -90,7 +90,7 @@ export default function StatementPage({ params, searchParams }: { params: Promis
             <div className="flex justify-between"><dt className="text-neutral-500">Total credit</dt><dd className="tabular-nums">{formatPaise(credit)}</dd></div>
             <div className="flex justify-between border-t border-neutral-300 pt-2 text-base font-semibold"><dt>{data.closingPaise < 0 ? "In your favour" : "Balance due"}</dt><dd className="tabular-nums">{ledgerBalance(data.closingPaise)}</dd></div>
           </dl>
-          <p className="mt-8 text-center text-xs text-neutral-400">This is a computer-generated statement.</p>
+          <p className="mt-8 text-center text-[11px] text-neutral-400">This is a computer-generated statement.</p>
         </article>
       </div>
     </div>

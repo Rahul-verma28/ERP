@@ -19,6 +19,14 @@ const walk = (dir, filter, acc = []) => {
 const rel = (p) => path.relative(FE, p).split(path.sep).join('/')
 const read = (p) => fs.readFileSync(p, 'utf8')
 
+// ---- status from git: a page changed since the sweep began (commit 4819b90) has had the mechanical pass
+import { execSync } from 'node:child_process'
+let changedSinceStart = new Set()
+try {
+  changedSinceStart = new Set(execSync('git diff --name-only 4819b90 HEAD -- frontend/app frontend/components', { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter(Boolean).map((f) => f.replace(/^frontend\//, '')))
+} catch { /* no git: every page stays todo */ }
+
 // ---- routes
 const pages = walk(path.join(FE, 'app'), (p) => /[\\/]page\.tsx$/.test(p))
 const routeOf = (file) => {
@@ -68,7 +76,7 @@ const pageRows = pages.map((file) => {
     modals: (src.match(/DialogContent|SidePanel|SheetContent|ConfirmDialog/g) || []).length,
     hex,
     arb,
-    status: 'todo',
+    status: changedSinceStart.has(rel(file)) ? (/<table/.test(src) ? 'partial: tokens, raw table left' : 'partial: tokens and scale') : (/<table/.test(src) ? 'todo: raw table' : 'todo'),
   }
 })
 
@@ -85,9 +93,12 @@ const compRows = comps.map((file) => {
   const src = allSrc.get(file)
   const exps = [...src.matchAll(/export (?:function|const) ([A-Z]\w*)/g)].map((m) => m[1])
   return exps.map((name) => {
-    let uses = 0
-    const re = new RegExp(`<${name}[\\s>/<.]`, 'g')
-    for (const [, s] of allSrc) uses += (s.match(re) || []).length
+    // References: every whole-word mention in app, components and lib, minus the definition itself.
+    // JSX-only counting missed components used through config objects or as functions.
+    let refs = 0
+    const re = new RegExp(`\\b${name}\\b`, 'g')
+    for (const [, s] of allSrc) refs += (s.match(re) || []).length
+    const uses = Math.max(0, refs - 1)
     return { name, file: rel(file), uses }
   })
 }).flat()

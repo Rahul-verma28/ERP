@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { toast } from "sonner"
 import { Download, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -10,14 +9,6 @@ import { api, errorMessage } from "@/lib/api"
 import { downloadCsv, parseCsv, rowsToContacts } from "@/lib/csv"
 
 // Shared by Leads and Customers: import a CSV of people, and the follow-ups list.
-
-interface FollowUp {
-  id: string
-  title: string | null
-  body: string | null
-  dueAt: string
-  contact: { id: string; name: string; phone: string | null } | null
-}
 
 export function ImportDialog({ kind, onClose, onDone }: { kind: "customer" | "lead"; onClose: () => void; onDone: () => void }) {
   const [records, setRecords] = React.useState<Record<string, string>[] | null>(null)

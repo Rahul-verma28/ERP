@@ -43,7 +43,7 @@ Numbers are counts of matches across `frontend/app` and `frontend/components` un
 12. **Three tab implementations.** `components/ui/tabs.tsx`, `Tabs` in `components/page-parts.tsx`, and dashboard tab bars in `components/dashboard/tabs.tsx`.
 13. **Two avatars.** `components/ui/avatar.tsx` and `Avatar` in `components/page-parts.tsx`.
 14. **Three select families.** `components/ui/select.tsx`, `NativeSelect` in `components/form.tsx` (149 uses), and `SearchSelect` in `components/search-select.tsx`. Pages choose by habit, not by rule.
-15. **Dead exports: 32 unused components or constants** (per `01-inventory.md`). Examples: `SaveBar` in `components/save-bar.tsx` (0 JSX uses; `InlineSave` is used instead), `LoadMore` in `components/common.tsx`, `CustomerLedger`, the `components/setup/*Step` set in `setup/`.
+15. **Dead exports.** A first count (JSX uses only) said 32 components were unused. A whole-word reference count showed most were used through config objects or as functions, so that count was wrong. Six really had no references and were removed: `LoadMore`, `FollowUps`, `CustomerLedger`, `RecordLink`, `CheckLabel`, `SaveBar`. After the whole-word count, no exported component is unreferenced.
 
 Also noted, not counted: many modals are hand-written `DialogContent` (66 files) with their own footers, so the footer pattern drifts. `SidePanel` (7 files) and `Dialog` are used for the same job on different pages.
 

@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -11,7 +10,7 @@ import { Field, FormError, NativeSelect } from "@/components/form"
 import { todayInIndia } from "@contracts/validation"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatPaise } from "@/lib/format"
 import { PAYMENT_METHODS } from "@/lib/money"
 
 // The customer's khata: everything billed and received, with a running balance.

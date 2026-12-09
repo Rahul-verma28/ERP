@@ -206,3 +206,4 @@ route,file,module,archetype,owner,admin,staff,viewer,sales_manager,sales_person,
 /print/:kind/:id,app/print/[kind]/[id]/page.tsx,print,document,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y
 /request/:token,app/request/[token]/page.tsx,request,detail,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y
 /support/:slug,app/support/[slug]/page.tsx,support,detail,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y
+/ui-showcase,app/ui-showcase/page.tsx,ui-showcase,other,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y

@@ -292,9 +292,9 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
                 <span>
                   <strong>{file.name}</strong> · {mappedRows.length} rows
                 </span>
-                <span className="font-semibold text-[#1F7A4D] dark:text-success">{ready.length} ready</span>
+                <span className="font-semibold text-success dark:text-success">{ready.length} ready</span>
                 {bad.length > 0 && <span className="font-semibold text-destructive">{bad.length} with errors</span>}
-                {dups.length > 0 && <span className="font-semibold text-[#8A5A00] dark:text-warning">{dups.length} duplicates</span>}
+                {dups.length > 0 && <span className="font-semibold text-warning dark:text-warning">{dups.length} duplicates</span>}
               </div>
               <div className="overflow-x-auto rounded-lg border">
                 <Table>
@@ -312,12 +312,12 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
                   </TableHeader>
                   <TableBody>
                     {mappedRows.slice(0, 10).map((r) => (
-                      <TableRow key={r.row} className={cn(r.problem && "bg-[#FDECEA] dark:bg-danger-subtle/40", !r.problem && r.duplicate && "bg-[#FFF8EB] dark:bg-warning-subtle/40")}>
+                      <TableRow key={r.row} className={cn(r.problem && "bg-danger-subtle dark:bg-danger-subtle/40", !r.problem && r.duplicate && "bg-warning-subtle dark:bg-warning-subtle/40")}>
                         <TableCell className="tabular-nums">{r.row}</TableCell>
                         {mappedTargets.slice(0, 4).map((t) => (
                           <TableCell key={t.key}>{r.data[t.key] ?? ""}</TableCell>
                         ))}
-                        <TableCell className={cn("text-xs", r.problem ? "text-destructive" : r.duplicate ? "text-[#8A5A00] dark:text-warning" : "text-[#1F7A4D] dark:text-success")}>
+                        <TableCell className={cn("text-xs", r.problem ? "text-destructive" : r.duplicate ? "text-warning dark:text-warning" : "text-success dark:text-success")}>
                           {r.problem ?? (r.duplicate ? "Same as an earlier row" : "Ready")}
                         </TableCell>
                       </TableRow>
@@ -384,7 +384,7 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
               </div>
             </>
           ) : (
-            <p role="status" className="text-[#1F7A4D] dark:text-success">
+            <p role="status" className="text-success dark:text-success">
               {sample === -1 ? "Sample data is already in your workspace." : `Added ${sample} sample ${customers.toLowerCase()}.`} Remove them any time from Settings › Data.
             </p>
           )}

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 export function BrandMark({ light = false, className }: { light?: boolean; className?: string }) {
   return (
     <Link href="/" className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className={cn("grid size-9 place-items-center rounded-xl text-base font-extrabold", light ? "bg-card text-[#141a3a]" : "bg-primary text-primary-foreground")}>A</span>
+      <span className={cn("grid size-9 place-items-center rounded-xl text-base font-extrabold", light ? "bg-card text-brand-panel" : "bg-primary text-primary-foreground")}>A</span>
       <span className={cn("text-base font-bold tracking-wide", light ? "text-primary-foreground" : "text-foreground")}>AHEAD ERP</span>
     </Link>
   )
@@ -102,7 +102,7 @@ function ProductPreview() {
           </div>
         </div>
       </div>
-      <div className="absolute right-0 bottom-0 w-44 rounded-2xl border border-white/10 bg-[#161c3d]/90 p-4 shadow-2xl shadow-black/50 backdrop-blur-md xl:-right-10">
+      <div className="absolute right-0 bottom-0 w-44 rounded-2xl border border-white/10 bg-brand-panel-raised/90 p-4 shadow-2xl shadow-black/50 backdrop-blur-md xl:-right-10">
         <p className="text-xs text-highlight/60">Today&apos;s sales</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-lg font-bold tabular-nums">
           ₹48,250 <TrendingUp className="size-3.5 text-success" />
@@ -121,7 +121,7 @@ function ProductPreview() {
 export function BrandPanel({ variant = "signin", className }: { variant?: "signin" | "signup" | "partner"; className?: string }) {
   const c = COPY[variant]
   return (
-    <aside className={cn("relative hidden shrink-0 flex-col overflow-hidden bg-[#0b0f24] text-primary-foreground lg:flex", className)}>
+    <aside className={cn("relative hidden shrink-0 flex-col overflow-hidden bg-brand-panel text-primary-foreground lg:flex", className)}>
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_0%,rgba(37,51,146,0.6),transparent_55%),radial-gradient(ellipse_at_90%_100%,rgba(88,56,190,0.5),transparent_55%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
       <div className="relative flex flex-1 flex-col px-10 py-9 xl:px-14">
@@ -167,7 +167,7 @@ export function AuthShell({
   return (
     <div className="flex min-h-svh bg-background">
       <BrandPanel variant={variant} className="w-[44%] max-w-[680px]" />
-      <div className="flex min-w-0 flex-1 flex-col bg-[#f8f9fc] dark:bg-background">
+      <div className="flex min-w-0 flex-1 flex-col bg-background">
         <div className="flex min-h-14 items-center justify-between gap-3 px-5 pt-5 sm:px-8">
           <span className="flex items-center gap-4">
             <BrandMark className="lg:hidden" />

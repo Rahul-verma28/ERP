@@ -148,10 +148,10 @@ const STATUS_FILTERS: Record<Kind, { value: string; label: string }[]> = {
 const PILL_TONE: Record<string, string> = { red: "rose", amber: "amber", gray: "slate", green: "emerald", blue: "blue" }
 
 const PILL: Record<string, string> = {
-  red: "bg-[#FDECEA] text-[#B42318] dark:bg-danger-subtle dark:text-danger",
-  amber: "bg-[#FFF3D6] text-[#8A5A00] dark:bg-warning-subtle dark:text-warning",
+  red: "bg-danger-subtle text-danger",
+  amber: "bg-warning-subtle text-warning",
   gray: "bg-muted text-foreground/80",
-  green: "bg-[#E6F4EC] text-[#1F7A4D] dark:bg-success-subtle dark:text-success",
+  green: "bg-success-subtle text-success",
   blue: "bg-accent text-accent-foreground",
 }
 

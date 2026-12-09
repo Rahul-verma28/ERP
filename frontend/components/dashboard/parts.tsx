@@ -144,7 +144,7 @@ export function Meter({ label, value, pct, color, href }: { label: React.ReactNo
 
 /** Shades of the brand colour for stacked meters (keeps lightness apart, not only hue) */
 export const SHADES = ["var(--primary)", "color-mix(in oklab, var(--primary) 70%, white)", "color-mix(in oklab, var(--primary) 50%, white)", "color-mix(in oklab, var(--primary) 32%, white)", "var(--input)"]
-export const WARN = ["var(--primary)", "#C27C0E", "#C2410C", "#B42318"]
+export const WARN = ["var(--primary)", "var(--warning-solid)", "var(--warning)", "var(--danger)"]
 
 /** Vertical bars; `pair` draws two bars per slot (e.g. invoiced vs collected). */
 export function Bars({ rows, height = 140, pair, labels }: { rows: { label: string; a: number; b?: number; title?: string }[]; height?: number; pair?: boolean; labels?: [string, string] }) {

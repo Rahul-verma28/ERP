@@ -58,7 +58,7 @@ export function TimeGrid({ columns, items, startHour = 8, endHour = 21, columnOf
                   ))}
                 </div>
               ))}
-              {c.today && nowMin >= startHour * 60 && nowMin <= endHour * 60 && <span className="pointer-events-none absolute right-0 left-0 z-[5] border-t-2 border-danger-border" style={{ top: ((nowMin - startHour * 60) / 60) * ROW }} />}
+              {c.today && nowMin >= startHour * 60 && nowMin <= endHour * 60 && <span className="pointer-events-none absolute right-0 left-0 z-10 border-t-2 border-danger-border" style={{ top: ((nowMin - startHour * 60) / 60) * ROW }} />}
               {here.map((a) => {
                 const s = Math.max(minutesOf(a.startAt), startHour * 60)
                 const e = Math.min(dayOf(a.endAt) === c.date ? minutesOf(a.endAt) : 1440, endHour * 60)
@@ -67,7 +67,7 @@ export function TimeGrid({ columns, items, startHour = 8, endHour = 21, columnOf
                 const height = Math.max(((e - s) / 60) * ROW - 2, 20)
                 return (
                   <button key={a.id} type="button" onClick={() => onPick(a)} title={`${timeOf(a.startAt)} ${a.title}`}
-                    className={cn("absolute right-1 left-1 z-[6] overflow-hidden rounded-lg border-l-4 px-1.5 py-0.5 text-left text-xs leading-tight shadow-sm", TINT[a.color] ?? TINT.blue, !isOpen(a.status) && "opacity-60", a.status === "cancelled" && "line-through", a.status === "scheduled" && "border-dashed")}
+                    className={cn("absolute right-1 left-1 z-10 overflow-hidden rounded-lg border-l-4 px-1.5 py-0.5 text-left text-xs leading-tight shadow-sm", TINT[a.color] ?? TINT.blue, !isOpen(a.status) && "opacity-60", a.status === "cancelled" && "line-through", a.status === "scheduled" && "border-dashed")}
                     style={{ top, height }}>
                     <span className="block font-semibold">{timeOf(a.startAt)} {a.customerName ?? a.title}</span>
                     {height > 32 && <span className="block truncate opacity-80">{a.item?.name ?? a.title}{a.resource ? ` · ${a.resource.name}` : ""}</span>}

@@ -39,7 +39,7 @@ export default function PurchasePrintPage({ params }: { params: Promise<{ id: st
       <div className="sticky top-0 flex justify-center border-b bg-white p-3 print:hidden">
         <Button onClick={() => window.print()}><Printer /> Print or save as PDF</Button>
       </div>
-      <article className="mx-auto my-6 max-w-[210mm] bg-white p-10 text-sm shadow-sm print:my-0 print:p-0 print:shadow-none">
+      <article className="mx-auto my-6 max-w-[210mm] bg-white p-10 text-[13px] shadow-sm print:my-0 print:p-0 print:shadow-none">
         <header className="flex items-start justify-between gap-6 border-b border-neutral-300 pb-5">
           <div>
             <p className="text-lg font-bold">{t.legalName || t.name}</p>
@@ -53,7 +53,7 @@ export default function PurchasePrintPage({ params }: { params: Promise<{ id: st
         </header>
         <section className="grid grid-cols-2 gap-6 border-b border-neutral-300 py-5">
           <div>
-            <p className="text-xs font-semibold text-neutral-500 uppercase">{doc.kind === "purchase_return" ? "Returned to" : "Billed from"}</p>
+            <p className="text-[11px] font-semibold text-neutral-500 uppercase">{doc.kind === "purchase_return" ? "Returned to" : "Billed from"}</p>
             <p className="font-semibold">{doc.supplier.name}</p>
             {doc.supplier.gstin && <p>GSTIN {doc.supplier.gstin}</p>}
             {place(doc.supplier.address) && <p className="text-neutral-700">{place(doc.supplier.address)}</p>}
@@ -71,7 +71,7 @@ export default function PurchasePrintPage({ params }: { params: Promise<{ id: st
         </section>
         <table className="mt-4 w-full">
           <thead>
-            <tr className="border-b border-neutral-300 text-left text-xs text-neutral-500 uppercase">
+            <tr className="border-b border-neutral-300 text-left text-[11px] text-neutral-500 uppercase">
               <th className="py-2 pr-2">#</th><th className="py-2 pr-2">Item</th><th className="py-2 pr-2">HSN</th><th className="py-2 pr-2 text-right">Qty</th><th className="py-2 pr-2 text-right">Rate</th><th className="py-2 pr-2 text-right">GST</th><th className="py-2 text-right">Amount</th>
             </tr>
           </thead>
@@ -79,7 +79,7 @@ export default function PurchasePrintPage({ params }: { params: Promise<{ id: st
             {doc.lines.map((l, i) => (
               <tr key={l.id} className="border-b border-neutral-200 align-top">
                 <td className="py-2 pr-2">{i + 1}</td>
-                <td className="py-2 pr-2">{l.description}{l.batchNo && <span className="block text-xs text-neutral-500">Batch {l.batchNo}{l.expiryDate ? ` · Exp ${formatDate(l.expiryDate)}` : ""}</span>}{l.serials.length > 0 && <span className="block text-xs text-neutral-500">S/N {l.serials.join(", ")}</span>}</td>
+                <td className="py-2 pr-2">{l.description}{l.batchNo && <span className="block text-[11px] text-neutral-500">Batch {l.batchNo}{l.expiryDate ? ` · Exp ${formatDate(l.expiryDate)}` : ""}</span>}{l.serials.length > 0 && <span className="block text-[11px] text-neutral-500">S/N {l.serials.join(", ")}</span>}</td>
                 <td className="py-2 pr-2">{l.hsnSac ?? ""}</td>
                 <td className="py-2 pr-2 text-right tabular-nums">{qty(l.quantity)} {l.unit}</td>
                 <td className="py-2 pr-2 text-right tabular-nums">{formatPaise(l.unitPricePaise)}</td>
@@ -94,7 +94,7 @@ export default function PurchasePrintPage({ params }: { params: Promise<{ id: st
           {doc.igstPaise > 0 && <p className={row}><span>IGST</span><span>{formatPaise(doc.igstPaise)}</span></p>}
           {doc.cgstPaise > 0 && <p className={row}><span>CGST</span><span>{formatPaise(doc.cgstPaise)}</span></p>}
           {doc.sgstPaise > 0 && <p className={row}><span>SGST</span><span>{formatPaise(doc.sgstPaise)}</span></p>}
-          {doc.reverseCharge && tax > 0 && <p className="text-xs text-neutral-500">GST of {formatPaise(tax)} payable by us under reverse charge.</p>}
+          {doc.reverseCharge && tax > 0 && <p className="text-[11px] text-neutral-500">GST of {formatPaise(tax)} payable by us under reverse charge.</p>}
           {doc.roundOffPaise !== 0 && <p className={row}><span>Round off</span><span>{formatPaise(doc.roundOffPaise)}</span></p>}
           <p className={`${row} border-t border-neutral-300 pt-1 text-base font-bold`}><span>Total</span><span>{formatPaise(doc.totalPaise)}</span></p>
           {doc.kind === "purchase_bill" && doc.status !== "draft" && (
