@@ -54,7 +54,9 @@ export function SalesDocEditor({ kind, doc, initialContact, cash = false }: { ki
   const taxes = workspace.data?.preferences.taxes ?? (defaults ? { pricesIncludeTax: defaults.pricesIncludeTax, roundOff: defaults.roundOff, defaultGstRateBp: defaults.gstRateBp, composition: defaults.composition } : undefined)
   const noTax = !me?.tenant?.gstin || !!taxes?.composition
   const stocked = kind !== "quotation"
-  const locations = useApi<{ data: { id: string; name: string; isActive: boolean; isDefault: boolean }[] }>(stocked ? "/stock-locations" : null)
+  // Choosing the warehouse is for those who may see stock; for anyone else the business's default is used
+  const pickPlace = stocked && can("inventory.stock.view")
+  const locations = useApi<{ data: { id: string; name: string; isActive: boolean; isDefault: boolean }[] }>(pickPlace ? "/stock-locations" : null)
 
   const [walkIn, setWalkIn] = React.useState(doc ? !doc.contactId : cash)
   const [includeGstChoice, setIncludeGst] = React.useState<boolean | null>(doc ? false : null)
@@ -138,7 +140,7 @@ export function SalesDocEditor({ kind, doc, initialContact, cash = false }: { ki
     if (!issueDate) errs.issueDate = "Choose the date"
     if (dueDate && dueDate < issueDate) errs.dueDate = `Can't be before the ${DATE_LABEL[kind].toLowerCase()}`
     if (kind === "quotation" && !dueDate) errs.dueDate = "Choose how long the rates hold"
-    if (stocked && !warehouse) errs.locationId = "Choose the warehouse"
+    if (pickPlace && !warehouse) errs.locationId = "Choose the warehouse"
     if (!lines.length) errs.lines = "Add at least one item"
     lines.forEach((l, i) => {
       if (!l.description.trim()) errs[`lines.${i}.description`] = "Enter what is sold"
@@ -242,7 +244,7 @@ export function SalesDocEditor({ kind, doc, initialContact, cash = false }: { ki
                 <Input type="date" value={dueDate} min={issueDate} onChange={(e) => { setDueDate(e.target.value); setDueTouched(true) }} />
               </Field>
             )}
-            {stocked && (
+            {pickPlace && (
               <Field label="Warehouse" required error={errors.locationId} hint="Stock goes out from here">
                 <WarehouseSelect value={warehouse} onChange={(v) => { setLocationId(v); setErrors((e) => ({ ...e, locationId: "" })) }} aria-label="Warehouse" />
               </Field>

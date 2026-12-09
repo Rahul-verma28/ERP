@@ -119,8 +119,9 @@ function Categories({ kind }: { kind: "expense" | "income" }) {
 
 /** Settings for bills on expenses: above an amount, the bill or receipt must be attached */
 function ReceiptRule() {
-  const { can } = useAuth()
-  const { data, reload } = useSharedApi<{ preferences: { finance?: { receiptRequiredAbovePaise: number | null } } }>("/tenant/workspace")
+  const { can, reload: reloadMe } = useAuth()
+  // The rule lives in the business settings: only those who may see them load it
+  const { data, reload } = useSharedApi<{ preferences: { finance?: { receiptRequiredAbovePaise: number | null } } }>(can("tenant.settings.view") ? "/tenant/workspace" : null)
   const saved = data?.preferences.finance?.receiptRequiredAbovePaise ?? null
   const [on, setOn] = React.useState<boolean | null>(null)
   const [above, setAbove] = React.useState<number | null | undefined>(undefined)
@@ -135,7 +136,8 @@ function ReceiptRule() {
     setBusy(true)
     try {
       await api.put("/tenant/preferences/finance", { receiptRequiredAbovePaise: next })
-      await reload()
+      // The expense form reads the rule from /me
+      await Promise.all([reload(), reloadMe()])
       setOn(null)
       setAbove(undefined)
       toast.success(next == null ? "Bills are optional on expenses" : next === 0 ? "Every expense needs its bill" : `Expenses above ${formatPaise(next)} need their bill`)

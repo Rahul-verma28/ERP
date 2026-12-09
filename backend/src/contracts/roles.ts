@@ -124,13 +124,15 @@ export const ROLES: RoleDef[] = [
   {
     key: 'hr_manager', name: 'HR Manager', layer: 'tenant', roleType: 'user', requiredModules: ['hr'],
     description: 'Employee records, attendance, leave, shifts, recruitment',
-    grants: [['hr.employee.*', 'all'], ['hr.attendance.*', 'all'], ['hr.leave.*', 'all'], ['hr.shift.*', 'all'], ['hr.payslip.view', 'all'], ['hr.setup.*', 'all'], ['hr.career.*', 'all'], ['hr.workplace.*', 'all'], ['hr.performance.*', 'all'], ['hr.training.*', 'all'], ['hr.recruitment.*', 'all'], ['tasks.approval.*', 'all'], ['reports.report.view', 'all']],
+    grants: [['hr.employee.*', 'all'], ['hr.attendance.*', 'all'], ['hr.leave.*', 'all'], ['hr.shift.*', 'all'], ['hr.payslip.view', 'all'], ['hr.setup.*', 'all'], ['hr.career.*', 'all'], ['hr.workplace.*', 'all'], ['hr.performance.*', 'all'], ['hr.training.*', 'all'], ['hr.recruitment.*', 'all'], ['tasks.approval.*', 'all'], ['reports.report.view', 'all'],
+      // Employees, jobs and HR setup are placed in branches: the names are needed to pick one
+      ['tenant.branch.view', 'all']],
     fieldAccess: [{ entity: 'employee', field: 'salary', access: 'write' }, { entity: 'employee', field: 'bank_account', access: 'write' }],
   },
   {
     key: 'payroll_manager', name: 'Payroll Manager', layer: 'tenant', roleType: 'user', requiredModules: ['hr'],
     description: 'Salary structures, payroll runs, payslips; can see salaries',
-    grants: [['hr.payroll.*', 'all'], ['hr.payslip.*', 'all'], ['hr.employee.view', 'all'], ['hr.attendance.view', 'all'], ['hr.leave.view', 'all'], ['hr.setup.view', 'all'], ['finance.expense.view', 'all']],
+    grants: [['hr.payroll.*', 'all'], ['hr.payslip.*', 'all'], ['hr.employee.view', 'all'], ['hr.attendance.view', 'all'], ['hr.leave.view', 'all'], ['hr.setup.view', 'all'], ['finance.expense.view', 'all'], ['tenant.branch.view', 'all']],
     fieldAccess: [{ entity: 'employee', field: 'salary', access: 'write' }, { entity: 'employee', field: 'bank_account', access: 'write' }],
   },
   {

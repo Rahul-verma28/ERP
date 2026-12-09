@@ -63,14 +63,31 @@ export function Dashboard() {
       </div>
     )
   }
-  if (!data.tabs.length) {
-    return (
-      <LockedPage title="Dashboard" icon={<LayoutDashboard className="size-5" />} heading="Nothing to show here yet">
-        Your role has no dashboard. Open your work from the menu on the left.
-      </LockedPage>
-    )
-  }
+  if (!data.tabs.length) return <NoDashboard />
   return <DashboardView config={data} />
+}
+
+// Modules with a dashboard of their own, and what opens it
+const MODULE_HOMES: [href: string, permission: string][] = [
+  ["/app/m/hr", "hr.employee.view"],
+  ["/app/m/support", "support.ticket.view"],
+  ["/app/m/tasks", "tasks.task.view"],
+]
+
+/** A role with none of the business dashboards (e.g. HR Manager) starts on its own module's dashboard */
+function NoDashboard() {
+  const { can } = useAuth()
+  const router = useRouter()
+  const home = MODULE_HOMES.find(([, p]) => can(p))?.[0]
+  React.useEffect(() => {
+    if (home) router.replace(home)
+  }, [home, router])
+  if (home) return <Skeleton className="h-72 rounded-xl" />
+  return (
+    <LockedPage title="Dashboard" icon={<LayoutDashboard className="size-5" />} heading="Nothing to show here yet">
+      Your role has no dashboard. Open your work from the menu on the left.
+    </LockedPage>
+  )
 }
 
 function DashboardView({ config }: { config: DashboardConfig }) {

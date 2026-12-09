@@ -40,7 +40,8 @@ type Scoped = (key: string) => TenantCtx | null;
 export async function scoper(ctx: TenantCtx): Promise<{ scoped: Scoped; readOnly: (module: string) => boolean }> {
   const [perms, ent] = await Promise.all([getRolePermissions(ctx.roleId), getEntitlements(ctx.tenantId)]);
   // Any "team" grant: work out the team once for every widget
-  const teamUserIds = ctx.teamUserIds ?? ([...perms.values()].includes('team') ? await loadTeamUsers(ctx.tenantId, ctx.memberId, ctx.userId) : undefined);
+  // The tab route runs without a request transaction, so the team query opens its own
+  const teamUserIds = ctx.teamUserIds ?? ([...perms.values()].includes('team') ? await withTenant(ctx, () => loadTeamUsers(ctx.tenantId, ctx.memberId, ctx.userId)) : undefined);
   return {
     scoped: (key) => {
       const scope = perms.get(key) as PermissionScope | undefined;

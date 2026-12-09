@@ -189,7 +189,7 @@ export function SalesDocList({ kind }: { kind: Kind }) {
   const [deleting, setDeleting] = React.useState<Row | null>(null)
   const [busy, setBusy] = React.useState<string | null>(null)
   const branches = useApi<{ data: { id: string; name: string }[] }>(can("tenant.branch.view") ? "/branches" : null)
-  const warehouses = useApi<{ data: { id: string; name: string; isActive: boolean }[] }>(kind !== "quotation" ? "/stock-locations" : null)
+  const warehouses = useApi<{ data: { id: string; name: string; isActive: boolean }[] }>(kind !== "quotation" && can("inventory.stock.view") ? "/stock-locations" : null)
   const branchName = (id: string | null | undefined) => branches.data?.data.find((b) => b.id === id)?.name ?? "—"
   const newButton = canCreate && (
     <HeaderLink href={`/app/m/${docPath(kind)}/new`} primary>

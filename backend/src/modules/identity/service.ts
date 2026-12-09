@@ -147,7 +147,7 @@ export async function buildMe(userId: string, tenantId: string | null) {
         // What new records start with (Settings › Module settings), for every member's forms
         defaults: (() => {
           const p = withDefaults(tenant.preferences, tenant.profile);
-          return { sales: p.sales, purchase: p.purchase, items: p.items, tasks: p.tasks, gstRateBp: p.taxes.defaultGstRateBp, pricesIncludeTax: p.taxes.pricesIncludeTax, roundOff: !!p.taxes.roundOff, composition: p.taxes.composition };
+          return { sales: p.sales, purchase: p.purchase, items: p.items, tasks: p.tasks, receiptRequiredAbovePaise: p.finance.receiptRequiredAbovePaise, gstRateBp: p.taxes.defaultGstRateBp, pricesIncludeTax: p.taxes.pricesIncludeTax, roundOff: !!p.taxes.roundOff, composition: p.taxes.composition };
         })(),
         preferredModules: ((tenant.profile ?? {}) as WorkspaceProfile).modules ?? [],
       },

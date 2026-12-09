@@ -37,7 +37,7 @@ const iconLink = buttonVariants({ variant: "ghost", size: "icon-sm" })
 
 export default function ItemsPage() {
   const { can, term, me } = useAuth()
-  const categories = useApi<{ data: Category[] }>("/item-categories")
+  const categories = useApi<{ data: Category[] }>(can("catalog.category.view") ? "/item-categories" : null)
   const [stock, setStock] = React.useState<{ kind: "add" | "adjust" | "move"; item: Item } | null>(null)
   const [deleting, setDeleting] = React.useState<Item | null>(null)
   const [version, setVersion] = React.useState(0)

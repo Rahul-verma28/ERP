@@ -198,6 +198,7 @@ export function AccountDialog({ account, initialName = "", onClose, onSaved }: {
 
 export function ExpenseDialog({ expense, copyOf, onClose, onSaved }: { expense?: Expense | null; copyOf?: Expense | null; onClose: () => void; onSaved: (e: Expense) => void }) {
   const today = todayInIndia()
+  const { me } = useAuth()
   const accounts = useFinAccounts()
   const src = expense ?? copyOf
   const [f, setF] = React.useState({
@@ -213,9 +214,8 @@ export function ExpenseDialog({ expense, copyOf, onClose, onSaved }: { expense?:
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => (e[k] ? { ...e, [k]: "" } : e)); setError(null) }
   const account = f.accountId || accountForMethod(accounts.data?.data ?? [], "cash")
   const cashAccount = accounts.data?.data.find((a) => a.id === account)?.kind === "cash"
-  // Settings › Finance: bills above this amount must be attached
-  const prefs = useSharedApi<{ preferences: { finance?: { receiptRequiredAbovePaise: number | null } } }>("/tenant/workspace").data?.preferences.finance
-  const receiptAbove = prefs?.receiptRequiredAbovePaise ?? null
+  // Settings › Finance: bills above this amount must be attached (sent to every member with /me)
+  const receiptAbove = me?.tenant?.defaults?.receiptRequiredAbovePaise ?? null
   const receiptNeeded = receiptAbove != null && (f.amountPaise ?? 0) > receiptAbove
   const taxable = f.gstBill && f.amountPaise ? Math.round((f.amountPaise * 10_000) / (10_000 + f.gstRateBp)) : null
 

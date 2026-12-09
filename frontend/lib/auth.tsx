@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { api, ApiError, refreshAccessToken, serverUnavailable, setAccessToken } from "@/lib/api"
+import { api, ApiError, onIdentityChange, refreshAccessToken, serverUnavailable, setAccessToken, tokenIdentity } from "@/lib/api"
 import type { LockReason, Me, ModuleKey } from "@/lib/types"
 
 interface AuthState {
@@ -24,6 +24,15 @@ interface AuthState {
 }
 
 const AuthContext = React.createContext<AuthState | null>(null)
+
+// Tabs of one browser share the sign-in cookie: each tells the others who is signed in now
+const CHANNEL = "ahead-auth"
+function tellOtherTabs() {
+  if (typeof BroadcastChannel === "undefined") return
+  const ch = new BroadcastChannel(CHANNEL)
+  ch.postMessage({ identity: tokenIdentity() })
+  ch.close()
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = React.useState<AuthState["status"]>("loading")
@@ -56,6 +65,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })
   }, [reload])
 
+  // Someone else signed in (or out, or switched business) in another tab: start over as them, so
+  // this tab never shows one person's menu while the server answers as another
+  React.useEffect(() => {
+    onIdentityChange(() => window.location.reload())
+    const ch = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(CHANNEL)
+    if (ch) ch.onmessage = (e: MessageEvent<{ identity: string }>) => {
+      if (tokenIdentity() && e.data.identity !== tokenIdentity()) window.location.reload()
+    }
+    return () => {
+      onIdentityChange(null)
+      ch?.close()
+    }
+  }, [])
+
   // Keep retrying quietly while the server is down
   React.useEffect(() => {
     if (status !== "unavailable") return
@@ -68,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAccessToken(accessToken)
       const data = await reload()
       if (!data) throw new Error("Could not load your account.")
+      tellOtherTabs()
       return data
     },
     [reload]
@@ -78,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccessToken(null)
     setMe(null)
     setStatus("anonymous")
+    tellOtherTabs()
   }, [])
 
   const switchTenant = React.useCallback(
@@ -88,6 +113,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setStatus("loading")
       setAccessToken(accessToken)
       await reload()
+      tellOtherTabs()
     },
     [reload]
   )

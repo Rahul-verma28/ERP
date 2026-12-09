@@ -131,7 +131,7 @@ export const SALES_NAV = {
     { label: "Customers", href: "/app/m/sales/customers", permission: "crm.contact.view" },
     { label: "Quotations", href: "/app/m/sales", permission: "sales.quotation.view" },
     { label: "Sales Invoices", href: "/app/m/billing", permission: "billing.invoice.view" },
-    { label: "Sales Returns", href: "/app/m/billing/credit-notes", permission: "billing.invoice.view" },
+    { label: "Sales Returns", href: "/app/m/billing/credit-notes", permission: "billing.credit_note.view" },
     { label: "Payments Received", href: "/app/m/billing/payments", permission: "billing.payment.view" },
     { label: "Reports", href: "/app/m/sales/reports", permission: "reports.report.view" },
     { label: "Customer Portal", href: "/app/m/sales/portal", permission: "billing.invoice.view" },
@@ -415,7 +415,7 @@ export const RECRUITMENT_NAV = {
     {
       label: "System Setup",
       href: "/app/m/hr/recruitment/setup",
-      permission: "hr.setup.view"
+      permission: "hr.recruitment.view"
     }
   ] as SubNav[],
 }

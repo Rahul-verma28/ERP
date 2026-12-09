@@ -154,7 +154,7 @@ export function CreditNoteList({ kind = "credit_note" }: { kind?: "credit_note" 
   const [picking, setPicking] = React.useState(false)
   const [cancelling, setCancelling] = React.useState<Row | null>(null)
   const [version, setVersion] = React.useState(0)
-  const warehouses = useApi<{ data: { id: string; name: string; isActive: boolean }[] }>(debit ? null : "/stock-locations")
+  const warehouses = useApi<{ data: { id: string; name: string; isActive: boolean }[] }>(debit || !can("inventory.stock.view") ? null : "/stock-locations")
   const places = (warehouses.data?.data ?? []).filter((w) => w.isActive)
   const left = (r: Row) => (r.status !== "cancelled" ? Math.max(0, r.totalPaise - r.paidPaise) : 0)
   const tax = (r: Row) => (r.cgstPaise ?? 0) + (r.sgstPaise ?? 0) + (r.igstPaise ?? 0)
@@ -318,6 +318,9 @@ const gstOf = (line: OpenLine, taxable: number) => Math.round((taxable * line.gs
 
 export function CreditNoteNew({ invoiceId }: { invoiceId: string }) {
   const router = useRouter()
+  const { can } = useAuth()
+  // Only those who may see stock choose the warehouse; for anyone else goods go back where the sale left from
+  const pickPlace = can("inventory.stock.view")
   const params = useSearchParams()
   const today = todayInIndia()
   const invoice = useApi<SalesDoc>(`/invoices/${invoiceId}`)
@@ -376,7 +379,7 @@ export function CreditNoteNew({ invoiceId }: { invoiceId: string }) {
     else if (!debit && issueDate > deadline) e.issueDate = `GST allows a credit note on this invoice only until ${formatDate(deadline)}`
     if (!reason) e.reason = "Choose the reason"
     if (reason === "other" && !notes.trim()) e.notes = "Write what happened"
-    if (kind === "return" && !warehouse) e.locationId = "Choose the warehouse"
+    if (kind === "return" && pickPlace && !warehouse) e.locationId = "Choose the warehouse"
     for (const l of lines.data!) {
       const raw = kind === "return" ? quantities[l.id] : amounts[l.id]
       if (raw === undefined || raw === "" || raw === null) continue
@@ -406,7 +409,7 @@ export function CreditNoteNew({ invoiceId }: { invoiceId: string }) {
         ? { lines: chosen.map((l) => ({ sourceLineId: l.id, taxablePaise: value(l) })) }
         : {
             type: kind,
-            ...(kind === "return" ? { locationId: warehouse } : {}),
+            ...(kind === "return" ? { locationId: warehouse || null } : {}),
             lines: chosen.map((l) => (kind === "return" ? { sourceLineId: l.id, quantity: value(l), ...(serialsBack[l.id]?.length ? { serials: serialsBack[l.id] } : {}) } : { sourceLineId: l.id, taxablePaise: value(l) })),
           }),
     }
@@ -470,12 +473,12 @@ export function CreditNoteNew({ invoiceId }: { invoiceId: string }) {
                   {REASONS[kind].map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </NativeSelect>
               </Field>
-              {kind === "return" && (
+              {kind === "return" && pickPlace && (
                 <Field label="Warehouse" required error={errors.locationId} hint={doc.location && warehouse === doc.locationId ? `Where the sale left from` : "Goods come back here"}>
                   <WarehouseSelect value={warehouse} onChange={(v) => { setLocationId(v); clear("locationId") }} aria-label="Warehouse" />
                 </Field>
               )}
-              <Field label={reason === "other" ? "What happened" : "Note"} required={reason === "other"} error={errors.notes} className={kind === "return" ? undefined : "md:col-span-2"}>
+              <Field label={reason === "other" ? "What happened" : "Note"} required={reason === "other"} error={errors.notes} className={kind === "return" && pickPlace ? undefined : "md:col-span-2"}>
                 <Input value={notes} maxLength={2000} onChange={(e) => { setNotes(e.target.value); clear("notes") }} placeholder={kind === "return" ? "Box crushed in transit" : debit ? "Freight not billed" : "Agreed 5% off"} />
               </Field>
             </div>

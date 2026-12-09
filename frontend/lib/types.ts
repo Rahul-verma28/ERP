@@ -67,6 +67,8 @@ export interface Me {
       purchase: WorkspacePreferences["purchase"]
       items: WorkspacePreferences["items"]
       tasks: WorkspacePreferences["tasks"]
+      /** Expenses above this need their bill attached (null = never) */
+      receiptRequiredAbovePaise?: number | null
       gstRateBp: number
       pricesIncludeTax: boolean
       roundOff: boolean

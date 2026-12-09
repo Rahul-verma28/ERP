@@ -32,6 +32,23 @@ export const setAccessToken = (token: string | null) => {
 /** Authorization header for raw fetches (file downloads) */
 export const authHeader = (): Record<string, string> => (accessToken ? { authorization: `Bearer ${accessToken}` } : {})
 
+/** Who a token speaks for: person, business and role ("" when there is no token) */
+export function tokenIdentity(token: string | null = accessToken): string {
+  if (!token) return ""
+  try {
+    const p = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))) as { sub?: string; tid?: string; rid?: string }
+    return `${p.sub ?? ""}|${p.tid ?? ""}|${p.rid ?? ""}`
+  } catch {
+    return ""
+  }
+}
+
+let identityChanged: (() => void) | null = null
+/** Called when a refresh brings back a different person, business or role than the page was built for */
+export const onIdentityChange = (fn: (() => void) | null) => {
+  identityChanged = fn
+}
+
 export async function refreshAccessToken(): Promise<string | null> {
   refreshing ??= fetch("/api/v1/auth/refresh", { method: "POST", credentials: "include" })
     .then(async (res) => {
@@ -46,8 +63,12 @@ export async function refreshAccessToken(): Promise<string | null> {
       return null
     })
     .then((token) => {
+      // The sign-in cookie is shared by every tab: another tab may have signed in someone else
+      // (or signed out). Never keep showing one person's page while acting as another.
+      const before = tokenIdentity(accessToken)
       accessToken = token
       refreshing = null
+      if (before && !serverUnavailable && tokenIdentity(token) !== before) identityChanged?.()
       return token
     })
   return refreshing

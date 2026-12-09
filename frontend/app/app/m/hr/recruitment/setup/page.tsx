@@ -160,7 +160,8 @@ function OfferTemplateForm({ initial, edit, onSaved }: { initial: string; edit: 
 export default function RecruitmentSetupPage() {
   const { can } = useAuth()
   const [tab, setTab] = React.useState<"checklists" | "letter" | "categories">("checklists")
-  if (!can("hr.setup.view") && !can("hr.recruitment.view")) return <NoAccessPage title="Recruitment setup" permission="hr.recruitment.view" />
+  // Onboarding checklists are recruitment records: the page is for those who work on recruitment
+  if (!can("hr.recruitment.view")) return <NoAccessPage title="Recruitment setup" permission="hr.recruitment.view" />
   return (
     <div className="grid gap-5">
       <PageHeader title="Recruitment setup" description="Onboarding checklists, their task categories and the offer letter." />

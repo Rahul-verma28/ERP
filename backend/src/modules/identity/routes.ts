@@ -473,7 +473,9 @@ router.post('/refresh', publicRoute, async (req, res) => {
     }
     return signAccessToken({ sub: session.userId, tid: tenantId, rid: roleId, sid: session.id });
   }).catch((e) => {
-    clearRefreshCookie(res);
+    // Only a session that is really over loses its cookie: a busy or briefly unreachable
+    // database must not sign the person out
+    if (e instanceof AppError && e.code === 'UNAUTHENTICATED') clearRefreshCookie(res);
     throw e;
   });
   res.json({ accessToken });
