@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input"
 import { IconInput, PasswordInput } from "@/components/ui/input-group"
 import { Field, FormError } from "@/components/form"
 import { OtpInput } from "@/components/onboarding"
-import { AuthTitle } from "@/components/auth/auth-shell"
+import { AuthLoading, AuthTitle } from "@/components/auth/auth-shell"
+import { OAuthButtons, useOAuthError } from "@/components/auth/oauth-buttons"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import type { Me } from "@/lib/types"
@@ -82,6 +83,13 @@ export default function LoginPage() {
   const [stage, setStage] = React.useState<"credentials" | "mfa" | "backup" | "lost" | "expired">("credentials")
   const [challenge, setChallenge] = React.useState<Extract<LoginStep, { mfaRequired: true }> | null>(null)
   const [expired, setExpired] = React.useState<Extract<LoginStep, { passwordExpired: true }> | null>(null)
+  // Back from Google/Microsoft: ?oauth=done (signed in, the session cookie is set), ?oauth=mfa
+  // (the app code is still needed) or ?oauth_error=… (why it didn't work)
+  const [oauthError, setOauthError] = useOAuthError()
+  const [oauthDone, setOauthDone] = React.useState(false)
+
+  // Signed in at Google/Microsoft but the session didn't take (e.g. cookies blocked)
+  const oauthMessage = oauthError ?? (oauthDone && status === "anonymous" ? "We couldn't finish signing you in. Please try again." : null)
 
   React.useEffect(() => {
     if (status === "authenticated" && me) router.replace(nextPath() ?? landing(me))
@@ -177,6 +185,26 @@ export default function LoginPage() {
     }
   }
 
+  React.useEffect(() => {
+    const url = new URL(window.location.href)
+    const o = url.searchParams.get("oauth")
+    if (!o) return
+    url.searchParams.delete("oauth")
+    window.history.replaceState(null, "", url.pathname + url.search)
+    if (o === "done") {
+      const t = setTimeout(() => setOauthDone(true), 0)
+      return () => clearTimeout(t)
+    }
+    if (o === "mfa")
+      api
+        .post<Extract<LoginStep, { mfaRequired: true }>>("/auth/oauth/step")
+        .then((step) => {
+          setChallenge(step)
+          setStage("mfa")
+        })
+        .catch((err) => setOauthError(errorMessage(err)))
+  }, [setOauthError])
+
   const switchMethod = (m: "password" | "otp") => {
     // A mobile typed on one tab is there on the other
     const id = identifier.trim()
@@ -197,11 +225,14 @@ export default function LoginPage() {
     return <TwoStepChallenge stage={stage} setStage={setStage} challenge={challenge} onDone={proceed} onBack={back} />
   }
   if (stage === "expired" && expired) return <ExpiredPassword step={expired} onDone={proceed} onBack={back} />
+  if (oauthDone && status !== "anonymous") return <AuthLoading label="Signing you in…" />
 
   return (
     <>
       <AuthTitle title="Welcome back" subtitle="Sign in with your password or a code on your mobile." />
       <div className="grid gap-5">
+        <FormError message={oauthMessage} />
+        <OAuthButtons intent="signin" next={nextPath} onError={setOauthError} divider="or" />
         <MethodSwitch value={method} onChange={switchMethod} />
 
         {method === "password" ? (

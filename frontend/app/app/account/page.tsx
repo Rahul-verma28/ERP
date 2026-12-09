@@ -16,7 +16,7 @@ import { ErrorState } from "@/components/page-states"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { formatMobile, type AccountOverview, type SessionRow } from "@/lib/account"
 import { useAccountBase } from "@/lib/account-base"
-import { BackupCodesRow, PasswordRow, Row, Rows, SessionsCard, SignInsCard, TwoStepRow } from "@/components/account/security-sections"
+import { BackupCodesRow, PasswordRow, Row, Rows, SessionsCard, SignInMethodRows, SignInsCard, TwoStepRow } from "@/components/account/security-sections"
 import { NotificationsSection } from "@/components/account/notifications-section"
 import { useAuth } from "@/lib/auth"
 import { formatDate, initials } from "@/lib/format"
@@ -89,7 +89,8 @@ export default function AccountPage() {
 
           <Section id="security" title="Password & sign-in" hint="Keep your account safe.">
             <Rows>
-              <PasswordRow account={data} onChanged={sessions.reload} />
+              <PasswordRow account={data} onChanged={async () => { await Promise.all([sessions.reload(), reload()]) }} />
+              {inErp && <SignInMethodRows />}
               <TwoStepRow account={data} onChanged={reload} />
               {data.security.mfaEnabled && <BackupCodesRow account={data} onChanged={reload} />}
             </Rows>

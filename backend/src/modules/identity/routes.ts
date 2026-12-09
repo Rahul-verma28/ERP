@@ -20,6 +20,11 @@ import { BusinessSignup, signupToTenant } from '../tenancy/workspace';
 import { REFRESH_COOKIE, clearRefreshCookie, rotateSession, signAccessToken, signPurposeToken, startSession, verifyPurposeToken } from './tokens';
 import { buildMe, checkPassword, completeLogin, sendEmailVerification } from './service';
 import { linkInfo, usableLink, useLink } from './accessLinks';
+import { env } from '../../config/env';
+import {
+  PROVIDERS, PROVIDER_LABEL, beginOAuth, clearPendingSignup, connectIdentity, enabledProviders, finishOAuth, readPendingSignup, readState, setPendingSignup, setPendingStep, takePendingStep,
+  type OAuthIdentity, type OAuthState, type Provider,
+} from './oauth';
 
 const router = Router();
 
@@ -87,7 +92,8 @@ const SignupBody = z.intersection(
     name: zPersonName,
     email: zEmail,
     mobile: zMobileIN,
-    password: zPassword,
+    /** Not needed when the signup started with Google or Microsoft */
+    password: zPassword.optional(),
     mobileVerificationToken: z.string().min(10),
   }),
   BusinessSignup,
@@ -124,13 +130,20 @@ router.post('/signup', publicRoute, loginLimiter, validate(SignupBody), async (r
   const body = req.body as z.infer<typeof SignupBody>;
   const proof = verifyPurposeToken<{ mobile: string; otpId: string; purpose: string }>('mobile_verified', body.mobileVerificationToken);
   if (proof.mobile !== body.mobile || proof.purpose !== 'signup') throw new AppError('OTP_TOKEN_INVALID', 'Please verify your mobile number again.');
+  // Started with Google or Microsoft: that account is the way in, so no password is needed
+  const pending = readPendingSignup(req);
+  const viaOAuth = pending && pending.email === body.email ? pending : null;
+  if (!viaOAuth && !body.password) throw new AppError('VALIDATION_FAILED', 'Choose a password.', { fields: { password: 'Choose a password' } });
   // Checked before asking the Console, so a used code or a taken email never leaves a half-made business
   await withPlatform(async () => {
     if (!(await db().otpCode.findFirst({ where: { id: proof.otpId, consumedAt: { not: null } }, select: { id: true } }))) throw new AppError('OTP_TOKEN_INVALID', 'Please verify your mobile number again.');
     if (await db().user.findUnique({ where: { email: body.email }, select: { id: true } })) throw new AppError('EMAIL_TAKEN', 'An account with this email already exists. Please sign in.');
     if (await db().user.findUnique({ where: { mobile: body.mobile }, select: { id: true } })) throw new AppError('MOBILE_TAKEN', 'An account with this mobile number already exists. Please sign in.');
+    if (viaOAuth && (await db().userIdentity.findUnique({ where: { provider_subject: { provider: viaOAuth.provider, subject: viaOAuth.subject } }, select: { id: true } }))) {
+      throw new AppError('CONFLICT', `This ${PROVIDER_LABEL[viaOAuth.provider]} account is already connected to another AHEAD login. Please sign in.`);
+    }
   });
-  const passwordHash = await hashPassword(body.password);
+  const passwordHash = body.password ? await hashPassword(body.password) : null;
   const t = signupToTenant(body);
 
   // The Console registers the business (one-trial rule, referral, plan) and signs its licence
@@ -147,17 +160,23 @@ router.post('/signup', publicRoute, loginLimiter, validate(SignupBody), async (r
       id: reg.businessId, name: t.businessName, industryKey: t.industryKey, legalName: t.legalName, gstin: t.gstin ?? null, stateCode: t.billingStateCode, profile: t.profile,
       owner: { kind: 'new', name: body.name, email: body.email, mobile: body.mobile, passwordHash, mobileVerified: true }, licence: reg.licence,
     });
+    if (viaOAuth) {
+      await connectIdentity(made.ownerUserId, { provider: viaOAuth.provider, subject: viaOAuth.subject, email: viaOAuth.email, emailVerified: !!viaOAuth.emailVerified, name: viaOAuth.name });
+      // Google (and personal Microsoft accounts) already proved the email
+      if (viaOAuth.emailVerified) await db().user.update({ where: { id: made.ownerUserId }, data: { emailVerifiedAt: new Date() } });
+    }
     const user = await db().user.findUniqueOrThrow({ where: { id: made.ownerUserId } });
     const accessToken = await startSession(req, res, user.id, made.tenantId, made.ownerRoleId);
-    await sendEmailVerification(user);
+    if (!user.emailVerifiedAt) await sendEmailVerification(user);
     const tenant = await db().tenant.findUniqueOrThrow({ where: { id: made.tenantId }, select: { id: true, name: true, status: true } });
     return { user, tenant, accessToken };
   }, undefined, { timeoutMs: SIGNUP_TX_TIMEOUT_MS });
 
   // Not confirmed now (Console unreachable for a moment): its hourly check finds the business and confirms it
   await consoleApi('POST', `/signups/${reg.businessId}/confirm`).catch(() => undefined);
+  if (viaOAuth) clearPendingSignup(res);
   res.status(201).json({
-    user: { id: result.user.id, name: result.user.name, emailVerified: false },
+    user: { id: result.user.id, name: result.user.name, emailVerified: !!result.user.emailVerifiedAt },
     tenant: { ...result.tenant, trial: reg.trial },
     accessToken: result.accessToken,
   });
@@ -336,6 +355,109 @@ router.post(
     res.json(out);
   },
 );
+
+// ── Sign in with Google / Microsoft (oauth.ts) ──
+
+const ProviderParam = z.object({ provider: z.enum(PROVIDERS) });
+
+/** Which buttons the sign-in and signup pages show */
+router.get('/oauth/providers', publicRoute, (_req, res) => {
+  res.json(enabledProviders());
+});
+
+router.post(
+  '/oauth/:provider/start',
+  publicRoute,
+  loginLimiter,
+  validate(ProviderParam, 'params'),
+  validate(z.object({ intent: z.enum(['signin', 'signup']), next: z.string().max(300).optional() })),
+  (req, res) => {
+    res.json({ url: beginOAuth(res, req.params.provider as Provider, { intent: req.body.intent, next: req.body.next }) });
+  },
+);
+
+/** Why a Google/Microsoft sign-in went back without signing in; the pages turn these into sentences */
+const OAUTH_REASONS = new Set(['cancelled', 'failed', 'expired', 'disabled', 'link_needed', 'taken', 'no_email', 'unavailable', 'off']);
+
+/**
+ * After the provider's check: a connected account signs in, a known email that the provider
+ * vouches for is connected and signs in, a known email it doesn't vouch for must sign in first,
+ * and anyone new goes on to signup with their name and email filled in.
+ */
+async function afterOAuth(req: Request, res: Response, state: OAuthState, id: OAuthIdentity): Promise<string> {
+  if (state.intent === 'connect') {
+    await connectIdentity(state.uid, id);
+    await audit({ tenantId: null, actorId: state.uid, action: 'account.sign_in_method.connect', entity: 'user', entityId: state.uid, after: { provider: id.provider, email: id.email }, ip: req.ip });
+    return `/app/account?connected=${id.provider}#security`;
+  }
+  const where = { provider_subject: { provider: id.provider, subject: id.subject } };
+  let user = (await db().userIdentity.findUnique({ where, include: { user: true } }))?.user ?? null;
+  if (!user) {
+    const byEmail = await db().user.findUnique({ where: { email: id.email } });
+    if (byEmail && !id.emailVerified) throw new AppError('CONFLICT', 'Sign in another way first, then connect this account.', { reason: 'link_needed' });
+    if (byEmail) {
+      await connectIdentity(byEmail.id, id);
+      if (!byEmail.emailVerifiedAt) await db().user.update({ where: { id: byEmail.id }, data: { emailVerifiedAt: new Date() } });
+      await audit({ tenantId: null, actorId: byEmail.id, action: 'account.sign_in_method.connect', entity: 'user', entityId: byEmail.id, after: { provider: id.provider, email: id.email, by: 'matching_email' }, ip: req.ip });
+      user = byEmail;
+    }
+  }
+  if (!user) {
+    setPendingSignup(res, id);
+    return `/signup?via=${id.provider}`;
+  }
+  if (user.status === 'disabled') throw new AppError('ACCOUNT_LOCKED', 'This account is disabled.', { reason: 'disabled' });
+  await db().userIdentity.update({ where, data: { lastUsedAt: new Date(), email: id.email } });
+  const step = await afterFirstFactor(req, res, user.id, id.provider);
+  const next = state.next ? `next=${encodeURIComponent(state.next)}` : '';
+  if ('mfaRequired' in step && step.mfaToken) {
+    setPendingStep(res, { mfaToken: step.mfaToken, email: step.email ?? user.email });
+    return `/login?oauth=mfa${next ? `&${next}` : ''}`;
+  }
+  // Signed in (the refresh cookie is set): the sign-in page picks it up and opens the right page
+  return `/login?oauth=done${next ? `&${next}` : ''}`;
+}
+
+router.get('/oauth/:provider/callback', publicRoute, loginLimiter, async (req, res) => {
+  const app = env.APP_URL.replace(/\/$/, '');
+  const state = readState(req.query.state);
+  const provider = PROVIDERS.find((p) => p === req.params.provider) ?? 'google';
+  const back = (reason: string) => {
+    const page = state?.intent === 'connect' ? '/app/account' : state?.intent === 'signup' ? '/signup' : '/login';
+    res.redirect(302, `${app}${page}?oauth_error=${OAUTH_REASONS.has(reason) ? reason : 'failed'}&provider=${provider}${state?.intent === 'connect' ? '#security' : ''}`);
+  };
+  if (!state || state.p !== provider) return back('expired');
+  if (req.query.error) return back(req.query.error === 'access_denied' ? 'cancelled' : 'failed');
+  if (typeof req.query.code !== 'string' || !req.query.code) return back('failed');
+  try {
+    const id = await finishOAuth(req, res, state, req.query.code);
+    const to = await withPlatform(() => afterOAuth(req, res, state, id));
+    res.redirect(302, `${app}${to}`);
+  } catch (e) {
+    if (!(e instanceof AppError)) console.error('[oauth] callback failed', e);
+    const reason = e instanceof AppError ? ((e.details?.reason as string | undefined) ?? (e.code === 'PROVIDER_UNAVAILABLE' ? 'unavailable' : e.code === 'FEATURE_DISABLED' ? 'off' : 'failed')) : 'failed';
+    back(reason);
+  }
+});
+
+/** A signup that started with Google/Microsoft: the name and email to fill in */
+router.get('/oauth/pending', publicRoute, (req, res) => {
+  const p = readPendingSignup(req);
+  res.json({ pending: p ? { provider: p.provider, email: p.email, name: p.name, emailVerified: !!p.emailVerified } : null });
+});
+
+/** "Use a different email": forget the Google/Microsoft account for this signup */
+router.delete('/oauth/pending', publicRoute, (_req, res) => {
+  clearPendingSignup(res);
+  res.status(204).end();
+});
+
+/** The two-step code still to enter after a Google/Microsoft sign-in (used once) */
+router.post('/oauth/step', publicRoute, loginLimiter, (req, res) => {
+  const step = takePendingStep(req, res);
+  if (!step) throw new AppError('OTP_TOKEN_INVALID', 'This sign-in took too long. Please sign in again.');
+  res.json({ mfaRequired: true, mfaToken: step.mfaToken, email: step.email });
+});
 
 router.post('/refresh', publicRoute, async (req, res) => {
   const refresh = req.cookies?.[REFRESH_COOKIE];

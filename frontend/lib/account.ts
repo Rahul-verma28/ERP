@@ -13,6 +13,8 @@ export interface AccountOverview {
     deadline: string | null
     mustSetUp: boolean
     passwordChangedAt: string | null
+    /** false when the person signed up with Google or Microsoft and never chose a password */
+    hasPassword?: boolean
     passwordPolicy: SecurityPolicy["password"]
     passwordPolicyText: string
     passwordPolicySetBy: string | null

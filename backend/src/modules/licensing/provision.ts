@@ -91,7 +91,7 @@ export async function createWorkspace(input: WorkspaceInput) {
   await applyLicence(input.licence, { tenantId: tenant.id });
 
   await publish('tenant.created', { tenantId: tenant.id, industryKey: template.key, ownerUserId: userId }, { tenantId: tenant.id });
-  await audit({ tenantId: tenant.id, actorId: input.owner.kind === 'existing' || input.owner.passwordHash ? userId : null, action: 'tenant.created', entity: 'tenant', entityId: tenant.id, after: { name: tenant.name } });
+  await audit({ tenantId: tenant.id, actorId: input.owner.kind === 'existing' || input.owner.passwordHash || input.owner.mobileVerified ? userId : null, action: 'tenant.created', entity: 'tenant', entityId: tenant.id, after: { name: tenant.name } });
   return { tenantId: tenant.id, ownerUserId: userId, ownerRoleId: ownerRole.id, created: true };
 }
 

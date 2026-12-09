@@ -20,6 +20,7 @@ import { formatDate, formatDateTime } from "@/lib/format"
 import { useApi } from "@/lib/use-api"
 import { useAccountBase } from "@/lib/account-base"
 import { cn } from "@/lib/utils"
+import { OAUTH_LABEL, OAUTH_MARK, oauthErrorMessage, type OAuthProvider } from "@/components/auth/oauth-buttons"
 
 // My account: password, two-step verification, backup codes, where you're signed in and the
 // last 30 days of sign-ins. Shown together on the one account page.
@@ -66,11 +67,13 @@ export function PasswordRow({ account, onChanged }: { account: AccountOverview; 
     return e && e.startsWith("Use at least") && account.security.passwordPolicySetBy && policy.minLength > 8 ? `${account.security.passwordPolicySetBy} needs ${account.security.passwordPolicyText}` : e
   }
   const strength = passwordStrength(next)
+  /** Signed up with Google or Microsoft: the first password needs no current one */
+  const first = account.security.hasPassword === false
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     const errs = {
-      current: current ? null : "Enter your current password",
+      current: first || current ? null : "Enter your current password",
       password: !next ? "Enter a new password" : policyError(next),
       confirm: confirm !== next ? "Passwords don't match" : null,
     }
@@ -83,7 +86,8 @@ export function PasswordRow({ account, onChanged }: { account: AccountOverview; 
       setNext("")
       setConfirm("")
       setOpen(false)
-      toast.success(out.signedOut ? `Password updated. ${out.signedOut} other session${out.signedOut === 1 ? "" : "s"} signed out.` : "Password updated.")
+      const done = first ? "Password set. You can now also sign in with it." : "Password updated."
+      toast.success(out.signedOut ? `${done} ${out.signedOut} other session${out.signedOut === 1 ? "" : "s"} signed out.` : done)
       await onChanged()
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fields).length) setErrors({ current: err.fields.current ?? null, password: err.fields.password ?? null })
@@ -104,25 +108,31 @@ export function PasswordRow({ account, onChanged }: { account: AccountOverview; 
   return (
     <Row
       label="Password"
-      value={<span className="text-muted-foreground">{account.security.passwordChangedAt ? `Last changed ${formatDate(account.security.passwordChangedAt)}` : "Set when you first signed in"}</span>}
-      action={<Button variant="outline" size="sm" onClick={() => setOpen(true)}>Change password</Button>}
+      value={
+        <span className="text-muted-foreground">
+          {first ? "Not set. You sign in with Google, Microsoft or a code on your mobile." : account.security.passwordChangedAt ? `Last changed ${formatDate(account.security.passwordChangedAt)}` : "Set when you first signed in"}
+        </span>
+      }
+      action={<Button variant="outline" size="sm" onClick={() => setOpen(true)}>{first ? "Set a password" : "Change password"}</Button>}
     >
       <Dialog open={open} onOpenChange={(o) => !o && close()}>
         <DialogContent>
           <form className="grid gap-4" onSubmit={submit} noValidate>
             <DialogHeader>
-              <DialogTitle>Change password</DialogTitle>
+              <DialogTitle>{first ? "Set a password" : "Change password"}</DialogTitle>
               <DialogDescription>
-                Needs {account.security.passwordPolicyText}.
+                {first && "Lets you sign in with your email and a password too. "}Needs {account.security.passwordPolicyText}.
                 {account.security.passwordPolicyWhere && ` Set in ${account.security.passwordPolicyWhere}.`}
               </DialogDescription>
             </DialogHeader>
-            <Field label="Current password" required error={errors.current}>
-              <PasswordInput value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" autoFocus />
-            </Field>
+            {!first && (
+              <Field label="Current password" required error={errors.current}>
+                <PasswordInput value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" autoFocus />
+              </Field>
+            )}
             <div className="grid gap-1.5">
               <Field label="New password" required error={errors.password}>
-                <PasswordInput value={next} onChange={(e) => setNext(e.target.value)} onBlur={() => next && setErrors((x) => ({ ...x, password: policyError(next) }))} autoComplete="new-password" />
+                <PasswordInput value={next} onChange={(e) => setNext(e.target.value)} onBlur={() => next && setErrors((x) => ({ ...x, password: policyError(next) }))} autoComplete="new-password" autoFocus={first} />
               </Field>
               <div className="mt-2 flex h-1 gap-1" aria-label={next ? `Strength ${strength} of 4` : undefined}>
                 {[1, 2, 3, 4].map((i) => (
@@ -140,13 +150,123 @@ export function PasswordRow({ account, onChanged }: { account: AccountOverview; 
             <FormError message={errors.form} />
             <DialogFooter>
               <Button type="button" variant="outline" disabled={busy} onClick={close}>Cancel</Button>
-              <Button type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"}</Button>
+              <Button type="submit" disabled={busy}>{busy ? "Saving…" : first ? "Set password" : "Update password"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
     </Row>
   )
+}
+
+// ── Google / Microsoft sign-in ──
+
+type SignInMethods = {
+  available: Record<OAuthProvider, boolean>
+  connected: { provider: OAuthProvider; email: string; createdAt: string; lastUsedAt: string | null }[]
+}
+
+/** One row per provider: connect it (goes to Google/Microsoft and back) or disconnect it */
+export function SignInMethodRows() {
+  const { data, reload } = useApi<SignInMethods>("/account/sign-in-methods")
+  const [busy, setBusy] = React.useState<OAuthProvider | null>(null)
+  const [confirm, setConfirm] = React.useState<OAuthProvider | null>(null)
+
+  // Back from the provider: ?connected=google or ?oauth_error=…
+  React.useEffect(() => {
+    const url = new URL(window.location.href)
+    const done = url.searchParams.get("connected") as OAuthProvider | null
+    const failed = url.searchParams.get("oauth_error")
+    if (!done && !failed) return
+    if (done && OAUTH_LABEL[done]) toast.success(`${OAUTH_LABEL[done]} connected. You can now sign in with it.`)
+    if (failed) toast.error(oauthErrorMessage(failed, url.searchParams.get("provider")))
+    for (const k of ["connected", "oauth_error", "provider"]) url.searchParams.delete(k)
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash)
+  }, [])
+
+  if (!data) return null
+  const providers = (Object.keys(OAUTH_LABEL) as OAuthProvider[]).filter((p) => data.available[p] || data.connected.some((c) => c.provider === p))
+  if (!providers.length) return null
+
+  const connect = async (p: OAuthProvider) => {
+    setBusy(p)
+    try {
+      const { url } = await api.post<{ url: string }>(`/account/sign-in-methods/${p}/connect`)
+      window.location.assign(url)
+    } catch (err) {
+      setBusy(null)
+      toast.error(errorMessage(err))
+    }
+  }
+  const disconnect = async (p: OAuthProvider) => {
+    setBusy(p)
+    try {
+      await api.delete(`/account/sign-in-methods/${p}`)
+      toast.success(`${OAUTH_LABEL[p]} disconnected.`)
+      setConfirm(null)
+      await reload()
+    } catch (err) {
+      toast.error(errorMessage(err))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <>
+      {providers.map((p) => {
+        const c = data.connected.find((x) => x.provider === p)
+        const Mark = OAUTH_MARK[p]
+        return (
+          <Row
+            key={p}
+            label={OAUTH_LABEL[p]}
+            hint="Sign in with one click"
+            value={
+              c ? (
+                <span className="flex items-center gap-2.5">
+                  <Mark className="size-4 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate">{c.email}</span>
+                    <span className="block text-xs text-muted-foreground">Connected {formatDate(c.createdAt)}{c.lastUsedAt ? ` · last used ${timeAgo(c.lastUsedAt)}` : ""}</span>
+                  </span>
+                </span>
+              ) : (
+                <span className="text-muted-foreground">Not connected</span>
+              )
+            }
+            action={
+              c ? (
+                <Button variant="outline" size="sm" disabled={!!busy} onClick={() => setConfirm(p)}>Disconnect</Button>
+              ) : (
+                <Button variant="outline" size="sm" disabled={!!busy || !data.available[p]} onClick={() => void connect(p)}>
+                  {busy === p ? <Loader2Icon /> : <Mark className="size-4" />} Connect
+                </Button>
+              )
+            }
+          />
+        )
+      })}
+      <Dialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Disconnect {confirm ? OAUTH_LABEL[confirm] : ""}?</DialogTitle>
+            <DialogDescription>
+              You won&apos;t be able to sign in with {confirm ? OAUTH_LABEL[confirm] : ""} any more. Your password (if you have one) and the code on your mobile still work. You can connect it again later.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" disabled={!!busy} onClick={() => setConfirm(null)}>Cancel</Button>
+            <Button variant="destructive" disabled={!!busy} onClick={() => confirm && void disconnect(confirm)}>{busy ? "Disconnecting…" : "Disconnect"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
+function Loader2Icon() {
+  return <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
 }
 
 // ── Two-step verification ──

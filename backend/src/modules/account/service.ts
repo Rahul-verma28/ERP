@@ -29,7 +29,8 @@ const codesLeft = (codes: unknown) => ((codes ?? []) as BackupCode[]).filter((c)
 
 async function requirePassword(userId: string, password: string, field = 'password') {
   const user = await db().user.findUniqueOrThrow({ where: { id: userId } });
-  if (!user.passwordHash || !(await verifyPassword(user.passwordHash, password))) {
+  if (!user.passwordHash) throw new AppError('VALIDATION_FAILED', 'Set a password first (Password & sign-in), then try again.', { fields: { [field]: 'You have no password yet. Set one first in Password & sign-in' } });
+  if (!(await verifyPassword(user.passwordHash, password))) {
     throw new AppError('VALIDATION_FAILED', 'Your password is incorrect.', { fields: { [field]: 'Your password is incorrect' } });
   }
   return user;
@@ -67,6 +68,8 @@ export async function accountOverview(userId: string, sessionId: string) {
       deadline: req.deadline,
       mustSetUp: req.mustSetUp,
       passwordChangedAt: user.passwordChangedAt,
+      /** false for someone who signed up with Google or Microsoft and never chose one */
+      hasPassword: !!user.passwordHash,
       passwordPolicy: policy.password,
       passwordPolicyText: describePasswordPolicy(policy.password),
       passwordPolicySetBy: policy.passwordSetBy,
@@ -189,7 +192,9 @@ export async function applyNewPassword(userId: string, password: string, field =
 }
 
 export async function changePassword(req: Request, userId: string, sessionId: string, current: string, password: string, signOutOthers: boolean) {
-  await requirePassword(userId, current, 'current');
+  // Someone who signed up with Google or Microsoft sets their first password without a current one
+  const user = await db().user.findUniqueOrThrow({ where: { id: userId }, select: { passwordHash: true } });
+  if (user.passwordHash) await requirePassword(userId, current, 'current');
   await applyNewPassword(userId, password);
   let signedOut = 0;
   if (signOutOthers) signedOut = await signOutOtherSessions(userId, sessionId);

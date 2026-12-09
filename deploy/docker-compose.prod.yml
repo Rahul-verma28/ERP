@@ -52,6 +52,12 @@ services:
       TEXTBEE_API_KEY: ${TEXTBEE_API_KEY:-}
       # The AI gateway's provider (Ask AHEAD, bill capture, smart search); AI is off without it
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      # Sign in with Google / Microsoft; each is offered only when both of its values are set
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT: ${MICROSOFT_TENANT:-common}
       LICENCE_PUBLIC_KEY: ${LICENCE_PUBLIC_KEY:?Set LICENCE_PUBLIC_KEY}
       PROVISION_KEY: ${PROVISION_KEY:?Set PROVISION_KEY}
       CONSOLE_URL: http://console-api:5100

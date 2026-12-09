@@ -38,6 +38,16 @@ const EnvSchema = z.object({
   CONSOLE_URL: z.string().url().optional(),
   /** Which ERP installation this is (licences name it) */
   DEPLOYMENT_ID: z.string().regex(/^[a-z0-9-]{3,40}$/).default('cloud-dev'),
+  // Sign in with Google / Microsoft (OAuth clients; redirect URI <APP_URL>/api/v1/auth/oauth/<provider>/callback).
+  // A provider without both values is simply not offered.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  MICROSOFT_CLIENT_ID: z.string().optional(),
+  MICROSOFT_CLIENT_SECRET: z.string().optional(),
+  /** Which Microsoft accounts may sign in: common (work, school and personal), organizations, consumers or one tenant ID */
+  MICROSOFT_TENANT: z.string().default('common'),
+  /** Development only: a local stand-in for Google and Microsoft (scripts/oauth-dev-provider.ts); ignored in production */
+  OAUTH_DEV_URL: z.string().url().optional(),
   RUN_WORKER: z
     .string()
     .default('true')

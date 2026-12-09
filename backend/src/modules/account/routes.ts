@@ -13,6 +13,7 @@ import { cache } from '../../kernel/cache';
 import { audit } from '../audit/service';
 import * as account from './service';
 import { saveUpload } from '../files/service';
+import { PROVIDERS, PROVIDER_LABEL, beginOAuth, enabledProviders, listIdentities, type Provider } from '../identity/oauth';
 import { storage } from '../../kernel/storage';
 
 // /api/v1/account — the signed-in person, in every business (My account).
@@ -88,11 +89,38 @@ router.post('/mobile/confirm', accountLimiter, validate(Confirm), async (req, re
 router.post(
   '/password',
   accountLimiter,
-  validate(z.object({ current: z.string().min(1, 'Enter your current password'), password: z.string().min(1, 'Enter a new password').max(64, 'Use up to 64 characters'), signOutOthers: z.boolean().default(true) })),
+  validate(z.object({ current: z.string().default(''), password: z.string().min(1, 'Enter a new password').max(64, 'Use up to 64 characters'), signOutOthers: z.boolean().default(true) })),
   async (req, res) => {
     res.json(await run(() => account.changePassword(req, me(req), req.auth!.sid, req.body.current, req.body.password, req.body.signOutOthers)));
   },
 );
+
+// ── Google / Microsoft sign-in ──
+
+const ProviderParam = z.object({ provider: z.enum(PROVIDERS) });
+
+router.get('/sign-in-methods', async (req, res) => {
+  const connected = await run(() => listIdentities(me(req)));
+  res.json({ available: enabledProviders(), connected });
+});
+
+/** Connect: the provider's address to open; it comes back to My account */
+router.post('/sign-in-methods/:provider/connect', accountLimiter, validate(ProviderParam, 'params'), async (req, res) => {
+  const user = await run(() => db().user.findUniqueOrThrow({ where: { id: me(req) }, select: { email: true } }));
+  res.json({ url: beginOAuth(res, req.params.provider as Provider, { intent: 'connect', userId: me(req), loginHint: user.email }) });
+});
+
+/** Disconnect: always allowed, the mobile code still signs the person in */
+router.delete('/sign-in-methods/:provider', validate(ProviderParam, 'params'), async (req, res) => {
+  const provider = req.params.provider as Provider;
+  const removed = await run(async () => {
+    const out = await db().userIdentity.deleteMany({ where: { userId: me(req), provider } });
+    if (out.count) await audit({ tenantId: null, actorId: me(req), action: 'account.sign_in_method.disconnect', entity: 'user', entityId: me(req), after: { provider }, ip: req.ip });
+    return out.count;
+  });
+  if (!removed) throw new AppError('NOT_FOUND', `No ${PROVIDER_LABEL[provider]} account is connected.`);
+  res.status(204).end();
+});
 
 // ── Sessions & sign-in history ──
 

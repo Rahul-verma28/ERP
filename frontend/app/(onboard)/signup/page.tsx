@@ -24,6 +24,7 @@ import {
 } from "@contracts/validation"
 import { BRANCH_BANDS, BRANCH_BAND_LABEL, GOALS, TEAM_SIZES, TEAM_SIZE_LABEL, industryName } from "@contracts/workspace"
 import { AuthShell, AuthTitle } from "@/components/auth/auth-shell"
+import { OAUTH_LABEL, OAUTH_MARK, OAuthButtons, useOAuthError, type OAuthProvider } from "@/components/auth/oauth-buttons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -71,6 +72,8 @@ const EMPTY = {
 type Values = typeof EMPTY
 
 const YOU: (keyof Values)[] = ["name", "email", "mobile", "password", "terms"]
+/** Started with Google or Microsoft: that account is the way in, so no password */
+const YOU_OAUTH: (keyof Values)[] = ["name", "email", "mobile", "terms"]
 const BUSINESS: (keyof Values)[] = ["businessName", "gst", "gstin", "stateCode"]
 const ABOUT: (keyof Values)[] = ["businessType", "industry", "teamSize", "branches"]
 const NEEDS: (keyof Values)[] = ["goals"]
@@ -97,6 +100,9 @@ function SignupFlow() {
   const [busy, setBusy] = React.useState(false)
   /** Proof that the mobile was verified, from screen 2; lasts 30 minutes */
   const [proof, setProof] = React.useState<string | null>(null)
+  /** Signup that started with Google or Microsoft (?via=google): its name and email, kept by the API */
+  const [oauth, setOauth] = React.useState<{ provider: OAuthProvider; email: string; emailVerified: boolean } | null>(null)
+  const [oauthError, setOauthError] = useOAuthError()
 
   // A vendor's referral link credits them, even if the visitor signs up days later
   React.useEffect(() => captureReferral(), [])
@@ -157,12 +163,41 @@ function SignupFlow() {
     }
   }, [v, addBusiness])
 
+  // Back from Google/Microsoft with a new email: fill in the name and email it gave us
+  React.useEffect(() => {
+    const via = new URLSearchParams(window.location.search).get("via")
+    if (addBusiness || !via) return
+    let live = true
+    api
+      .get<{ pending: { provider: OAuthProvider; email: string; name: string; emailVerified: boolean } | null }>("/auth/oauth/pending")
+      .then(({ pending }) => {
+        if (!live) return
+        if (!pending) return setOauthError(`Your ${OAUTH_LABEL[via as OAuthProvider] ?? "Google"} sign-up ran out. Please continue again.`)
+        setOauth({ provider: pending.provider, email: pending.email, emailVerified: pending.emailVerified })
+        form.set("email", pending.email)
+        if (pending.name && !form.values.name.trim()) form.set("name", pending.name)
+        setScreen("you")
+      })
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+    // Once, when the page opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const dropOAuth = () => {
+    void api.delete("/auth/oauth/pending").catch(() => undefined)
+    setOauth(null)
+    form.set("email", "")
+    window.history.replaceState(null, "", "/signup")
+  }
+
   // ── Screen 1 → 2: check the email and mobile are free, then text the code ──
   const sendCode = async () => {
     await api.post("/auth/otp/send", { target: mobile, purpose: "signup" })
   }
   const submitYou = async () => {
-    if (!form.check(YOU)) return
+    if (!form.check(oauth ? YOU_OAUTH : YOU)) return
     setBusy(true)
     form.setFormError(null)
     try {
@@ -207,7 +242,7 @@ function SignupFlow() {
       const make = async () =>
         addBusiness
           ? (await api.post<{ accessToken: string }>("/auth/businesses", businessBody())).accessToken
-          : (await api.post<{ accessToken: string }>("/auth/signup", { name: v.name, email: v.email, mobile, password: v.password, mobileVerificationToken: proof, ...businessBody() })).accessToken
+          : (await api.post<{ accessToken: string }>("/auth/signup", { name: v.name, email: v.email, mobile, ...(oauth ? {} : { password: v.password }), mobileVerificationToken: proof, ...businessBody() })).accessToken
       // Our licence service may blink for a moment: try once more by itself before saying anything
       const token = await make().catch(async (err) => {
         if (!(err instanceof ApiError && err.code === "PROVIDER_UNAVAILABLE")) throw err
@@ -291,7 +326,7 @@ function SignupFlow() {
   return (
     <AuthShell variant="signup" back={addBusiness ? { href: "/app", label: "Back to AHEAD" } : { href: "/", label: "Back to home" }} corner={addBusiness ? undefined : signInLink}>
       <div className="[&_[data-slot=input]]:h-11">
-        {screen === "you" && <YouScreen form={form} busy={busy} onSubmit={() => void submitYou()} />}
+        {screen === "you" && <YouScreen form={form} busy={busy} oauth={oauth} oauthError={oauthError} onOAuthError={setOauthError} onDropOAuth={dropOAuth} onSubmit={() => void submitYou()} />}
         {screen === "code" && (
           <CodeScreen
             mobile={mobile}
@@ -327,18 +362,23 @@ const STRENGTH = [
   { label: "Strong", tone: "bg-emerald-600" },
 ]
 
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden>
-      <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z" />
-      <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z" />
-      <path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z" />
-      <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z" />
-    </svg>
-  )
-}
-
-function YouScreen({ form, busy, onSubmit }: { form: SignupForm; busy: boolean; onSubmit: () => void }) {
+function YouScreen({
+  form,
+  busy,
+  oauth,
+  oauthError,
+  onOAuthError,
+  onDropOAuth,
+  onSubmit,
+}: {
+  form: SignupForm
+  busy: boolean
+  oauth: { provider: OAuthProvider; email: string; emailVerified: boolean } | null
+  oauthError: string | null
+  onOAuthError: (m: string) => void
+  onDropOAuth: () => void
+  onSubmit: () => void
+}) {
   const v = form.values
   const [show, setShow] = React.useState(false)
   const strength = passwordStrength(v.password)
@@ -353,7 +393,10 @@ function YouScreen({ form, busy, onSubmit }: { form: SignupForm; busy: boolean; 
   )
   return (
     <>
-      <AuthTitle title="Create your account" subtitle="15 days free with every module. No card needed." />
+      <AuthTitle
+        title={oauth ? "Almost there" : "Create your account"}
+        subtitle={oauth ? "Add your mobile number to finish. It's how we reach you and send sign-in codes." : "15 days free with every module. No card needed."}
+      />
       <form
         className="grid gap-4"
         noValidate
@@ -362,17 +405,12 @@ function YouScreen({ form, busy, onSubmit }: { form: SignupForm; busy: boolean; 
           onSubmit()
         }}
       >
-        {/* Google sign-up needs an OAuth client; drawn, not active yet */}
-        <Button type="button" variant="outline" size="lg" className="h-11 w-full bg-background" disabled title="Google sign-up is coming soon">
-          <GoogleMark />
-          Continue with Google
-          <span className="ml-1 rounded-full bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">Soon</span>
-        </Button>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          or with email
-          <span className="h-px flex-1 bg-border" />
-        </div>
+        <FormError message={oauthError} />
+        {oauth ? (
+          <OAuthChip provider={oauth.provider} email={oauth.email} onDrop={onDropOAuth} />
+        ) : (
+          <OAuthButtons intent="signup" onError={onOAuthError} divider="or with email" />
+        )}
         <div className="grid gap-4">
         <Field label="Full name" required error={form.errors.name}>
           <Input mask="name" {...form.field("name")} autoComplete="name" autoFocus placeholder="Your name" />
@@ -393,7 +431,7 @@ function YouScreen({ form, busy, onSubmit }: { form: SignupForm; busy: boolean; 
             ) : undefined
           }
         >
-          <Input mask="email" {...form.field("email")} type="email" autoComplete="email" placeholder="you@business.com" />
+          <Input mask="email" {...form.field("email")} type="email" autoComplete="email" placeholder="you@business.com" readOnly={!!oauth} className={cn(oauth && "bg-muted/60 text-muted-foreground")} />
         </Field>
         <Field label="Mobile" required error={form.errors.mobile === TAKEN ? taken("mobile number", v.mobile) : form.errors.mobile} hint="We'll text you a code to verify it next">
           <div className="flex gap-2">
@@ -401,6 +439,7 @@ function YouScreen({ form, busy, onSubmit }: { form: SignupForm; busy: boolean; 
             <Input mask="mobile" {...form.field("mobile")} autoComplete="tel-national" inputMode="numeric" placeholder="98765 43210" />
           </div>
         </Field>
+        {!oauth && (
         <Field
           label="Password"
           required
@@ -423,6 +462,7 @@ function YouScreen({ form, busy, onSubmit }: { form: SignupForm; busy: boolean; 
             )}
           </div>
         </Field>
+        )}
         </div>
         <div className="flex items-start gap-3 text-sm">
           <Checkbox id="terms-checkbox" name="terms" checked={v.terms} onCheckedChange={(c) => form.set("terms", !!c)} aria-invalid={!!form.errors.terms || undefined} className="mt-0.5" />
@@ -448,6 +488,23 @@ function YouScreen({ form, busy, onSubmit }: { form: SignupForm; busy: boolean; 
         </Button>
       </form>
     </>
+  )
+}
+
+/** "Signing up with Google as x" in place of the buttons, with a way back to email */
+function OAuthChip({ provider, email, onDrop }: { provider: OAuthProvider; email: string; onDrop: () => void }) {
+  const Mark = OAUTH_MARK[provider]
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border bg-card px-3.5 py-3">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted"><Mark /></span>
+      <span className="grid min-w-0 flex-1 leading-tight">
+        <span className="text-[13px] text-muted-foreground">Signing up with {OAUTH_LABEL[provider]}</span>
+        <span className="truncate text-sm font-semibold">{email}</span>
+      </span>
+      <button type="button" className="shrink-0 text-xs font-medium text-primary hover:underline" onClick={onDrop}>
+        Use another email
+      </button>
+    </div>
   )
 }
 

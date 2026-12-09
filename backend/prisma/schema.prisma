@@ -167,8 +167,29 @@ model User {
   passwordHistory UserPasswordHistory[]
   memberships     TenantMember[]
   accessLinks     AccessLink[]
+  identities      UserIdentity[]
 
   @@map("users")
+}
+
+/// A Google or Microsoft account this person signs in with (at most one of each). Platform table.
+model UserIdentity {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  /// google | microsoft
+  provider   String    @db.VarChar(20)
+  /// The provider's stable ID for the account (the id token's sub)
+  subject    String
+  /// The provider account's email when it was connected (shown in My account)
+  email      String
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@unique([userId, provider])
+  @@map("user_identities")
 }
 
 model UserSession {
