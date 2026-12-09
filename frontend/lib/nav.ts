@@ -70,8 +70,8 @@ export const MODULE_SUBS: Partial<Record<ModuleKey, SubNav[]>> = {
     { label: "AI settings and usage", href: "/app/settings/ai", permission: "ai.settings.view" },
   ],
   catalog: [
-    { label: "Items", href: "/app/m/catalog" },
-    { label: "Price Lists", href: "/app/m/catalog/price-lists" },
+    { label: "Items", href: "/app/m/catalog", permission: "catalog.item.view" },
+    { label: "Price Lists", href: "/app/m/catalog/price-lists", permission: "catalog.price_list.view" },
   ],
   crm: [
     { label: "Leads", href: "/app/m/crm", permission: "crm.lead.view" },
@@ -90,7 +90,7 @@ export const MODULE_SUBS: Partial<Record<ModuleKey, SubNav[]>> = {
   ],
   inventory: [
     { label: "Stock", href: "/app/m/inventory", permission: "inventory.stock.view" },
-    { label: "Warehouses", href: "/app/m/inventory/warehouses", permission: "inventory.warehouse.view" },
+    { label: "Warehouses", href: "/app/m/inventory/warehouses", permission: "inventory.stock.view" },
     { label: "Transfers", href: "/app/m/inventory/transfers", permission: "inventory.stock.view" },
     { label: "Stock Entries", href: "/app/m/inventory/entries", permission: "inventory.stock.view" },
     { label: "Reports", href: "/app/m/inventory/reports", permission: "inventory.stock.view" },

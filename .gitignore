@@ -35,6 +35,9 @@ console-api/
 console-web/
 docs/console-ui-rules.md
 
+# Private handover pack (server, client and internal decisions; the repo is public)
+docs/handover/
+
 # Local tools & spreadsheets
 .claude/
 *.xlsx

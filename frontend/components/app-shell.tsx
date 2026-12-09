@@ -213,6 +213,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     const label = m.termKey ? term(m.termKey, m.label) : m.label
     const subs = moduleSubs(m.key)
     if (subs.length > 0) return group(m.key, label, m.icon, subs)
+    // A module with its own pages, none of which this role may open: nothing to show
+    if (MODULE_SUBS[m.key] && ent?.status !== "inactive") return null
     if (!hit(label)) return null
     return (
       <NavLink key={m.key} href={`/app/m/${m.key}`} active={pathname.startsWith(`/app/m/${m.key}`)} onClick={onNavigate}>
