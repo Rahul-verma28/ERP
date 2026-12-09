@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, ChevronRight, MoreHorizontal } from "lucide-react"
+import { Check, MoreHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { tone } from "@/lib/tones"
@@ -215,7 +215,3 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return <span className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary", className)}>{initialsOf(name)}</span>
 }
 
-/** "→" link to a related record inside text */
-export function RecordLink({ href, children, mono }: { href: string; children: React.ReactNode; mono?: boolean }) {
-  return <Link href={href} onClick={(e) => e.stopPropagation()} className={cn("inline-flex items-center gap-0.5 text-primary hover:underline", mono && "font-mono text-xs")}>{children}<ChevronRight className="size-3 opacity-60" aria-hidden /></Link>
-}

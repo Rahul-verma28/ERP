@@ -3,15 +3,11 @@
 import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import { CalendarClock, Download, Upload } from "lucide-react"
+import { Download, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { EmptyState, Spinner } from "@/components/common"
 import { api, errorMessage } from "@/lib/api"
-import { useApi } from "@/lib/use-api"
 import { downloadCsv, parseCsv, rowsToContacts } from "@/lib/csv"
-import { formatDateTime } from "@/lib/format"
-import { cn } from "@/lib/utils"
 
 // Shared by Leads and Customers: import a CSV of people, and the follow-ups list.
 
@@ -88,24 +84,4 @@ export function ImportDialog({ kind, onClose, onDone }: { kind: "customer" | "le
   )
 }
 
-export function FollowUps() {
-  const { data, reload } = useApi<{ data: FollowUp[] }>("/follow-ups")
-  const [now] = React.useState(() => Date.now())
-  if (!data) return <div className="grid place-items-center py-14"><Spinner /></div>
-  if (!data.data.length) return <EmptyState icon={CalendarClock} title="No pending follow-ups" description="Schedule follow-ups from a customer's timeline." />
-  return (
-    <ul className="divide-y">
-      {data.data.map((f) => (
-        <li key={f.id} className="flex flex-wrap items-center gap-3 px-6 py-3">
-          <div className="min-w-0 flex-1">
-            <Link href={`/app/m/crm/${f.contact?.id}`} className="font-medium hover:underline">{f.contact?.name}</Link>
-            <p className="truncate text-sm text-muted-foreground">{f.title || f.body}</p>
-          </div>
-          <span className={cn("text-sm", new Date(f.dueAt).getTime() < now ? "font-medium text-destructive" : "text-muted-foreground")}>{formatDateTime(f.dueAt)}</span>
-          <Button size="sm" variant="outline" onClick={() => api.patch(`/activities/${f.id}`, { completed: true }).then(reload).then(() => toast.success("Marked done"))}>Done</Button>
-        </li>
-      ))}
-    </ul>
-  )
-}
 

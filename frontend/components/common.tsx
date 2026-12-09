@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Loader2, Search, type LucideIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Pill } from "@/components/page-parts"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -31,16 +31,6 @@ export function EmptyState({ icon: Icon, title, description, action }: { icon: L
   )
 }
 
-export function LoadMore({ hasMore, loading, onClick }: { hasMore: boolean; loading: boolean; onClick: () => void }) {
-  if (!hasMore) return null
-  return (
-    <div className="flex justify-center p-3">
-      <Button variant="outline" size="sm" onClick={onClick} disabled={loading}>
-        {loading ? "Loading…" : "Load more"}
-      </Button>
-    </div>
-  )
-}
 
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn("size-4 animate-spin text-muted-foreground", className)} aria-label="Loading" />
@@ -81,49 +71,23 @@ export function MoneyInput({
   )
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  draft: "bg-muted text-muted-foreground",
-  sent: "bg-info-subtle text-info ",
-  accepted: "bg-success-subtle text-success ",
-  declined: "bg-danger-subtle text-danger ",
-  converted: "bg-highlight-subtle text-highlight ",
-  issued: "bg-warning-subtle text-warning ",
-  partially_paid: "bg-warning-subtle text-warning ",
-  paid: "bg-success-subtle text-success ",
-  cancelled: "bg-danger-subtle text-danger line-through ",
-  overdue: "bg-danger-subtle text-danger ",
-  todo: "bg-muted text-muted-foreground",
-  in_progress: "bg-info-subtle text-info ",
-  done: "bg-success-subtle text-success ",
-  scheduled: "bg-muted text-muted-foreground",
-  confirmed: "bg-info-subtle text-info ",
-  completed: "bg-success-subtle text-success ",
-  no_show: "bg-danger-subtle text-danger ",
-  new: "bg-info-subtle text-info ",
-  contacted: "bg-warning-subtle text-warning ",
-  qualified: "bg-success-subtle text-success ",
-  lost: "bg-muted text-muted-foreground",
-  low: "bg-muted text-muted-foreground",
-  medium: "bg-info-subtle text-info ",
-  high: "bg-warning-subtle text-warning ",
-  urgent: "bg-danger-subtle text-danger ",
-  open: "bg-info-subtle text-info ",
-  part_received: "bg-warning-subtle text-warning ",
-  received: "bg-success-subtle text-success ",
-  billed: "bg-highlight-subtle text-highlight ",
-  closed: "bg-muted text-muted-foreground",
-  approved: "bg-info-subtle text-info ",
-  unpaid: "bg-warning-subtle text-warning ",
-  part_paid: "bg-warning-subtle text-warning ",
+// Status words to the shared pill tones (components/page-parts.tsx Pill). One colour meaning everywhere.
+const STATUS_TONE: Record<string, string> = {
+  draft: "slate", sent: "blue", accepted: "emerald", declined: "rose", converted: "violet", issued: "amber",
+  partially_paid: "amber", paid: "emerald", cancelled: "rose", overdue: "rose", todo: "slate", in_progress: "blue",
+  done: "emerald", scheduled: "slate", confirmed: "blue", completed: "emerald", no_show: "rose", new: "blue",
+  contacted: "amber", qualified: "emerald", lost: "slate", low: "slate", medium: "blue", high: "amber", urgent: "rose",
+  open: "blue", part_received: "amber", received: "emerald", billed: "violet", closed: "slate", approved: "blue",
+  unpaid: "amber", part_paid: "amber",
 }
 
 const STATUS_LABEL: Record<string, string> = { partially_paid: "Partly paid", in_progress: "In progress", no_show: "No-show", todo: "To do", part_received: "Part received", part_paid: "Part paid" }
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   return (
-    <Badge variant="outline" className={cn("border-transparent capitalize", STATUS_STYLE[status])}>
+    <Pill color={STATUS_TONE[status] ?? "slate"} strike={status === "cancelled"} className="capitalize">
       {label ?? STATUS_LABEL[status] ?? status.replace(/_/g, " ")}
-    </Badge>
+    </Pill>
   )
 }
 

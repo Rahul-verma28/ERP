@@ -6,7 +6,7 @@ import { SupplierDialog } from "@/components/supplier-dialog"
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
-import { Check, Package, Plus, ScanLine, Search, Wrench, X } from "lucide-react"
+import { Package, Plus, ScanLine, Search, Wrench, X } from "lucide-react"
 import { Spinner } from "@/components/common"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/form"
@@ -446,11 +446,3 @@ export function UserSelect({ value, onChange, id, emptyLabel = "Unassigned", fil
   )
 }
 
-export function CheckLabel({ checked, children }: { checked: boolean; children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      {checked && <Check className="size-3.5" />}
-      {children}
-    </span>
-  )
-}
