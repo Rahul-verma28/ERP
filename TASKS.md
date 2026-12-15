@@ -63,8 +63,12 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 
 ## Not built yet
 
-**AI**
-- [ ] Phase 7: credit packs and bring-your-own-key.
+**AI** (plan from the client's "Challenge and its solution" doc: [docs/ai/doc-ai-plan.md](docs/ai/doc-ai-plan.md))
+- [x] Phase A: AI safety and quality checks (injection guard, leak guard, flags, quality report, bigger eval set).
+- [x] AI Foundation: business modules own what AI reads (`<module>/ai.ts`), the engine stays out of business tables; `npm run ai:check`.
+- [x] AI inbox, Collections and promises to pay: parked on 15 Dec (they repeated Auto reminders, Reorder and CRM notes; see `docs/ai/ai-inbox-collections.md`). Kept: payment Auto reminders now update Last reminder on the Dues page.
+- [ ] Phases B–G: predictions, CRM intelligence, document and data intelligence, AI prepares and you approve, proof of value, customer health score.
+- [ ] Phase 7 (plan phase H): credit packs and bring-your-own-key.
 - [ ] Later: AI inbox and an MCP server.
 
 **Console**

@@ -13,7 +13,9 @@
     "test": "vitest run",
     "files:move-images": "tsx scripts/move-images-to-storage.ts",
     "files:to-s3": "tsx scripts/files-to-s3.ts",
-    "ai:eval": "tsx scripts/ai-eval.ts"
+    "ai:eval": "tsx scripts/ai-eval.ts",
+    "ai:quality": "tsx scripts/ai-quality.ts",
+    "ai:check": "tsx scripts/ai-check.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",

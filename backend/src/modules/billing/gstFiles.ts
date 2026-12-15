@@ -7,6 +7,7 @@ import { DateStr, scopeWhere } from '../../kernel/query';
 import { dateOnly } from '../../kernel/gst';
 import { audit } from '../audit/service';
 import { getDocument, SCOPE_FIELDS } from './service';
+import { noteReminder } from './reminded';
 
 // Files for the government portals, made without a GST provider account: the business downloads
 // the JSON, uploads it on the e-way bill or e-invoice portal, and types the number it gets back.
@@ -360,8 +361,7 @@ export const RemindedInput = z.object({ via: z.enum(['whatsapp', 'sms', 'email']
 export async function markReminded(ctx: TenantCtx, contactId: string, via: z.infer<typeof RemindedInput>['via']) {
   const contact = await db().contact.findFirst({ where: { id: contactId, tenantId: ctx.tenantId }, select: { id: true } });
   if (!contact) throw notFound('Customer');
-  const at = new Date();
-  await db().contact.update({ where: { id: contactId }, data: { lastRemindedAt: at, lastReminderVia: via } });
+  const at = await noteReminder(ctx.tenantId, contactId, via);
   await audit({ action: 'billing.dues.remind', entity: 'contact', entityId: contactId, after: { via } });
   return { lastRemindedAt: at, lastReminderVia: via };
 }

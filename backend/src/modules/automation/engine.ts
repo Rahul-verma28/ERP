@@ -15,6 +15,7 @@ import { getRolePermissions } from '../access/service';
 import { getEntitlements } from '../licensing/entitlements';
 import { audit } from '../audit/service';
 import { TaskInput, createTask } from '../tasks/service';
+import { noteReminder } from '../billing/reminded';
 import { eventRecordId, latestRecordId, loadRecord, recordsOnDay, type LoadedRecord } from './records';
 import { automationLimits, ruleProblems } from './rules';
 import { assertPublicUrl, signBody, smsHoldUntil } from './safety';
@@ -274,6 +275,15 @@ async function people(to: Recipient, env: StepEnv): Promise<string[]> {
 
 const names = async (ids: string[]) => (await db().user.findMany({ where: { id: { in: ids } }, select: { name: true } })).map((u) => u.name);
 
+/** Auto reminders that ask for payment; a thank-you is not a reminder */
+const PAYMENT_REMINDERS = new Set(['invoice_due_reminder', 'invoice_late_reminder']);
+
+/** A payment reminder shows on the Dues page as the customer's Last reminder */
+export async function notePaymentReminder(rule: { tenantId: string; templateKey: string | null }, rec: LoadedRecord | null | undefined, via: 'email' | 'sms') {
+  if (rec?.entity !== 'invoice' || !rec.contactId || !rule.templateKey || !PAYMENT_REMINDERS.has(rule.templateKey)) return;
+  await noteReminder(rule.tenantId, rec.contactId, via);
+}
+
 /** Messages to one customer per day stay within Settings › Notifications › daily limit */
 async function customerCapReached(tenantId: string, target: string) {
   const t = await db().tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { preferences: true } });
@@ -323,6 +333,7 @@ async function teamStep(step: Step, env: StepEnv): Promise<StepOut> {
         const vars = await varsFor(env, 'customer');
         await sendMessage({ channel: 'email', to, template: `automation.${rule.id}`, subject: fill(step.subject, vars), text: fill(step.body, vars) });
         await db().notificationLog.create({ data: { tenantId: rule.tenantId, template: 'customer.automation', channel: 'email', target: to } });
+        await notePaymentReminder(rule, rec, 'email');
         return { output: { to: rec?.customer.name ?? to } };
       }
       const vars = await team();
@@ -345,6 +356,7 @@ async function teamStep(step: Step, env: StepEnv): Promise<StepOut> {
       const vars = await varsFor(env, 'customer');
       await sendMessage({ channel: 'sms', to, template: `automation.dlt.${step.dltTemplateId}`, text: fill(step.body, vars) });
       await db().notificationLog.create({ data: { tenantId: rule.tenantId, template: 'customer.automation', channel: 'sms', target: to } });
+      await notePaymentReminder(rule, rec, 'sms');
       return { output: { to: rec?.customer.name ?? to } };
     }
 

@@ -7,6 +7,11 @@ import { getRolePermissions } from '../access/service';
 import { getEntitlements } from '../licensing/entitlements';
 import { aiGuard, featureOn, planAi } from './settings';
 import { embed, embeddingModel } from './gateway';
+import type { SearchDoc, SearchSource, SearchType, SearchTypeInfo } from './contract';
+import { itemSearch } from '../catalog/ai';
+import { contactSearch } from '../crm/ai';
+import { ticketSearch } from '../support/ai';
+import { taskSearch } from '../tasks/ai';
 
 // Smart search (AI & Automation design, phase 4): items, customers, suppliers, leads, tickets and
 // tasks found by meaning ("red cotton shirt XL", "AC repair Malhotra"), mixed with plain word
@@ -15,60 +20,26 @@ import { embed, embeddingModel } from './gateway';
 /** Common words that would lift everything */
 const STOP = new Set(['the', 'and', 'for', 'with', 'about', 'from', 'that', 'this', 'which', 'what', 'who', 'wala', 'wali', 'ka', 'ki', 'ke', 'hai', 'koi', 'kaun', 'kya', 'mera', 'meri', 'something']);
 
-export type SearchType = 'item' | 'customer' | 'supplier' | 'lead' | 'ticket' | 'task';
+export type { SearchType } from './contract';
 
-const TYPES: Record<SearchType, { permission: string; owner?: boolean; link: (id: string) => string; label: string }> = {
-  item: { permission: 'catalog.item.view', link: (id) => `/app/m/catalog/${id}`, label: 'Item' },
-  customer: { permission: 'crm.contact.view', owner: true, link: (id) => `/app/m/sales/customers/${id}`, label: 'Customer' },
-  supplier: { permission: 'inventory.supplier.view', link: (id) => `/app/m/purchase/suppliers/${id}`, label: 'Supplier' },
-  lead: { permission: 'crm.lead.view', owner: true, link: (id) => `/app/m/crm/${id}`, label: 'Lead' },
-  ticket: { permission: 'support.ticket.view', owner: true, link: (id) => `/app/m/support/${id}`, label: 'Ticket' },
-  task: { permission: 'tasks.task.view', owner: true, link: (id) => `/app/m/tasks/${id}`, label: 'Task' },
-};
+/** What each module lets smart search find (its own ai.ts says how) */
+const SOURCES: SearchSource[] = [itemSearch, contactSearch, ticketSearch, taskSearch];
+const TYPES = Object.assign({}, ...SOURCES.map((s) => s.types)) as Record<SearchType, SearchTypeInfo>;
 
-interface Doc {
-  type: SearchType;
-  id: string;
-  label: string;
-  sub: string | null;
-  ownerId: string | null;
-  text: string;
-}
-
-const clean = (...parts: (string | null | undefined)[]) => parts.filter((p) => p && p.trim()).join(' · ').replace(/\s+/g, ' ').trim();
 const hash = (s: string) => createHash('sha1').update(s).digest('hex');
 
-/** Ids of records with no vector yet, or changed since theirs was made (oldest first) */
-async function staleIds(limit: number) {
-  const q = (table: Prisma.Sql, type: Prisma.Sql, extra: Prisma.Sql = Prisma.empty) => db().$queryRaw<{ id: string }[]>`
-    SELECT r.id FROM ${table} r LEFT JOIN ai_embeddings e ON e.entity_id = r.id AND e.entity_type = ${type}
-     WHERE (e.id IS NULL OR r.updated_at > e.updated_at) ${extra}
-     ORDER BY r.updated_at LIMIT ${limit}`;
-  const [items, contacts, tickets, tasks] = await Promise.all([
-    q(Prisma.sql`items`, Prisma.sql`'item'`, Prisma.sql`AND r.is_active`),
-    q(Prisma.sql`contacts`, Prisma.sql`(CASE r.type WHEN 'lead' THEN 'lead' ELSE r.type::text END)`, Prisma.sql`AND r.is_active`),
-    q(Prisma.sql`support_tickets`, Prisma.sql`'ticket'`),
-    q(Prisma.sql`tasks`, Prisma.sql`'task'`),
-  ]);
-  return { items: items.map((r) => r.id), contacts: contacts.map((r) => r.id), tickets: tickets.map((r) => r.id), tasks: tasks.map((r) => r.id) };
-}
-
-/** What gets embedded for each record (no phone numbers, emails or amounts) */
-async function docsToIndex(limit: number): Promise<Doc[]> {
-  const ids = await staleIds(limit);
-  const [items, contacts, tickets, tasks] = await Promise.all([
-    db().item.findMany({ where: { id: { in: ids.items } }, select: { id: true, name: true, sku: true, description: true, hsnSac: true, unit: true, attributes: true } }),
-    db().contact.findMany({ where: { id: { in: ids.contacts } }, select: { id: true, type: true, name: true, companyName: true, address: true, leadSource: true, subject: true, labels: true, ownerId: true } }),
-    db().supportTicket.findMany({ where: { id: { in: ids.tickets } }, select: { id: true, number: true, subject: true, description: true, category: true, assigneeId: true } }),
-    db().task.findMany({ where: { id: { in: ids.tasks } }, select: { id: true, title: true, description: true, labels: true, assigneeId: true } }),
-  ]);
-  const city = (a: unknown) => (a && typeof a === 'object' ? ((a as { city?: string }).city ?? null) : null);
-  return [
-    ...items.map((i) => ({ type: 'item' as const, id: i.id, label: i.name, sub: clean(i.sku, i.hsnSac ? `HSN ${i.hsnSac}` : null), ownerId: null, text: clean('Item:', i.name, i.description, i.sku, i.unit, Object.values((i.attributes ?? {}) as Record<string, string>).join(' ')) })),
-    ...contacts.map((c) => ({ type: (c.type === 'lead' ? 'lead' : c.type) as SearchType, id: c.id, label: c.name, sub: clean(c.companyName, city(c.address)), ownerId: c.ownerId, text: clean(c.type === 'lead' ? 'Lead:' : c.type === 'supplier' ? 'Supplier:' : 'Customer:', c.name, c.companyName, city(c.address), c.leadSource, c.subject, c.labels.join(' ')) })),
-    ...tickets.map((t) => ({ type: 'ticket' as const, id: t.id, label: `${t.number} · ${t.subject}`, sub: t.category, ownerId: t.assigneeId, text: clean('Support ticket:', t.subject, t.description?.slice(0, 600), t.category) })),
-    ...tasks.map((t) => ({ type: 'task' as const, id: t.id, label: t.title, sub: t.labels.join(', ') || null, ownerId: t.assigneeId, text: clean('Task:', t.title, t.description?.slice(0, 600), t.labels.join(' ')) })),
-  ].filter((d) => d.text);
+/** Records with no vector yet, or changed since theirs was made (oldest first), as their documents */
+async function docsToIndex(limit: number): Promise<SearchDoc[]> {
+  const docs = await Promise.all(
+    SOURCES.map(async (src) => {
+      const ids = await db().$queryRaw<{ id: string }[]>`
+        SELECT r.id FROM ${src.table} r LEFT JOIN ai_embeddings e ON e.entity_id = r.id AND e.entity_type = ${src.typeOf}
+         WHERE (e.id IS NULL OR r.updated_at > e.updated_at) AND ${src.where}
+         ORDER BY r.updated_at LIMIT ${limit}`;
+      return ids.length ? src.load(ids.map((r) => r.id)) : [];
+    }),
+  );
+  return docs.flat().filter((d) => d.text);
 }
 
 /** Index one business: new and changed records, in order, a few hundred at a time */
@@ -80,10 +51,9 @@ export async function indexTenant(tenantId: string, max = 256) {
     // A new model, or rows from before words were kept: made again
     await db().aiEmbedding.deleteMany({ where: { OR: [{ modelKey: { not: model.model.key } }, { content: '' }] } });
     // Records deleted or switched off since: their vectors go too
-    await db().$executeRaw`DELETE FROM ai_embeddings e WHERE (e.entity_type = 'item' AND NOT EXISTS (SELECT 1 FROM items i WHERE i.id = e.entity_id AND i.is_active))
-      OR (e.entity_type IN ('customer', 'supplier', 'lead') AND NOT EXISTS (SELECT 1 FROM contacts c WHERE c.id = e.entity_id AND c.is_active AND c.type::text = e.entity_type))
-      OR (e.entity_type = 'ticket' AND NOT EXISTS (SELECT 1 FROM support_tickets t WHERE t.id = e.entity_id))
-      OR (e.entity_type = 'task' AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.id = e.entity_id))`;
+    for (const src of SOURCES) {
+      await db().$executeRaw`DELETE FROM ai_embeddings e WHERE e.entity_type IN (${Prisma.join(Object.keys(src.types))}) AND NOT (${src.alive})`;
+    }
     const docs = (await docsToIndex(max)).slice(0, max);
     const known = new Map((await db().aiEmbedding.findMany({ where: { entityId: { in: docs.map((d) => d.id) } }, select: { entityId: true, contentHash: true } })).map((e) => [e.entityId, e.contentHash]));
     const todo = docs.filter((d) => known.get(d.id) !== hash(d.text));

@@ -8,6 +8,7 @@ import { audit } from '../audit/service';
 import { consumer } from '../events/outbox';
 import { sendMessage } from '../notifications/service';
 import { providers } from '../notifications/delivery';
+import { noteReminder } from '../billing/reminded';
 
 // Settings › Notifications: messages to customers (templates per event) and team alerts.
 // SMS and WhatsApp stay off until a provider is connected.
@@ -119,6 +120,7 @@ export async function sendOverdueReminders(tenantId: string, ids: string[]) {
     };
     await sendMessage({ channel: 'email', to: buyer.email, template: 'customer.invoice_overdue', subject: renderTemplate(tpl.subject, vars), text: renderTemplate(tpl.body, vars) });
     await db().notificationLog.create({ data: { tenantId, template: 'customer.invoice_overdue', channel: 'email', target: buyer.email } });
+    if (doc.contactId) await noteReminder(tenantId, doc.contactId, 'email');
     sent.push(doc.number ?? doc.id);
   }
   const missing = ids.length - docs.length;

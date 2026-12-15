@@ -1,7 +1,9 @@
 import { prisma } from '../../kernel/db';
 import { planAi, currentPeriod } from './settings';
+import { aiQuality, isEmpty, type AiQuality } from './quality';
 
-// AI use per business for the Console's daily report: counts and cost only, never any text.
+// AI use per business for the Console's daily report: counts and cost only, never any text,
+// with the last 30 days' quality (failures, speed, verified answers, thumbs, safety flags).
 
 export interface AiUsageReport {
   period: string;
@@ -10,6 +12,7 @@ export interface AiUsageReport {
   failed: number;
   costUsd: number;
   byModel: { model: string; credits: number; requests: number; costUsd: number }[];
+  quality?: AiQuality;
 }
 
 /** This credit period's AI use for each business that used AI in it */
@@ -45,6 +48,8 @@ export async function aiUsageReports(tenantIds: string[]): Promise<Map<string, A
       costUsd: Math.round(models.reduce((t, m) => t + m.costUsd, 0) * 1e6) / 1e6,
       byModel: models.slice(0, 50),
     });
+    const q = await aiQuality([tenantId], 30);
+    if (!isEmpty(q)) out.get(tenantId)!.quality = q;
   }
   return out;
 }

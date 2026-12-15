@@ -6,6 +6,7 @@ import { aiGuard } from './settings';
 import { candidates, recordFailure, recordSuccess, routing, type Candidate } from './routing';
 import { embedTexts, openAiCompatible, ProviderError, type ChatAdapter, type ChatMessage, type ChatUsage, type ToolCall, type ToolSpec } from './providers/openaiCompatible';
 import { reserve, settle } from './wallet';
+import type { AiFlag } from './guard';
 
 // The AI gateway: the only code that calls a model. For each call it checks the plan, the owner's
 // switches and the person's role (the route), reserves credits, tries the profile's models in
@@ -28,6 +29,8 @@ export interface ChatCall {
   onToken?: (t: string) => void;
   /** The user pressed Stop or left */
   signal?: AbortSignal;
+  /** Safety notes for the call log, e.g. an injection attempt found in the question */
+  flags?: AiFlag[];
 }
 
 export interface ChatOutcome {
@@ -68,7 +71,7 @@ export async function chat(ctx: TenantCtx, call: ChatCall): Promise<ChatOutcome>
   const tokensIn = estimateTokens(call.messages, call.tools);
   const worst = Math.max(...list.map((c) => creditsFor(costOf(c.model, tokensIn, Math.min(call.maxOutput, c.model.maxOutput)), cfg.usdToInr, c.model.markup)));
   const req = await withTenant(ctx, () =>
-    reserve({ tenantId: ctx.tenantId, userId: ctx.userId, roleId: ctx.roleId, period, allowance: plan.creditsPerMonth, personCapPct: settings.personCapPct, credits: worst, feature: call.caller, profile: call.profile, quality, promptVersion: call.promptVersion }),
+    reserve({ tenantId: ctx.tenantId, userId: ctx.userId, roleId: ctx.roleId, period, allowance: plan.creditsPerMonth, personCapPct: settings.personCapPct, credits: worst, feature: call.caller, profile: call.profile, quality, promptVersion: call.promptVersion, flags: call.flags }),
   );
 
   let text = '';

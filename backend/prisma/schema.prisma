@@ -2802,6 +2802,8 @@ model AiRequest {
   firstTokenMs    Int?      @map("first_token_ms")
   attempts        Int       @default(0)
   error           String?
+  /// Safety notes: injection_question, injection_data, prompt_leak
+  flags           String[]  @default([])
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
   finishedAt      DateTime? @map("finished_at") @db.Timestamptz
 

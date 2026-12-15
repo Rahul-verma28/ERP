@@ -7,6 +7,9 @@ import type { TenantCtx } from '../../kernel/context';
 import { gstin as gstinRule, gstinStateMismatch, stateName } from '../../contracts/validation';
 import { chat } from './gateway';
 import type { ContentPart } from './providers/openaiCompatible';
+import { flagRequest, looksLikeOrders } from './guard';
+import { billExists, findSupplier, findSupplierBill } from '../purchase/ai';
+import { findItem } from '../catalog/ai';
 
 // Bill capture (AI & Automation design, phase 4): a photo or PDF of a supplier bill becomes a
 // draft for the normal "New supplier bill" form. Nothing is saved as a bill here: the person
@@ -115,34 +118,56 @@ const parseJson = (text: string) => {
   return JSON.parse(start >= 0 && end > start ? t.slice(start, end + 1) : t);
 };
 
-/** Read a bill and keep the result; the person then opens it in the bill form */
-export async function captureBill(ctx: TenantCtx, fileId: string) {
+/** The model's reading of a bill file, nothing kept (the eval set calls this too) */
+export async function readBill(ctx: TenantCtx, fileId: string): Promise<{ extracted: Extracted | null; requestId: string | null; error: string | null }> {
   const part = await withTenant(ctx, () => fileAsPart(fileId));
   let extracted: Extracted | null = null;
   let requestId: string | null = null;
   let error: string | null = null;
-  try {
-    const out = await chat(ctx, {
-      caller: 'capture',
-      profile: 'extract.document',
-      promptVersion: CAPTURE_PROMPT_VERSION,
-      json: true,
-      needsVision: true,
-      maxOutput: 3000,
-      messages: [
-        { role: 'system', content: SYSTEM },
-        { role: 'user', content: [{ type: 'text', text: 'Read this supplier bill.' }, part] },
-      ],
-    });
-    requestId = out.requestId;
-    extracted = Extracted.parse(parseJson(out.text));
-  } catch (e) {
-    if (e instanceof AppError && e.code !== 'PROVIDER_UNAVAILABLE') throw e;
-    error = e instanceof SyntaxError ? 'The bill could not be read clearly. Try a sharper, straight photo.' : e instanceof Error ? e.message : 'Could not read the bill';
+  let raw = '';
+  // Small vision models now and then answer with broken JSON: read once more before giving up
+  for (let attempt = 1; attempt <= 2 && !extracted; attempt++) {
+    error = null;
+    try {
+      const out = await chat(ctx, {
+        caller: 'capture',
+        profile: 'extract.document',
+        promptVersion: CAPTURE_PROMPT_VERSION,
+        json: true,
+        needsVision: true,
+        maxOutput: 3000,
+        messages: [
+          { role: 'system', content: SYSTEM },
+          { role: 'user', content: [{ type: 'text', text: attempt === 1 ? 'Read this supplier bill.' : 'Read this supplier bill. Reply with one valid JSON object only.' }, part] },
+        ],
+      });
+      requestId = out.requestId;
+      raw = out.text;
+      extracted = Extracted.parse(parseJson(out.text));
+    } catch (e) {
+      if (e instanceof AppError && e.code !== 'PROVIDER_UNAVAILABLE') throw e;
+      if (!(e instanceof SyntaxError)) {
+        error = e instanceof Error ? e.message : 'Could not read the bill';
+        break;
+      }
+      console.warn('[ai.capture] unreadable reply', attempt, raw.length, raw.slice(0, 300));
+      error = 'The bill could not be read clearly. Try a sharper, straight photo.';
+    }
   }
+  return { extracted, requestId, error };
+}
+
+/** Read a bill and keep the result; the person then opens it in the bill form */
+export async function captureBill(ctx: TenantCtx, fileId: string) {
+  const { extracted, requestId, error } = await readBill(ctx, fileId);
   return withTenant(ctx, async () => {
     const t = await db().tenant.findUnique({ where: { id: ctx.tenantId }, select: { billingStateCode: true } });
     const checks = extracted ? checkBill(extracted, t?.billingStateCode ?? null) : [];
+    // Text printed on the bill that tries to instruct the AI: warn the person and note it
+    if (extracted && looksLikeOrders(JSON.stringify(extracted))) {
+      checks.unshift({ key: 'injection', level: 'warn', message: 'This bill has text that looks like instructions to the AI. Check every field against the bill before saving.' });
+      await flagRequest(requestId, ['injection_data']);
+    }
     const draft = extracted ? await draftFor(ctx, extracted, fileId, checks) : null;
     const row = await db().aiCapture.create({
       data: { tenantId: ctx.tenantId, userId: ctx.userId, fileId, status: extracted ? 'read' : 'failed', extracted: (extracted ?? undefined) as never, checks: checks as never, draft: (draft ?? undefined) as never, requestId, error },
@@ -151,26 +176,13 @@ export async function captureBill(ctx: TenantCtx, fileId: string) {
   });
 }
 
-/** A supplier whose business name or person name holds these words (bills print the business name) */
-const nameMatch = (words: string) =>
-  db().contact.findFirst({
-    where: { type: 'supplier', OR: [{ companyName: { contains: words, mode: 'insensitive' } }, { name: { contains: words, mode: 'insensitive' } }] },
-    select: { id: true, name: true, companyName: true },
-  });
-
 /** The supplier and items that match, and the lines in the bill form's shape */
 async function draftFor(ctx: TenantCtx, x: Extracted, fileId: string, checks: Check[]) {
   const g = x.supplierGstin?.replace(/\s+/g, '').toUpperCase() ?? null;
-  const supplier =
-    (g ? await db().contact.findFirst({ where: { type: 'supplier', gstin: g }, select: { id: true, name: true, companyName: true } }) : null) ??
-    (x.supplierName ? await nameMatch(x.supplierName.split(/\s+/).slice(0, 2).join(' ')) : null);
+  const supplier = await findSupplier(g, x.supplierName);
   const lines = [];
   for (const l of x.lines) {
-    const word = l.description.split(/\s+/).find((w) => w.length > 2) ?? l.description;
-    const item = l.description
-      ? ((await db().item.findFirst({ where: { isActive: true, name: { equals: l.description.trim(), mode: 'insensitive' } }, select: { id: true, name: true, unit: true } })) ??
-        (await db().item.findFirst({ where: { isActive: true, name: { contains: word, mode: 'insensitive' }, ...(l.hsnSac ? { hsnSac: { startsWith: l.hsnSac.slice(0, 4) } } : {}) }, select: { id: true, name: true, unit: true } })))
-      : null;
+    const item = await findItem(l.description, l.hsnSac);
     const qty = l.quantity > 0 ? l.quantity : 1;
     lines.push({
       itemId: item?.id ?? null,
@@ -185,7 +197,7 @@ async function draftFor(ctx: TenantCtx, x: Extracted, fileId: string, checks: Ch
       gstRateBp: nearestRateBp(l.gstRate),
     });
   }
-  const dup = supplier && x.billNumber ? await db().purchaseDocument.findFirst({ where: { contactId: supplier.id, supplierRef: x.billNumber, kind: 'purchase_bill', status: { not: 'cancelled' } }, select: { id: true, number: true } }) : null;
+  const dup = supplier && x.billNumber ? await findSupplierBill(supplier.id, x.billNumber) : null;
   if (dup) checks.unshift({ key: 'duplicate', level: 'error', message: `This supplier's bill ${x.billNumber} is already entered as ${dup.number}.` });
   return {
     contactId: supplier?.id ?? null,
@@ -212,8 +224,7 @@ export async function getCapture(ctx: TenantCtx, id: string) {
 
 /** The bill form saved a bill from this capture */
 export async function markUsed(ctx: TenantCtx, id: string, billId: string) {
-  const bill = await db().purchaseDocument.findUnique({ where: { id: billId }, select: { id: true } });
-  if (!bill) throw notFound('Bill');
+  if (!(await billExists(billId))) throw notFound('Bill');
   const out = await db().aiCapture.updateMany({ where: { id, userId: ctx.userId }, data: { status: 'used', billId } });
   if (!out.count) throw notFound('Capture');
   return { ok: true };

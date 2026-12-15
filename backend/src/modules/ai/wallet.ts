@@ -39,6 +39,8 @@ export interface ReserveInput {
   profile: string;
   quality: string;
   promptVersion: string;
+  /** Safety notes known before the call (guard.ts) */
+  flags?: string[];
 }
 
 /** Spent plus held, for one person or one role, this period */
@@ -80,7 +82,7 @@ export async function reserve(r: ReserveInput) {
   if (caps.roleTotal !== null && (await spent(r.tenantId, r.period, { roleId: r.roleId })) + r.credits > caps.roleTotal) throw new AppError('LIMIT_REACHED', 'Your role has used its AI credits for this month. Ask your owner for more.', { meter: METER, scope: 'role' });
 
   const req = await db().aiRequest.create({
-    data: { tenantId: r.tenantId, userId: r.userId, roleId: r.roleId, feature: r.feature, profile: r.profile, quality: r.quality, promptVersion: r.promptVersion, traceId: randomUUID(), periodStart: asDate(r.period), creditsReserved: r.credits },
+    data: { tenantId: r.tenantId, userId: r.userId, roleId: r.roleId, feature: r.feature, profile: r.profile, quality: r.quality, promptVersion: r.promptVersion, traceId: randomUUID(), periodStart: asDate(r.period), creditsReserved: r.credits, flags: r.flags ?? [] },
     select: { id: true, traceId: true },
   });
   await db().usageLedger.create({ data: { tenantId: r.tenantId, meter: METER, periodStart: asDate(r.period), kind: 'reserve', amount: r.credits, userId: r.userId, requestId: req.id } });

@@ -13,6 +13,8 @@ export interface LoadedRecord {
   /** The person "the record's owner" means */
   ownerUserId: string | null;
   customer: { name: string | null; email: string | null; phone: string | null };
+  /** The customer contact behind an invoice, so a payment reminder shows on the Dues page */
+  contactId?: string | null;
   /** Inside the app, for the team */
   appLink: string;
   /** A link the customer can open, if there is one */
@@ -46,6 +48,7 @@ export async function loadRecord(entity: AutomationEntity, id: string): Promise<
         },
         ownerUserId: d.createdBy,
         customer: { name: buyer.name ?? null, email: buyer.email ?? null, phone: buyer.phone ?? null },
+        contactId: d.contactId,
         appLink: app(`/app/m/billing/${id}`),
         publicLink: d.shareToken ? app(`/d/${d.shareToken}`) : null,
       };
