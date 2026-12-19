@@ -2753,7 +2753,10 @@ model UsageWallet {
   tenantId    String   @map("tenant_id") @db.Uuid
   meter       String
   periodStart DateTime @map("period_start") @db.Date
+  /// Credits this period: the plan's plus the extra credits still unused at the time
   allowance   Int
+  /// The plan's part of allowance; null on wallets from before extra credits (all plan)
+  baseAllowance Int?   @map("base_allowance")
   used        Int      @default(0)
   reserved    Int      @default(0)
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz

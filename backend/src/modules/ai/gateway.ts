@@ -2,8 +2,10 @@ import { prisma, withTenant } from '../../kernel/db';
 import { AppError } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { costOf, creditsFor, type AiCaller, type AiProfile } from '../../contracts/ai';
-import { aiGuard } from './settings';
-import { candidates, recordFailure, recordSuccess, routing, type Candidate } from './routing';
+import { aiGuard, currentPeriod, planAi } from './settings';
+import { candidates, recordFailure, recordSuccess, restModel, routing, type Candidate } from './routing';
+import { classify, clearProblems, noteProblem } from './health';
+import { creditAlert, creditsRanOut } from './alerts';
 import { embedTexts, openAiCompatible, ProviderError, type ChatAdapter, type ChatMessage, type ChatUsage, type ToolCall, type ToolSpec } from './providers/openaiCompatible';
 import { reserve, settle } from './wallet';
 import type { AiFlag } from './guard';
@@ -44,6 +46,11 @@ export interface ChatOutcome {
 
 /** Per-attempt time limit; a model that does not answer in time is skipped */
 const ATTEMPT_MS = 60_000;
+/** No new attempt starts after this, so a person never waits minutes for a refusal */
+const TOTAL_MS = 90_000;
+/** A model the provider no longer has rests this long */
+const GONE_REST_MS = 30 * 60_000;
+export const PAUSED_MESSAGE = 'AI is paused on AHEAD’s side just now. The AHEAD team has been told. No credits were used.';
 
 let adapterOverride: ((c: Candidate) => ChatAdapter) | null = null;
 /** Tests only: answer with a fake model */
@@ -71,13 +78,19 @@ export async function chat(ctx: TenantCtx, call: ChatCall): Promise<ChatOutcome>
   const tokensIn = estimateTokens(call.messages, call.tools);
   const worst = Math.max(...list.map((c) => creditsFor(costOf(c.model, tokensIn, Math.min(call.maxOutput, c.model.maxOutput)), cfg.usdToInr, c.model.markup)));
   const req = await withTenant(ctx, () =>
-    reserve({ tenantId: ctx.tenantId, userId: ctx.userId, roleId: ctx.roleId, period, allowance: plan.creditsPerMonth, personCapPct: settings.personCapPct, credits: worst, feature: call.caller, profile: call.profile, quality, promptVersion: call.promptVersion, flags: call.flags }),
-  );
+    reserve({ tenantId: ctx.tenantId, userId: ctx.userId, roleId: ctx.roleId, period, allowance: plan.creditsPerMonth, extraCredits: plan.extraCredits, personCapPct: settings.personCapPct, credits: worst, feature: call.caller, profile: call.profile, quality, promptVersion: call.promptVersion, flags: call.flags }),
+  ).catch((e) => {
+    // The business's credits (not one person's share) ran out: tell the owner once
+    if (e instanceof AppError && e.code === 'LIMIT_REACHED' && !(e.details as { scope?: string } | undefined)?.scope) void creditsRanOut(ctx.tenantId, period);
+    throw e;
+  });
 
   let text = '';
   let firstTokenMs: number | null = null;
   let attempts = 0;
   let lastError = '';
+  let providerDown = false;
+  const deadProviders = new Set<string>();
   const onToken = call.onToken
     ? (t: string) => {
         if (firstTokenMs === null) firstTokenMs = Date.now() - started;
@@ -88,15 +101,20 @@ export async function chat(ctx: TenantCtx, call: ChatCall): Promise<ChatOutcome>
 
   for (const c of list) {
     if (call.signal?.aborted) break;
+    // No balance, a wrong key or no connection: that provider's other models can't answer either
+    if (deadProviders.has(c.provider.key)) continue;
+    if (attempts > 0 && Date.now() - started > TOTAL_MS) break;
     attempts++;
     const timeout = AbortSignal.timeout(ATTEMPT_MS);
     const signal = call.signal ? AbortSignal.any([call.signal, timeout]) : timeout;
     try {
       const out = await adapterFor(c).chat({ messages: call.messages, maxOutput: call.maxOutput, json: call.json, tools: call.tools }, onToken, signal);
       recordSuccess(c.model.key);
+      clearProblems(c.model.key, c.provider.key);
       const usage = filled(out.usage, tokensIn, out.text);
       const credits = creditsFor(usage.costUsd ?? costOf(c.model, usage.tokensIn, usage.tokensOut), cfg.usdToInr, c.model.markup);
       const done = await withTenant(ctx, () => settle(req.id, { status: 'ok', credits, modelKey: c.model.key, tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, costUsd: usage.costUsd ?? costOf(c.model, usage.tokensIn, usage.tokensOut), ms: Date.now() - started, firstTokenMs, attempts }));
+      void creditAlert(ctx.tenantId, done);
       return { text: out.text, requestId: req.id, traceId: req.traceId, credits: done?.credits ?? credits, modelKey: c.model.key, toolCalls: out.toolCalls };
     } catch (e) {
       if (call.signal?.aborted) {
@@ -107,13 +125,21 @@ export async function chat(ctx: TenantCtx, call: ChatCall): Promise<ChatOutcome>
         throw new AppError('CONFLICT', 'Stopped.');
       }
       lastError = e instanceof Error ? e.message : String(e);
-      recordFailure(c.model.key);
+      const k = classify(e);
+      providerDown = k.scope === 'provider';
+      if (k.scope === 'provider') {
+        deadProviders.add(c.provider.key);
+        noteProblem('provider', c.provider.key, k.problem!, lastError);
+      } else if (k.scope === 'model') {
+        restModel(c.model.key, GONE_REST_MS);
+        noteProblem('model', c.model.key, k.problem!, lastError);
+      } else recordFailure(c.model.key);
       // Once words reached the person, another model cannot carry on the same answer
       if (text || !(e instanceof ProviderError || timeout.aborted)) break;
     }
   }
   await withTenant(ctx, () => settle(req.id, { status: 'failed', credits: 0, ms: Date.now() - started, firstTokenMs, attempts, error: lastError || 'Stopped' }));
-  throw new AppError('PROVIDER_UNAVAILABLE', 'AI could not answer just now. No credits were used. Try again in a minute.', { traceId: req.traceId });
+  throw new AppError('PROVIDER_UNAVAILABLE', providerDown ? PAUSED_MESSAGE : 'AI could not answer just now. No credits were used. Try again in a minute.', { traceId: req.traceId });
 }
 
 /** Providers that report no usage: count from the text */
@@ -154,12 +180,15 @@ export async function embed(tenantId: string, userId: string | null, texts: stri
     try {
       const r = adapterOverride ? { vectors: batch.map((t) => fakeVector(t)), usage: { tokensIn: 0, tokensOut: 0 } as ChatUsage } : await embedTexts(c.provider, c.model, batch, AbortSignal.timeout(30_000));
       recordSuccess(c.model.key);
+      clearProblems(c.model.key, c.provider.key);
       out.push(...r.vectors.map(normalize));
       const cost = r.usage.costUsd ?? costOf(c.model, r.usage.tokensIn, 0);
       await logFree(tenantId, userId, caller, c.model.key, r.usage.tokensIn, cost, Date.now() - started, cfg.usdToInr);
     } catch (e) {
-      recordFailure(c.model.key);
-      throw e instanceof AppError ? e : new AppError('PROVIDER_UNAVAILABLE', 'Smart search could not run just now. Try again in a minute.');
+      const k = classify(e);
+      if (k.scope === 'attempt') recordFailure(c.model.key);
+      else noteProblem(k.scope, k.scope === 'provider' ? c.provider.key : c.model.key, k.problem!, e instanceof Error ? e.message : String(e));
+      throw e instanceof AppError ? e : new AppError('PROVIDER_UNAVAILABLE', k.scope === 'provider' ? 'Smart search is paused on AHEAD’s side just now. The AHEAD team has been told.' : 'Smart search could not run just now. Try again in a minute.');
     }
   }
   return { vectors: out, modelKey: c.model.key };
@@ -167,7 +196,8 @@ export async function embed(tenantId: string, userId: string | null, texts: stri
 
 /** A call that uses no credits, logged for the usage report */
 async function logFree(tenantId: string, userId: string | null, caller: string, modelKey: string, tokensIn: number, costUsd: number, ms: number, _usdToInr: number) {
-  const period = new Date(`${new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 7)}-01T00:00:00Z`);
+  // The business's credit period (its plan's anchor day), so the usage report counts it
+  const period = new Date(`${currentPeriod((await planAi(tenantId)).anchorDay)}T00:00:00Z`);
   await prisma.aiRequest.create({
     data: { tenantId, userId, feature: caller === 'index' ? 'search' : caller, profile: 'embed.default', quality: 'economy', modelKey, promptVersion: `${caller}@1`, traceId: crypto.randomUUID(), status: 'ok', periodStart: period, tokensIn, credits: 0, costUsd, ms, finishedAt: new Date() },
   });

@@ -1,4 +1,4 @@
-import { db } from '../../kernel/db';
+import { db, prisma } from '../../kernel/db';
 import { isDev } from '../../config/env';
 import { providers, sendEmail, sendSms } from './delivery';
 
@@ -39,6 +39,21 @@ export async function notify(userId: string, title: string, body?: string, link?
   const tenantId = row[0]?.tid;
   if (!tenantId) return;
   await tx.notification.create({ data: { tenantId, userId, title, body, link } });
+}
+
+/** Platform jobs (no tenant context): an in-app note for one member of a business */
+export async function notifyMember(tenantId: string, userId: string, title: string, body?: string, link?: string) {
+  await prisma.notification.create({ data: { tenantId, userId, title, body, link } });
+}
+
+/** Claim a one-time message: false if the same key was sent before (from any server) */
+export async function claimOnce(tenantId: string, template: string, dedupKey: string, channel = 'email') {
+  try {
+    await prisma.notificationLog.create({ data: { tenantId, template, channel, dedupKey } });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function listNotifications(userId: string) {

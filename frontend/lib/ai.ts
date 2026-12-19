@@ -15,13 +15,6 @@ export const FEATURE_TEXT: Record<AiFeature, { label: string; hint: string }> = 
   drafting: { label: "Writing help", hint: "Payment reminders, replies, descriptions" },
 }
 
-export const QUALITY_TEXT: Record<AiQuality, { label: string; hint: string; credits: string }> = {
-  free: { label: "Free", hint: "Free models, may be slow or busy", credits: "1 credit a question" },
-  economy: { label: "Economy", hint: "Fast, for everyday questions", credits: "About 1 credit a question" },
-  balanced: { label: "Balanced", hint: "Longer reasoning", credits: "About 6 credits a question" },
-  best: { label: "Best", hint: "The hardest questions", credits: "About 16 credits a question" },
-}
-
 export interface AiSettings {
   enabled: boolean
   consentedAt: string | null
@@ -42,12 +35,15 @@ export interface AiWallet {
   used: number
   reserved: number
   left: number
+  /** The plan's credits this month, and extra credits on top (bought or given; they don't expire) */
+  plan: { allowance: number; left: number }
+  extra: { available: number; left: number }
   mine: { used: number; cap: number }
 }
 
 export interface AiSettingsResponse {
   settings: AiSettings
-  plan: { creditsPerMonth: number; features: AiFeature[]; qualities: AiQuality[]; byok: boolean }
+  plan: { creditsPerMonth: number; extraCredits: number; features: AiFeature[]; qualities: AiQuality[]; byok: boolean }
   quality: AiQuality
   wallet: AiWallet
   notice: { version: string; text: string }

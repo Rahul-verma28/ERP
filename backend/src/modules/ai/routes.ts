@@ -29,9 +29,9 @@ router.get('/settings/ai', requirePermission('ai.settings.view'), tx(async (req,
   const period = currentPeriod(plan.anchorDay);
   res.json({
     settings,
-    plan: { creditsPerMonth: plan.creditsPerMonth, features: plan.features, qualities: plan.qualities, byok: plan.byok },
+    plan: { creditsPerMonth: plan.creditsPerMonth, extraCredits: plan.extraCredits ?? 0, features: plan.features, qualities: plan.qualities, byok: plan.byok },
     quality: effectiveQuality(settings.quality, plan.qualities),
-    wallet: await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, period, plan.creditsPerMonth, settings.personCapPct),
+    wallet: await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, period, plan.creditsPerMonth, settings.personCapPct, plan.extraCredits),
     notice: { version: AI_NOTICE_VERSION, text: AI_NOTICE },
     routingVersion: cfg.version,
   });
@@ -52,7 +52,7 @@ router.put('/settings/ai/quotas', requirePermission('ai.settings.edit'), validat
 router.get('/ai/wallet', requirePermission('ai.usage.view'), tx(async (req, res) => {
   const ctx = req.ctx!;
   const [settings, plan] = await Promise.all([readSettings(ctx.tenantId), planAi(ctx.tenantId)]);
-  res.json(await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, currentPeriod(plan.anchorDay), plan.creditsPerMonth, settings.personCapPct));
+  res.json(await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, currentPeriod(plan.anchorDay), plan.creditsPerMonth, settings.personCapPct, plan.extraCredits));
 }));
 
 /** Credits used this period by each person, most first (Settings › AI) */
@@ -158,7 +158,7 @@ router.get('/ai/status', requirePermission('ai.assistant.view'), tx(async (req, 
   const [settings, plan] = await Promise.all([readSettings(ctx.tenantId), planAi(ctx.tenantId)]);
   const inPlan = plan.features.includes('assistant');
   const on = settings.enabled && featureOn(settings, 'assistant');
-  const wallet = await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, currentPeriod(plan.anchorDay), plan.creditsPerMonth, settings.personCapPct);
+  const wallet = await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, currentPeriod(plan.anchorDay), plan.creditsPerMonth, settings.personCapPct, plan.extraCredits);
   const usable = (f: 'capture' | 'search' | 'voice' | 'insights' | 'drafting') => settings.enabled && plan.features.includes(f) && featureOn(settings, f);
   // Voice: "server" when a model that hears audio is open at this AI level, else the browser's own speech
   const voice = !usable('voice') ? null : (await serverVoice(effectiveQuality(settings.quality, plan.qualities), settings)) ? 'server' : 'browser';

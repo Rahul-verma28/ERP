@@ -4,6 +4,7 @@ import { consoleApi, hasConsole } from '../../kernel/consoleClient';
 import { applyLicence } from './service';
 import { applyRouting } from '../ai/routing';
 import { aiUsageReports } from '../ai/usage';
+import { pushHealth } from '../ai/health';
 
 // Hourly, between this ERP and the Console: (1) the licences issued since the last check, in case a
 // delivery was missed (an older one is ignored); (2) each business's usage, for the Console's
@@ -67,5 +68,8 @@ export async function runConsoleSync(now = new Date()) {
     }));
     await tally.item(`usage · ${ids.length} businesses`, () => consoleApi('POST', '/usage', { reports }, 30_000));
   }
+
+  // 4. AI providers and models that are failing on this server (none: the Console clears its warning)
+  await tally.item('AI health', () => pushHealth());
   return tally;
 }

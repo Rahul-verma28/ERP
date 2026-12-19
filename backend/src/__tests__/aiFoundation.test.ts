@@ -122,11 +122,12 @@ describe('AI credits and routing', () => {
     expect(estimateTokens([{ role: 'user', content: 'x'.repeat(300) }])).toBe(109);
   });
 
-  it('owner settings: features on unless switched off, quality limited to the plan', () => {
+  it('owner settings: features on unless switched off; the plan decides the level', () => {
     expect(featureOn({ features: {} }, 'assistant')).toBe(true);
     expect(featureOn({ features: { voice: false } }, 'voice')).toBe(false);
-    expect(effectiveQuality('best', ['economy', 'balanced'])).toBe('economy');
-    expect(effectiveQuality('balanced', ['economy', 'balanced'])).toBe('balanced');
+    // A level saved before 19 Dec 2026 ("best") falls back to the plan's one level
+    expect(effectiveQuality('best', ['economy'])).toBe('economy');
+    expect(effectiveQuality('economy', ['free'])).toBe('free');
   });
 
   it('gives AI to working roles, settings only to Owner and Admin', () => {
@@ -170,6 +171,24 @@ describe('AI wallet', () => {
       await settle(r2.id, { status: 'ok', credits: 50 });
       const ledger = await db().usageLedger.findMany({ where: { tenantId: t.tenantId }, orderBy: { createdAt: 'asc' } });
       expect(ledger.map((l) => `${l.kind}:${l.amount}`)).toEqual(['reserve:10', 'settle:3', 'release:7', 'reserve:2', 'settle:2']);
+    });
+  });
+
+  it('uses extra credits after the plan credits, and carries what is left to the next month', async () => {
+    await rolledBack(async () => {
+      const t = await prepare();
+      const owner = { ...base, tenantId: t.tenantId, userId: t.owner, roleId: t.ownerRole };
+      // Last month took 30 past its 100 plan credits, out of 50 extra
+      await db().usageWallet.create({ data: { tenantId: t.tenantId, meter: 'ai_credits', periodStart: new Date('2026-11-01'), allowance: 150, baseAllowance: 100, used: 130 } });
+      let w = await walletSummary(t.tenantId, t.owner, t.ownerRole, base.period, 100, 20, 50);
+      expect(w).toMatchObject({ allowance: 120, left: 120, plan: { allowance: 100, left: 100 }, extra: { available: 20, left: 20 } });
+      // Without extra credits the plan's 100 is the limit
+      await expect(reserve({ ...owner, credits: 101 })).rejects.toThrow(/used up|are left/);
+      const r = await reserve({ ...owner, extraCredits: 50, credits: 115 });
+      await settle(r.id, { status: 'ok', credits: 115 });
+      w = await walletSummary(t.tenantId, t.owner, t.ownerRole, base.period, 100, 20, 50);
+      expect(w).toMatchObject({ used: 115, left: 5, plan: { left: 0 }, extra: { left: 5 } });
+      await expect(reserve({ ...owner, extraCredits: 50, credits: 6 })).rejects.toThrow(/used up|are left/);
     });
   });
 

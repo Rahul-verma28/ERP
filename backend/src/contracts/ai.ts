@@ -8,7 +8,12 @@ export type AiFeature = (typeof AI_FEATURES)[number];
 export type AiCaller = AiFeature | 'test';
 
 /** free = free models only (Free plan, development); the rest are paid models */
-export const AI_QUALITIES = ['free', 'economy', 'balanced', 'best'] as const;
+/**
+ * Two levels: the Free plan answers with free models, every paid plan with the paid set
+ * ("economy"). Routing versions saved before 19 Dec 2026 may also hold "balanced" and "best";
+ * nothing reads them.
+ */
+export const AI_QUALITIES = ['free', 'economy'] as const;
 export type AiQuality = (typeof AI_QUALITIES)[number];
 
 export const AI_PROFILES = ['chat.fast', 'chat.smart', 'extract.document', 'embed.default', 'stt.default', 'tts.default', 'rerank.default'] as const;
@@ -130,10 +135,37 @@ export function routingError(c: unknown): string | null {
 /** What a plan allows, carried in the licence (`ai`). Older licences have only limits.aiCredits. */
 export interface LicenceAi {
   creditsPerMonth: number;
+  /** Every feature since 19 Dec 2026: credits are the only limit */
   features: AiFeature[];
+  /** One level: ["free"] on the Free plan, ["economy"] on a paid one */
   qualities: AiQuality[];
+  /** Always false: a business's own AI key is not offered */
   byok: boolean;
+  /**
+   * AI credits bought or given on top of the plan, in total since the business started. They are
+   * used after the month's plan credits and never expire; the ERP subtracts what it has used.
+   */
+  extraCredits?: number;
 }
+
+/** The level a plan's businesses use */
+export const planQuality = (isFree: boolean): AiQuality => (isFree ? 'free' : 'economy');
+
+/** The AI block of a licence: the plan's monthly credits, every feature, one level, extra credits */
+export function licenceAi(creditsPerMonth: number, isFree: boolean, extraCredits = 0): LicenceAi {
+  return { creditsPerMonth, features: [...AI_FEATURES], qualities: [planQuality(isFree)], byok: false, extraCredits };
+}
+
+/**
+ * The jobs the Console shows on its Models page. A job sets the same models for each of its
+ * profiles (Chat writes both chat profiles), so people pick models per job, not per profile.
+ */
+export const AI_JOBS: readonly { key: string; label: string; hint: string; profiles: readonly AiProfile[] }[] = [
+  { key: 'chat', label: 'Chat', hint: 'Ask AHEAD, writing help, morning summary', profiles: ['chat.fast', 'chat.smart'] },
+  { key: 'read', label: 'Read a bill', hint: 'Bill capture from a photo or PDF', profiles: ['extract.document'] },
+  { key: 'search', label: 'Search', hint: 'Smart search index', profiles: ['embed.default'] },
+  { key: 'voice', label: 'Voice', hint: 'Speech to text', profiles: ['stt.default'] },
+];
 
 /**
  * Credits for one call: ₹ cost × markup ÷ ₹ per credit, rounded up, at least 1. A free model still
@@ -163,6 +195,15 @@ export function periodStart(today: string, anchorDay?: number | null): string {
   return `${py}-${String(pm).padStart(2, '0')}-${String(Math.min(anchorDay, daysIn(py, pm))).padStart(2, '0')}`;
 }
 
+/** The day the period after `period` starts (the next credit reset) */
+export function nextPeriodStart(period: string, anchorDay?: number | null): string {
+  const [y, m] = period.split('-').map(Number);
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  const days = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  return `${ny}-${String(nm).padStart(2, '0')}-${String(Math.min(anchorDay || 1, days)).padStart(2, '0')}`;
+}
+
 /**
  * Built-in routing used until the Console sends one (development, a new installation):
  * OpenRouter, free models for the Free level, cheap paid models above. Prices as listed on
@@ -185,12 +226,12 @@ export const DEFAULT_ROUTING: AiRoutingConfig = {
     { key: 'or/claude-haiku-4.5', provider: 'openrouter', model: 'anthropic/claude-haiku-4.5', kind: 'llm', tools: true, vision: true, contextTokens: 200_000, maxOutput: 8192, costIn: 1, costOut: 5, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
   ],
   profiles: {
-    'chat.fast': { free: ['or/nemotron-lightning-free', 'or/gemma-4-31b-free'], economy: ['or/gpt-oss-120b', 'or/deepseek-flash'], balanced: ['or/gemini-2.5-flash', 'or/gpt-oss-120b'], best: ['or/claude-haiku-4.5', 'or/gemini-2.5-flash'] },
-    'chat.smart': { free: ['or/gemma-4-31b-free', 'or/nemotron-lightning-free'], economy: ['or/gpt-oss-120b', 'or/deepseek-flash'], balanced: ['or/gemini-2.5-flash', 'or/gpt-oss-120b'], best: ['or/claude-haiku-4.5', 'or/gemini-2.5-flash'] },
+    'chat.fast': { free: ['or/nemotron-lightning-free', 'or/gemma-4-31b-free'], economy: ['or/gpt-oss-120b', 'or/deepseek-flash'] },
+    'chat.smart': { free: ['or/gemma-4-31b-free', 'or/nemotron-lightning-free'], economy: ['or/gpt-oss-120b', 'or/deepseek-flash'] },
     // One embedding model for every level: vectors from two models can't be compared (D-AI5)
-    'embed.default': { free: [], economy: ['or/bge-m3'], balanced: ['or/bge-m3'], best: ['or/bge-m3'] },
+    'embed.default': { free: [], economy: ['or/bge-m3'] },
     // Speech to text: models that take audio in; none of the free ones do
-    'stt.default': { free: [], economy: ['or/gemini-2.5-flash-lite'], balanced: ['or/gemini-2.5-flash', 'or/gemini-2.5-flash-lite'], best: ['or/gemini-2.5-flash'] },
-    'extract.document': { free: ['or/gemma-4-31b-free'], economy: ['or/gemini-2.5-flash-lite'], balanced: ['or/gemini-2.5-flash', 'or/gemini-2.5-flash-lite'], best: ['or/claude-haiku-4.5', 'or/gemini-2.5-flash'] },
+    'stt.default': { free: [], economy: ['or/gemini-2.5-flash-lite'] },
+    'extract.document': { free: ['or/gemma-4-31b-free'], economy: ['or/gemini-2.5-flash-lite'] },
   },
 };

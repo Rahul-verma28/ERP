@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils"
 // plain words, how much each person may use, who used how much, and privacy tucked away. Which
 // AI model answers is set by AHEAD in the Console, not here. One Save, shown only when changed.
 
-type Draft = Omit<AiSettings, "version" | "consentedAt"> & { acceptNotice: boolean; rules: QuotaRule[] }
+type Draft = Omit<AiSettings, "version" | "consentedAt" | "quality"> & { acceptNotice: boolean; rules: QuotaRule[] }
 
 export default function AiSettingsPage() {
   const { can, me } = useAuth()
@@ -67,7 +67,6 @@ const toDraft = (s: AiSettings, rules: QuotaRule[]): Draft => ({
   enabled: s.enabled,
   acceptNotice: false,
   features: Object.fromEntries(AI_FEATURES.map((f) => [f, s.features[f] !== false])),
-  quality: s.quality,
   allowFreeModels: s.allowFreeModels,
   hideAmounts: s.hideAmounts,
   indiaOnly: s.indiaOnly,
@@ -115,8 +114,8 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
     setSaving(true)
     try {
       if (settingsDirty) {
-        const { acceptNotice, enabled, features, quality, allowFreeModels, hideAmounts, indiaOnly, historyDays, personCapPct, alerts } = draft
-        await api.put("/settings/ai", { enabled, features, quality, allowFreeModels, hideAmounts, indiaOnly, historyDays, personCapPct, alerts, version: info.settings.version, ...(firstOn ? { acceptNotice } : {}) })
+        const { acceptNotice, enabled, features, allowFreeModels, hideAmounts, indiaOnly, historyDays, personCapPct, alerts } = draft
+        await api.put("/settings/ai", { enabled, features, allowFreeModels, hideAmounts, indiaOnly, historyDays, personCapPct, alerts, version: info.settings.version, ...(firstOn ? { acceptNotice } : {}) })
       }
       if (rulesDirty) await api.put("/settings/ai/quotas", { rules: draft.rules.map((r) => ({ ...(r.roleId ? { roleId: r.roleId, perPerson: r.perPerson } : { userId: r.userId! }), monthlyCap: r.monthlyCap })) })
       await onSaved()
@@ -156,7 +155,10 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
                 {formatNumber(wallet.left)} <span className="text-sm font-normal text-muted-foreground">of {formatNumber(wallet.allowance)}</span>
               </p>
             </div>
-            <span className="text-xs text-muted-foreground">Resets {resetsOn(wallet.period)} · about 1 credit a question or bill</span>
+            <span className="text-xs text-muted-foreground">
+              {wallet.extra.left > 0 && <>Includes {formatNumber(wallet.extra.left)} extra credits, which don&apos;t expire · </>}
+              Plan credits reset {resetsOn(wallet.period)} · about 1 credit a question or bill
+            </span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
             <div className={cn("h-full", usedPct >= 90 ? "bg-warning-solid" : "bg-primary")} style={{ width: `${usedPct}%` }} />

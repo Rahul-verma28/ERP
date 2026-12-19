@@ -4,7 +4,7 @@ import { db } from '../../kernel/db';
 import { AppError } from '../../kernel/errors';
 import { todayIST } from '../../kernel/gst';
 import type { TenantCtx } from '../../kernel/context';
-import { AI_FEATURES, AI_QUALITIES, periodStart, type AiCaller, type AiFeature, type AiQuality, type LicenceAi } from '../../contracts/ai';
+import { AI_FEATURES, licenceAi, periodStart, type AiCaller, type AiFeature, type AiQuality, type LicenceAi } from '../../contracts/ai';
 import { getEntitlements } from '../licensing/entitlements';
 import { heldLicence } from '../licensing/service';
 import { audit } from '../audit/service';
@@ -24,9 +24,9 @@ export async function planAi(tenantId: string): Promise<LicenceAi & { anchorDay:
   const held = await heldLicence(tenantId);
   const l = held?.licence;
   const anchorDay = l?.periodEnd ? Number(l.periodEnd.slice(8, 10)) || null : null;
-  if (l?.ai) return { ...l.ai, anchorDay };
-  const free = !l || l.plan.key === 'free';
-  return { creditsPerMonth: l?.limits.aiCredits ?? 0, features: [...AI_FEATURES], qualities: free ? ['free'] : ['economy'], byok: false, anchorDay };
+  // Every feature and one level whatever an older licence listed: credits are the only limit
+  if (l?.ai) return { ...licenceAi(l.ai.creditsPerMonth, !(l.ai.qualities ?? []).some((q) => q !== 'free'), l.ai.extraCredits ?? 0), anchorDay };
+  return { ...licenceAi(l?.limits.aiCredits ?? 0, !l || l.plan.key === 'free'), anchorDay };
 }
 
 export const currentPeriod = (anchorDay: number | null) => periodStart(todayIST(), anchorDay);
@@ -63,7 +63,8 @@ export const SettingsInput = z
     /** Must be true when switching AI on for the first time */
     acceptNotice: z.boolean().optional(),
     features: z.record(z.enum(AI_FEATURES), z.boolean()).default({}),
-    quality: z.enum(AI_QUALITIES),
+    /** Ignored: the plan decides the level (kept so older screens can still save) */
+    quality: z.string().max(20).optional(),
     allowFreeModels: z.boolean(),
     hideAmounts: z.boolean(),
     indiaOnly: z.boolean(),
@@ -78,10 +79,10 @@ export async function saveSettings(ctx: TenantCtx, input: SettingsInput) {
   const before = await readSettings(ctx.tenantId);
   if (before.version !== input.version) throw new AppError('VERSION_CONFLICT', 'Someone changed these settings. Reload to see the latest.');
   const plan = await planAi(ctx.tenantId);
-  if (!plan.qualities.includes(input.quality)) throw new AppError('VALIDATION_FAILED', 'Your plan does not include this quality level.', { fields: { quality: 'Not in your plan' } });
   const firstOn = input.enabled && !before.consentedAt;
   if (firstOn && !input.acceptNotice) throw new AppError('VALIDATION_FAILED', 'Read and accept the AI notice to switch AI on.', { fields: { acceptNotice: 'Required' } });
-  const { version: _v, acceptNotice: _a, ...data } = input;
+  const { version: _v, acceptNotice: _a, quality: _q, ...rest } = input;
+  const data = { ...rest, quality: plan.qualities[0] ?? 'free' };
   const consent = firstOn ? { consentedAt: new Date(), consentedBy: ctx.userId } : {};
   const after = await db().aiSettings.upsert({
     where: { tenantId: ctx.tenantId },

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Prisma } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import { db } from '../../kernel/db';
 import { AppError } from '../../kernel/errors';
 
@@ -15,12 +15,32 @@ export const STALE_MS = 10 * 60_000;
 
 const asDate = (d: string) => new Date(`${d}T00:00:00Z`);
 
+/**
+ * This period's credits: the plan's monthly credits plus the extra credits still unused. Extra
+ * credits (bought or given in the Console, in total since the start) are spent only once a
+ * month's plan credits run out, and never expire: what earlier months took past their plan
+ * credits is subtracted. A wallet saved before extra credits existed counts all of it as plan.
+ */
+export async function allowanceOf(tenantId: string, period: string, monthly: number, extraCredits = 0, client: Pick<PrismaClient, '$queryRaw'> = db()) {
+  if (extraCredits <= 0) return { allowance: monthly, base: monthly, extra: 0 };
+  const extra = Math.max(0, extraCredits - (await extraUsedBefore(tenantId, period, client)));
+  return { allowance: monthly + extra, base: monthly, extra };
+}
+
+/** Extra credits used in the periods before this one (what each took past its plan credits) */
+export async function extraUsedBefore(tenantId: string, period: string, client: Pick<PrismaClient, '$queryRaw'> = db()) {
+  const [row] = await client.$queryRaw<{ over: number }[]>`
+    SELECT COALESCE(SUM(GREATEST(0, used - COALESCE(base_allowance, allowance))), 0)::int AS over
+      FROM usage_wallets WHERE tenant_id = ${tenantId}::uuid AND meter = ${METER} AND period_start < ${period}::date`;
+  return row.over;
+}
+
 /** Lock (creating if needed) this period's wallet; the allowance follows the current licence */
-async function lockWallet(tenantId: string, period: string, allowance: number) {
+async function lockWallet(tenantId: string, period: string, allowance: number, base: number) {
   await db().usageWallet.upsert({
     where: { tenantId_meter_periodStart: { tenantId, meter: METER, periodStart: asDate(period) } },
-    create: { tenantId, meter: METER, periodStart: asDate(period), allowance },
-    update: { allowance },
+    create: { tenantId, meter: METER, periodStart: asDate(period), allowance, baseAllowance: base },
+    update: { allowance, baseAllowance: base },
   });
   const [w] = await db().$queryRaw<{ allowance: number; used: number; reserved: number }[]>`
     SELECT allowance, used, reserved FROM usage_wallets WHERE tenant_id = ${tenantId}::uuid AND meter = ${METER} AND period_start = ${period}::date FOR UPDATE`;
@@ -32,7 +52,10 @@ export interface ReserveInput {
   userId: string;
   roleId: string;
   period: string;
+  /** The plan's credits a month */
   allowance: number;
+  /** Extra credits from the licence, in total since the start */
+  extraCredits?: number;
   personCapPct: number;
   credits: number;
   feature: string;
@@ -71,7 +94,8 @@ export async function personCap(tenantId: string, userId: string, roleId: string
 
 /** Hold credits for one call and open its ai_requests row. Run inside the business's transaction. */
 export async function reserve(r: ReserveInput) {
-  const w = await lockWallet(r.tenantId, r.period, r.allowance);
+  const a = await allowanceOf(r.tenantId, r.period, r.allowance, r.extraCredits);
+  const w = await lockWallet(r.tenantId, r.period, a.allowance, a.base);
   const running = await db().aiRequest.count({ where: { tenantId: r.tenantId, status: 'running', createdAt: { gt: new Date(Date.now() - STALE_MS) } } });
   if (running >= MAX_RUNNING) throw new AppError('RATE_LIMITED', 'AI is busy with other requests from your business. Try again in a few seconds.');
   const left = w.allowance - w.used - w.reserved;
@@ -108,7 +132,8 @@ export async function settle(requestId: string, s: SettleInput) {
   const req = await db().aiRequest.findUnique({ where: { id: requestId } });
   if (!req || req.status !== 'running') return req; // settled already (the sweeper got there first)
   const period = req.periodStart.toISOString().slice(0, 10);
-  const w = await lockWallet(req.tenantId, period, (await db().usageWallet.findUniqueOrThrow({ where: { tenantId_meter_periodStart: { tenantId: req.tenantId, meter: METER, periodStart: req.periodStart } } })).allowance);
+  const held = await db().usageWallet.findUniqueOrThrow({ where: { tenantId_meter_periodStart: { tenantId: req.tenantId, meter: METER, periodStart: req.periodStart } } });
+  const w = await lockWallet(req.tenantId, period, held.allowance, held.baseAllowance ?? held.allowance);
   const charge = Math.max(0, Math.min(s.credits, req.creditsReserved));
   const release = req.creditsReserved - charge;
   const ledger: Prisma.UsageLedgerCreateManyInput[] = [];
@@ -138,17 +163,23 @@ export async function settle(requestId: string, s: SettleInput) {
 }
 
 /** This period's numbers for the business and for one person */
-export async function walletSummary(tenantId: string, userId: string, roleId: string, period: string, allowance: number, personCapPct: number) {
+export async function walletSummary(tenantId: string, userId: string, roleId: string, period: string, monthly: number, personCapPct: number, extraCredits = 0) {
+  const { allowance, base, extra } = await allowanceOf(tenantId, period, monthly, extraCredits);
   const w = await db().usageWallet.findUnique({ where: { tenantId_meter_periodStart: { tenantId, meter: METER, periodStart: asDate(period) } } });
   const used = w?.used ?? 0;
   const reserved = w?.reserved ?? 0;
   const caps = await personCap(tenantId, userId, roleId, allowance, personCapPct);
+  const left = Math.max(0, allowance - used - reserved);
+  const planLeft = Math.max(0, base - used - reserved);
   return {
     period,
     allowance,
     used,
     reserved,
-    left: Math.max(0, allowance - used - reserved),
+    left,
+    /** The plan's credits this month, and the extra credits on top (left = plan left + extra left) */
+    plan: { allowance: base, left: planLeft },
+    extra: { available: extra, left: left - planLeft },
     mine: { used: await spent(tenantId, period, { userId }), cap: caps.person },
   };
 }
