@@ -50,6 +50,10 @@ router.post('/stock/entries/:id/receive', requirePermission('inventory.transfer.
   res.json(await inventory.receiveTransfer(req.ctx!, String(req.params.id)));
 }));
 
+router.post('/stock/entries/:id/cancel', requirePermission('inventory.transfer.create'), validate(IdParam, 'params'), tx(async (req, res) => {
+  res.json(await inventory.cancelTransfer(req.ctx!, String(req.params.id)));
+}));
+
 // Entries made by hand. Each kind has its own permission.
 const ENTRY_PERMISSION = { opening: 'inventory.receipt.create', stock_in: 'inventory.receipt.create', adjustment: 'inventory.stock_adjustment.create', transfer: 'inventory.transfer.create' } as const;
 const byKind = Object.fromEntries(Object.entries(ENTRY_PERMISSION).map(([k, p]) => [k, requirePermission(p)]));

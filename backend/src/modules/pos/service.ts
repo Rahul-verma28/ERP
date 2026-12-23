@@ -482,7 +482,9 @@ export async function sell(ctx: TenantCtx, b: z.infer<typeof SaleInput>) {
     if (!b.contactId) throw new AppError('VALIDATION_FAILED', `₹${(due / 100).toFixed(2)} is still to be paid. Take the full amount, or choose the customer to put the rest on their account.`, { fields: { tenders: 'Not fully paid' } });
     if (!counter.allowCredit) throw new AppError('VALIDATION_FAILED', `This counter takes full payment. ₹${(due / 100).toFixed(2)} is still to be paid.`, { fields: { tenders: 'Not fully paid' } });
   }
-  for (const t of b.tenders) {
+  // Cash typed in two parts is one cash receipt
+  const cash = b.tenders.find((x) => x.method === 'cash');
+  for (const t of [...b.tenders.filter((x) => x.method !== 'cash'), ...(cash ? [cash] : [])]) {
     const amount = t.method === 'cash' ? cashTaken : t.amountPaise;
     if (amount <= 0) continue;
     await recordPayment(ctx, invoice.id, { amountPaise: amount, method: t.method, reference: t.reference ?? null, accountId: t.method === 'cash' ? counter.cashAccountId : counter.bankAccountId }, 'invoice', { posShiftId: s.id });

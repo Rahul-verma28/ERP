@@ -4,7 +4,7 @@ import { AppError } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { divRound } from '../../kernel/gst';
 import { audit } from '../audit/service';
-import { createDocument, getDocument, refreshOrderStatus, type DocInput } from './service';
+import { createDocument, getDocument, refreshOrderStatus, releaseSource, type DocInput } from './service';
 import { reverseSource } from '../inventory/engine';
 
 // Sales orders: take the order now, invoice it later, in one go or in parts.
@@ -50,7 +50,7 @@ export async function invoiceFromOrder(ctx: TenantCtx, orderId: string, input: z
   const invoice = await createDocument(
     ctx,
     target,
-    { contactId: order.contactId, buyer: order.contactId ? undefined : (order.buyer as unknown as DocInput['buyer']), branchId: order.branchId, notes: order.notes, terms: order.terms, shipTo: order.shipTo as DocInput['shipTo'], locationId: order.locationId, lines },
+    { contactId: order.contactId, buyer: order.contactId ? undefined : (order.buyer as unknown as DocInput['buyer']), branchId: order.branchId, notes: order.notes, terms: order.terms, shipTo: order.shipTo as DocInput['shipTo'], locationId: order.locationId, roundOff: order.roundOffPaise !== 0n, lines },
     { sourceType: 'sales_order', sourceId: order.id },
   );
   await refreshOrderStatus(order.id);
@@ -65,6 +65,7 @@ export async function cancelOrder(ctx: TenantCtx, id: string, reason: string) {
   const live = await db().salesDocument.count({ where: { kind: { in: ['invoice', 'delivery_challan'] }, sourceId: id, status: { not: 'cancelled' } } });
   if (live) throw new AppError('CONFLICT', 'This order has invoices or challans. Cancel or delete them first.');
   await db().salesDocument.update({ where: { id }, data: { status: 'cancelled', cancelledAt: new Date(), cancelReason: reason, version: { increment: 1 } } });
+  await releaseSource(order);
   await audit({ action: 'sales.order.cancel', entity: 'sales_order', entityId: id, before: { status: order.status }, after: { reason } });
   return getDocument(ctx, id, 'sales_order');
 }

@@ -107,7 +107,7 @@ export async function movements(ctx: TenantCtx, opts: { accountId?: string; to?:
       accountId: r.idFor(p.accountId, p.method), href: '/app/m/billing/payments',
     });
   }
-  for (const p of snap.supplierPayments) if (upTo(p.paidOn)) out.push({ id: `sp-${p.id}`, date: p.paidOn, kind: 'supplier_payment', number: p.number, party: p.contactName, details: p.reversesId ? 'Payment reversed' : 'Paid to supplier', inPaise: p.amountPaise < 0n ? -p.amountPaise : 0n, outPaise: p.amountPaise > 0n ? p.amountPaise : 0n, accountId: r.idFor(p.accountId, p.method), href: p.documentId ? `/app/m/purchase/${p.documentId}` : '/app/m/purchase/payments' });
+  for (const p of snap.supplierPayments) if (upTo(p.paidOn)) out.push({ id: `sp-${p.id}`, date: p.paidOn, kind: 'supplier_payment', number: p.number, party: p.contactName, details: p.reversesId ? 'Payment reversed' : p.amountPaise < 0n ? 'Refund from supplier' : 'Paid to supplier', inPaise: p.amountPaise < 0n ? -p.amountPaise : 0n, outPaise: p.amountPaise > 0n ? p.amountPaise : 0n, accountId: r.idFor(p.accountId, p.method), href: p.documentId ? `/app/m/purchase/${p.documentId}` : '/app/m/purchase/payments' });
   for (const e of snap.expenses) if (upTo(e.paidOn)) out.push({ id: `ex-${e.id}`, date: e.paidOn, kind: 'expense', number: e.number, party: e.payee, details: e.category, inPaise: 0n, outPaise: e.amountPaise, accountId: r.idFor(e.accountId, e.method), href: `/app/m/finance/expenses/${e.id}` });
   for (const i of snap.incomes) if (upTo(i.receivedOn)) out.push({ id: `in-${i.id}`, date: i.receivedOn, kind: 'income', number: i.number, party: i.payer, details: i.category, inPaise: i.amountPaise, outPaise: 0n, accountId: i.accountId, href: '/app/m/finance/income' });
   for (const t of snap.transfers) {
@@ -248,10 +248,12 @@ export async function updateAccount(ctx: TenantCtx, id: string, input: z.infer<t
     await db().finAccount.updateMany({ where: { tenantId: ctx.tenantId }, data: { isDefault: false } });
   }
   const { version: _v, ...data } = input;
-  return db().finAccount.update({
+  const saved = await db().finAccount.update({
     where: { id },
     data: { ...data, isDefault: input.isDefault || undefined, openingPaise: input.openingPaise === undefined ? undefined : BigInt(input.openingPaise), openingDate: input.openingDate === undefined ? undefined : input.openingDate ? dateOnly(input.openingDate) : null, version: { increment: 1 } },
   });
+  await audit({ action: 'finance.account.edit', entity: 'fin_account', entityId: id, before: { name: a.name, openingPaise: a.openingPaise, isActive: a.isActive }, after: { name: saved.name, openingPaise: saved.openingPaise, isActive: saved.isActive } });
+  return saved;
 }
 
 // ── Categories ──
@@ -364,7 +366,9 @@ export async function updateExpense(ctx: TenantCtx, id: string, b: z.infer<typeo
   const data = await expenseData(ctx, b);
   // Older expenses got their number when first edited
   const number = e.number ?? (await allocateNumber(ctx.tenantId, 'expense', (await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { fyStartMonth: true } })).fyStartMonth, data.paidOn)).number;
-  return db().expense.update({ where: { id }, data: { ...data, number, version: { increment: 1 } } });
+  const saved = await db().expense.update({ where: { id }, data: { ...data, number, version: { increment: 1 } } });
+  await audit({ action: 'finance.expense.edit', entity: 'expense', entityId: id, before: { category: e.category, amountPaise: e.amountPaise, paidOn: e.paidOn }, after: { category: saved.category, amountPaise: saved.amountPaise, paidOn: saved.paidOn } });
+  return saved;
 }
 
 // ── Other income ──
@@ -400,7 +404,9 @@ export async function updateIncome(ctx: TenantCtx, id: string, b: z.infer<typeof
   const i = await db().income.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!i) throw notFound('Income');
   if (i.version !== version) throw new AppError('VERSION_CONFLICT', 'This entry was changed by someone else. Reload and try again.');
-  return db().income.update({ where: { id }, data: { ...(await incomeData(ctx, b)), version: { increment: 1 } } });
+  const saved = await db().income.update({ where: { id }, data: { ...(await incomeData(ctx, b)), version: { increment: 1 } } });
+  await audit({ action: 'finance.income.edit', entity: 'income', entityId: id, before: { category: i.category, amountPaise: i.amountPaise, receivedOn: i.receivedOn }, after: { category: saved.category, amountPaise: saved.amountPaise, receivedOn: saved.receivedOn } });
+  return saved;
 }
 
 // ── Transfers ──

@@ -272,7 +272,8 @@ router.patch('/contacts/:id', validate(IdParam, 'params'), dynamicPermission('ed
 router.delete('/contacts/:id', validate(IdParam, 'params'), dynamicPermission('delete'), tx(async (req, res) => {
   const c = await loadInScope(req);
   const [invoices, receipts, deals] = await Promise.all([db().salesDocument.count({ where: { contactId: c.id } }), db().payment.count({ where: { contactId: c.id } }), db().deal.count({ where: { contactId: c.id } })]);
-  const docs = invoices + receipts + deals;
+  const [bookings, tickets, bills] = await Promise.all([db().appointment.count({ where: { contactId: c.id } }), db().supportTicket.count({ where: { contactId: c.id } }), db().purchaseDocument.count({ where: { contactId: c.id } })]);
+  const docs = invoices + receipts + deals + bookings + tickets + bills;
   if (docs) {
     // Customers with invoices or advances are kept for the records; they are deactivated instead
     await db().contact.update({ where: { id: c.id }, data: { isActive: false, version: { increment: 1 } } });
@@ -321,7 +322,7 @@ const ActivityInput = z.object({
 router.post('/contacts/:id/activities', validate(IdParam, 'params'), requirePermission('crm.activity.create'), validate(ActivityInput), tx(async (req, res) => {
   const ctx = req.ctx!;
   const c = await db().contact.findUnique({ where: { id: String(req.params.id) } });
-  if (!c) throw notFound('Customer');
+  if (!c || !inScope(ctx, c, { owner: ['ownerId', 'createdBy'] })) throw notFound('Customer');
   const body = req.body as z.infer<typeof ActivityInput>;
   if ((body.type === 'follow_up' || body.type === 'task') && !body.dueAt) throw new AppError('VALIDATION_FAILED', 'Choose when it is due.', { fields: { dueAt: 'Choose the due date' } });
   if (body.type === 'task' && !body.title) throw new AppError('VALIDATION_FAILED', 'Enter the task.', { fields: { title: 'Enter the task' } });
@@ -331,7 +332,7 @@ router.post('/contacts/:id/activities', validate(IdParam, 'params'), requirePerm
   const a = await db().activity.create({
     data: { ...body, dueAt: body.dueAt ? new Date(body.dueAt) : null, tenantId: ctx.tenantId, contactId: c.id, createdBy: ctx.userId, assigneeId: body.assigneeId ?? (body.type === 'follow_up' || body.type === 'task' ? ctx.userId : null) },
   });
-  if (body.type === 'follow_up' && c.type === 'lead') await db().contact.update({ where: { id: c.id }, data: { followUpOn: dateOnly(body.dueAt!.slice(0, 10)) } });
+  if (body.type === 'follow_up') await syncFollowUp(c.id);
   if (c.type === 'lead' && c.leadStatus === 'new' && (body.type === 'call' || body.type === 'meeting')) {
     await db().contact.update({ where: { id: c.id }, data: { leadStatus: 'contacted', version: { increment: 1 } } });
   }
@@ -343,12 +344,21 @@ router.patch('/activities/:id', validate(IdParam, 'params'), requirePermission('
   const a = await db().activity.findUnique({ where: { id: String(req.params.id) } });
   if (!a || !inScope(req.ctx!, a, { owner: ['createdBy', 'assigneeId'] })) throw notFound('Activity');
   await checkOwner(req.body.assigneeId);
-  res.json(await db().activity.update({ where: { id: a.id }, data: { completedAt: req.body.completed === undefined ? undefined : req.body.completed ? new Date() : null, dueAt: req.body.dueAt ? new Date(req.body.dueAt) : undefined, assigneeId: req.body.assigneeId } }));
+  const saved = await db().activity.update({ where: { id: a.id }, data: { completedAt: req.body.completed === undefined ? undefined : req.body.completed ? new Date() : null, dueAt: req.body.dueAt ? new Date(req.body.dueAt) : undefined, assigneeId: req.body.assigneeId } });
+  if (a.type === 'follow_up' && a.contactId) await syncFollowUp(a.contactId);
+  res.json(saved);
 }));
+/** A lead's next follow-up is its earliest open one; when the last is done there is none */
+async function syncFollowUp(contactId: string) {
+  const next = await db().activity.findFirst({ where: { contactId, type: 'follow_up', completedAt: null, dueAt: { not: null } }, orderBy: { dueAt: 'asc' }, select: { dueAt: true } });
+  const followUpOn = next?.dueAt ? dateOnly(new Date(next.dueAt.getTime() + 330 * 60_000).toISOString().slice(0, 10)) : null;
+  await db().contact.updateMany({ where: { id: contactId, type: 'lead' }, data: { followUpOn } });
+}
 router.delete('/activities/:id', validate(IdParam, 'params'), requirePermission('crm.activity.delete'), tx(async (req, res) => {
   const a = await db().activity.findUnique({ where: { id: String(req.params.id) } });
   if (!a || !inScope(req.ctx!, a, { owner: ['createdBy'] })) throw notFound('Activity');
   await db().activity.delete({ where: { id: a.id } });
+  if (a.type === 'follow_up' && a.contactId) await syncFollowUp(a.contactId);
   res.status(204).end();
 }));
 

@@ -6,7 +6,7 @@ import { attachCustomerFiles, listFiles } from '../files/service';
 import { bundle, userNames, userPart, type Row } from '../../kernel/bundle';
 import { AppError, notFound } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
-import { DateStr, assertVersion, scopeSql } from '../../kernel/query';
+import { DateStr, assertVersion, inScope, scopeSql } from '../../kernel/query';
 import { todayIST } from '../../kernel/gst';
 import { getRolePermissions } from '../access/service';
 import { notify } from '../notifications/service';
@@ -331,6 +331,13 @@ export async function getTicket(ctx: TenantCtx, id: string) {
   };
 }
 
+/** The ticket, if this person may see it (the same rule as the list) */
+async function ownTicket(ctx: TenantCtx, id: string) {
+  const t = await db().supportTicket.findFirst({ where: { id, tenantId: ctx.tenantId } });
+  if (!t || !inScope(ctx, t, { owner: ['assigneeId', 'createdBy'] })) throw notFound('Ticket');
+  return t;
+}
+
 export const TicketPatch = z.object({
   subject: z.string().trim().min(3).max(200).optional(),
   description: z.string().trim().max(5000).nullish(),
@@ -351,8 +358,7 @@ export const TicketPatch = z.object({
 const STATUS_WORD: Record<Status, string> = { new: 'New', open: 'Open', pending: 'Waiting on customer', on_hold: 'On hold', resolved: 'Resolved', closed: 'Closed' };
 
 export async function updateTicket(ctx: TenantCtx, id: string, b: z.infer<typeof TicketPatch>) {
-  const t = await db().supportTicket.findFirst({ where: { id, tenantId: ctx.tenantId } });
-  if (!t) throw notFound('Ticket');
+  const t = await ownTicket(ctx, id);
   assertVersion(t.version, b.version, 'ticket');
   const s = await getSettings(ctx);
   await checkLinks(ctx, { ...b, contactId: t.contactId, assigneeId: b.assigneeId === undefined ? undefined : b.assigneeId }, s.categories);
@@ -400,8 +406,7 @@ export const ReplyInput = z.object({
 });
 
 export async function reply(ctx: TenantCtx, id: string, b: z.infer<typeof ReplyInput>) {
-  const t = await db().supportTicket.findFirst({ where: { id, tenantId: ctx.tenantId } });
-  if (!t) throw notFound('Ticket');
+  const t = await ownTicket(ctx, id);
   if (t.status === 'closed') throw new AppError('CONFLICT', 'This ticket is closed. Reopen it to reply.');
   const m = await db().supportMessage.create({ data: { tenantId: ctx.tenantId, ticketId: id, kind: b.kind, body: b.body, authorId: ctx.userId, meta: { channel: b.channel } } });
   const data: Prisma.SupportTicketUpdateInput = { version: { increment: 1 } };
@@ -411,6 +416,7 @@ export async function reply(ctx: TenantCtx, id: string, b: z.infer<typeof ReplyI
   if (b.then && b.then !== t.status) {
     data.status = b.then;
     if (b.then === 'resolved') data.resolvedAt = new Date();
+    else if (t.status === 'resolved') { data.resolvedAt = null; data.reopened = { increment: 1 }; }
   }
   const out = await db().supportTicket.update({ where: { id }, data });
   if (b.then && b.then !== t.status) await event(ctx, id, 'status', { from: t.status, to: b.then });
@@ -419,8 +425,7 @@ export async function reply(ctx: TenantCtx, id: string, b: z.infer<typeof ReplyI
 }
 
 export async function deleteTicket(ctx: TenantCtx, id: string) {
-  const t = await db().supportTicket.findFirst({ where: { id, tenantId: ctx.tenantId } });
-  if (!t) throw notFound('Ticket');
+  const t = await ownTicket(ctx, id);
   await db().supportTicket.delete({ where: { id } });
   await audit({ action: 'support.ticket.delete', entity: 'support_ticket', entityId: id, before: { number: t.number, subject: t.subject } });
 }

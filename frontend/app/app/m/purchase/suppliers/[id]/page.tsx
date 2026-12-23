@@ -34,7 +34,7 @@ interface LedgerRow { id: string; kind: string; number: string; date: string; de
 type Tab = "invoices" | "returns" | "payments" | "ledger" | "details" | "history"
 const TAB_KEYS: Tab[] = ["invoices", "returns", "payments", "ledger", "details", "history"]
 
-const KIND: Record<string, string> = { purchase_bill: "Invoice", purchase_return: "Return", payment: "Payment", payment_reversal: "Payment reversed" }
+const KIND: Record<string, string> = { purchase_bill: "Invoice", purchase_return: "Return", payment: "Payment", payment_reversal: "Payment reversed", supplier_refund: "Refund received" }
 const PERIODS = [["this_month", "This month"], ["this_fy", "This year"], ["last_fy", "Last year"], ["all", "All time"]] as const
 
 function range(key: string, fyStart: number): { from: string; to: string } {

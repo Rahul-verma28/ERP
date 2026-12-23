@@ -129,6 +129,10 @@ router.post('/purchases/:id/close', requirePermission('inventory.purchase_order.
 router.post('/purchases/:id/payments', requirePermission('inventory.supplier_bill.create'), validate(IdParam, 'params'), validate(purchase.SupplierPaymentInput), tx(async (req, res) => {
   res.status(201).json(await purchase.paySupplier(req.ctx!, String(req.params.id), req.body));
 }));
+// Money back from the supplier for goods returned on a paid invoice
+router.post('/purchases/:id/refund', requirePermission('inventory.supplier_bill.create'), validate(IdParam, 'params'), validate(purchase.SupplierPaymentInput), tx(async (req, res) => {
+  res.status(201).json(await purchase.refundFromSupplier(req.ctx!, String(req.params.id), req.body));
+}));
 // ── Payments made: one payment over a supplier's open invoices ──
 router.get('/payments-made', requirePermission('inventory.supplier_bill.view'), validate(lists.PaymentList, 'query'), tx(async (req, res) => {
   res.json(await lists.listSupplierPayments(req.ctx!, req.query as unknown as z.infer<typeof lists.PaymentList>));

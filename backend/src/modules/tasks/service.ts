@@ -241,7 +241,13 @@ async function nextRepeat(ctx: TenantCtx, t: Task) {
   const due = new Date(t.dueAt);
   if (t.repeat === 'daily') due.setUTCDate(due.getUTCDate() + 1);
   else if (t.repeat === 'weekly') due.setUTCDate(due.getUTCDate() + 7);
-  else due.setUTCMonth(due.getUTCMonth() + 1);
+  else {
+    // The 31st becomes the last day of a shorter month
+    const d = due.getUTCDate();
+    due.setUTCDate(1);
+    due.setUTCMonth(due.getUTCMonth() + 1);
+    due.setUTCDate(Math.min(d, new Date(Date.UTC(due.getUTCFullYear(), due.getUTCMonth() + 1, 0)).getUTCDate()));
+  }
   const list = (Array.isArray(t.checklist) ? t.checklist : []) as { id: string; text: string }[];
   const next = await db().task.create({
     data: {
@@ -250,7 +256,11 @@ async function nextRepeat(ctx: TenantCtx, t: Task) {
       repeat: t.repeat, position: t.position, createdBy: t.createdBy,
     },
   });
-  await event(ctx, next.id, 'created', `Repeats ${t.repeat}; made when the last one was done`);
+  const repeats = t.repeat;
+  // The repeat moves on to the next one, so opening this one again and finishing it makes no second copy
+  await db().task.update({ where: { id: t.id }, data: { repeat: 'none' } });
+  t.repeat = 'none';
+  await event(ctx, next.id, 'created', `Repeats ${repeats}; made when the last one was done`);
 }
 
 export async function updateTask(ctx: TenantCtx, id: string, b: Partial<TaskInput> & { version?: number; position?: number }) {
@@ -345,6 +355,12 @@ const projectScope = (ctx: TenantCtx) => {
   const users = scopeUsers(ctx);
   if (!users) return Prisma.empty;
   return Prisma.sql`and (p.owner_id in (${uuidList(users)}) or p.created_by in (${uuidList(users)}) or p.member_ids && array[${uuidList(users)}])`;
+};
+
+/** The same rule for one project: its owner, maker and members, or their manager */
+const seesProject = (ctx: TenantCtx, p: { ownerId: string | null; createdBy: string | null; memberIds: string[] }) => {
+  const users = scopeUsers(ctx);
+  return !users || [p.ownerId, p.createdBy, ...p.memberIds].some((u) => !!u && users.includes(u));
 };
 
 export async function listProjects(ctx: TenantCtx, q: { status?: string; q?: string }) {
@@ -444,7 +460,7 @@ export async function createProject(ctx: TenantCtx, b: z.infer<typeof ProjectInp
 
 export async function updateProject(ctx: TenantCtx, id: string, b: z.infer<typeof ProjectInput>, version: number) {
   const p = await db().taskProject.findFirst({ where: { id, tenantId: ctx.tenantId } });
-  if (!p) throw notFound('Project');
+  if (!p || !seesProject(ctx, p)) throw notFound('Project');
   assertVersion(p.version, version, 'project');
   await checkProject(ctx, b, id);
   return db().taskProject.update({ where: { id }, data: { ...projectData(b), version: { increment: 1 } } });
@@ -452,7 +468,7 @@ export async function updateProject(ctx: TenantCtx, id: string, b: z.infer<typeo
 
 export async function deleteProject(ctx: TenantCtx, id: string) {
   const p = await db().taskProject.findFirst({ where: { id, tenantId: ctx.tenantId } });
-  if (!p) throw notFound('Project');
+  if (!p || !seesProject(ctx, p)) throw notFound('Project');
   if (await db().task.count({ where: { projectId: id } })) throw new AppError('CONFLICT', 'This project has tasks. Mark it completed or cancelled instead.');
   await db().taskTime.updateMany({ where: { projectId: id }, data: { projectId: null } });
   await db().taskProject.delete({ where: { id } });
@@ -606,6 +622,8 @@ export async function requestApproval(ctx: TenantCtx, b: z.infer<typeof Approval
     throw new AppError('VALIDATION_FAILED', 'This person is not allowed to approve. Choose someone whose role can.', { fields: { approverId: 'Cannot approve' } });
   }
   if (b.taskId) await scoped(ctx, b.taskId);
+  // One at a time per business, so two requests never get the same number
+  await db().$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`approval:${ctx.tenantId}`}, 0))`;
   const count = await db().approvalRequest.count({ where: { tenantId: ctx.tenantId } });
   const a = await db().approvalRequest.create({
     data: {

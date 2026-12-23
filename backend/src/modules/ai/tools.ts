@@ -10,6 +10,7 @@ import { taskTools } from '../tasks/ai';
 import { supportTools } from '../support/ai';
 import { bookingTools } from '../bookings/ai';
 import type { Source, ToolDef } from './contract';
+import { readSettings } from './settings';
 import type { ToolSpec } from './providers/openaiCompatible';
 
 export type { Source, ToolResult } from './contract';
@@ -53,7 +54,7 @@ export async function runTool(ctx: TenantCtx, name: string, rawArgs: string): Pr
   const perms = await getRolePermissions(ctx.roleId);
   const scope = perms.get(t.permission) as TenantCtx['scope'];
   const scoped: TenantCtx = { ...ctx, scope, teamUserIds: scope === 'team' ? await loadTeamUsers(ctx.tenantId, ctx.memberId, ctx.userId) : undefined };
-  const out = await t.run(scoped, args);
+  const out = await t.run(scoped, args, { hideAmounts: (await readSettings(ctx.tenantId)).hideAmounts });
   const text = maskSensitive(JSON.stringify(out.data));
   return { ok: true, result: text.length > 6000 ? `${text.slice(0, 6000)}…(cut)` : text, sources: out.sources, status: t.status };
 }

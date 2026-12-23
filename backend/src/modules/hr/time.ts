@@ -97,13 +97,21 @@ export async function clearAttendance(ctx: TenantCtx, employeeId: string, date: 
   await db().attendance.delete({ where: { id: row.id } });
 }
 
+/** A shift that crosses midnight and has not been clocked out yet: it belongs to yesterday */
+async function openNight(ctx: TenantCtx, employeeId: string) {
+  const row = await db().attendance.findFirst({ where: { tenantId: ctx.tenantId, employeeId, date: day(addDays(todayIST(), -1)), source: 'self', clockIn: { not: null }, clockOut: null } });
+  // Only while it can still be the same shift (under 16 hours); an older one was a missed clock-out
+  return row && toMinutes(nowHHMM()) + 24 * 60 - toMinutes(row.clockIn!) < 16 * 60 ? row : null;
+}
+
 /** Self-service clock in and out, for the employee who is signed in */
 export async function clock(ctx: TenantCtx, action: 'in' | 'out') {
   const e = await myEmployee(ctx);
   if (!e) throw new AppError('CONFLICT', 'Your login is not linked to an employee record. Ask HR to link it.');
   const today = todayIST();
   const shift = (e.shiftId ? await db().hrShift.findFirst({ where: { id: e.shiftId } }) : null) ?? (await db().hrShift.findFirst({ where: { tenantId: ctx.tenantId, isDefault: true } }));
-  const row = await db().attendance.findFirst({ where: { tenantId: ctx.tenantId, employeeId: e.id, date: day(today) } });
+  const todays = await db().attendance.findFirst({ where: { tenantId: ctx.tenantId, employeeId: e.id, date: day(today) } });
+  const row = action === 'out' && !todays?.clockIn ? (await openNight(ctx, e.id)) ?? todays : todays;
   const now = nowHHMM();
   if (row?.source === 'leave') throw new AppError('CONFLICT', 'You are on approved leave today.');
   if (action === 'in') {
@@ -122,7 +130,8 @@ export async function clock(ctx: TenantCtx, action: 'in' | 'out') {
 export async function myToday(ctx: TenantCtx) {
   const e = await myEmployee(ctx);
   if (!e) return { employee: null, today: null };
-  const row = await db().attendance.findFirst({ where: { tenantId: ctx.tenantId, employeeId: e.id, date: day(todayIST()) } });
+  const todays = await db().attendance.findFirst({ where: { tenantId: ctx.tenantId, employeeId: e.id, date: day(todayIST()) } });
+  const row = todays?.clockIn || todays?.source === 'leave' ? todays : (await openNight(ctx, e.id)) ?? todays;
   const shift = e.shiftId ? await db().hrShift.findFirst({ where: { id: e.shiftId } }) : null;
   return { employee: { id: e.id, name: e.name, code: e.code }, shift, today: row };
 }

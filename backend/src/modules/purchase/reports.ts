@@ -52,7 +52,7 @@ export async function supplierLedger(ctx: TenantCtx, contactId: string, q: { fro
       kind: d.kind, id: d.id, number: d.number, details: d.kind === 'purchase_bill' ? `Bill ${d.supplierRef ?? ''}`.trim() : `Return against ${d.sourceNumber ?? ''}`,
       billPaise: d.kind === 'purchase_bill' ? d.totalPaise : 0n, paidPaise: d.kind === 'purchase_return' ? d.totalPaise : 0n,
     })),
-    ...pays.map((p) => ({ date: p.paidOn, at: p.paidOn, kind: p.reversesId ? 'payment_reversal' : 'payment', id: p.documentId, number: p.number, details: `${p.method.toUpperCase()}${p.reference ? ` ${p.reference}` : ''}`, billPaise: 0n, paidPaise: p.amountPaise })),
+    ...pays.map((p) => ({ date: p.paidOn, at: p.paidOn, kind: p.reversesId ? 'payment_reversal' : p.amountPaise < 0n ? 'supplier_refund' : 'payment', id: p.documentId, number: p.number, details: `${p.method.toUpperCase()}${p.reference ? ` ${p.reference}` : ''}`, billPaise: 0n, paidPaise: p.amountPaise })),
   ].sort((a, b) => a.date.getTime() - b.date.getTime());
   const from = q.from ? dateOnly(q.from) : null;
   const to = q.to ? dateOnly(q.to) : null;

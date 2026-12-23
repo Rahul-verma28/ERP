@@ -8,7 +8,7 @@ import { DateStr } from '../../kernel/query';
 import { zFileRef } from '../../kernel/zodRules';
 import { audit } from '../audit/service';
 import { resolveAccount } from '../finance/service';
-import { checkDate, getPurchase, setBillStatus } from './service';
+import { assertReversible, checkDate, getPurchase, setBillStatus } from './service';
 
 // Payments made: one payment to a supplier, split over their unpaid invoices. Each bill gets its own
 // row (that is how a bill knows what it was paid) and all rows share one payment number.
@@ -134,6 +134,7 @@ export async function reverseSupplierPaymentGroup(ctx: TenantCtx, id: string) {
   for (const a of g.appliedTo) {
     const p = await db().supplierPayment.findUniqueOrThrow({ where: { id: a.paymentId } });
     const bill = await getPurchase(ctx, p.documentId, 'purchase_bill');
+    assertReversible(bill, p.amountPaise);
     await db().supplierPayment.create({
       data: { tenantId: ctx.tenantId, contactId: p.contactId, documentId: p.documentId, number: `${p.number}-R`, amountPaise: -p.amountPaise, method: p.method, accountId: p.accountId, reference: p.reference, paidOn: dateOnly(todayIST()), reversesId: p.id, createdBy: ctx.userId },
     });

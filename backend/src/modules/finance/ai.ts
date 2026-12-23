@@ -15,15 +15,17 @@ export const financeTools: ToolDef[] = [
     permission: 'finance.expense.view',
     args: z.object(Period),
     parameters: { type: 'object', properties: PERIOD },
-    run: async (ctx, a) => {
+    run: async (ctx, a, { hideAmounts }) => {
       const r = dateOnlyRange(a);
-      const where = { paidOn: { gte: r.gte, lt: r.lt }, ...scopeWhere(ctx) };
+      // Salaries leave the total too, or the answer would give them away
+      const salary = ['salary', 'salaries', 'wage', 'payroll'].map((w) => ({ category: { contains: w, mode: 'insensitive' as const } }));
+      const where = { AND: [{ paidOn: { gte: r.gte, lt: r.lt } }, scopeWhere(ctx), hideAmounts ? { NOT: { OR: salary } } : {}] };
       const [agg, cats] = await Promise.all([
         db().expense.aggregate({ where, _sum: { amountPaise: true }, _count: true }),
         db().expense.groupBy({ by: ['category'], where, _sum: { amountPaise: true }, orderBy: { _sum: { amountPaise: 'desc' } }, take: 8 }),
       ]);
       return {
-        data: { period: `${r.from} to ${r.to}`, expenses: agg._count, total: rupees(agg._sum.amountPaise), byCategory: cats.map((c) => ({ category: c.category, amount: rupees(c._sum.amountPaise) })) },
+        data: { period: `${r.from} to ${r.to}`, expenses: agg._count, total: rupees(agg._sum.amountPaise), byCategory: cats.map((c) => ({ category: c.category, amount: rupees(c._sum.amountPaise) })), ...(hideAmounts ? { note: 'Salaries and wages are not included: this business hides them from AI.' } : {}) },
         sources: [{ label: 'Expenses', link: app('/app/m/finance/expenses') }],
       };
     },

@@ -9,7 +9,7 @@ import { zPhone, zPincode, zStateCode, zFileRef } from '../../kernel/zodRules';
 import { dateOnly, todayIST } from '../../kernel/gst';
 import { getRolePermissions } from '../access/service';
 import { audit } from '../audit/service';
-import { allocateBatches, applyMove, batchesWithStock, defaultLocation, fromMilli, loadRules, milli, unitFactor, type MoveKind, type Rules } from './engine';
+import { allocateBatches, applyMove, batchesWithStock, defaultLocation, fromMilli, loadRules, milli, reverseSource, unitFactor, type MoveKind, type Rules } from './engine';
 
 // Warehouses, the stock list, an item's ledger, and the entries people make by hand:
 // opening stock, stock in (until Purchase), adjustments, transfers (now or in transit) and counts.
@@ -535,16 +535,31 @@ export async function postEntry(ctx: TenantCtx, input: z.infer<typeof EntryInput
 export async function receiveTransfer(ctx: TenantCtx, id: string) {
   const entry = await db().stockEntry.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!entry || entry.kind !== 'transfer') throw notFound('Transfer');
-  if (entry.status !== 'in_transit') throw new AppError('CONFLICT', 'This transfer is already received.');
+  if (entry.status !== 'in_transit') throw new AppError('CONFLICT', entry.status === 'cancelled' ? 'This transfer was cancelled.' : 'This transfer is already received.');
   await activeLocation(ctx, entry.toLocationId!, 'toLocationId');
+  const { count } = await db().stockEntry.updateMany({ where: { id, status: 'in_transit' }, data: { status: 'received', receivedAt: new Date() } });
+  if (!count) throw new AppError('CONFLICT', 'This transfer was changed by someone else. Reload and try again.');
   const rules = await loadRules(ctx);
   const outs = await db().stockMove.findMany({ where: { tenantId: ctx.tenantId, sourceId: id, kind: 'transfer_out', reversesId: null }, orderBy: { createdAt: 'asc' } });
   const date = dateOnly(todayIST());
   for (const o of outs) {
     await applyMove(ctx, { itemId: o.itemId, locationId: entry.toLocationId!, date, kind: 'transfer_in', qtyMilli: -milli(o.quantity), ratePaise: o.ratePaise, sourceType: 'stock_entry', sourceId: id, batchId: o.batchId, serials: o.serials, rules });
   }
-  await db().stockEntry.update({ where: { id }, data: { status: 'received', receivedAt: new Date() } });
   await audit({ action: 'inventory.transfer.create', entity: 'stock_entry', entityId: id, after: { received: true } });
+  return getEntry(ctx, id);
+}
+
+/** Goods on the way never left, or came back: the stock returns to where it was sent from. */
+export async function cancelTransfer(ctx: TenantCtx, id: string) {
+  const entry = await db().stockEntry.findFirst({ where: { id, tenantId: ctx.tenantId } });
+  if (!entry || entry.kind !== 'transfer') throw notFound('Transfer');
+  if (entry.status !== 'in_transit') throw new AppError('CONFLICT', entry.status === 'cancelled' ? 'This transfer is already cancelled.' : 'This transfer is already received. Transfer the stock back instead.');
+  // Two people at once (one receiving, one cancelling): only the first goes through
+  const { count } = await db().stockEntry.updateMany({ where: { id, status: 'in_transit' }, data: { status: 'cancelled' } });
+  if (!count) throw new AppError('CONFLICT', 'This transfer was changed by someone else. Reload and try again.');
+  // The goods are back today, whatever day they were sent
+  await reverseSource(ctx, id, dateOnly(todayIST()));
+  await audit({ action: 'inventory.transfer.cancel', entity: 'stock_entry', entityId: id, before: { status: 'in_transit' } });
   return getEntry(ctx, id);
 }
 
@@ -628,8 +643,10 @@ export async function listEntries(ctx: TenantCtx, query: z.infer<typeof EntryLis
   });
   const counts: Record<string, number> = { all: scope.length };
   for (const e of scope) { counts[e.kind] = (counts[e.kind] ?? 0) + 1; counts[e.status] = (counts[e.status] ?? 0) + 1; }
-  const thisMonth = scope.filter((e) => (e.entryDate as Date).toISOString().slice(0, 7) === month);
-  const sums = { valuePaise: scope.reduce((a, e) => a + e.valuePaise, 0n), month: thisMonth.length, monthValuePaise: thisMonth.reduce((a, e) => a + e.valuePaise, 0n), units: scope.reduce((a, e) => a + e.units, 0) };
+  // A cancelled transfer moved nothing in the end
+  const live = scope.filter((e) => e.status !== 'cancelled');
+  const thisMonth = live.filter((e) => (e.entryDate as Date).toISOString().slice(0, 7) === month);
+  const sums = { valuePaise: live.reduce((a, e) => a + e.valuePaise, 0n), month: thisMonth.length, monthValuePaise: thisMonth.reduce((a, e) => a + e.valuePaise, 0n), units: live.reduce((a, e) => a + e.units, 0) };
   const text = query.q?.toLowerCase();
   const rows = scope.filter((e) =>
     (!query.kind || query.kind === 'transfer' || e.kind === query.kind) && (!query.status || e.status === query.status)

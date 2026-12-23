@@ -3,6 +3,7 @@ import { JobTally, reason } from '../../kernel/jobs';
 import { runCleanup } from './cleanup';
 import { runSupportAutoClose } from '../support/jobs';
 import { runTaskReminders } from '../tasks/jobs';
+import { runHrLeavers } from '../hr/jobs';
 import { runConsoleSync } from '../licensing/consoleSync';
 import { runAiSweep } from '../ai/jobs';
 import { runDigests } from '../ai/digest';
@@ -15,6 +16,7 @@ import { runAutomationScan } from '../automation/engine';
 export const JOBS = {
   support_auto_close: { label: 'Close solved tickets', text: 'Closes resolved tickets the customer did not reopen, after the days set in Customer Service', run: () => runSupportAutoClose() },
   task_reminders: { label: 'Task reminders', text: 'Tells people their task is due, on the day each business chose in Settings › Tasks', run: () => runTaskReminders() },
+  hr_leavers: { label: 'Staff who left', text: 'Marks people on notice as left once their last day has passed', run: () => runHrLeavers() },
   console_sync: { label: 'Console sync', text: 'Picks up licences from the AHEAD Console and sends it each business’s usage', run: () => runConsoleSync() },
   automation_scan: { label: 'Automation dates and schedules', text: 'Starts automation rules whose date or schedule has come (due reminders, weekly lists)', run: () => runAutomationScan() },
   ai_sweep: { label: 'AI clean-up', text: 'Gives back AI credits held by answers that never finished, and deletes chats older than each business keeps them', run: () => runAiSweep() },

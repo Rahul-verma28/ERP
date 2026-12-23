@@ -385,6 +385,8 @@ export async function closeDeal(ctx: TenantCtx, id: string, outcome: 'won' | 'lo
   if (d.status !== 'open') throw new AppError('CONFLICT', `This deal is already ${d.status}.`);
   if (outcome === 'lost' && !input?.reason) throw new AppError('VALIDATION_FAILED', 'Choose the reason.', { fields: { reason: 'Choose the reason' } });
   await db().activity.create({ data: { tenantId: ctx.tenantId, contactId: d.contactId, dealId: id, type: 'note', title: outcome === 'won' ? 'Deal won' : `Deal lost: ${input!.reason}`, body: input?.note ?? null, createdBy: ctx.userId } });
+  // Someone who bought is a customer now, not a lead. Their state may still be missing; billing asks for it.
+  if (outcome === 'won') await db().contact.updateMany({ where: { id: d.contactId, tenantId: ctx.tenantId, type: 'lead' }, data: { type: 'customer', leadStatus: 'converted', convertedAt: new Date(), isActive: true, version: { increment: 1 } } });
   await audit({ action: `crm.deal.${outcome}`, entity: 'deal', entityId: id, after: { title: d.title, valuePaise: d.valuePaise, reason: input?.reason } });
   return db().deal.update({ where: { id }, data: { status: outcome, lostReason: outcome === 'lost' ? input!.reason : null, closedAt: new Date(), version: { increment: 1 } } });
 }

@@ -180,15 +180,15 @@ export async function applyMove(ctx: TenantCtx, m: MoveInput) {
   });
 }
 
-/** Undo every live move of a document with opposite moves at the same rate, batch and serials. */
-export async function reverseSource(ctx: TenantCtx, sourceId: string) {
+/** Undo every live move of a document with opposite moves at the same rate, batch and serials, on the same day (or on `on`). */
+export async function reverseSource(ctx: TenantCtx, sourceId: string, on?: Date) {
   const moves = await db().stockMove.findMany({ where: { tenantId: ctx.tenantId, sourceId, reversesId: null }, orderBy: { createdAt: 'asc' } });
   if (!moves.length) return;
   const undone = new Set((await db().stockMove.findMany({ where: { reversesId: { in: moves.map((x) => x.id) } }, select: { reversesId: true } })).map((x) => x.reversesId));
   const rules = await loadRules(ctx);
   for (const mv of moves.filter((x) => !undone.has(x.id))) {
     await applyMove(ctx, {
-      itemId: mv.itemId, locationId: mv.locationId, date: mv.moveDate, kind: mv.kind as MoveKind, qtyMilli: -milli(mv.quantity),
+      itemId: mv.itemId, locationId: mv.locationId, date: on ?? mv.moveDate, kind: mv.kind as MoveKind, qtyMilli: -milli(mv.quantity),
       ratePaise: mv.ratePaise, sourceType: mv.sourceType as MoveInput['sourceType'], sourceId: mv.sourceId, sourceLineId: mv.sourceLineId, reversesId: mv.id,
       batchId: mv.batchId, serials: mv.serials, allowNegative: true, rules,
     });
@@ -279,10 +279,18 @@ export async function postDocumentStock(ctx: TenantCtx, documentId: string) {
         if (serials.length * 1000 !== Number(q)) throw new AppError('VALIDATION_FAILED', `Choose ${fromMilli(q)} serial numbers of ${item.name} to take back.`, { fields: { serials: 'Count does not match' } });
       }
       if (item.tracking === 'batch' && sold.some((s) => s.batchId)) {
+        // What earlier returns already put back, batch by batch, is not taken again
+        const came = await returnedByBatch(ctx, l.sourceLineId!);
         let left = q;
         for (const s of sold) {
           if (left <= 0n) break;
-          const take = -milli(s.quantity) < left ? -milli(s.quantity) : left;
+          const gone = came.get(s.batchId ?? '') ?? 0n;
+          const out = -milli(s.quantity);
+          const used = gone < out ? gone : out;
+          came.set(s.batchId ?? '', gone - used);
+          const free = out - used;
+          if (free <= 0n) continue;
+          const take = free < left ? free : left;
           await applyMove(ctx, { ...base, itemId: item.id, qtyMilli: take, ratePaise: s.ratePaise, sourceLineId: l.id, batchId: s.batchId, allowNegative: true });
           left -= take;
         }
@@ -317,6 +325,15 @@ export async function postDocumentStock(ctx: TenantCtx, documentId: string) {
     }
     await applyMove(ctx, { ...base, itemId: item.id, qtyMilli: -q, sourceLineId: l.id });
   }
+}
+
+/** How much of a sold line has come back on live returns, per batch */
+async function returnedByBatch(ctx: TenantCtx, soldLineId: string) {
+  const rows = await db().$queryRaw<{ batch_id: string | null; quantity: Prisma.Decimal }[]>`
+    SELECT m.batch_id, sum(m.quantity) AS quantity FROM stock_moves m JOIN sales_document_lines l ON l.id = m.source_line_id
+    WHERE m.tenant_id = ${ctx.tenantId}::uuid AND l.source_line_id = ${soldLineId}::uuid AND m.kind = 'sale_return'
+    GROUP BY m.batch_id`;
+  return new Map(rows.map((r) => [r.batch_id ?? '', milli(r.quantity)]));
 }
 
 export { abs };

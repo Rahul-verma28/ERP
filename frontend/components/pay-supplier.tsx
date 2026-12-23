@@ -279,6 +279,72 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
   )
 }
 
+/** Money the supplier gives back for goods returned on an invoice that was already paid */
+export function SupplierRefundDialog({ billId, supplier, owedPaise, onClose, onSaved }: { billId: string; supplier: string; owedPaise: number; onClose: () => void; onSaved: () => void }) {
+  const today = todayInIndia()
+  const [amount, setAmount] = React.useState<number | null>(owedPaise)
+  const [paidOn, setPaidOn] = React.useState(today)
+  const [method, setMethod] = React.useState("bank")
+  const [reference, setReference] = React.useState("")
+  const [accountId, setAccountId] = React.useState("")
+  const [errors, setErrors] = React.useState<Record<string, string>>({})
+  const [error, setError] = React.useState<string | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const ref = REFERENCE[method]
+
+  async function save(ev: React.FormEvent) {
+    ev.preventDefault()
+    const e: Record<string, string> = {}
+    if (!amount || amount <= 0) e.amountPaise = "Enter the amount received"
+    else if (amount > owedPaise) e.amountPaise = `The supplier owes only ${formatPaise(owedPaise)}`
+    if (!paidOn) e.paidOn = "Choose the date"
+    else if (paidOn > today) e.paidOn = "Can't be in the future"
+    if (ref.required && !reference.trim()) e.reference = method === "cheque" ? "Enter the cheque number" : "Enter the UTR or bank reference"
+    setErrors(e)
+    setError(null)
+    if (Object.keys(e).length) return setError("Fix the marked fields first.")
+    setBusy(true)
+    try {
+      await api.post(`/purchases/${billId}/refund`, { amountPaise: amount, paidOn, method, reference: reference.trim() || null, accountId: accountId || undefined })
+      onSaved()
+    } catch (err) {
+      if (err instanceof ApiError) setErrors(err.fields)
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Record refund</DialogTitle>
+          <DialogDescription>Money {supplier} gave back for returned goods. They owe you {formatPaise(owedPaise)}.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={save} className="grid gap-5" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Amount received" required error={errors.amountPaise}><MoneyInput value={amount} autoFocus onChange={setAmount} aria-label="Amount received" /></Field>
+            <Field label="Date" required error={errors.paidOn}><Input type="date" value={paidOn} max={today} onChange={(e) => setPaidOn(e.target.value)} /></Field>
+            <Field label="Received by" required error={errors.method}>
+              <NativeSelect value={method} onChange={(e) => { setMethod(e.target.value); setAccountId(""); setErrors({}) }} aria-label="Received by">
+                {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+              </NativeSelect>
+            </Field>
+            <Field label={ref.label} required={ref.required} error={errors.reference}><Input value={reference} maxLength={100} placeholder={ref.placeholder} onChange={(e) => setReference(e.target.value)} /></Field>
+            <PaymentAccountField label="Received in" method={method} value={accountId} onChange={setAccountId} />
+          </div>
+          <FormError message={error} />
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save refund"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function SupplierPaymentDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const { data: p, error } = useApi<SupplierPayment>(`/payments-made/${id}`)
   return (

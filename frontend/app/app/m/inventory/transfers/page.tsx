@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import { ArrowLeftRight, ArrowRight, CalendarDays, CheckCheck, Eye, PackageCheck, Plus, Truck } from "lucide-react"
+import { ArrowLeftRight, ArrowRight, Ban, CalendarDays, CheckCheck, Eye, PackageCheck, Plus, Truck } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/common"
@@ -16,15 +16,17 @@ import { useAuth } from "@/lib/auth"
 import { formatDate } from "@/lib/format"
 import { qty, type StockEntry } from "@/lib/inventory"
 import { NoAccessPage } from "@/components/page-states"
+import { CancelTransferDialog } from "@/components/inventory/cancel-transfer"
 
 // Moving stock from one warehouse to another. One request brings the rows, the tab counts and the cards.
 
-const STATUS: Record<string, { label: string; color: string }> = { posted: { label: "Moved", color: "emerald" }, in_transit: { label: "On the way", color: "amber" }, received: { label: "Received", color: "blue" } }
+const STATUS: Record<string, { label: string; color: string }> = { posted: { label: "Moved", color: "emerald" }, in_transit: { label: "On the way", color: "amber" }, received: { label: "Received", color: "blue" }, cancelled: { label: "Cancelled", color: "slate" } }
 
 export default function TransfersPage() {
   const { can } = useAuth()
   const [open, setOpen] = React.useState(false)
   const [version, setVersion] = React.useState(0)
+  const [cancelling, setCancelling] = React.useState<StockEntry | null>(null)
   if (!can("inventory.stock.view")) return <NoAccessPage title="Transfers" permission="inventory.stock.view" />
   const moved = (r: StockEntry) => r.units ?? r.lines.reduce((n, l) => n + (l.baseQuantity ?? l.quantity ?? 0), 0)
   const receive = async (r: StockEntry) => {
@@ -60,6 +62,7 @@ export default function TransfersPage() {
       cell: (r) => (
         <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
           {r.status === "in_transit" && can("inventory.transfer.create") && <Button variant="ghost" size="icon-sm" className="text-success " title={`Receive at ${r.toLocation}`} aria-label="Receive transfer" onClick={() => void receive(r)}><CheckCheck /></Button>}
+          {r.status === "in_transit" && can("inventory.transfer.create") && <Button variant="ghost" size="icon-sm" className="text-destructive" title="Cancel transfer" aria-label="Cancel transfer" onClick={() => setCancelling(r)}><Ban /></Button>}
           <Link href={`/app/m/inventory/entries/${r.id}`} className={buttonVariants({ variant: "ghost", size: "icon-sm" })} title="View" aria-label="View transfer"><Eye /></Link>
         </span>
       ),
@@ -80,6 +83,7 @@ export default function TransfersPage() {
           { key: "in_transit", label: "On the way", params: { status: "in_transit" }, countKey: "in_transit" },
           { key: "received", label: "Received", params: { status: "received" }, countKey: "received" },
           { key: "posted", label: "Moved at once", params: { status: "posted" }, countKey: "posted" },
+          { key: "cancelled", label: "Cancelled", params: { status: "cancelled" }, countKey: "cancelled" },
         ]}
         tabs
         top={(res) => {
@@ -96,6 +100,7 @@ export default function TransfersPage() {
         exportName="transfers"
         emptyState={<EmptyState icon={ArrowLeftRight} title="No transfers yet" description="Move stock from one warehouse to another." action={create} />}
       />
+      <CancelTransferDialog entry={cancelling} onClose={() => setCancelling(null)} onDone={() => { setCancelling(null); setVersion((v) => v + 1) }} />
       {open && <StockDialog kind="move" item={null} onClose={() => setOpen(false)} onDone={() => { setOpen(false); setVersion((v) => v + 1) }} />}
     </>
   )

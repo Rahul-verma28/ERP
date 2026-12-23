@@ -322,6 +322,7 @@ export async function invoiceAppointment(ctx: TenantCtx, id: string) {
   const a = await db().appointment.findUnique({ where: { id } });
   if (!a || !inScope(ctx, a, SCOPE)) throw notFound('Appointment');
   if (a.invoiceId) throw new AppError('CONFLICT', 'An invoice already exists for this appointment.', { invoiceId: a.invoiceId });
+  if (a.status === 'cancelled' || a.status === 'no_show') throw new AppError('CONFLICT', `This appointment is ${a.status === 'cancelled' ? 'cancelled' : 'marked no-show'}, so it can't be invoiced. Reopen it first.`);
   if (!a.itemId) throw new AppError('VALIDATION_FAILED', 'Choose the service on the appointment first.');
   if (!a.contactId && !a.guestName) throw new AppError('VALIDATION_FAILED', 'The appointment needs a customer to invoice.');
   const item = await db().item.findUniqueOrThrow({ where: { id: a.itemId } });

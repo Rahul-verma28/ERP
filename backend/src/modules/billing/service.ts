@@ -361,8 +361,7 @@ export async function cancelInvoice(ctx: TenantCtx, id: string, reason: string) 
     throw new AppError('CONFLICT', 'This invoice has active credit or debit notes. Cancel them first.');
   }
   await db().salesDocument.update({ where: { id }, data: { status: 'cancelled', cancelledAt: new Date(), cancelReason: reason, version: { increment: 1 } } });
-  if (doc.sourceType === 'sales_order' && doc.sourceId) await refreshOrderStatus(doc.sourceId);
-  if (doc.sourceType === 'delivery_challan' && doc.sourceId) await reopenChallan(doc.sourceId);
+  await releaseSource(doc);
   await reverseSource(ctx, id);
   await audit({ action: 'billing.invoice.cancel', entity: 'invoice', entityId: id, before: { status: doc.status }, after: { reason } });
   return getDocument(ctx, id, 'invoice');
@@ -380,9 +379,15 @@ export const PaymentInput = z.object({
   attachmentUrl: zFileRef.optional().nullable().or(z.literal('').transform(() => null)),
 });
 
+/** Money is recorded on the day it moved, never ahead of it */
+export function notFuture(paidOn?: string | null) {
+  if (paidOn && paidOn > todayIST()) throw new AppError('VALIDATION_FAILED', "The payment date can't be in the future.", { fields: { paidOn: 'In the future' } });
+}
+
 /** BIL-03: record a receipt against an issued invoice; status moves to partially paid / paid. */
 export async function recordPayment(ctx: TenantCtx, id: string, input: z.infer<typeof PaymentInput>, kind: 'invoice' | 'opening_balance' | 'debit_note' = 'invoice', opts: { posShiftId?: string } = {}) {
   const doc = await getDocument(ctx, id, kind);
+  notFuture(input.paidOn);
   if (!['issued', 'partially_paid'].includes(doc.status)) throw new AppError('CONFLICT', 'Payments can only be recorded on issued, unpaid invoices.');
   const balance = doc.totalPaise - doc.paidPaise;
   if (BigInt(input.amountPaise) > balance) {
@@ -416,6 +421,25 @@ export async function refreshOrderStatus(orderId: string) {
 /** The invoice made from a challan went away: the challan can be invoiced again. */
 export async function reopenChallan(challanId: string) {
   await db().salesDocument.updateMany({ where: { id: challanId, kind: 'delivery_challan', status: 'converted' }, data: { status: 'issued', version: { increment: 1 } } });
+}
+
+/** A document went away (draft deleted, or cancelled): what it was made from can be used again. */
+export async function releaseSource(doc: Pick<SalesDocument, 'id' | 'sourceType' | 'sourceId'>) {
+  if (!doc.sourceId) return;
+  if (doc.sourceType === 'sales_order') await refreshOrderStatus(doc.sourceId);
+  if (doc.sourceType === 'delivery_challan') await reopenChallan(doc.sourceId);
+  if (doc.sourceType === 'quotation') await db().salesDocument.updateMany({ where: { id: doc.sourceId, kind: 'quotation', status: 'converted' }, data: { status: 'accepted', version: { increment: 1 } } });
+  if (doc.sourceType === 'appointment') await db().appointment.updateMany({ where: { id: doc.sourceId, invoiceId: doc.id }, data: { invoiceId: null, version: { increment: 1 } } });
+}
+
+/** Drafts can be thrown away; anything issued is cancelled instead and stays on record (BIL-02/BIL-04). */
+export async function deleteDraft(ctx: TenantCtx, id: string, kind: SalesDocKind) {
+  const doc = await getDocument(ctx, id, kind);
+  if (doc.status !== 'draft') throw new AppError('CONFLICT', 'Only drafts can be deleted.');
+  await db().salesDocumentLine.deleteMany({ where: { documentId: doc.id } });
+  await db().salesDocument.delete({ where: { id: doc.id } });
+  await releaseSource(doc);
+  return doc;
 }
 
 /** Issue a walk-in or counter bill and take the whole amount in one step. */
@@ -456,10 +480,13 @@ export async function reversePayment(ctx: TenantCtx, id: string) {
   if (!doc && !note && payment.adjustments.reduce((sum, a) => sum + a.amountPaise, 0n) > 0n) {
     throw new AppError('CONFLICT', 'This advance is used on an invoice. Remove it from the invoice first.');
   }
+  // Undone while its counter shift is still open: the money goes back out of that drawer. A closed shift
+  // was already counted, so it stays as it was.
+  const shiftOpen = payment.posShiftId ? !!(await db().posShift.count({ where: { id: payment.posShiftId, status: 'open' } })) : false;
   const reversal = await db().payment.create({
     data: {
       tenantId: ctx.tenantId, documentId: payment.documentId, contactId: payment.contactId, number: `${payment.number}-R`, amountPaise: -payment.amountPaise,
-      method: payment.method, accountId: payment.accountId, reference: payment.reference, paidOn: dateOnly(todayIST()), notes: `Reversal of ${payment.number}`, reversesId: payment.id, createdBy: payment.createdBy,
+      method: payment.method, accountId: payment.accountId, reference: payment.reference, paidOn: dateOnly(todayIST()), notes: `Reversal of ${payment.number}`, reversesId: payment.id, createdBy: payment.createdBy, posShiftId: shiftOpen ? payment.posShiftId : null,
     },
   });
   if (doc) await setPaid(doc, doc.paidPaise - payment.amountPaise);
@@ -519,6 +546,8 @@ export async function useAdvance(ctx: TenantCtx, invoiceId: string, input: z.inf
   const doc = await getDocument(ctx, invoiceId, 'invoice');
   if (!['issued', 'partially_paid'].includes(doc.status)) throw new AppError('CONFLICT', 'An advance can only be used on issued, unpaid invoices.');
   if (input.creditNoteId) return useCredit(ctx, doc, input.creditNoteId, BigInt(input.amountPaise));
+  // The same advance used on two invoices at once: the second waits, then sees what is really left
+  await db().$queryRaw`select 1 as ok from payments_received where id = ${input.paymentId!}::uuid for update`;
   const advance = await db().payment.findUnique({ where: { id: input.paymentId! }, include: { reversal: { select: { id: true } }, adjustments: { select: { amountPaise: true } } } });
   const usable = advance && !advance.documentId && !advance.reversesId && !advance.reversal && advance.contactId === doc.contactId && inScope(ctx, advance, { owner: ['createdBy'] });
   if (!advance || !usable) throw new AppError('VALIDATION_FAILED', "Choose an advance from this invoice's customer.", { fields: { paymentId: 'Not available' } });
@@ -579,7 +608,8 @@ export async function convertQuotation(ctx: TenantCtx, id: string, target: 'invo
       terms: q.terms,
       shipTo: q.shipTo as DocInput['shipTo'],
       locationId: q.locationId,
-      lines: q.lines.map((l) => ({ itemId: l.itemId, description: l.description, hsnSac: l.hsnSac, unit: l.unit, quantity: Number(l.quantity), unitPricePaise: Number(l.unitPricePaise), discountPaise: Number(l.discountPaise), gstRateBp: l.gstRateBp })),
+      roundOff: q.roundOffPaise !== 0n,
+      lines: q.lines.map((l) => ({ itemId: l.itemId, description: l.description, hsnSac: l.hsnSac, unit: l.unit, quantity: Number(l.quantity), freeQuantity: Number(l.freeQuantity), unitPricePaise: Number(l.unitPricePaise), discountPaise: Number(l.discountPaise), gstRateBp: l.gstRateBp, batchId: l.batchId, serials: l.serials })),
     },
     { sourceType: 'quotation', sourceId: q.id },
   );

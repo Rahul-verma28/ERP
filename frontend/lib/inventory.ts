@@ -79,7 +79,7 @@ export const REASONS = [
 export interface StockEntry {
   id: string
   kind: EntryKind
-  status: "posted" | "in_transit" | "received"
+  status: "posted" | "in_transit" | "received" | "cancelled"
   location: string
   toLocation: string | null
   entryDate: string

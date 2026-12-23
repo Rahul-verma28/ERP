@@ -176,8 +176,8 @@ export async function exitEmployee(ctx: TenantCtx, id: string, b: z.infer<typeof
   const e = await db().employee.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!e) throw notFound('Employee');
   if (b.exitOn < e.joinedOn.toISOString().slice(0, 10)) throw new AppError('VALIDATION_FAILED', 'The last day cannot be before joining.', { fields: { exitOn: 'Before joining' } });
-  const today = new Date().toISOString().slice(0, 10);
-  await db().employee.update({ where: { id }, data: { exitOn: dateOf(b.exitOn)!, exitReason: b.exitReason, status: b.exitOn <= today ? 'exited' : 'on_notice', version: { increment: 1 } } });
+  const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+  await db().employee.update({ where: { id }, data: { exitOn: dateOf(b.exitOn)!, exitReason: b.exitReason, status: b.exitOn < today ? 'exited' : 'on_notice', version: { increment: 1 } } });
   await audit({ action: 'hr.employee.exit', entity: 'employee', entityId: id, after: b });
   return getEmployee(ctx, id);
 }
@@ -186,6 +186,7 @@ export async function rejoinEmployee(ctx: TenantCtx, id: string) {
   const e = await db().employee.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!e) throw notFound('Employee');
   await db().employee.update({ where: { id }, data: { exitOn: null, exitReason: null, status: 'active', version: { increment: 1 } } });
+  await audit({ action: 'hr.employee.rejoin', entity: 'employee', entityId: id, before: { exitOn: e.exitOn, status: e.status } });
   return getEmployee(ctx, id);
 }
 
@@ -199,9 +200,9 @@ export async function deleteEmployee(ctx: TenantCtx, id: string) {
     db().leaveApplication.deleteMany({ where: { tenantId: ctx.tenantId, employeeId: id } }),
     db().hrSalaryItem.deleteMany({ where: { tenantId: ctx.tenantId, employeeId: id } }),
     db().hrOvertime.deleteMany({ where: { tenantId: ctx.tenantId, employeeId: id } }),
-  ]);
     // Machine punches stay in the log, back in the unmatched list
     db().hrPunch.updateMany({ where: { tenantId: ctx.tenantId, employeeId: id }, data: { employeeId: null } }),
+  ]);
   await db().employee.delete({ where: { id } });
   await audit({ action: 'hr.employee.delete', entity: 'employee', entityId: id, before: { code: e.code, name: e.name } });
 }

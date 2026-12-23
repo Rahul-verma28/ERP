@@ -124,6 +124,15 @@ async function computeSlip(ctx: TenantCtx, cfg: HrConfig, month: string, e: Empl
     const amt = it.calc === 'percent' ? pct(basic, Number(it.amount)) : it.amount;
     if (amt > 0n) deductions.push({ name: it.name, code: 'other', amountPaise: n(amt) });
   }
+  // Deductions never take more than the wage: PF, ESI and tax come first, then the rest in order. What
+  // does not fit is not taken this month, so the lines always add up to what is deducted.
+  let room = gross;
+  for (const d of deductions) {
+    const take = BigInt(d.amountPaise) < room ? BigInt(d.amountPaise) : room;
+    d.amountPaise = n(take);
+    room -= take;
+  }
+  deductions.splice(0, deductions.length, ...deductions.filter((d) => d.amountPaise > 0));
   // Loan and advance instalments, never more than what is still owed and capped to remaining wage capacity
   let currentDed = deductions.reduce((s, x) => s + BigInt(x.amountPaise), 0n);
   const loans = await db().hrLoan.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id, status: 'active', startsMonth: { lte: month } } });

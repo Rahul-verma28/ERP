@@ -3,11 +3,12 @@
 import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import { ClipboardList, PackageCheck } from "lucide-react"
+import { Ban, ClipboardList, PackageCheck } from "lucide-react"
+import { CancelTransferDialog } from "@/components/inventory/cancel-transfer"
 import { BackLink, DetailHeader, Pill, Section, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { Button } from "@/components/ui/button"
-import { api, errorMessage } from "@/lib/api"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { formatDate, formatPaise } from "@/lib/format"
@@ -20,6 +21,7 @@ export default function StockEntryPage({ params }: { params: Promise<{ id: strin
   const { can } = useAuth()
   const { data: e, error, setData } = useApi<StockEntry>(`/stock/entries/${id}`)
   const [busy, setBusy] = React.useState(false)
+  const [cancelling, setCancelling] = React.useState(false)
   if (error) return <PageError error={error} />
   if (!e) return <PageLoading />
   const showValue = can("inventory.valuation.view") || can("inventory.receipt.create")
@@ -39,7 +41,7 @@ export default function StockEntryPage({ params }: { params: Promise<{ id: strin
   }
 
   const transfer = e.kind === "transfer"
-  const steps: Step[] | null = transfer ? [
+  const steps: Step[] | null = transfer && e.status !== "cancelled" ? [
     { key: "sent", label: `Sent from ${e.location}`, sub: formatDate(e.entryDate), state: "done" },
     { key: "way", label: "On the way", state: e.status === "in_transit" ? "current" : "done", color: "amber" },
     { key: "got", label: `Received at ${e.toLocation}`, sub: e.receivedAt ? formatDate(e.receivedAt) : undefined, state: e.status === "received" ? "current" : e.status === "in_transit" ? "todo" : "done", color: "emerald" },
@@ -50,10 +52,11 @@ export default function StockEntryPage({ params }: { params: Promise<{ id: strin
       <DetailHeader
         title={ENTRY_LABEL[e.kind]}
         icon={ClipboardList}
-        pills={<>{e.status === "in_transit" && <Pill color="amber" dot>On the way</Pill>}{e.status === "received" && <Pill color="emerald">Received</Pill>}</>}
+        pills={<>{e.status === "in_transit" && <Pill color="amber" dot>On the way</Pill>}{e.status === "received" && <Pill color="emerald">Received</Pill>}{e.status === "cancelled" && <Pill color="slate" strike>Cancelled</Pill>}</>}
         subtitle={[formatDate(e.entryDate), e.toLocation ? `${e.location} → ${e.toLocation}` : e.location].filter(Boolean).join(" · ")}
-        actions={e.status === "in_transit" && can("inventory.transfer.create") ? <Button disabled={busy} onClick={receive}><PackageCheck /> {busy ? "Receiving…" : `Received at ${e.toLocation}`}</Button> : undefined}
+        actions={e.status === "in_transit" && can("inventory.transfer.create") ? <><Button variant="outline" disabled={busy} onClick={() => setCancelling(true)}><Ban /> Cancel transfer</Button><Button disabled={busy} onClick={receive}><PackageCheck /> {busy ? "Receiving…" : `Received at ${e.toLocation}`}</Button></> : undefined}
       />
+      <CancelTransferDialog entry={cancelling ? e : null} onClose={() => setCancelling(false)} onDone={(saved) => { setCancelling(false); setData(saved) }} />
       {steps && <Steps steps={steps} label="Transfer" />}
       <StatGrid items={[
         { label: "Items", value: e.lines.length },

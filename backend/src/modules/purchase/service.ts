@@ -303,7 +303,9 @@ async function prepare(ctx: TenantCtx, kind: PurchaseKind, input: PurchaseInput,
   const taxTotal = tax.cgstPaise + tax.sgstPaise + tax.igstPaise;
   // Reverse charge: the supplier is paid the value only; we pay the tax to the government (Section 9(3))
   const beforeRound = taxablePaise + (reverseCharge ? 0n : taxTotal);
-  const roundOffPaise = input.roundOff && kind !== 'purchase_return' ? divRound(beforeRound, 100n) * 100n - beforeRound : 0n;
+  // The return that clears the bill takes its rounding back too, so no odd paise stay due (freight is not returned)
+  const clears = kind === 'purchase_return' && source!.chargesPaise === 0n && source!.lines.every((l) => (used.get(l.id) ?? 0n) + (thisDoc.get(l.id) ?? 0n) >= milli(l.quantity));
+  const roundOffPaise = kind === 'purchase_return' ? (clears ? source!.roundOffPaise : 0n) : input.roundOff ? divRound(beforeRound, 100n) * 100n - beforeRound : 0n;
 
   // Landed cost (AS 2 para 11): freight and other charges, and GST that cannot be claimed, are part of
   // the stock's cost. Spread over the goods lines by their value.
@@ -456,7 +458,7 @@ async function draftOf(ctx: TenantCtx, id: string, version: number, kind?: Purch
 /** What a saved document was entered as, so posting or approving runs every check again */
 const inputFrom = (d: Doc): PurchaseInput => ({
   contactId: d.contactId, issueDate: iso(d.issueDate) ?? undefined, dueDate: iso(d.dueDate), supplierRef: d.supplierRef, supplierDate: iso(d.supplierDate),
-  locationId: d.locationId, reverseCharge: d.reverseCharge, chargesPaise: Number(d.chargesPaise), chargesGstBp: d.chargesGstBp, roundOff: d.roundOffPaise !== 0n, notes: d.notes, returnReason: d.returnReason, sourceId: d.sourceId,
+  locationId: d.locationId, reverseCharge: d.reverseCharge, chargesPaise: Number(d.chargesPaise), chargesGstBp: d.chargesGstBp, roundOff: d.roundOffPaise !== 0n, notes: d.notes, returnReason: d.returnReason, sourceId: d.sourceId, attachmentUrl: d.attachmentUrl,
   lines: d.lines.map((l) => ({
     itemId: l.itemId, description: l.description, hsnSac: l.hsnSac, unit: l.unit, quantity: Number(l.quantity), unitPricePaise: Number(l.unitPricePaise), discountPaise: Number(l.discountPaise), gstRateBp: l.gstRateBp,
     sourceLineId: l.sourceLineId, batchNo: l.batchNo, mfgDate: iso(l.mfgDate), expiryDate: iso(l.expiryDate), serials: l.serials,
@@ -566,10 +568,12 @@ async function refreshSource(id: string) {
   }
 }
 
+/** Save what is paid and returned on a bill. Two people changing it at once: the second is refused. */
 export async function setBillStatus(bill: PurchaseDocument, paid: bigint, returned: bigint) {
   const settled = paid + returned;
   const status = settled >= bill.totalPaise ? 'paid' : settled > 0n ? 'part_paid' : 'unpaid';
-  await db().purchaseDocument.update({ where: { id: bill.id }, data: { paidPaise: paid, returnedPaise: returned, status } });
+  const { count } = await db().purchaseDocument.updateMany({ where: { id: bill.id, version: bill.version }, data: { paidPaise: paid, returnedPaise: returned, status, version: { increment: 1 } } });
+  if (!count) throw new AppError('VERSION_CONFLICT', 'This invoice was changed by someone else. Reload and try again.');
 }
 
 /** Undo a purchase document. What depends on it must be undone first. */
@@ -617,7 +621,32 @@ export const SupplierPaymentInput = z.object({
   accountId: z.string().uuid().optional().nullable(),
   /** Payment proof */
   attachmentUrl: zFileRef.optional().nullable().or(z.literal('').transform(() => null)),
+}).superRefine((v, ctx) => {
+  if (['cheque', 'bank'].includes(v.method) && !v.reference?.trim()) ctx.addIssue({ code: 'custom', path: ['reference'], message: v.method === 'cheque' ? 'Enter the cheque number' : 'Enter the bank reference (UTR)' });
 });
+
+/** Goods went back on a bill already paid: the money the supplier gives back, kept as an opposite payment */
+export async function refundFromSupplier(ctx: TenantCtx, billId: string, input: z.infer<typeof SupplierPaymentInput>) {
+  const bill = await getPurchase(ctx, billId, 'purchase_bill');
+  const owed = owes(bill) ? bill.paidPaise + bill.returnedPaise - bill.totalPaise : 0n;
+  if (owed <= 0n) throw new AppError('CONFLICT', 'The supplier owes nothing on this invoice.');
+  if (BigInt(input.amountPaise) > owed) throw new AppError('VALIDATION_FAILED', `The supplier owes only ₹${(Number(owed) / 100).toFixed(2)} on this invoice.`, { fields: { amountPaise: 'More than they owe' } });
+  const paidOn = checkDate(input.paidOn ?? todayIST(), 'paidOn');
+  if (paidOn < bill.issueDate) throw new AppError('VALIDATION_FAILED', "A refund can't be dated before the invoice.", { fields: { paidOn: 'Before the invoice' } });
+  const tenant = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { fyStartMonth: true } });
+  const { number } = await allocateNumber(ctx.tenantId, 'supplier_payment', tenant.fyStartMonth, paidOn);
+  const row = await db().supplierPayment.create({
+    data: { tenantId: ctx.tenantId, contactId: bill.contactId, documentId: bill.id, number, amountPaise: -BigInt(input.amountPaise), method: input.method, attachmentUrl: input.attachmentUrl ?? null, accountId: await resolveAccount(ctx, input.accountId, input.method), reference: input.reference?.trim() || null, paidOn, createdBy: ctx.userId },
+  });
+  await setBillStatus(bill, bill.paidPaise - BigInt(input.amountPaise), bill.returnedPaise);
+  await audit({ action: 'inventory.supplier_payment.refund', entity: 'supplier_payment', entityId: row.id, after: { bill: bill.number, amountPaise: input.amountPaise, method: input.method } });
+  return purchaseView(ctx, bill.id);
+}
+
+/** A payment whose money already came back as a refund: the refund is undone first */
+export function assertReversible(bill: PurchaseDocument, amountPaise: bigint) {
+  if (amountPaise > 0n && bill.paidPaise < amountPaise) throw new AppError('CONFLICT', `The supplier's refund on ${bill.number} came out of this payment. Reverse the refund first.`);
+}
 
 export async function paySupplier(ctx: TenantCtx, billId: string, input: z.infer<typeof SupplierPaymentInput>) {
   const bill = await getPurchase(ctx, billId, 'purchase_bill');
@@ -652,6 +681,7 @@ export async function reverseSupplierPayment(ctx: TenantCtx, paymentId: string) 
   if (!p || p.reversesId) throw notFound('Payment');
   if (await db().supplierPayment.findUnique({ where: { reversesId: p.id } })) throw new AppError('CONFLICT', 'This payment is already reversed.');
   const bill = await getPurchase(ctx, p.documentId, 'purchase_bill');
+  assertReversible(bill, p.amountPaise);
   await db().supplierPayment.create({
     data: { tenantId: ctx.tenantId, contactId: p.contactId, documentId: p.documentId, number: `${p.number}-R`, amountPaise: -p.amountPaise, method: p.method, accountId: p.accountId, reference: p.reference, paidOn: dateOnly(todayIST()), reversesId: p.id, createdBy: ctx.userId },
   });

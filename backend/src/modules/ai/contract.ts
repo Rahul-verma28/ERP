@@ -38,7 +38,8 @@ export interface ToolDef<A extends z.ZodTypeAny = z.ZodTypeAny> {
   args: A;
   /** JSON schema of the arguments, as the model sees it */
   parameters: Record<string, unknown>;
-  run: (ctx: TenantCtx, args: z.infer<A>) => Promise<ToolResult>;
+  /** `hideAmounts`: the business hides salary, cost and margin figures from AI (Settings › AI › Privacy) */
+  run: (ctx: TenantCtx, args: z.infer<A>, opts: { hideAmounts: boolean }) => Promise<ToolResult>;
 }
 
 /** Keeps a tool's argument type while collecting tools of different shapes in one list */

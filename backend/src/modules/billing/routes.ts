@@ -95,12 +95,7 @@ function registerDocRoutes(kind: 'invoice' | 'quotation' | 'sales_order' | 'deli
 
   // Drafts can be discarded; issued invoices never are (BIL-02/BIL-04)
   router.delete(`${base}/:id`, requirePermission(`${module}.edit`), validate(IdParam, 'params'), tx(async (req, res) => {
-    const doc = await billing.getDocument(req.ctx!, String(req.params.id), kind);
-    if (doc.status !== 'draft') throw new AppError('CONFLICT', 'Only drafts can be deleted.');
-    await db().salesDocumentLine.deleteMany({ where: { documentId: doc.id } });
-    await db().salesDocument.delete({ where: { id: doc.id } });
-    if (doc.sourceType === 'sales_order' && doc.sourceId) await billing.refreshOrderStatus(doc.sourceId);
-    if (doc.sourceType === 'delivery_challan' && doc.sourceId) await billing.reopenChallan(doc.sourceId);
+    const doc = await billing.deleteDraft(req.ctx!, String(req.params.id), kind);
     await audit({ action: `${module}.delete_draft`, entity: kind, entityId: doc.id, before: { number: doc.number } });
     res.status(204).end();
   }));

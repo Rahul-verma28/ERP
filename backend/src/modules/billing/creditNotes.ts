@@ -10,7 +10,7 @@ import { DateStr, Paise } from '../../kernel/query';
 import { audit } from '../audit/service';
 import { resolveAccount } from '../finance/service';
 import { publish } from '../events/outbox';
-import { getDocument, PaymentInput, resolveLocation, setCreditUsed, setPaid } from './service';
+import { getDocument, notFuture, PaymentInput, resolveLocation, setCreditUsed, setPaid } from './service';
 
 // Credit notes (issued invoices are never edited): goods came back, or the value is reduced.
 // GST follows the invoice line. GST rules here must be validated by the client's CA.
@@ -206,6 +206,7 @@ export async function cancelCreditNote(ctx: TenantCtx, id: string, reason: strin
 export async function refundCreditNote(ctx: TenantCtx, id: string, input: z.infer<typeof PaymentInput>, opts: { posShiftId?: string } = {}) {
   const note = await getDocument(ctx, id, 'credit_note');
   if (note.status !== 'issued') throw new AppError('CONFLICT', 'This credit note is cancelled.');
+  notFuture(input.paidOn);
   const left = note.totalPaise - note.paidPaise;
   const amount = BigInt(input.amountPaise);
   if (amount > left) throw new AppError('VALIDATION_FAILED', `Only ₹${(Number(left) / 100).toFixed(2)} is left on this credit note.`, { fields: { amountPaise: 'More than the credit left' } });

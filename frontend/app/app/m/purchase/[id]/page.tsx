@@ -11,7 +11,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/app-shell"
 import { ConfirmDialog, StatusBadge } from "@/components/common"
-import { PaySupplierDialog } from "@/components/pay-supplier"
+import { PaySupplierDialog, SupplierRefundDialog } from "@/components/pay-supplier"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
@@ -33,6 +33,7 @@ export default function PurchaseDocPage() {
   const doc = res.data
   const setDoc = res.setData
   const [paying, setPaying] = React.useState(false)
+  const [refunding, setRefunding] = React.useState(false)
   const [cancelling, setCancelling] = React.useState(false)
   const [deleting, setDeleting] = React.useState(false)
   const router = useRouter()
@@ -71,6 +72,7 @@ export default function PurchaseDocPage() {
   const primary =
     isBill && draft && can("inventory.supplier_bill.create") ? <Button onClick={post}>Post invoice</Button>
     : isBill && live && doc.balancePaise > 0 && can("inventory.supplier_bill.create") ? <Button onClick={() => setPaying(true)}><IndianRupee /> Pay supplier</Button>
+    : isBill && live && doc.balancePaise < 0 && can("inventory.supplier_bill.create") ? <Button onClick={() => setRefunding(true)}><IndianRupee /> Record refund</Button>
     : isReturn && draft && can("inventory.supplier_bill.approve") ? <Button onClick={approve}>Approve return</Button>
     : isReturn && doc.status === "approved" && can("inventory.supplier_bill.create") ? <Button onClick={complete}>Complete return</Button>
     : live && isOrder && left && doc.status !== "closed" && can("inventory.receipt.create") ? <Link href={`/app/m/purchase/new?kind=goods_receipt&from=${doc.id}`} className={buttonVariants()}>Receive goods</Link>
@@ -104,7 +106,7 @@ export default function PurchaseDocPage() {
       <StatGrid items={isBill ? [
         { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
         { label: "Paid", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-success " : undefined, hint: doc.returnedPaise ? `${formatPaise(doc.returnedPaise)} returned` : undefined },
-        { label: "You owe", value: draft || doc.status === "cancelled" ? "—" : formatPaise(Math.max(0, doc.balancePaise)), accent: late ? "text-destructive" : doc.balancePaise > 0 && live ? "text-warning " : undefined },
+        live && doc.balancePaise < 0 ? { label: "Supplier owes you", value: formatPaise(-doc.balancePaise), accent: "text-warning" } : { label: "You owe", value: draft || doc.status === "cancelled" ? "—" : formatPaise(Math.max(0, doc.balancePaise)), accent: late ? "text-destructive" : doc.balancePaise > 0 && live ? "text-warning " : undefined },
         { label: "Due date", value: doc.dueDate ? formatDate(doc.dueDate) : "—", accent: late ? "text-destructive" : undefined, hint: late ? "Overdue" : undefined },
       ] : [
         { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
@@ -224,7 +226,7 @@ export default function PurchaseDocPage() {
                 <div key={p.id} className="flex items-center justify-between gap-2">
                   <span className={p.reversed || p.reversesId ? "text-muted-foreground" : ""}>
                     <span className="font-mono">{p.number}</span>
-                    <span className="block text-xs text-muted-foreground">{formatDate(p.paidOn)} · {p.method.toUpperCase()}{p.reference ? ` · ${p.reference}` : ""}{p.reversed ? " · reversed" : ""}</span>
+                    <span className="block text-xs text-muted-foreground">{formatDate(p.paidOn)} · {p.method.toUpperCase()}{p.reference ? ` · ${p.reference}` : ""}{p.reversed ? " · reversed" : p.amountPaise < 0 && !p.reversesId ? " · refund from supplier" : ""}</span>
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="tabular-nums">{formatPaise(p.amountPaise)}</span>
@@ -247,6 +249,7 @@ export default function PurchaseDocPage() {
           try { await api.delete(`/purchases/${doc.id}`); toast.success("Draft deleted"); router.push(KIND_PATH[doc.kind]) } catch (e) { toast.error(errorMessage(e)); throw e }
         }}
       />
+      {isBill && refunding && <SupplierRefundDialog billId={doc.id} supplier={doc.supplier.name} owedPaise={-doc.balancePaise} onClose={() => setRefunding(false)} onSaved={async () => { setRefunding(false); toast.success("Refund recorded"); setDoc(await api.get<PurchaseDoc>(`/purchases/${doc.id}`)) }} />}
       {isBill && paying && <PaySupplierDialog initial={{ id: doc.contactId, name: doc.supplier.name, phone: doc.supplier.phone, gstin: doc.supplier.gstin }} bill={{ id: doc.id, duePaise: doc.balancePaise }} onClose={() => setPaying(false)} onSaved={async () => { setPaying(false); setDoc(await api.get<PurchaseDoc>(`/purchases/${doc.id}`)) }} />}
       <ConfirmDialog
         open={cancelling}
