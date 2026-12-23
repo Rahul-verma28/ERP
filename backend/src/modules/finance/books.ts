@@ -104,8 +104,6 @@ export async function chartOfAccounts(ctx: TenantCtx, given?: Snap): Promise<Led
 export async function postings(ctx: TenantCtx, to?: Date, given?: Snap): Promise<Posting[]> {
   const snap = given ?? (await loadSnapshot(ctx));
   const ok = (d: Date) => !to || d <= to;
-  // Section 16 CGST Act: only a registered business outside composition claims input tax credit
-  const claimsItc = !!snap.tenant.gstin && !withDefaults(snap.tenant.preferences, snap.tenant.profile).taxes.composition;
   const r = routingFrom(snap.accounts);
   const sales = snap.sales.filter((d) => ok(d.issueDate));
   const purchases = snap.purchases.filter((d) => ok(d.issueDate));
@@ -144,7 +142,8 @@ export async function postings(ctx: TenantCtx, to?: Date, given?: Snap): Promise
     const tax = d.cgstPaise + d.sgstPaise + d.igstPaise;
     const s = d.kind === 'purchase_return' ? -1n : 1n;
     const lines: [string, bigint][] = [['payables', -s * d.totalPaise]];
-    if (claimsItc) lines.push(['purchases', s * d.taxablePaise], ['input_gst', s * tax]);
+    // Each bill keeps whether it took GST credit (Section 16 CGST Act), from the day it was entered
+    if (d.itcClaimed) lines.push(['purchases', s * d.taxablePaise], ['input_gst', s * tax]);
     else lines.push(['purchases', s * (d.taxablePaise + tax)]);
     // Reverse charge (Section 9(3)): the supplier is paid the value; the GST is owed to the government
     if (d.reverseCharge) lines.push(['rcm_gst', -s * tax]);
@@ -157,7 +156,7 @@ export async function postings(ctx: TenantCtx, to?: Date, given?: Snap): Promise
     post({ date: p.paidOn, type: 'supplier_payment', sourceId: p.id, number: p.number, party: null, narration: p.amountPaise < 0n ? 'Refund from supplier' : 'Paid to supplier', href: p.documentId ? `/app/m/purchase/${p.documentId}` : '/app/m/purchase/payments' }, [['payables', p.amountPaise], [`cash:${r.idFor(p.accountId, p.method)}`, -p.amountPaise]]);
   }
   for (const e of expenses) {
-    const gst = claimsItc ? e.gstPaise ?? 0n : 0n;
+    const gst = e.itcClaimed ? e.gstPaise ?? 0n : 0n;
     post({ date: e.paidOn, type: 'expense', sourceId: e.id, number: e.number, party: e.payee, narration: e.category, href: `/app/m/finance/expenses/${e.id}` }, [[`exp:${e.category}`, e.amountPaise - gst], ['input_gst', gst], [`cash:${r.idFor(e.accountId, e.method)}`, -e.amountPaise]]);
   }
   for (const i of incomes) {
@@ -470,7 +469,6 @@ export async function gstSummary(ctx: TenantCtx, p: { from: string; to: string }
   const inRange = (d: Date) => d >= from && d <= to;
   const t = snap.tenant;
   const taxes = withDefaults(t.preferences, t.profile).taxes;
-  const claimsItc = !!t.gstin && !taxes.composition;
   type Tax = { taxablePaise: bigint; cgstPaise: bigint; sgstPaise: bigint; igstPaise: bigint };
   const zero = (): Tax => ({ taxablePaise: 0n, cgstPaise: 0n, sgstPaise: 0n, igstPaise: 0n });
   const sumOf = (rows: { taxablePaise: bigint; cgstPaise: bigint; sgstPaise: bigint; igstPaise: bigint }[], sign = 1n): Tax => rows.reduce((a, x) => ({ taxablePaise: a.taxablePaise + sign * x.taxablePaise, cgstPaise: a.cgstPaise + sign * x.cgstPaise, sgstPaise: a.sgstPaise + sign * x.sgstPaise, igstPaise: a.igstPaise + sign * x.igstPaise }), zero());
@@ -483,7 +481,9 @@ export async function gstSummary(ctx: TenantCtx, p: { from: string; to: string }
   const dn = sales.filter((d) => d.kind === 'debit_note');
   const bills = buys.filter((d) => d.kind === 'purchase_bill');
   const rets = buys.filter((d) => d.kind === 'purchase_return');
-  const exp = snap.expenses.filter((e) => inRange(e.paidOn) && (e.gstPaise ?? 0n) > 0n);
+  const exp = snap.expenses.filter((e) => inRange(e.paidOn) && (e.gstPaise ?? 0n) > 0n && e.itcClaimed);
+  // What the business is today, or credit it took earlier in this period
+  const claimsItc = (!!t.gstin && !taxes.composition) || buys.some((d) => d.itcClaimed) || exp.length > 0;
   // An expense bill from the same state is CGST + SGST, from another state IGST
   const expSplit = exp.reduce((a, e) => {
     const g = e.gstPaise ?? 0n;
@@ -495,7 +495,7 @@ export async function gstSummary(ctx: TenantCtx, p: { from: string; to: string }
   const output = { invoices: sumOf(inv), debitNotes: sumOf(dn), creditNotes: sumOf(cn, -1n) };
   const outputTotal = add(output.invoices, output.debitNotes, output.creditNotes);
   const rcm = add(sumOf(bills.filter((d) => d.reverseCharge)), sumOf(rets.filter((d) => d.reverseCharge), -1n));
-  const input = claimsItc ? { bills: sumOf(bills), returns: sumOf(rets, -1n), expenses: expSplit } : { bills: zero(), returns: zero(), expenses: zero() };
+  const input = { bills: sumOf(bills.filter((d) => d.itcClaimed)), returns: sumOf(rets.filter((d) => d.itcClaimed), -1n), expenses: expSplit };
   const inputTotal = add(input.bills, input.returns, input.expenses);
   // Journal lines on the GST ledgers: GST paid to the government (Dr GST payable) or credit set off
   const paid = snap.journals.filter((j) => inRange(j.journalOn)).flatMap((j) => j.lines).reduce((a, l) => {

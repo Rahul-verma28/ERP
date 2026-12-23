@@ -29,7 +29,7 @@ import { InviteDialog } from "@/components/users/forms"
 type Tab = "overview" | "salary" | "attendance" | "leave" | "payslips" | "career" | "history"
 const TAB_KEYS: Tab[] = ["overview", "salary", "attendance", "leave", "payslips", "career", "history"]
 interface Month { days: string[]; data: { id: string; cells: string[]; totals: Record<string, number> }[] }
-interface Balance { types: { id: string; name: string; code: string; color: string; paid: boolean; daysPerYear: number }[]; data: { leave: { typeId: string; allowed: number; used: number; pending: number; left: number | null }[] }[] }
+interface Balance { types: { id: string; name: string; code: string; color: string; paid: boolean; daysPerYear: number }[]; data: { leave: { typeId: string; allowed: number; carried?: number; used: number; pending: number; left: number | null }[] }[] }
 
 const shiftMonth = (m: string, n: number) => { const d = new Date(`${m}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7) }
 
@@ -77,8 +77,8 @@ function LeaveTab({ e }: { e: Employee }) {
           return (
             <div key={t.id} className="ui-surface grid gap-1 p-4">
               <p className="flex items-center justify-between text-sm"><span className="font-medium">{t.name}</span><Pill color={t.color}>{t.code}</Pill></p>
-              <p className="text-2xl font-bold tabular-nums">{x?.left ?? "∞"}<span className="ml-1 text-sm font-normal text-muted-foreground">{t.daysPerYear ? `left of ${t.daysPerYear}` : "unpaid"}</span></p>
-              <p className="text-xs text-muted-foreground">{x?.used ?? 0} taken{x?.pending ? ` · ${x.pending} waiting` : ""}</p>
+              <p className="text-2xl font-bold tabular-nums">{x?.left ?? "∞"}<span className="ml-1 text-sm font-normal text-muted-foreground">{t.daysPerYear ? `left of ${x?.allowed ?? t.daysPerYear}` : "unpaid"}</span></p>
+              <p className="text-xs text-muted-foreground">{x?.used ?? 0} taken{x?.carried ? ` · ${x.carried} from last year` : ""}{x?.pending ? ` · ${x.pending} waiting` : ""}</p>
             </div>
           )
         })}

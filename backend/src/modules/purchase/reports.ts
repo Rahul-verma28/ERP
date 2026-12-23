@@ -102,15 +102,17 @@ export async function purchaseRegister(ctx: TenantCtx, q: z.infer<typeof RangeQu
 export async function itcRegister(ctx: TenantCtx, q: z.infer<typeof RangeQuery>) {
   const tenant = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId } });
   const taxes = withDefaults(tenant.preferences, tenant.profile).taxes;
-  const eligible = !!tenant.gstin && !taxes.composition;
   const today = dateOnly(todayIST());
   const docs = await db().purchaseDocument.findMany({
     where: { tenantId: ctx.tenantId, kind: { in: ['purchase_bill', 'purchase_return'] }, status: live, issueDate: { gte: dateOnly(q.from), lte: dateOnly(q.to) } },
     orderBy: [{ issueDate: 'asc' }, { number: 'asc' }],
   });
   const totals = { cgstPaise: 0n, sgstPaise: 0n, igstPaise: 0n, reverseChargePaise: 0n, at180Paise: 0n };
+  const eligible = (!!tenant.gstin && !taxes.composition) || docs.some((d) => d.itcClaimed);
   const data = [];
   for (const d of docs) {
+    // Entered while the business took no GST credit: its GST is part of the cost
+    if (!d.itcClaimed) continue;
     const s = d.supplier as { name?: string; gstin?: string | null };
     const tax = d.cgstPaise + d.sgstPaise + d.igstPaise;
     if (!s.gstin && !d.reverseCharge) continue;

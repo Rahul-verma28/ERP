@@ -14,6 +14,7 @@ import { FormSection } from "@/components/contact-dialog"
 import { NumberStepper } from "@/components/number-stepper"
 import { SearchSelect } from "@/components/search-select"
 import { StateSelect } from "@/components/search-select"
+import type { Contact } from "@/components/contact-dialog"
 import { ContactPicker, ItemPicker, useDirectory, type ContactOption } from "@/components/pickers"
 import { todayInIndia } from "@contracts/validation"
 import { api, ApiError, errorMessage } from "@/lib/api"
@@ -517,6 +518,54 @@ export function DealDialog({ deal, fromLead, initialContact, initialStageId, onC
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy || (!!deal && dealUnchanged)}>{busy ? "Saving…" : deal ? "Save deal" : fromLead ? "Convert to deal" : "Add deal"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// ── Lead → customer ──
+
+/** Makes a lead a customer. Asks only for what billing needs and the lead does not have: mobile and state. */
+export function ConvertCustomerDialog({ lead, onClose, onConverted }: { lead: Lead; onClose: () => void; onConverted: (c: Contact) => void }) {
+  const needPhone = !lead.phone
+  const needState = !lead.stateCode && !lead.gstin
+  const [f, setF] = React.useState({ phone: "", stateCode: "" })
+  const [errors, setErrors] = React.useState<Record<string, string>>({})
+  const [error, setError] = React.useState<string | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const set = (k: keyof typeof f, v: string) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); setError(null) }
+  async function save(ev: React.FormEvent) {
+    ev.preventDefault()
+    const e: Record<string, string> = {}
+    if (needPhone && !f.phone.trim()) e.phone = "Enter the mobile number"
+    if (needState && !f.stateCode) e.stateCode = "Choose the state"
+    setErrors(e)
+    if (Object.keys(e).length) return
+    setBusy(true)
+    try {
+      onConverted(await api.post<Contact>(`/leads/${lead.id}/convert`, { ...(needPhone ? { phone: f.phone } : {}), ...(needState ? { stateCode: f.stateCode } : {}) }))
+    } catch (err) {
+      if (err instanceof ApiError) setErrors(err.fields)
+      setError(errorMessage(err))
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{`Add ${lead.name} to Customers?`}</DialogTitle>
+          <DialogDescription>{needPhone || needState ? "They move to Customers with their notes and tasks. Billing needs these details:" : "They move from Leads to Customers with their notes and tasks."}</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          {needPhone && <Field label="Mobile" required error={errors.phone}><Input mask="phone" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="off" /></Field>}
+          {needState && <Field label="State" required error={errors.stateCode} hint="Place of supply for GST"><StateSelect value={f.stateCode} onChange={(v) => set("stateCode", v ?? "")} aria-label="State" /></Field>}
+          <FormError message={error} />
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Convert to customer"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

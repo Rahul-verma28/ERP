@@ -12,7 +12,7 @@ import { JournalInput, createJournal, deleteJournal } from '../finance/books';
 import { updateMember } from '../tenancy/service';
 import { names } from './employees';
 import { getConfig, type HrConfig } from './setup';
-import { isWorkingDay, leaveYear } from './time';
+import { isWorkingDay, leaveInYear, leaveYear } from './time';
 import { computeSlip, expenseCategory, ledger, payrollLedgers, recovered, type Line } from './payroll';
 
 // Full and final settlement: everything due when someone leaves, on one page.
@@ -115,13 +115,12 @@ async function compute(ctx: TenantCtx, s: HrSettlement, e: Employee) {
   const month = exitOn.slice(0, 7);
   const cfg = await getConfig(ctx);
   const year = leaveYear(cfg, exitOn);
-  const [items, holidays, lookup, slips, types, leaves, actions, loans] = await Promise.all([
+  const [items, holidays, lookup, slips, types, actions, loans] = await Promise.all([
     db().hrSalaryItem.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id } }),
     db().holiday.findMany({ where: { tenantId: ctx.tenantId, toDate: { gte: day(`${month}-01`) }, fromDate: { lte: day(addDays(exitOn, 60)) } } }),
     names(ctx),
     db().payslip.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id }, include: { run: { select: { id: true, month: true, status: true } } } }),
     db().leaveType.findMany({ where: { tenantId: ctx.tenantId, paid: true } }),
-    db().leaveApplication.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id, status: 'approved', fromDate: { gte: day(year.from), lte: s.exitOn } } }),
     db().hrAction.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id, kind: { in: ['resignation', 'termination'] }, status: { in: ['accepted', 'approved'] }, onDate: { gte: day(addDays(exitOn, -365)), lte: s.exitOn } }, orderBy: { onDate: 'desc' }, take: 1 }),
     db().hrLoan.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id, status: 'active' }, orderBy: { givenOn: 'asc' } }),
   ]);
@@ -145,10 +144,11 @@ async function compute(ctx: TenantCtx, s: HrSettlement, e: Employee) {
   const paidTypes = types.filter((t) => (cfg.leaving.encashTypeIds ? cfg.leaving.encashTypeIds.includes(t.id) : t.carryForward));
   const workedFrom = joinedOn > year.from ? joinedOn : year.from;
   const share = Math.max(0, (day(exitOn).getTime() - day(workedFrom).getTime()) / DAY + 1) / ((day(year.to).getTime() - day(year.from).getTime()) / DAY + 1);
+  const leaves = await leaveInYear(ctx, [e], paidTypes.map((t) => ({ ...t, daysPerYear: Number(t.daysPerYear), carryMaxDays: t.carryMaxDays == null ? null : Number(t.carryMaxDays) })), exitOn, { until: exitOn });
   const leave = paidTypes.map((t) => {
     const earned = Math.round(Number(t.daysPerYear) * share * 2) / 2;
-    const taken = leaves.filter((l) => l.leaveTypeId === t.id).reduce((sum, l) => sum + Number(l.days), 0);
-    return { name: t.name, earned, taken, left: Math.max(0, earned - taken) };
+    const { carried, used: taken } = leaves.of(e, { ...t, daysPerYear: Number(t.daysPerYear), carryMaxDays: t.carryMaxDays == null ? null : Number(t.carryMaxDays) });
+    return { name: t.name, earned, carried, taken, left: Math.max(0, earned + carried - taken) };
   });
   const leaveWorked = leave.reduce((sum, l) => sum + l.left, 0);
   const leaveDays = s.leaveDays == null ? leaveWorked : Number(s.leaveDays);

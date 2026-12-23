@@ -287,12 +287,19 @@ router.delete('/contacts/:id', validate(IdParam, 'params'), dynamicPermission('d
 }));
 
 // CRM-02: convert a lead into a customer (keeps the timeline)
-router.post('/leads/:id/convert', validate(IdParam, 'params'), requirePermission('crm.contact.create'), tx(async (req, res) => {
+// A customer needs a mobile number and a state to be billed; what the lead does not have comes along
+const ConvertLead = z.object({ phone: zPhone.optional(), stateCode: zStateCode.optional() }).default({});
+router.post('/leads/:id/convert', validate(IdParam, 'params'), requirePermission('crm.contact.create'), validate(ConvertLead), tx(async (req, res) => {
   const c = await loadInScope(req, 'lead');
+  const { phone, stateCode } = req.body as z.infer<typeof ConvertLead>;
   if (c.leadStatus === 'converted') throw new AppError('CONFLICT', 'This lead is already converted.');
+  const now = { phone: phone ?? c.phone, stateCode: stateCode ?? c.stateCode ?? c.gstin?.slice(0, 2) ?? null };
+  checkContact('customer', { ...now, email: c.email, gstin: c.gstin });
+  const dup = phone && phone !== c.phone ? await findDuplicate(phone, null, c.id) : null;
+  if (dup) throw new AppError('CONFLICT', `${dup.name} already has this mobile number.`, { fields: { phone: 'Already used' }, duplicateId: dup.id });
   const updated = await db().contact.update({
     where: { id: c.id },
-    data: { type: 'customer', leadStatus: 'converted', convertedAt: new Date(), isActive: true, version: { increment: 1 } },
+    data: { ...now, type: 'customer', leadStatus: 'converted', convertedAt: new Date(), isActive: true, version: { increment: 1 } },
   });
   await db().activity.create({ data: { tenantId: req.ctx!.tenantId, contactId: c.id, type: 'note', title: 'Converted to customer', createdBy: req.ctx!.userId } });
   await markOnboarding(req.ctx!, 'firstCustomer');

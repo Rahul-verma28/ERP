@@ -60,7 +60,7 @@ export interface SalaryItem { id?: string; kind: "allowance" | "deduction"; name
 export interface Department { id: string; name: string; branchId: string | null; headId: string | null; isActive: boolean; employees: number }
 export interface Designation { id: string; name: string; departmentId: string | null; isActive: boolean; employees: number }
 export interface Shift { id: string; name: string; startsAt: string; endsAt: string; breakMinutes: number; graceMinutes: number; isNight: boolean; isDefault: boolean; isActive: boolean; version: number; workingMinutes: number; employees: number }
-export interface LeaveType { id: string; name: string; description?: string | null; code: string; daysPerYear: number; paid: boolean; carryForward: boolean; color: string; isActive: boolean; /** Proof needed when the leave is longer than this many days */ proofAfterDays?: number | null }
+export interface LeaveType { id: string; name: string; description?: string | null; code: string; daysPerYear: number; paid: boolean; carryForward: boolean; /** Most days that move to the next year; empty = all */ carryMaxDays?: number | null; color: string; isActive: boolean; /** Proof needed when the leave is longer than this many days */ proofAfterDays?: number | null }
 export interface HrConfig {
   workingDays: number[]
   employeePrefix: string

@@ -204,8 +204,55 @@ export async function getDocument(ctx: TenantCtx, id: string, kind: SalesDocKind
   return doc;
 }
 
+/**
+ * The document, held until this request ends. Two people pressing Issue, Convert or Cancel at once:
+ * the second waits, then sees what the first one did.
+ */
+export async function lockDocument(ctx: TenantCtx, id: string, kind: SalesDocKind) {
+  await db().$queryRaw`select 1 as ok from sales_documents where id = ${id}::uuid for update`;
+  return getDocument(ctx, id, kind);
+}
+
+/** Bills and challans are dated the day they are made or earlier; the goods and the GST count from that day */
+function notFutureDoc(issueDate: Date, what: 'invoice' | 'challan') {
+  if (issueDate > dateOnly(todayIST())) throw new AppError('VALIDATION_FAILED', `The ${what} date can't be in the future. ${what === 'invoice' ? 'Keep it as a draft until that day, or change the date.' : 'Choose today or earlier.'}`, { fields: { issueDate: 'In the future' } });
+}
+
+/** A changed draft still fits what it was made from: no more than the order has left, and exactly what a challan sent. */
+async function checkAgainstSource(existing: Awaited<ReturnType<typeof getDocument>>, lines: DocInput['lines']) {
+  if (!existing.sourceId || !['sales_order', 'delivery_challan'].includes(existing.sourceType ?? '')) return;
+  await db().$queryRaw`select 1 as ok from sales_documents where id = ${existing.sourceId}::uuid for update`;
+  const source = await db().salesDocument.findUnique({ where: { id: existing.sourceId }, include: { lines: true } });
+  if (!source) return;
+  const m = (q: unknown) => Math.round(Number(q ?? 0) * 1000);
+  const fromChallan = source.kind === 'delivery_challan';
+  const others = fromChallan ? [] : await db().salesDocumentLine.findMany({
+    where: { sourceLineId: { in: source.lines.map((l) => l.id) }, documentId: { not: existing.id }, document: { kind: { in: ['invoice', 'delivery_challan'] }, status: { not: 'cancelled' } } },
+    select: { sourceLineId: true, quantity: true },
+  });
+  for (const s of source.lines) {
+    const mine = lines.map((l, i) => ({ l, i })).filter(({ l }) => l.sourceLineId === s.id);
+    const want = mine.reduce((sum, { l }) => sum + m(l.quantity), 0);
+    const refuse = (message: string, short: string) => new AppError('VALIDATION_FAILED', message, mine.length ? { fields: { [`lines.${mine[mine.length - 1].i}.quantity`]: short } } : undefined);
+    const swapped = mine.find(({ l }) => (l.itemId ?? null) !== s.itemId);
+    if (swapped) throw new AppError('VALIDATION_FAILED', `This line is for ${s.description} on ${source.number}. Add another item as a new line.`, { fields: { [`lines.${swapped.i}.itemId`]: `${source.number} has ${s.description}` } });
+    if (fromChallan) {
+      const free = mine.reduce((sum, { l }) => sum + m(l.freeQuantity), 0);
+      if (s.itemId && (want !== m(s.quantity) || free !== m(s.freeQuantity))) {
+        throw refuse(`${source.number} sent ${Number(s.quantity)} ${s.unit} of ${s.description}. To bill another quantity, delete this draft and change the challan first.`, `The challan sent ${Number(s.quantity)}`);
+      }
+      continue;
+    }
+    const left = m(s.quantity) - others.filter((o) => o.sourceLineId === s.id).reduce((sum, o) => sum + m(o.quantity), 0);
+    if (want > left) throw refuse(`Only ${Math.max(0, left) / 1000} ${s.unit} of ${s.description} is left on order ${source.number}.`, `At most ${Math.max(0, left) / 1000}`);
+  }
+  const known = new Set(source.lines.map((s) => s.id));
+  if (lines.some((l) => l.sourceLineId && !known.has(l.sourceLineId))) throw new AppError('VALIDATION_FAILED', `A line is not from ${source.number}. Reload and try again.`);
+}
+
 export async function createDocument(ctx: TenantCtx, kind: 'invoice' | 'quotation' | 'sales_order' | 'delivery_challan', input: DocInput, opts: { issue?: boolean; sourceType?: string; sourceId?: string; skipCreditLimit?: boolean } = {}) {
   const { tenant, doc, lines } = await prepare(ctx, input);
+  if (kind === 'delivery_challan') notFutureDoc(doc.issueDate, 'challan');
   // No date given: Settings › Sales decides how long a quotation holds, when an order is due, and
   // when an invoice is due for a customer with no payment days of their own
   if (input.dueDate === undefined && !doc.dueDate) {
@@ -234,7 +281,7 @@ export async function createDocument(ctx: TenantCtx, kind: 'invoice' | 'quotatio
 }
 
 export async function updateDocument(ctx: TenantCtx, id: string, kind: SalesDocKind, input: DocInput, version: number) {
-  const existing = await getDocument(ctx, id, kind);
+  const existing = await lockDocument(ctx, id, kind);
   const editable = kind === 'invoice' ? existing.status === 'draft' : kind === 'sales_order' ? existing.status === 'open' : kind === 'delivery_challan' ? existing.status === 'issued' : ['draft', 'sent'].includes(existing.status);
   // BIL-04: issued invoices are immutable; corrections go through credit/debit notes
   if (!editable) throw new AppError('CONFLICT', kind === 'invoice' ? 'Issued invoices cannot be edited. Cancel it or issue a credit note.' : kind === 'sales_order' ? 'This order can no longer be edited.' : kind === 'delivery_challan' ? 'This challan is already invoiced or cancelled.' : 'This quotation can no longer be edited.');
@@ -242,7 +289,9 @@ export async function updateDocument(ctx: TenantCtx, id: string, kind: SalesDocK
     throw new AppError('CONFLICT', 'This order has invoices or challans, so it can no longer be edited.');
   }
   if (existing.version !== version) throw new AppError('VERSION_CONFLICT', 'This document was changed by someone else. Reload and try again.');
+  if (kind === 'invoice' || kind === 'delivery_challan') await checkAgainstSource(existing, input.lines);
   const { doc, lines } = await prepare(ctx, input, existing);
+  if (kind === 'delivery_challan') notFutureDoc(doc.issueDate, 'challan');
   await db().salesDocumentLine.deleteMany({ where: { documentId: id } });
   await db().salesDocument.update({
     where: { id },
@@ -288,8 +337,9 @@ export async function checkCreditLimit(contactId: string | null, addingPaise: bi
 
 /** Issue a draft invoice: allocate the FY number, freeze seller details, count against the plan. */
 export async function issueInvoice(ctx: TenantCtx, id: string, opts: { skipCreditLimit?: boolean } = {}) {
-  const doc = await getDocument(ctx, id, 'invoice');
+  const doc = await lockDocument(ctx, id, 'invoice');
   if (doc.status !== 'draft') throw new AppError('CONFLICT', 'Only draft invoices can be issued.');
+  notFutureDoc(doc.issueDate, 'invoice');
   const tenant = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId } });
   if (!tenant.billingStateCode) {
     throw new AppError('VALIDATION_FAILED', 'Add your business state and address in Settings before issuing invoices.', { fields: { billingStateCode: 'Required to calculate GST' } });
@@ -353,12 +403,17 @@ export async function issueInvoice(ctx: TenantCtx, id: string, opts: { skipCredi
 }
 
 export async function cancelInvoice(ctx: TenantCtx, id: string, reason: string) {
-  const doc = await getDocument(ctx, id, 'invoice');
+  const doc = await lockDocument(ctx, id, 'invoice');
   if (doc.status === 'draft') throw new AppError('CONFLICT', 'Delete the draft instead of cancelling it.');
   if (doc.status === 'cancelled') throw new AppError('CONFLICT', 'This invoice is already cancelled.');
-  if (doc.paidPaise > 0n) throw new AppError('CONFLICT', 'This invoice has payments recorded. Issue a credit note instead (paid plans).');
+  if (doc.paidPaise > 0n) throw new AppError('CONFLICT', 'This invoice has payments recorded. Undo the payments first, or make a credit note instead.');
   if (await db().salesDocument.count({ where: { kind: { in: ['debit_note', 'credit_note'] }, sourceId: id, status: { not: 'cancelled' } } })) {
     throw new AppError('CONFLICT', 'This invoice has active credit or debit notes. Cancel them first.');
+  }
+  // The e-invoice portal takes a cancellation only within 24 hours of giving the number; after that
+  // the invoice stands and is corrected with a credit note
+  if (doc.irn && doc.irnAckDate && dateOnly(todayIST()).getTime() - doc.irnAckDate.getTime() > 86_400_000) {
+    throw new AppError('CONFLICT', 'This invoice has an e-invoice number more than 24 hours old, so the portal no longer cancels it. Make a credit note instead.');
   }
   await db().salesDocument.update({ where: { id }, data: { status: 'cancelled', cancelledAt: new Date(), cancelReason: reason, version: { increment: 1 } } });
   await releaseSource(doc);
@@ -386,7 +441,7 @@ export function notFuture(paidOn?: string | null) {
 
 /** BIL-03: record a receipt against an issued invoice; status moves to partially paid / paid. */
 export async function recordPayment(ctx: TenantCtx, id: string, input: z.infer<typeof PaymentInput>, kind: 'invoice' | 'opening_balance' | 'debit_note' = 'invoice', opts: { posShiftId?: string } = {}) {
-  const doc = await getDocument(ctx, id, kind);
+  const doc = await lockDocument(ctx, id, kind);
   notFuture(input.paidOn);
   if (!['issued', 'partially_paid'].includes(doc.status)) throw new AppError('CONFLICT', 'Payments can only be recorded on issued, unpaid invoices.');
   const balance = doc.totalPaise - doc.paidPaise;
@@ -407,6 +462,7 @@ export async function recordPayment(ctx: TenantCtx, id: string, input: z.infer<t
 
 /** Set an order's status from how much of it is on invoices that are not cancelled. */
 export async function refreshOrderStatus(orderId: string) {
+  await db().$queryRaw`select 1 as ok from sales_documents where id = ${orderId}::uuid for update`;
   const order = await db().salesDocument.findUnique({ where: { id: orderId }, include: { lines: true } });
   if (!order || order.kind !== 'sales_order' || order.status === 'cancelled') return;
   const invoiced = await db().salesDocumentLine.findMany({
@@ -434,7 +490,7 @@ export async function releaseSource(doc: Pick<SalesDocument, 'id' | 'sourceType'
 
 /** Drafts can be thrown away; anything issued is cancelled instead and stays on record (BIL-02/BIL-04). */
 export async function deleteDraft(ctx: TenantCtx, id: string, kind: SalesDocKind) {
-  const doc = await getDocument(ctx, id, kind);
+  const doc = await lockDocument(ctx, id, kind);
   if (doc.status !== 'draft') throw new AppError('CONFLICT', 'Only drafts can be deleted.');
   await db().salesDocumentLine.deleteMany({ where: { documentId: doc.id } });
   await db().salesDocument.delete({ where: { id: doc.id } });
@@ -504,6 +560,7 @@ export const AdvanceInput = PaymentInput.extend({ contactId: z.string().uuid() }
 export async function recordAdvance(ctx: TenantCtx, input: z.infer<typeof AdvanceInput>) {
   const contact = await db().contact.findUnique({ where: { id: input.contactId }, select: { id: true } });
   if (!contact) throw new AppError('VALIDATION_FAILED', 'Unknown customer.', { fields: { contactId: 'Unknown customer' } });
+  notFuture(input.paidOn);
   const tenant = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { fyStartMonth: true } });
   const { number } = await allocateNumber(ctx.tenantId, 'receipt', tenant.fyStartMonth);
   const payment = await db().payment.create({
@@ -594,7 +651,7 @@ export async function removeAdvanceUse(ctx: TenantCtx, id: string) {
 
 /** Copy a quotation into a new draft invoice or an order and mark the quotation converted (SAL-01). */
 export async function convertQuotation(ctx: TenantCtx, id: string, target: 'invoice' | 'sales_order' = 'invoice') {
-  const q = await getDocument(ctx, id, 'quotation');
+  const q = await lockDocument(ctx, id, 'quotation');
   if (q.status === 'converted') throw new AppError('CONFLICT', 'This quotation is already converted.');
   if (q.status === 'declined') throw new AppError('CONFLICT', 'Declined quotations cannot be converted.');
   const invoice = await createDocument(

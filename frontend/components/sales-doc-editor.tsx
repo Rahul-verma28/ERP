@@ -238,7 +238,7 @@ export function SalesDocEditor({ kind, doc, initialContact, cash = false }: { ki
                 <p><span className="text-muted-foreground">GSTIN: </span>{contact.gstin ?? "Not registered (B2C)"}{kind === "invoice" && <><span className="text-muted-foreground"> · Terms: </span>{termsLabel(contact.paymentDays)}</>}</p>
               </div>
             )}
-            <Field label={DATE_LABEL[kind]} required error={errors.issueDate}><Input type="date" value={issueDate} max={kind === "invoice" ? today : undefined} onChange={(e) => changeIssueDate(e.target.value)} /></Field>
+            <Field label={DATE_LABEL[kind]} required error={errors.issueDate}><Input type="date" value={issueDate} max={kind === "invoice" || kind === "delivery_challan" ? today : undefined} onChange={(e) => changeIssueDate(e.target.value)} /></Field>
             {!cash && (
               <Field label={DUE_LABEL[kind]} required={kind === "quotation"} error={errors.dueDate} hint={kind === "invoice" ? (dueTouched ? "Changed by hand" : "From the customer's payment terms") : undefined}>
                 <Input type="date" value={dueDate} min={issueDate} onChange={(e) => { setDueDate(e.target.value); setDueTouched(true) }} />

@@ -225,26 +225,66 @@ export function leaveYear(cfg: HrConfig, date: string) {
   return { from, to: addDays(`${start + 1}-${String(cfg.leaveYearStart).padStart(2, '0')}-01`, -1) };
 }
 
-/** Each employee's leave this leave year: allowed, taken, waiting for approval, left */
-export async function balances(ctx: TenantCtx, opts: { employeeId?: string; date?: string } = {}) {
+type LeaveTypeRow = { id: string; daysPerYear: number; paid: boolean; carryForward: boolean; carryMaxDays: number | null };
+
+/**
+ * Leave of these people in one leave year, per type: taken, waiting, and what moved in from earlier years.
+ * A leave over the year's end counts in each year for its own days. Unused days of a type that carries
+ * forward move to the next year, up to its limit, from the first year the person is in the app: what they
+ * had before that is not known here.
+ */
+export async function leaveInYear(ctx: TenantCtx, emps: { id: string; joinedOn: Date; createdAt: Date }[], types: LeaveTypeRow[], date: string, opts: { exceptId?: string; until?: string } = {}) {
   const cfg = await getConfig(ctx);
-  const year = leaveYear(cfg, opts.date ?? todayIST());
-  const [types, emps, apps] = await Promise.all([
-    listLeaveTypes(ctx),
-    db().employee.findMany({ where: { AND: [await employeeScope(ctx), opts.employeeId ? { id: opts.employeeId } : {}, { status: { not: 'exited' } }] }, orderBy: { name: 'asc' } }),
-    db().leaveApplication.findMany({ where: { tenantId: ctx.tenantId, status: { in: ['approved', 'pending'] }, fromDate: { gte: day(year.from), lte: day(year.to) } } }),
-  ]);
-  const active = types.filter((t) => t.isActive);
+  const year = leaveYear(cfg, date);
+  const apps = await db().leaveApplication.findMany({
+    where: { tenantId: ctx.tenantId, employeeId: { in: emps.map((e) => e.id) }, status: { in: ['approved', 'pending'] }, fromDate: { lte: day(opts.until ?? year.to) }, ...(opts.exceptId ? { id: { not: opts.exceptId } } : {}) },
+  });
+  const crossing = apps.filter((a) => leaveYear(cfg, iso(a.fromDate)).from !== leaveYear(cfg, iso(a.toDate)).from);
+  const holidays = crossing.length ? await holidaysBetween(ctx, crossing.map((a) => iso(a.fromDate)).sort()[0], crossing.map((a) => iso(a.toDate)).sort().at(-1)!) : [];
+  const mine = new Map<string, typeof apps>();
+  for (const a of apps) mine.set(`${a.employeeId}|${a.leaveTypeId}`, [...(mine.get(`${a.employeeId}|${a.leaveTypeId}`) ?? []), a]);
+  const daysIn = (a: (typeof apps)[number], y: { from: string; to: string }) => {
+    const [from, to] = [iso(a.fromDate), iso(a.toDate)];
+    if (to < y.from || from > y.to) return 0;
+    if (from >= y.from && to <= y.to) return Number(a.days);
+    return leaveDays(cfg, holidays, from < y.from ? y.from : from, to > y.to ? y.to : to, false).days;
+  };
+  const sum = (list: typeof apps, status: string, y: { from: string; to: string }) => list.filter((a) => a.status === status).reduce((n, a) => n + daysIn(a, y), 0);
   return {
     year,
+    of(e: (typeof emps)[number], t: LeaveTypeRow) {
+      const list = mine.get(`${e.id}|${t.id}`) ?? [];
+      let carried = 0;
+      if (t.carryForward && t.paid && t.daysPerYear > 0) {
+        const known = new Date(e.createdAt.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+        const since = iso(e.joinedOn) > known ? iso(e.joinedOn) : known;
+        for (let y = leaveYear(cfg, since); y.from < year.from; y = leaveYear(cfg, addDays(y.to, 1))) {
+          carried = Math.max(0, t.daysPerYear + carried - sum(list, 'approved', y));
+          if (t.carryMaxDays != null) carried = Math.min(carried, t.carryMaxDays);
+        }
+      }
+      return { carried, used: sum(list, 'approved', year), pending: sum(list, 'pending', year) };
+    },
+  };
+}
+
+/** Each employee's leave this leave year: allowed (with what moved in from last year), taken, waiting for approval, left */
+export async function balances(ctx: TenantCtx, opts: { employeeId?: string; date?: string; exceptId?: string } = {}) {
+  const [types, emps] = await Promise.all([
+    listLeaveTypes(ctx),
+    db().employee.findMany({ where: { AND: [await employeeScope(ctx), opts.employeeId ? { id: opts.employeeId } : {}, { status: { not: 'exited' } }] }, orderBy: { name: 'asc' } }),
+  ]);
+  const active = types.filter((t) => t.isActive);
+  const leave = await leaveInYear(ctx, emps, active, opts.date ?? todayIST(), { exceptId: opts.exceptId });
+  return {
+    year: leave.year,
     types: active.map((t) => ({ id: t.id, name: t.name, code: t.code, color: t.color, paid: t.paid, daysPerYear: t.daysPerYear })),
     data: emps.map((e) => ({
       id: e.id, code: e.code, name: e.name,
       leave: active.map((t) => {
-        const mine = apps.filter((a) => a.employeeId === e.id && a.leaveTypeId === t.id);
-        const used = mine.filter((a) => a.status === 'approved').reduce((s, a) => s + Number(a.days), 0);
-        const pending = mine.filter((a) => a.status === 'pending').reduce((s, a) => s + Number(a.days), 0);
-        return { typeId: t.id, allowed: t.daysPerYear, used, pending, left: t.daysPerYear ? Math.max(0, t.daysPerYear - used) : null };
+        const { carried, used, pending } = leave.of(e, t);
+        const allowed = t.daysPerYear ? t.daysPerYear + carried : 0;
+        return { typeId: t.id, allowed, carried, used, pending, left: t.daysPerYear ? Math.max(0, allowed - used) : null };
       }),
     })),
   };
@@ -272,10 +312,15 @@ async function leaveData(ctx: TenantCtx, b: z.infer<typeof LeaveInput>, exceptId
   const clash = await db().leaveApplication.findFirst({ where: { tenantId: ctx.tenantId, employeeId, status: { in: ['pending', 'approved'] }, fromDate: { lte: day(b.toDate) }, toDate: { gte: day(b.fromDate) }, id: exceptId ? { not: exceptId } : undefined } });
   if (clash) throw new AppError('VALIDATION_FAILED', `There is already leave from ${iso(clash.fromDate)} to ${iso(clash.toDate)}.`, { fields: { fromDate: 'Overlaps another leave' } });
   if (type.paid && Number(type.daysPerYear) > 0) {
-    const bal = await balances(ctx, { employeeId, date: b.fromDate });
-    const mine = bal.data[0]?.leave.find((l) => l.typeId === type.id);
-    const left = mine ? Number(type.daysPerYear) - mine.used - mine.pending + (exceptId ? Number((await db().leaveApplication.findUnique({ where: { id: exceptId } }))?.days ?? 0) : 0) : 0;
-    if (days > left) throw new AppError('VALIDATION_FAILED', `Only ${left} day${left === 1 ? '' : 's'} of ${type.name} left. Choose "Loss of pay" for the rest.`, { fields: { toDate: 'Not enough balance' } });
+    // A leave over the year's end takes each year's own days
+    for (let y = leaveYear(cfg, b.fromDate); y.from <= b.toDate; y = leaveYear(cfg, addDays(y.to, 1))) {
+      const part = leaveDays(cfg, holidays, b.fromDate > y.from ? b.fromDate : y.from, b.toDate < y.to ? b.toDate : y.to, b.halfDay).days;
+      if (!part) continue;
+      const mine = (await balances(ctx, { employeeId, date: y.from, exceptId })).data[0]?.leave.find((l) => l.typeId === type.id);
+      const left = mine ? Math.max(0, mine.allowed - mine.used - mine.pending) : 0;
+      const when = b.fromDate < y.from || b.toDate > y.to ? ` in the leave year from ${y.from.split('-').reverse().join('-')}` : '';
+      if (part > left) throw new AppError('VALIDATION_FAILED', `Only ${left} day${left === 1 ? '' : 's'} of ${type.name} left${when}. Choose "Loss of pay" for the rest.`, { fields: { toDate: 'Not enough balance' } });
+    }
   }
   // The leave type asks for proof past a number of days (Leave types › Proof after)
   if (type.proofAfterDays != null && days > Number(type.proofAfterDays) && !b.attachmentUrl) {

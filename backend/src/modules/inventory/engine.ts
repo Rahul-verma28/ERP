@@ -180,12 +180,35 @@ export async function applyMove(ctx: TenantCtx, m: MoveInput) {
   });
 }
 
+/** Stock that came in can be taken back only while it is still there: not when a batch is already sold, nor below zero where the business blocks that. */
+async function assertStillThere(moves: { itemId: string; locationId: string; batchId: string | null; quantity: Prisma.Decimal }[], rules: Rules) {
+  const need = new Map<string, { itemId: string; locationId: string; batchId: string | null; qty: bigint }>();
+  for (const m of moves) {
+    const key = `${m.itemId}|${m.locationId}|${m.batchId ?? ''}`;
+    const n = need.get(key) ?? { itemId: m.itemId, locationId: m.locationId, batchId: m.batchId, qty: 0n };
+    n.qty += milli(m.quantity);
+    need.set(key, n);
+  }
+  for (const n of need.values()) {
+    if (n.qty <= 0n || (!n.batchId && !rules.blockNegative)) continue;
+    const row = n.batchId
+      ? await db().stockBatchBalance.findFirst({ where: { batchId: n.batchId, locationId: n.locationId }, select: { quantity: true } })
+      : await db().stockBalance.findFirst({ where: { itemId: n.itemId, locationId: n.locationId }, select: { quantity: true } });
+    const have = milli(row?.quantity ?? 0);
+    if (have >= n.qty) continue;
+    const item = await db().item.findUniqueOrThrow({ where: { id: n.itemId }, select: { name: true, unit: true } });
+    const batch = n.batchId ? await db().stockBatch.findUnique({ where: { id: n.batchId }, select: { number: true } }) : null;
+    throw new AppError('CONFLICT', `This brought in ${fromMilli(n.qty)} ${item.unit} of ${item.name}${batch ? ` (batch ${batch.number})` : ''}, and only ${fromMilli(have > 0n ? have : 0n)} is left. Some of it is already sold or moved, so this can't be cancelled.`, { stock: true, itemId: n.itemId });
+  }
+}
+
 /** Undo every live move of a document with opposite moves at the same rate, batch and serials, on the same day (or on `on`). */
 export async function reverseSource(ctx: TenantCtx, sourceId: string, on?: Date) {
   const moves = await db().stockMove.findMany({ where: { tenantId: ctx.tenantId, sourceId, reversesId: null }, orderBy: { createdAt: 'asc' } });
   if (!moves.length) return;
   const undone = new Set((await db().stockMove.findMany({ where: { reversesId: { in: moves.map((x) => x.id) } }, select: { reversesId: true } })).map((x) => x.reversesId));
   const rules = await loadRules(ctx);
+  await assertStillThere(moves.filter((x) => !undone.has(x.id)), rules);
   for (const mv of moves.filter((x) => !undone.has(x.id))) {
     await applyMove(ctx, {
       itemId: mv.itemId, locationId: mv.locationId, date: on ?? mv.moveDate, kind: mv.kind as MoveKind, qtyMilli: -milli(mv.quantity),
@@ -235,21 +258,22 @@ export const unitFactor = (unit: string, item: { altUnit: string | null; altFact
 /**
  * Stock goes out for an issued invoice or a delivery challan, and comes back for a goods-returned
  * credit note. Only lines of tracked items move stock; services and typed lines never do. An invoice
- * made from a challan moves nothing: the challan already took the goods out. Batch items leave from the
+ * made from a challan moves only what was added to it: the challan already took the rest out. Batch items leave from the
  * batch chosen on the line, or earliest expiry first; serial items need their numbers. Safe to call twice.
  */
 export async function postDocumentStock(ctx: TenantCtx, documentId: string) {
   if (await hasLiveMoves(ctx, documentId)) return;
   const doc = await db().salesDocument.findUnique({ where: { id: documentId }, include: { lines: { orderBy: { position: 'asc' } } } });
   if (!doc || ['draft', 'cancelled'].includes(doc.status)) return;
-  if (doc.kind === 'invoice' && doc.sourceType === 'delivery_challan') return;
   if (doc.kind === 'credit_note' && doc.noteType !== 'return') return;
   if (!['invoice', 'delivery_challan', 'credit_note'].includes(doc.kind)) return;
   const ids = [...new Set(doc.lines.map((l) => l.itemId).filter(Boolean))] as string[];
   if (!ids.length) return;
   const items = await db().item.findMany({ where: { id: { in: ids }, trackStock: true, type: 'product' }, select: { id: true, name: true, tracking: true, altUnit: true, altFactor: true } });
   const byId = new Map(items.map((i) => [i.id, i]));
-  const lines = doc.lines.filter((l) => l.itemId && byId.has(l.itemId));
+  // The challan already took its goods out; only what was added on the invoice leaves now
+  const billed = doc.kind === 'invoice' && doc.sourceType === 'delivery_challan';
+  const lines = doc.lines.filter((l) => l.itemId && byId.has(l.itemId) && !(billed && l.sourceLineId));
   if (!lines.length) return;
   // The document's warehouse; a return without one goes back where the sale left from
   const source = !doc.locationId && doc.kind === 'credit_note' && doc.sourceId ? await db().salesDocument.findUnique({ where: { id: doc.sourceId }, select: { locationId: true } }) : null;
@@ -268,7 +292,10 @@ export async function postDocumentStock(ctx: TenantCtx, documentId: string) {
 
     if (back) {
       // A return comes back at the cost, batch and serials it went out with, when the sale is on record
-      const sold = l.sourceLineId ? await db().stockMove.findMany({ where: { tenantId: ctx.tenantId, sourceLineId: l.sourceLineId, reversesId: null, kind: 'sale' }, orderBy: { createdAt: 'asc' } }) : [];
+      // Billed from a challan: the goods went out on the challan's line
+      const line = l.sourceLineId ? await db().salesDocumentLine.findUnique({ where: { id: l.sourceLineId }, select: { sourceLineId: true } }) : null;
+      const from = [l.sourceLineId, line?.sourceLineId].filter(Boolean) as string[];
+      const sold = from.length ? await db().stockMove.findMany({ where: { tenantId: ctx.tenantId, sourceLineId: { in: from }, reversesId: null, kind: 'sale' }, orderBy: { createdAt: 'asc' } }) : [];
       let serials = l.serials;
       if (item.tracking === 'serial') {
         const pool = sold.flatMap((s) => s.serials);

@@ -57,7 +57,9 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 
 **Module scenarios (23 Dec, `backend/src/__tests__/moduleScenarios.test.ts`)**
 - [x] Sales: a quotation opens again when its draft or invoice goes; rounding and free goods carry over; no future payment dates; an advance can't be used twice; part returns go back to the right batch.
+- [x] Sales, second round: a challan's goods can be returned after billing; a draft from an order or challan keeps to its quantities; no future-dated invoices, challans or advances; an e-invoice over 24 hours old needs a credit note; Issue, Convert and Challan run once when pressed twice.
 - [x] Purchase: Record refund when the supplier owes you; the bill file stays on posting; two people can't pay one bill at once; a full return leaves nothing due; cheque and bank payments need a reference.
+- [x] Purchase and stock, second round: ₹10,000 cash a day per supplier counts the day's total; a purchase whose batch is sold can't be cancelled; an item can't be on a stock count twice.
 - [x] Inventory: Cancel transfer for goods on the way. Counter: split cash, and payments undone in the same shift.
 - [x] HR: night shift clock-out the next morning; deductions never exceed the wage; people on notice become "left" after their last day.
 - [x] Bookings, Tasks, Support, CRM: no invoice for a cancelled appointment; month-end repeats; "own" scope holds on changes; a won deal makes the lead a customer; the next follow-up date stays right.
@@ -95,10 +97,12 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - [ ] IP lock for Console sign-in.
 
 **Finance and HR (found in the 23 Dec check)**
-- [ ] GST registration or composition changed later recalculates purchase credit in old months too, even locked ones. Keep the setting with its start date.
+- [x] GST registration or composition changed later leaves old months' purchase credit alone: each bill and expense keeps whether it took credit (`itc_claimed`).
+- [x] Leave: unused days of a carry-forward type move to the next year, with a limit (Leave types › Carry at most); leave over New Year is split between the years.
+- [x] Salaries, repeating expenses and appointment invoices can't be posted twice when two people press at once.
 - [x] Full and final settlement when someone leaves: leave encashment, notice recovery, loan balance, gratuity. HR › Payroll › Settlements; rules in HR › Setup › Leaving. Rules still need a CA's check: 2 working days, 15/26, ₹20 lakh, leave at basic ÷ 26.
 - [x] Offer to switch off the login when an employee leaves (on the settlement, after the last day).
-- [ ] Settlement: leave carried over from last year is not counted (the leave module keeps no carried balance), so those days are typed in; TDS on gratuity and leave is added by hand.
+- [ ] Settlement counts leave carried over since the person was added to the app; days from before that are typed in. TDS on gratuity and leave is added by hand.
 
 **Purchase batch 2**
 - [ ] Supplier advances: money paid before the invoice comes.
@@ -109,7 +113,8 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - [ ] Quality inspection, kits, rack and bin, manufacturing, and job work.
 
 **CRM**
-- [ ] Auto-assign and inbound leads (website form, WhatsApp). Convert to customer does not ask for a missing mobile or state.
+- [ ] Auto-assign and inbound leads (website form, WhatsApp).
+- [x] Convert to customer asks for the missing mobile and state.
 
 **Industries**
 - [ ] More industry templates, such as restaurant (KOT), jewellery, clinic, school fees, and garage job cards.

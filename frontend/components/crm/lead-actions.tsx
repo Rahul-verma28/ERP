@@ -7,8 +7,7 @@ import { ArrowRightLeft, CalendarClock, CheckSquare, Eye, Handshake, MessageCirc
 import { Button, buttonVariants } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ConfirmDialog } from "@/components/common"
-import { ContactDialog, type Contact } from "@/components/contact-dialog"
-import { ActivityDialog, AssignDialog, DealDialog, LeadDialog, LostDialog } from "@/components/crm/dialogs"
+import { ActivityDialog, AssignDialog, ConvertCustomerDialog, DealDialog, LeadDialog, LostDialog } from "@/components/crm/dialogs"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { tone, useCrmSetup, waLink, type Lead } from "@/lib/crm"
@@ -21,7 +20,6 @@ type Action = "edit" | "activity" | "task" | "followup" | "deal" | "customer" | 
 export function useLeadActions(onChanged: (lead?: Lead | null) => void) {
   const router = useRouter()
   const [open, setOpen] = React.useState<{ action: Action; lead: Lead } | null>(null)
-  const [customer, setCustomer] = React.useState<Contact | null>(null)
   const close = () => setOpen(null)
   const done = (l?: Lead | null) => { close(); onChanged(l) }
 
@@ -51,24 +49,7 @@ export function useLeadActions(onChanged: (lead?: Lead | null) => void) {
       {open?.action === "deal" && <DealDialog fromLead={l} onClose={close} onSaved={(d) => { close(); onChanged(); router.push(`/app/m/crm/deals/${d.id}`) }} />}
       {open?.action === "lost" && <LostDialog title={`Mark ${l!.name} as lost`} onClose={close} onConfirm={async (reason, note) => { const x = await api.post<Lead>(`/leads/${l!.id}/lost`, { reason, note: note || null }); toast.success("Marked lost"); done(x) }} />}
       {open?.action === "assign" && <AssignDialog count={1} current={l!.ownerId} onClose={close} onConfirm={async (ownerId) => { await api.post("/leads/bulk", { ids: [l!.id], action: "assign", ownerId }); toast.success("Assigned"); done() }} />}
-      <ConfirmDialog
-        open={open?.action === "customer"}
-        onOpenChange={(o) => !o && close()}
-        title={`Add ${l?.name} to Customers?`}
-        description="They move from Leads to Customers with their notes and tasks. Next, fill in their mobile, GST and address so you can bill them."
-        confirmLabel="Convert to customer"
-        onConfirm={async () => {
-          try {
-            const c = await api.post<Contact>(`/leads/${l!.id}/convert`)
-            toast.success(`${c.name} is now a customer`)
-            close()
-            onChanged()
-            setCustomer(c)
-          } catch (e) {
-            toast.error(errorMessage(e))
-          }
-        }}
-      />
+      {open?.action === "customer" && <ConvertCustomerDialog lead={l!} onClose={close} onConverted={(c) => { toast.success(`${c.name} is now a customer`); close(); onChanged(); router.push(`/app/m/sales/customers/${c.id}`) }} />}
       <ConfirmDialog
         open={open?.action === "delete"}
         onOpenChange={(o) => !o && close()}
@@ -86,7 +67,6 @@ export function useLeadActions(onChanged: (lead?: Lead | null) => void) {
           }
         }}
       />
-      {customer && <ContactDialog kind="customer" contact={customer} onClose={() => { setCustomer(null); router.push(`/app/m/sales/customers/${customer.id}`) }} onSaved={(c) => { setCustomer(null); router.push(`/app/m/sales/customers/${c.id}`) }} />}
     </>
   )
   return { act: (action: Action, lead: Lead) => setOpen({ action, lead }), moveTo, reopen, dialogs }

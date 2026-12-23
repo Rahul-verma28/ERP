@@ -4,7 +4,7 @@ import { AppError } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { divRound } from '../../kernel/gst';
 import { audit } from '../audit/service';
-import { createDocument, getDocument, refreshOrderStatus, releaseSource, type DocInput } from './service';
+import { createDocument, getDocument, lockDocument, refreshOrderStatus, releaseSource, type DocInput } from './service';
 import { reverseSource } from '../inventory/engine';
 
 // Sales orders: take the order now, invoice it later, in one go or in parts.
@@ -31,7 +31,7 @@ export const OrderInvoiceInput = z.object({
 
 /** Make a draft invoice, or a challan for goods going out, for part or all of an order. */
 export async function invoiceFromOrder(ctx: TenantCtx, orderId: string, input: z.infer<typeof OrderInvoiceInput>, target: 'invoice' | 'delivery_challan' = 'invoice') {
-  const order = await getDocument(ctx, orderId, 'sales_order');
+  const order = await lockDocument(ctx, orderId, 'sales_order');
   if (!['open', 'part_invoiced'].includes(order.status)) throw new AppError('CONFLICT', 'This order is already completed or cancelled.');
   const open = new Map((await orderLines(ctx, orderId)).map((l) => [l.id, l]));
   const seen = new Set<string>();
@@ -60,7 +60,7 @@ export async function invoiceFromOrder(ctx: TenantCtx, orderId: string, input: z
 
 /** Cancel an order that has no live invoice. */
 export async function cancelOrder(ctx: TenantCtx, id: string, reason: string) {
-  const order = await getDocument(ctx, id, 'sales_order');
+  const order = await lockDocument(ctx, id, 'sales_order');
   if (order.status === 'cancelled') throw new AppError('CONFLICT', 'This order is already cancelled.');
   const live = await db().salesDocument.count({ where: { kind: { in: ['invoice', 'delivery_challan'] }, sourceId: id, status: { not: 'cancelled' } } });
   if (live) throw new AppError('CONFLICT', 'This order has invoices or challans. Cancel or delete them first.');
@@ -72,7 +72,7 @@ export async function cancelOrder(ctx: TenantCtx, id: string, reason: string) {
 
 /** Bill a challan: a draft invoice with the same lines and rates. */
 export async function invoiceFromChallan(ctx: TenantCtx, id: string) {
-  const challan = await getDocument(ctx, id, 'delivery_challan');
+  const challan = await lockDocument(ctx, id, 'delivery_challan');
   if (challan.status !== 'issued') throw new AppError('CONFLICT', 'This challan is already invoiced or cancelled.');
   const invoice = await createDocument(
     ctx,
@@ -96,7 +96,7 @@ export async function invoiceFromChallan(ctx: TenantCtx, id: string) {
 
 /** Cancel a challan that is not billed; its quantity goes back to the order. */
 export async function cancelChallan(ctx: TenantCtx, id: string, reason: string) {
-  const challan = await getDocument(ctx, id, 'delivery_challan');
+  const challan = await lockDocument(ctx, id, 'delivery_challan');
   if (challan.status === 'cancelled') throw new AppError('CONFLICT', 'This challan is already cancelled.');
   if (challan.status === 'converted') throw new AppError('CONFLICT', 'This challan is invoiced. Cancel or delete the invoice first.');
   await db().salesDocument.update({ where: { id }, data: { status: 'cancelled', cancelledAt: new Date(), cancelReason: reason, version: { increment: 1 } } });

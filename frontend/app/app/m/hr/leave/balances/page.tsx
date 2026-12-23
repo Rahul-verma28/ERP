@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils"
 // Leave balances as one card per employee: each leave type with total, used, waiting and available.
 
 interface Bal { year: { from: string; to: string }; types: { id: string; name: string; code: string; color: string; paid: boolean; daysPerYear: number }[]; data: Row[] }
-interface Row { id: string; code: string; name: string; leave: { typeId: string; allowed: number; used: number; pending: number; left: number | null }[] }
+interface Row { id: string; code: string; name: string; leave: { typeId: string; allowed: number; carried: number; used: number; pending: number; left: number | null }[] }
 
 export default function LeaveBalancesPage() {
   const { can } = useAuth()
@@ -59,7 +59,7 @@ export default function LeaveBalancesPage() {
                       return (
                         <TableRow key={t.id} className="border-0 hover:bg-transparent">
                           <TableCell className="px-4 py-2 whitespace-normal"><span className="flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(t.color).dot)} />{t.name}{l?.pending ? <span className="text-xs text-warning ">({l.pending} waiting)</span> : null}</span></TableCell>
-                          <TableCell className="px-2 py-2 text-right tabular-nums">{t.daysPerYear || "∞"}</TableCell>
+                          <TableCell className="px-2 py-2 text-right tabular-nums">{t.daysPerYear ? l?.allowed ?? t.daysPerYear : "∞"}{l?.carried ? <span className="block text-xs text-muted-foreground">{l.carried} from last year</span> : null}</TableCell>
                           <TableCell className={cn("px-2 py-2 text-right tabular-nums", l?.used ? "text-danger " : "text-muted-foreground")}>{l?.used ?? 0}</TableCell>
                           <TableCell className={cn("px-4 py-2 text-right font-semibold tabular-nums", l?.left === 0 ? "text-destructive" : "text-success ")}>{l?.left ?? "∞"}</TableCell>
                         </TableRow>

@@ -16,6 +16,8 @@ export interface Lead {
   name: string
   companyName: string | null
   phone: string | null
+  stateCode?: string | null
+  gstin?: string | null
   email: string | null
   subject: string | null
   leadStatus: "new" | "contacted" | "qualified" | "lost" | "converted" | null

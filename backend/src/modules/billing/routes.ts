@@ -115,7 +115,7 @@ router.post(
   validate(IdParam, 'params'),
   validate(z.object({ status: z.enum(['sent', 'accepted', 'declined']) })),
   tx(async (req, res) => {
-    const q = await billing.getDocument(req.ctx!, String(req.params.id), 'quotation');
+    const q = await billing.lockDocument(req.ctx!, String(req.params.id), 'quotation');
     if (q.status === 'converted') throw new AppError('CONFLICT', 'This quotation is already converted.');
     await db().salesDocument.update({
       where: { id: q.id },

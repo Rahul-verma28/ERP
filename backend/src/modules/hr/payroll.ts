@@ -301,8 +301,12 @@ export async function removeSlip(ctx: TenantCtx, slipId: string) {
   await totals(s.runId);
 }
 
+/** Hold a payroll until this request ends: two people pressing Pay at once must not post the salaries twice */
+const holdRun = (id: string) => db().$queryRaw`select 1 as ok from payroll_runs where id = ${id}::uuid for update`;
+
 /** Lock the numbers: payslips can now be paid and shared */
 export async function processRun(ctx: TenantCtx, id: string) {
+  await holdRun(id);
   const r = await findRun(ctx, id);
   if (r.status !== 'draft') throw new AppError('CONFLICT', 'This payroll is already processed.');
   const negative = await db().payslip.count({ where: { runId: id, netPaise: { lt: 0 } } });
@@ -313,6 +317,7 @@ export async function processRun(ctx: TenantCtx, id: string) {
 }
 
 export async function reopenRun(ctx: TenantCtx, id: string) {
+  await holdRun(id);
   const r = await findRun(ctx, id);
   if (r.status !== 'processed') throw new AppError('CONFLICT', 'Only a processed payroll with nothing paid can be reopened.');
   if (await db().payslip.count({ where: { runId: id, status: 'paid' } })) throw new AppError('CONFLICT', 'Some salaries are paid. Undo those payments first.');
@@ -321,6 +326,7 @@ export async function reopenRun(ctx: TenantCtx, id: string) {
 }
 
 export async function deleteRun(ctx: TenantCtx, id: string) {
+  await holdRun(id);
   const r = await findRun(ctx, id);
   if (await db().payslip.count({ where: { runId: id, status: 'paid' } })) throw new AppError('CONFLICT', 'Some salaries are paid. Undo those payments first.');
   const slips = await db().payslip.findMany({ where: { runId: id }, select: { id: true } });
@@ -333,6 +339,7 @@ export const PayInput = z.object({ payslipIds: z.array(z.string().uuid()).max(20
 
 /** Pay salaries: the chosen payslips (or all unpaid) are marked paid and posted to the books as one entry */
 export async function paySalaries(ctx: TenantCtx, id: string, b: z.infer<typeof PayInput>) {
+  await holdRun(id);
   const r = await findRun(ctx, id);
   if (r.status === 'draft') throw new AppError('CONFLICT', 'Process the payroll before paying salaries.');
   if (b.paidOn > todayIST()) throw new AppError('VALIDATION_FAILED', "The payment date can't be in the future.", { fields: { paidOn: 'In the future' } });
@@ -371,8 +378,10 @@ export async function paySalaries(ctx: TenantCtx, id: string, b: z.infer<typeof 
 
 /** Undo a salary payment: every payslip paid in the same entry goes back to unpaid */
 export async function undoPayment(ctx: TenantCtx, slipId: string) {
-  const s = await db().payslip.findFirst({ where: { id: slipId, tenantId: ctx.tenantId } });
-  if (!s) throw notFound('Payslip');
+  const mine = await db().payslip.findFirst({ where: { id: slipId, tenantId: ctx.tenantId }, select: { runId: true } });
+  if (!mine) throw notFound('Payslip');
+  await holdRun(mine.runId);
+  const s = await db().payslip.findFirstOrThrow({ where: { id: slipId, tenantId: ctx.tenantId } });
   if (s.status !== 'paid' || !s.journalId) throw new AppError('CONFLICT', 'This salary is not paid.');
   const batch = await db().payslip.findMany({ where: { journalId: s.journalId } });
   await deleteJournal(ctx, s.journalId);

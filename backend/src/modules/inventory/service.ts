@@ -575,6 +575,14 @@ export async function postCount(ctx: TenantCtx, input: z.infer<typeof CountInput
   const loc = await activeLocation(ctx, input.locationId, 'locationId');
   const items = await stockItems(ctx, [...new Set(input.lines.map((l) => l.itemId))]);
   const date = dateOnly(todayIST());
+  const seen = new Set<string>();
+  input.lines.forEach((l, i) => {
+    const key = `${l.itemId}|${l.batchId ?? ''}`;
+    if (seen.has(key)) throw new AppError('VALIDATION_FAILED', `${items.get(l.itemId)!.name} is on this count twice. Keep one line with the full quantity.`, { fields: { [`lines.${i}.counted`]: 'Listed twice' } });
+    seen.add(key);
+  });
+  // Hold the balances: a sale at this moment waits, so the difference is worked out on the real figure
+  await db().$queryRaw`select 1 as ok from stock_balances where location_id = ${loc.id}::uuid and item_id in (${Prisma.join([...items.keys()].map((id) => Prisma.sql`${id}::uuid`))}) for update`;
   const serialItem = input.lines.find((l) => items.get(l.itemId)!.tracking === 'serial');
   if (serialItem) throw new AppError('VALIDATION_FAILED', `${items.get(serialItem.itemId)!.name} is counted by serial number. Use an adjustment with the numbers instead.`);
   input.lines.forEach((l, i) => {

@@ -337,7 +337,9 @@ export async function expenseData(ctx: TenantCtx, b: z.infer<typeof ExpenseInput
     gst = { taxablePaise: taxable, gstPaise: total - taxable, gstRateBp: b.gstRateBp!, billNo: b.billNo!, vendorGstin: b.vendorGstin! };
   }
   const { gstBill: _g, ...rest } = b;
-  return { ...rest, ...gst, accountId, method: METHOD_OF[account.kind as AccountKind], amountPaise: BigInt(b.amountPaise), paidOn: dateOnly(b.paidOn) };
+  const t = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { gstin: true, preferences: true, profile: true } });
+  const itcClaimed = !!t.gstin && !withDefaults(t.preferences, t.profile).taxes.composition;
+  return { ...rest, ...gst, itcClaimed, accountId, method: METHOD_OF[account.kind as AccountKind], amountPaise: BigInt(b.amountPaise), paidOn: dateOnly(b.paidOn) };
 }
 
 /** Settings › Finance: expenses above an amount need their bill or receipt attached */
@@ -365,7 +367,8 @@ export async function updateExpense(ctx: TenantCtx, id: string, b: z.infer<typeo
   if (!e) throw notFound('Expense');
   if (e.version !== version) throw new AppError('VERSION_CONFLICT', 'This expense was changed by someone else. Reload and try again.');
   await assertReceipt(ctx, b);
-  const data = await expenseData(ctx, b);
+  // Credit taken or not was decided when it was entered
+  const data = { ...(await expenseData(ctx, b)), itcClaimed: e.itcClaimed };
   // Older expenses got their number when first edited
   const number = e.number ?? (await allocateNumber(ctx.tenantId, 'expense', (await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { fyStartMonth: true } })).fyStartMonth, data.paidOn)).number;
   const saved = await db().expense.update({ where: { id }, data: { ...data, number, version: { increment: 1 } } });

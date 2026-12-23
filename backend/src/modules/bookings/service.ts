@@ -319,6 +319,8 @@ export async function deleteAppointment(ctx: TenantCtx, id: string) {
 
 /** BKG-08: completed appointment → draft invoice in one click, at the price agreed */
 export async function invoiceAppointment(ctx: TenantCtx, id: string) {
+  // Two people billing the same visit at once: the second waits, then sees the first one's invoice
+  await db().$queryRaw`select 1 as ok from appointments where id = ${id}::uuid for update`;
   const a = await db().appointment.findUnique({ where: { id } });
   if (!a || !inScope(ctx, a, SCOPE)) throw notFound('Appointment');
   if (a.invoiceId) throw new AppError('CONFLICT', 'An invoice already exists for this appointment.', { invoiceId: a.invoiceId });

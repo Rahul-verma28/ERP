@@ -93,6 +93,8 @@ export async function deleteRecurring(ctx: TenantCtx, id: string) {
 
 /** Record the one that is due (or skip it): the expense is made and the date moves on */
 export async function runRecurring(ctx: TenantCtx, id: string, mode: 'record' | 'skip', amountPaise?: number) {
+  // Pressed twice at once: the second waits, then finds the date already moved on
+  await db().$queryRaw`select 1 as ok from recurring_expenses where id = ${id}::uuid for update`;
   const r = view(await find(ctx, id));
   if (!r.isActive || r.ended) throw new AppError('CONFLICT', 'This repeating expense is stopped.');
   const due = iso(r.nextOn);

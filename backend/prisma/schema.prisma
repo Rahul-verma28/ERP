@@ -1090,6 +1090,8 @@ model Expense {
   taxablePaise BigInt?       @map("taxable_paise")
   gstRateBp    Int?          @map("gst_rate_bp")
   gstPaise     BigInt?       @map("gst_paise")
+  /// GST credit taken, by the business's GST status on the day it was entered
+  itcClaimed   Boolean       @default(true) @map("itc_claimed")
   createdBy    String?       @map("created_by") @db.Uuid
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
@@ -1580,6 +1582,8 @@ model PurchaseDocument {
   dueDate       DateTime? @map("due_date") @db.Date
   placeOfSupply String?   @map("place_of_supply") @db.Char(2)
   reverseCharge Boolean   @default(false) @map("reverse_charge")
+  /// GST credit taken, by the business's GST status on the day it was entered
+  itcClaimed    Boolean   @default(true) @map("itc_claimed")
   locationId    String?   @map("location_id") @db.Uuid
   subtotalPaise BigInt    @default(0) @map("subtotal_paise")
   discountPaise BigInt    @default(0) @map("discount_paise")
@@ -2242,6 +2246,8 @@ model LeaveType {
   daysPerYear    Decimal  @default(0) @map("days_per_year") @db.Decimal(5, 1)
   paid           Boolean  @default(true)
   carryForward   Boolean  @default(false) @map("carry_forward")
+  /// Most days that move to the next year (empty = all)
+  carryMaxDays   Decimal? @map("carry_max_days") @db.Decimal(5, 1)
   color          String   @default("blue") @db.VarChar(12)
   isActive       Boolean  @default(true) @map("is_active")
   position       Int      @default(0)

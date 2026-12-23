@@ -146,6 +146,9 @@ export async function getPurchase(ctx: TenantCtx, id: string, kind?: PurchaseKin
   return d;
 }
 
+/** Hold a document until this request ends: two people receiving, posting or cancelling at once go one after the other */
+const hold = (id: string) => db().$queryRaw`select 1 as ok from purchase_documents where id = ${id}::uuid for update`;
+
 /** The document with what has happened to it since: received, billed, returned, paid. */
 export async function purchaseView(ctx: TenantCtx, id: string, kind?: PurchaseKind) {
   const d = await getPurchase(ctx, id, kind);
@@ -217,11 +220,12 @@ async function prepare(ctx: TenantCtx, kind: PurchaseKind, input: PurchaseInput,
   const taxes = withDefaults(tenant.preferences, tenant.profile).taxes;
   // Section 16 CGST Act: only a GST-registered business outside composition (Section 10(4)) takes
   // input tax credit. For anyone else the GST paid is part of what the goods cost (AS 2, para 11).
-  const claimsItc = !!tenant.gstin && !taxes.composition;
+  const claimsNow = !!tenant.gstin && !taxes.composition;
 
   // The document this one comes from
   let source: Doc | null = null;
   if (input.sourceId) {
+    if (!draft) await hold(input.sourceId);
     source = await db().purchaseDocument.findFirst({ where: { id: input.sourceId, tenantId: ctx.tenantId }, include: { lines: true } });
     if (!source || !SOURCE_KINDS[kind].includes(source.kind as PurchaseKind)) throw new AppError('VALIDATION_FAILED', 'Unknown source document.', { fields: { sourceId: 'Unknown' } });
     if (source.contactId !== supplier.id) throw new AppError('VALIDATION_FAILED', `${source.number} is from another supplier.`, { fields: { contactId: 'Another supplier' } });
@@ -229,6 +233,8 @@ async function prepare(ctx: TenantCtx, kind: PurchaseKind, input: PurchaseInput,
   } else if (kind === 'purchase_return') {
     throw new AppError('VALIDATION_FAILED', 'Choose the purchase bill the goods go back against.', { fields: { sourceId: 'Required' } });
   }
+  // Goods going back take back the credit their own bill took, whatever the business is today
+  const claimsItc = kind === 'purchase_return' ? source!.itcClaimed : claimsNow;
   const stock = movesStock(kind, source?.kind ?? null);
 
   // A draft may wait for the supplier's paper; everything is checked when it is posted
@@ -343,6 +349,7 @@ async function prepare(ctx: TenantCtx, kind: PurchaseKind, input: PurchaseInput,
       issueDate, dueDate,
       placeOfSupply: tenant.billingStateCode ?? null,
       reverseCharge,
+      itcClaimed: claimsItc,
       subtotalPaise: totals.subtotalPaise, discountPaise: totals.discountPaise, taxablePaise, ...tax,
       chargesPaise: BigInt(chargesPaise), chargesGstBp,
       roundOffPaise, totalPaise: beforeRound + roundOffPaise,
@@ -448,6 +455,7 @@ export async function createPurchase(ctx: TenantCtx, kind: PurchaseKind, input: 
 }
 
 async function draftOf(ctx: TenantCtx, id: string, version: number, kind?: PurchaseKind) {
+  await hold(id);
   const d = await getPurchase(ctx, id, kind);
   if (d.kind !== 'purchase_bill' && d.kind !== 'purchase_return') throw new AppError('CONFLICT', 'This document has no draft stage.');
   if (d.version !== version) throw new AppError('CONFLICT', 'Someone else changed this. Reload and try again.');
@@ -495,6 +503,7 @@ export async function approveReturn(ctx: TenantCtx, id: string, version: number)
 
 /** The goods have gone back: stock leaves and the invoice's balance comes down */
 export async function completeReturn(ctx: TenantCtx, id: string, version: number) {
+  await hold(id);
   const d = await getPurchase(ctx, id, 'purchase_return');
   if (d.version !== version) throw new AppError('CONFLICT', 'Someone else changed this return. Reload and try again.');
   if (d.status !== 'approved') throw new AppError('CONFLICT', 'Only an approved return can be completed.');
@@ -528,6 +537,7 @@ export async function postBill(ctx: TenantCtx, id: string, version: number) {
 
 /** Only a draft can be removed; a posted invoice is cancelled and stays on record */
 export async function deleteBillDraft(ctx: TenantCtx, id: string) {
+  await hold(id);
   const d = await getPurchase(ctx, id);
   if (d.status !== 'draft') throw new AppError('CONFLICT', 'Only a draft can be deleted. Cancel it instead.');
   await db().purchaseDocument.delete({ where: { id } });
@@ -536,6 +546,7 @@ export async function deleteBillDraft(ctx: TenantCtx, id: string) {
 
 /** A purchase order can change until anything is received against it */
 export async function updateOrder(ctx: TenantCtx, id: string, input: PurchaseInput, version: number) {
+  await hold(id);
   const d = await getPurchase(ctx, id, 'purchase_order');
   if (d.version !== version) throw new AppError('CONFLICT', 'Someone else changed this order. Reload and try again.');
   if (d.status !== 'open') throw new AppError('CONFLICT', 'Goods have come against this order, so it can no longer change. Make a new order for the rest.');
@@ -554,6 +565,7 @@ export async function updateOrder(ctx: TenantCtx, id: string, input: PurchaseInp
 
 /** Order and GRN statuses follow what has been received or billed against them */
 async function refreshSource(id: string) {
+  await hold(id);
   const d = await db().purchaseDocument.findUnique({ where: { id }, include: { lines: true } });
   if (!d || d.status === 'cancelled' || d.status === 'closed') return;
   if (d.kind === 'purchase_order') {
@@ -578,6 +590,7 @@ export async function setBillStatus(bill: PurchaseDocument, paid: bigint, return
 
 /** Undo a purchase document. What depends on it must be undone first. */
 export async function cancelPurchase(ctx: TenantCtx, id: string, reason: string) {
+  await hold(id);
   const d = await getPurchase(ctx, id);
   if (d.status === 'cancelled') throw new AppError('CONFLICT', 'Already cancelled.');
   if (d.status === 'draft') throw new AppError('CONFLICT', 'This is only a draft. Delete it instead.');
@@ -603,6 +616,7 @@ export async function cancelPurchase(ctx: TenantCtx, id: string, reason: string)
 
 /** Short-close an order: nothing more is expected against it */
 export async function closeOrder(ctx: TenantCtx, id: string) {
+  await hold(id);
   const d = await getPurchase(ctx, id, 'purchase_order');
   if (d.status !== 'part_received' && d.status !== 'open') throw new AppError('CONFLICT', `This order is ${d.status.replace('_', ' ')}.`);
   await db().purchaseDocument.update({ where: { id }, data: { status: 'closed', version: { increment: 1 } } });
@@ -649,6 +663,7 @@ export function assertReversible(bill: PurchaseDocument, amountPaise: bigint) {
 }
 
 export async function paySupplier(ctx: TenantCtx, billId: string, input: z.infer<typeof SupplierPaymentInput>) {
+  await hold(billId);
   const bill = await getPurchase(ctx, billId, 'purchase_bill');
   if (bill.status === 'cancelled') throw new AppError('CONFLICT', 'This bill is cancelled.');
   if (bill.status === 'draft') throw new AppError('CONFLICT', 'Post this invoice before paying it.');
@@ -659,7 +674,7 @@ export async function paySupplier(ctx: TenantCtx, billId: string, input: z.infer
   const paidOn = checkDate(input.paidOn ?? todayIST(), 'paidOn');
   if (paidOn < (bill.supplierDate ?? bill.issueDate)) throw new AppError('VALIDATION_FAILED', "A payment can't be dated before the bill.", { fields: { paidOn: 'Before the bill' } });
   // Section 269ST Income Tax Act / Section 40A(3): cash over ₹10,000 a day to one party is disallowed as expense
-  if (input.method === 'cash' && input.amountPaise > 1_000_000) {
+  if (input.method === 'cash') {
     const sameDay = await db().supplierPayment.aggregate({ where: { contactId: bill.contactId, method: 'cash', paidOn }, _sum: { amountPaise: true } });
     if ((sameDay._sum.amountPaise ?? 0n) + BigInt(input.amountPaise) > 1_000_000n) {
       throw new AppError('VALIDATION_FAILED', 'Cash payments to one supplier above ₹10,000 in a day are not allowed as a business expense (Section 40A(3)). Pay by bank or UPI.', { fields: { method: 'Over ₹10,000 in cash' } });

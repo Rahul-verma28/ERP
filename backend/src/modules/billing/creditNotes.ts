@@ -10,7 +10,7 @@ import { DateStr, Paise } from '../../kernel/query';
 import { audit } from '../audit/service';
 import { resolveAccount } from '../finance/service';
 import { publish } from '../events/outbox';
-import { getDocument, notFuture, PaymentInput, resolveLocation, setCreditUsed, setPaid } from './service';
+import { getDocument, lockDocument, notFuture, PaymentInput, resolveLocation, setCreditUsed, setPaid } from './service';
 
 // Credit notes (issued invoices are never edited): goods came back, or the value is reduced.
 // GST follows the invoice line. GST rules here must be validated by the client's CA.
@@ -82,14 +82,14 @@ function checkReason(kind: keyof typeof NOTE_REASONS, reason: string | undefined
 }
 
 export async function createCreditNote(ctx: TenantCtx, invoiceId: string, input: CreditNoteInput) {
-  const doc = await getDocument(ctx, invoiceId, 'invoice');
+  const doc = await lockDocument(ctx, invoiceId, 'invoice');
   if (!CreditableStatus.includes(doc.status)) throw new AppError('CONFLICT', 'A credit note can only be made on an issued invoice.');
   const issueDate = input.issueDate ?? todayIST();
   // Section 34(2) CGST Act: a credit note that reduces GST must be issued by 30 November after the
   // end of the financial year (April to March) of the invoice. After that only a commercial credit
-  // without GST is possible, which a CA settles outside this screen.
+  // without GST is possible, which a CA settles outside this screen. A bill with no GST has no such date.
   const lastDay = creditNoteDeadline(doc.issueDate);
-  if (dateOnly(issueDate) > lastDay) {
+  if (doc.cgstPaise + doc.sgstPaise + doc.igstPaise > 0n && dateOnly(issueDate) > lastDay) {
     throw new AppError('CONFLICT', `GST allows a credit note for this invoice only until ${lastDay.toISOString().slice(0, 10)} (Section 34(2)). Settle the difference without GST; ask your CA how to record it.`, { deadline: lastDay.toISOString().slice(0, 10) });
   }
   checkReason(input.type, input.reason, input.notes);
@@ -181,7 +181,7 @@ export async function createCreditNote(ctx: TenantCtx, invoiceId: string, input:
 
 /** Cancel a credit note that has not gone anywhere else; the invoice owes again what it cleared. */
 export async function cancelCreditNote(ctx: TenantCtx, id: string, reason: string) {
-  const note = await getDocument(ctx, id, 'credit_note');
+  const note = await lockDocument(ctx, id, 'credit_note');
   if (note.status === 'cancelled') throw new AppError('CONFLICT', 'This credit note is already cancelled.');
   const uses = await db().advanceAdjustment.findMany({ where: { creditNoteId: id }, include: { reversal: { select: { id: true } } } });
   const live = uses.filter((u) => !u.reversesId && !u.reversal);
@@ -204,7 +204,7 @@ export async function cancelCreditNote(ctx: TenantCtx, id: string, reason: strin
 
 /** Give money back from what is left on a credit note. It counts as money going out on the day. */
 export async function refundCreditNote(ctx: TenantCtx, id: string, input: z.infer<typeof PaymentInput>, opts: { posShiftId?: string } = {}) {
-  const note = await getDocument(ctx, id, 'credit_note');
+  const note = await lockDocument(ctx, id, 'credit_note');
   if (note.status !== 'issued') throw new AppError('CONFLICT', 'This credit note is cancelled.');
   notFuture(input.paidOn);
   const left = note.totalPaise - note.paidPaise;
@@ -266,7 +266,7 @@ export async function createDebitNote(ctx: TenantCtx, invoiceId: string, input: 
 }
 
 export async function cancelDebitNote(ctx: TenantCtx, id: string, reason: string) {
-  const note = await getDocument(ctx, id, 'debit_note');
+  const note = await lockDocument(ctx, id, 'debit_note');
   if (note.status === 'cancelled') throw new AppError('CONFLICT', 'This debit note is already cancelled.');
   if (note.paidPaise > 0n) throw new AppError('CONFLICT', 'This debit note has a payment. Reverse the payment first.');
   await db().salesDocument.update({ where: { id }, data: { status: 'cancelled', cancelledAt: new Date(), cancelReason: reason, version: { increment: 1 } } });
