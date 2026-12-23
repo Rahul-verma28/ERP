@@ -12,7 +12,7 @@ What this pass did, the counts before and after, and what it did not finish. All
 | Arbitrary radius `rounded-[Npx]` | 37 | **0** | moved to the radius scale |
 | Arbitrary z-index `z-[n]` | 7 | **0** | moved to `z-raised`, `z-popover`, `z-tooltip` |
 | Inline `style={{` | 63 | 63 | not changed in this pass (see 05) |
-| Files with a hand-written `<table>` | 42 | 41 | not changed in this pass (see 05) |
+| Files with a hand-written `<table>` (guard `rawTableFiles`) | 41 | 31 | 10 read-only tables moved to `components/ui/table.tsx`; the rest in 05 |
 | Components with no references | 6 removed | 0 | `LoadMore`, `FollowUps`, `CustomerLedger`, `RecordLink`, `CheckLabel`, `SaveBar` |
 | Status components | 3 (`Pill`, `StatusBadge`, `ui/badge`) | 3 | `StatusBadge` now renders `Pill` (one colour map). `ui/badge` is still imported in 26 files, some for statuses; merging it is in 05 |
 
@@ -23,7 +23,7 @@ Arbitrary spacing (`p-[13px]` and similar): 47 values moved to the 4px grid; the
 - Routes: **208** (207 app routes plus `/ui-showcase`, which is a 404 in production).
 - Pages on the mechanical pass (tokens and scale): **114**. These got the colour, type, radius and z-index codemods. They are not "done" against the full checklist in 04.
 - Pages fully migrated to the checklist (archetype template, DataList, all states, responsive, a11y, role check): **0**. This was the bulk of the brief and is not finished.
-- Pages still with a hand-written table: 25 (see 05, including the customer portal).
+- Pages still with a hand-written table: 15 (app pages and the customer portal), plus 16 components (see 05).
 
 ## What was built
 
@@ -40,6 +40,7 @@ Arbitrary spacing (`p-[13px]` and similar): 47 values moved to the 4px grid; the
 - `eslint app components`: 0 errors, 0 warnings.
 - `npx next build` (production): pass. The build log is at `tools/build.log`.
 - Production server: `/ui-showcase` returns 404; `/login` returns 200.
+- Second round (table conversion, after the first commit): `tsc --noEmit` pass; eslint on the changed pages pass; `next build` pass; `npm run ui:check` pass with the new baseline (`rawTableFiles` 31). Dev server: `/login` renders. The converted pages were not opened in the browser, because the dev login needs a seed account and was not looked up; that check is still open.
 - Browser (dev server): `/app/m/sales` checked in light and dark (status cards); `/app/settings/data`, `/app/m/purchase/suppliers` and `/ui-showcase` checked in light (no console errors after the restart). On `/ui-showcase` a hydration warning came from a stale dev-server cache and is gone after a restart.
 - Contrast, computed: text on tint 4.84–8.97 across roles and themes; white text on solid 5.02–7.10 (solids were darkened from a first draft that gave 2.15:1). See 02.
 

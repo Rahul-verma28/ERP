@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/app-shell"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
 import { HrTabs, TABS } from "@/components/hr/pickers"
@@ -60,28 +61,35 @@ export default function MonthRegisterPage() {
               <p className="flex flex-wrap gap-2 text-xs">{["present", "absent", "half_day", "leave", "holiday", "week_off"].map((k) => <span key={k} className={cn("rounded px-1.5 py-0.5 font-semibold", CELL[k])}>{ATT[k].short} {ATT[k].label}</span>)}<span className="text-muted-foreground">· not marked</span></p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead className="bg-muted/40 text-muted-foreground">
-                  <tr>
-                    <th className="sticky left-0 z-10 min-w-44 bg-muted px-3 py-2 text-left font-medium">Employee</th>
-                    {data.days.map((d) => { const dow = new Date(`${d}T00:00:00Z`).getUTCDay(); return <th key={d} className={cn("min-w-8 px-0.5 py-2 text-center font-medium", !data.workingDays.includes(dow) && "text-muted-foreground/60")}><span className="block">{Number(d.slice(8))}</span><span className="block text-xs font-normal">{DAY_NAMES[dow][0]}</span></th> })}
-                    <th className="px-2 py-2 text-right font-medium">P</th><th className="px-2 py-2 text-right font-medium">A</th><th className="px-2 py-2 text-right font-medium">L</th><th className="px-2 py-2 text-right font-medium">Late</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
+              <Table className="text-xs">
+                <TableHeader className="bg-muted/40 text-muted-foreground">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="sticky left-0 z-10 h-auto min-w-44 bg-muted px-3 py-2 text-left font-medium">Employee</TableHead>
+                    {data.days.map((d) => { const dow = new Date(`${d}T00:00:00Z`).getUTCDay(); return <TableHead key={d} className={cn("h-auto min-w-8 px-0.5 py-2 text-center font-medium", !data.workingDays.includes(dow) && "text-muted-foreground/60")}><span className="block">{Number(d.slice(8))}</span><span className="block text-xs font-normal">{DAY_NAMES[dow][0]}</span></TableHead> })}
+                    <TableHead className="h-auto px-2 py-2 text-right font-medium">P</TableHead>
+                    <TableHead className="h-auto px-2 py-2 text-right font-medium">A</TableHead>
+                    <TableHead className="h-auto px-2 py-2 text-right font-medium">L</TableHead>
+                    <TableHead className="h-auto px-2 py-2 text-right font-medium">Late</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="[&_tr]:border-0 divide-y">
                   {rows.map((r) => (
-                    <tr key={r.id}>
-                      <td className="sticky left-0 z-10 bg-card px-3 py-1.5"><Link href={`/app/m/hr/employees/${r.id}?tab=attendance`} className="block truncate font-medium hover:underline">{r.name}</Link><span className="font-mono text-xs text-muted-foreground">{r.code}</span></td>
-                      {r.cells.map((c, i) => <td key={i} className="px-0.5 py-1 text-center"><span title={`${data.days[i]}: ${ATT[c]?.label ?? ""}`} className={cn("inline-grid h-6 w-7 place-items-center rounded text-xs font-semibold", CELL[c])}>{c === "unmarked" ? "·" : ATT[c]?.short}</span></td>)}
-                      <td className="px-2 py-1 text-right font-semibold tabular-nums">{r.totals.present + r.totals.half_day / 2}</td>
-                      <td className={cn("px-2 py-1 text-right tabular-nums", r.totals.absent && "font-semibold text-destructive")}>{r.totals.absent}</td>
-                      <td className="px-2 py-1 text-right tabular-nums">{r.totals.leave}</td>
-                      <td className="px-2 py-1 text-right tabular-nums">{r.totals.late}</td>
-                    </tr>
+                    <TableRow key={r.id} className="border-0">
+                      <TableCell className="sticky left-0 z-10 bg-card px-3 py-1.5"><Link href={`/app/m/hr/employees/${r.id}?tab=attendance`} className="block truncate font-medium hover:underline">{r.name}</Link><span className="font-mono text-xs text-muted-foreground">{r.code}</span></TableCell>
+                      {r.cells.map((c, i) => <TableCell key={i} className="px-0.5 py-1 text-center"><span title={`${data.days[i]}: ${ATT[c]?.label ?? ""}`} className={cn("inline-grid h-6 w-7 place-items-center rounded text-xs font-semibold", CELL[c])}>{c === "unmarked" ? "·" : ATT[c]?.short}</span></TableCell>)}
+                      <TableCell className="px-2 py-1 text-right font-semibold tabular-nums">{r.totals.present + r.totals.half_day / 2}</TableCell>
+                      <TableCell className={cn("px-2 py-1 text-right tabular-nums", r.totals.absent && "font-semibold text-destructive")}>{r.totals.absent}</TableCell>
+                      <TableCell className="px-2 py-1 text-right tabular-nums">{r.totals.leave}</TableCell>
+                      <TableCell className="px-2 py-1 text-right tabular-nums">{r.totals.late}</TableCell>
+                    </TableRow>
                   ))}
-                  {rows.length === 0 && <tr><td colSpan={data.days.length + 5} className="p-8 text-center text-sm text-muted-foreground">Nobody worked here in {monthLabel(month)}.</td></tr>}
-                </tbody>
-              </table>
+                  {rows.length === 0 && (
+                    <TableRow className="border-0 hover:bg-transparent">
+                      <TableCell colSpan={data.days.length + 5} className="p-8 text-center text-sm whitespace-normal text-muted-foreground">Nobody worked here in {monthLabel(month)}.</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             </div>
             {data.holidays.length > 0 && <p className="border-t px-4 py-2.5 text-xs text-muted-foreground">Holidays: {data.holidays.map((h) => `${h.name} (${Number(h.from.slice(8))})`).join(", ")}</p>}
           </section>

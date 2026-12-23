@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Archive, ArchiveRestore, ArrowLeftRight, Copy, Package, Pencil, Plus, SlidersHorizontal, Trash2, Wrench } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ConfirmDialog, EmptyState, Spinner } from "@/components/common"
 import { ActionMenu, BackLink, DetailHeader, DetailList, Pill, Section, StatGrid, Tabs } from "@/components/page-parts"
 import { StockDialog } from "@/components/stock-dialogs"
@@ -43,23 +44,31 @@ function LineTable({ rows, unit, href, empty, partyLabel }: { rows: Line[]; unit
   if (!rows.length) return <p className="py-8 text-center text-sm text-muted-foreground">{empty}</p>
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[520px] text-sm">
-        <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="px-5 py-2 font-medium">Date</th><th className="px-3 py-2 font-medium">Document</th><th className="px-3 py-2 font-medium">{partyLabel}</th><th className="px-3 py-2 text-right font-medium">Qty</th><th className="px-5 py-2 text-right font-medium">Rate</th></tr></thead>
-        <tbody>
+      <Table className="min-w-[520px] text-sm">
+        <TableHeader>
+          <TableRow className="border-b text-left text-xs text-muted-foreground hover:bg-transparent">
+            <TableHead className="px-5 py-2 font-medium">Date</TableHead>
+            <TableHead className="px-3 py-2 font-medium">Document</TableHead>
+            <TableHead className="px-3 py-2 font-medium">{partyLabel}</TableHead>
+            <TableHead className="px-3 py-2 text-right font-medium">Qty</TableHead>
+            <TableHead className="px-5 py-2 text-right font-medium">Rate</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((r) => {
             const back = r.document.kind === "credit_note" || r.document.kind === "purchase_return"
             return (
-              <tr key={r.id} className="border-b border-border/60 last:border-0">
-                <td className="px-5 py-2 whitespace-nowrap">{formatDate(r.document.date)}</td>
-                <td className="px-3 py-2"><Link href={href(r.document)} className="font-mono text-xs text-primary hover:underline">{r.document.number ?? "—"}</Link>{back && <Pill color="rose" className="ml-2">Return</Pill>}</td>
-                <td className="px-3 py-2">{r.document.party ?? "—"}</td>
-                <td className={cn("px-3 py-2 text-right tabular-nums", back && "text-destructive")}>{back ? "−" : ""}{qty(r.quantity)} {unit}</td>
-                <td className="px-5 py-2 text-right tabular-nums">{formatPaise(r.ratePaise)}</td>
-              </tr>
+              <TableRow key={r.id} className="border-border/60">
+                <TableCell className="px-5 py-2 whitespace-nowrap">{formatDate(r.document.date)}</TableCell>
+                <TableCell className="px-3 py-2"><Link href={href(r.document)} className="font-mono text-xs text-primary hover:underline">{r.document.number ?? "—"}</Link>{back && <Pill color="rose" className="ml-2">Return</Pill>}</TableCell>
+                <TableCell className="px-3 py-2">{r.document.party ?? "—"}</TableCell>
+                <TableCell className={cn("px-3 py-2 text-right tabular-nums", back && "text-destructive")}>{back ? "−" : ""}{qty(r.quantity)} {unit}</TableCell>
+                <TableCell className="px-5 py-2 text-right tabular-nums">{formatPaise(r.ratePaise)}</TableCell>
+              </TableRow>
             )
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }
@@ -208,22 +217,32 @@ function ItemPage() {
               <Section title="Stock ledger" description="Every move in date order, with the balance after it" flush>
                 {ledger.data.rows.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">No movement yet.</p> : (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[640px] text-sm">
-                      <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="px-5 py-2 font-medium">Date</th><th className="px-3 py-2 font-medium">What</th><th className="px-3 py-2 font-medium">Warehouse</th><th className="px-3 py-2 text-right font-medium">In</th><th className="px-3 py-2 text-right font-medium">Out</th>{showValue && <th className="px-3 py-2 text-right font-medium">Rate</th>}<th className="px-5 py-2 text-right font-medium">Balance</th></tr></thead>
-                      <tbody>
+                    <Table className="min-w-[640px] text-sm">
+                      <TableHeader>
+                        <TableRow className="border-b text-left text-xs text-muted-foreground hover:bg-transparent">
+                          <TableHead className="px-5 py-2 font-medium">Date</TableHead>
+                          <TableHead className="px-3 py-2 font-medium">What</TableHead>
+                          <TableHead className="px-3 py-2 font-medium">Warehouse</TableHead>
+                          <TableHead className="px-3 py-2 text-right font-medium">In</TableHead>
+                          <TableHead className="px-3 py-2 text-right font-medium">Out</TableHead>
+                          {showValue && <TableHead className="px-3 py-2 text-right font-medium">Rate</TableHead>}
+                          <TableHead className="px-5 py-2 text-right font-medium">Balance</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {ledger.data.rows.map((r) => (
-                          <tr key={r.id} className="border-b border-border/60 last:border-0">
-                            <td className="px-5 py-2 whitespace-nowrap">{formatDate(r.date)}</td>
-                            <td className="px-3 py-2"><Link href={`${LEDGER_HREF[r.sourceType] ?? "#"}${r.sourceId}`} className="hover:underline">{r.label}{r.document?.number && <span className="ml-1 font-mono text-xs text-primary">{r.document.number}</span>}</Link>{r.reversal && <Pill className="ml-2">Undone</Pill>}{r.document?.party && <span className="block text-xs text-muted-foreground">{r.document.party}</span>}</td>
-                            <td className="px-3 py-2 text-muted-foreground">{r.location}</td>
-                            <td className="px-3 py-2 text-right text-success tabular-nums ">{r.quantity > 0 ? qty(r.quantity) : ""}</td>
-                            <td className="px-3 py-2 text-right text-danger tabular-nums ">{r.quantity < 0 ? qty(-r.quantity) : ""}</td>
-                            {showValue && <td className="px-3 py-2 text-right text-muted-foreground tabular-nums">{formatPaise(r.ratePaise)}</td>}
-                            <td className={cn("px-5 py-2 text-right font-semibold tabular-nums", r.balance < 0 && "text-destructive")}>{qty(r.balance)}</td>
-                          </tr>
+                          <TableRow key={r.id} className="border-border/60">
+                            <TableCell className="px-5 py-2 whitespace-nowrap">{formatDate(r.date)}</TableCell>
+                            <TableCell className="px-3 py-2 whitespace-normal"><Link href={`${LEDGER_HREF[r.sourceType] ?? "#"}${r.sourceId}`} className="hover:underline">{r.label}{r.document?.number && <span className="ml-1 font-mono text-xs text-primary">{r.document.number}</span>}</Link>{r.reversal && <Pill className="ml-2">Undone</Pill>}{r.document?.party && <span className="block text-xs text-muted-foreground">{r.document.party}</span>}</TableCell>
+                            <TableCell className="px-3 py-2 text-muted-foreground">{r.location}</TableCell>
+                            <TableCell className="px-3 py-2 text-right text-success tabular-nums">{r.quantity > 0 ? qty(r.quantity) : ""}</TableCell>
+                            <TableCell className="px-3 py-2 text-right text-danger tabular-nums">{r.quantity < 0 ? qty(-r.quantity) : ""}</TableCell>
+                            {showValue && <TableCell className="px-3 py-2 text-right text-muted-foreground tabular-nums">{formatPaise(r.ratePaise)}</TableCell>}
+                            <TableCell className={cn("px-5 py-2 text-right font-semibold tabular-nums", r.balance < 0 && "text-destructive")}>{qty(r.balance)}</TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
               </Section>

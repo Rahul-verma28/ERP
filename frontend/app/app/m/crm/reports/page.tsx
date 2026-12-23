@@ -3,6 +3,7 @@
 import * as React from "react"
 import { PageHeader } from "@/components/app-shell"
 import { NativeSelect } from "@/components/form"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { tone, useCrmSetup } from "@/lib/crm"
@@ -78,10 +79,26 @@ export default function CrmReportsPage() {
       <section className="ui-surface overflow-x-auto p-5">
         <h2 className="mb-3 font-semibold">Deals by person</h2>
         {data.deals.byOwner.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No deals yet</p> : (
-          <table className="w-full min-w-[420px] text-sm">
-            <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2 font-medium">Person</th><th className="py-2 text-right font-medium">Open</th><th className="py-2 text-right font-medium">Won</th><th className="py-2 text-right font-medium">Won value</th></tr></thead>
-            <tbody>{data.deals.byOwner.map((o) => <tr key={o.name} className="border-b border-border/60 last:border-0"><td className="py-2 font-medium">{o.name}</td><td className="py-2 text-right tabular-nums">{o.open}</td><td className="py-2 text-right tabular-nums">{o.won}</td><td className="py-2 text-right font-semibold tabular-nums">{formatPaise(o.wonValuePaise)}</td></tr>)}</tbody>
-          </table>
+          <Table className="min-w-[420px] text-sm">
+            <TableHeader>
+              <TableRow className="border-b text-left text-xs text-muted-foreground hover:bg-transparent">
+                <TableHead className="py-2 font-medium">Person</TableHead>
+                <TableHead className="py-2 text-right font-medium">Open</TableHead>
+                <TableHead className="py-2 text-right font-medium">Won</TableHead>
+                <TableHead className="py-2 text-right font-medium">Won value</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.deals.byOwner.map((o) => (
+                <TableRow key={o.name} className="border-border/60">
+                  <TableCell className="py-2 font-medium">{o.name}</TableCell>
+                  <TableCell className="py-2 text-right tabular-nums">{o.open}</TableCell>
+                  <TableCell className="py-2 text-right tabular-nums">{o.won}</TableCell>
+                  <TableCell className="py-2 text-right font-semibold tabular-nums">{formatPaise(o.wonValuePaise)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </section>
     </div>

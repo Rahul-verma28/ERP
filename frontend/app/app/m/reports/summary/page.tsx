@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { PageHeader } from "@/components/app-shell"
 import { Spinner } from "@/components/common"
@@ -44,25 +45,25 @@ function ReportTable<T>({ title, rows, cols, exportName }: { title?: string; row
       </CardHeader>
       <CardContent className="overflow-x-auto">
         {rows.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Nothing in this period.</p> : (
-          <table className="w-full min-w-[560px] text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs text-muted-foreground">
-                {cols.map((c) => <th key={c.header} className={cn("py-2 pr-3 font-medium last:pr-0", c.right && "text-right")}>{c.header}</th>)}
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="min-w-[560px] text-sm">
+            <TableHeader>
+              <TableRow className="border-b text-left text-xs text-muted-foreground hover:bg-transparent">
+                {cols.map((c) => <TableHead key={c.header} className={cn("py-2 pr-3 font-medium last:pr-0", c.right && "text-right")}>{c.header}</TableHead>)}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r, i) => (
-                <tr key={i} className="border-b border-border/60">
-                  {cols.map((c) => <td key={c.header} className={cn("py-2 pr-3 last:pr-0", c.right && "text-right tabular-nums")}>{c.cell(r)}</td>)}
-                </tr>
+                <TableRow key={i} className="border-border/60">
+                  {cols.map((c) => <TableCell key={c.header} className={cn("py-2 pr-3 whitespace-normal last:pr-0", c.right && "text-right tabular-nums")}>{c.cell(r)}</TableCell>)}
+                </TableRow>
               ))}
               {cols.some((c) => c.total) && (
-                <tr className="font-semibold">
-                  {cols.map((c, i) => <td key={c.header} className={cn("py-2 pr-3 last:pr-0", c.right && "text-right tabular-nums")}>{c.total ? formatPaise(rows.reduce((s, r) => s + c.total!(r), 0)) : i === 0 ? "Total" : ""}</td>)}
-                </tr>
+                <TableRow className="font-semibold hover:bg-transparent">
+                  {cols.map((c, i) => <TableCell key={c.header} className={cn("py-2 pr-3 last:pr-0", c.right && "text-right tabular-nums")}>{c.total ? formatPaise(rows.reduce((s, r) => s + c.total!(r), 0)) : i === 0 ? "Total" : ""}</TableCell>)}
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </CardContent>
     </Card>

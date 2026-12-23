@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Sparkles, XCircle } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/app-shell"
 import { NoAccessPage, PageError, PageLoading } from "@/components/page-states"
 import type { Capture, CaptureCheck } from "@/lib/ai"
@@ -117,25 +118,31 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
                 <section className="ui-surface overflow-hidden">
                   <h2 className="border-b px-5 py-3 font-semibold">Lines</h2>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[480px] text-sm">
-                      <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-                        <tr><th className="py-2.5 pr-3 pl-5 font-semibold">On the bill → your item</th><th className="px-2 font-semibold">HSN</th><th className="px-2 text-right font-semibold">Qty</th><th className="px-2 text-right font-semibold">Rate</th><th className="pr-5 pl-2 text-right font-semibold">GST</th></tr>
-                      </thead>
-                      <tbody>
+                    <Table className="min-w-[480px] text-sm">
+                      <TableHeader className="bg-muted/50 text-left text-xs text-muted-foreground">
+                        <TableRow className="hover:bg-transparent">
+                          <TableHead className="py-2.5 pr-3 pl-5 font-semibold">On the bill → your item</TableHead>
+                          <TableHead className="px-2 font-semibold">HSN</TableHead>
+                          <TableHead className="px-2 text-right font-semibold">Qty</TableHead>
+                          <TableHead className="px-2 text-right font-semibold">Rate</TableHead>
+                          <TableHead className="pr-5 pl-2 text-right font-semibold">GST</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {d.lines.map((l, i) => (
-                          <tr key={i} className="border-t">
-                            <td className="py-2.5 pr-3 pl-5">
+                          <TableRow key={i} className="border-t">
+                            <TableCell className="py-2.5 pr-3 pl-5 whitespace-normal">
                               <span className="block">{l.description}</span>
                               {l.matchedItem ? <span className="mt-1 inline-flex rounded-full bg-success-solid/10 px-2 py-0.5 text-xs font-medium text-success ">Matched: {l.matchedItem}</span> : <span className="mt-1 block text-xs text-warning ">New item, pick it in the form</span>}
-                            </td>
-                            <td className="px-2 font-mono text-xs">{l.hsnSac ?? "—"}</td>
-                            <td className="px-2 text-right tabular-nums">{l.quantity}</td>
-                            <td className="px-2 text-right tabular-nums">{formatPaise(l.unitPricePaise)}</td>
-                            <td className="pr-5 pl-2 text-right tabular-nums">{l.gstRateBp / 100}%</td>
-                          </tr>
+                            </TableCell>
+                            <TableCell className="px-2 font-mono text-xs">{l.hsnSac ?? "—"}</TableCell>
+                            <TableCell className="px-2 text-right tabular-nums">{l.quantity}</TableCell>
+                            <TableCell className="px-2 text-right tabular-nums">{formatPaise(l.unitPricePaise)}</TableCell>
+                            <TableCell className="pr-5 pl-2 text-right tabular-nums">{l.gstRateBp / 100}%</TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                   <p className="border-t px-5 py-2.5 text-xs text-muted-foreground">Made with AI — check before saving. The bill file is attached to the form for your GST input credit.</p>
                 </section>

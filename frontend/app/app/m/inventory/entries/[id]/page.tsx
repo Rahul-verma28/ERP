@@ -7,6 +7,7 @@ import { ClipboardList, PackageCheck } from "lucide-react"
 import { BackLink, DetailHeader, Pill, Section, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { Button } from "@/components/ui/button"
 import { api, errorMessage } from "@/lib/api"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { formatDate, formatPaise } from "@/lib/format"
@@ -63,49 +64,49 @@ export default function StockEntryPage({ params }: { params: Promise<{ id: strin
       {e.note && <Section title="Note"><p className="text-sm whitespace-pre-wrap">{e.note}</p></Section>}
       <Section title="Items" flush>
         <div className="overflow-x-auto px-5 py-2">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">Item</th>
+          <Table className="text-sm">
+            <TableHeader>
+              <TableRow className="border-b text-left text-xs text-muted-foreground hover:bg-transparent">
+                <TableHead className="py-2 pr-3 font-medium">Item</TableHead>
                 {count ? (
                   <>
-                    <th className="py-2 pr-3 text-right font-medium">Books</th>
-                    <th className="py-2 pr-3 text-right font-medium">Counted</th>
-                    <th className="py-2 text-right font-medium">Difference</th>
+                    <TableHead className="py-2 pr-3 text-right font-medium">Books</TableHead>
+                    <TableHead className="py-2 pr-3 text-right font-medium">Counted</TableHead>
+                    <TableHead className="py-2 text-right font-medium">Difference</TableHead>
                   </>
                 ) : (
                   <>
-                    <th className="py-2 pr-3 text-right font-medium">Quantity</th>
-                    {showValue && costed && <th className="py-2 text-right font-medium">Cost per unit</th>}
+                    <TableHead className="py-2 pr-3 text-right font-medium">Quantity</TableHead>
+                    {showValue && costed && <TableHead className="py-2 text-right font-medium">Cost per unit</TableHead>}
                   </>
                 )}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {e.lines.map((l, i) => (
-                <tr key={i} className="border-b border-border/60 align-top">
-                  <td className="py-2 pr-3">
+                <TableRow key={i} className="border-b border-border/60 align-top">
+                  <TableCell className="py-2 pr-3 whitespace-normal">
                     <Link href={`/app/m/catalog/${l.itemId}?tab=stock`} className="hover:underline">{l.name}</Link>
                     {l.batch && <span className="block text-xs text-muted-foreground">Batch {l.batch}</span>}
                     {!!l.batches?.length && <span className="block text-xs text-muted-foreground">{l.batches.map((b) => `Batch ${b.number}${b.expiry ? ` · exp ${formatDate(b.expiry)}` : ""}${l.batches!.length > 1 ? ` (${qty(b.quantity)})` : ""}`).join(", ")}</span>}
                     {!!l.serials?.length && <span className="block text-xs text-muted-foreground">S/N: {l.serials.join(", ")}</span>}
-                  </td>
+                  </TableCell>
                   {count ? (
                     <>
-                      <td className="py-2 pr-3 text-right tabular-nums">{qty(l.system ?? 0)}</td>
-                      <td className="py-2 pr-3 text-right tabular-nums">{qty(l.counted ?? 0)}</td>
-                      <td className={"py-2 text-right font-medium tabular-nums" + ((l.difference ?? 0) < 0 ? " text-destructive" : "")}>{(l.difference ?? 0) > 0 ? "+" : ""}{qty(l.difference ?? 0)}</td>
+                      <TableCell className="py-2 pr-3 text-right tabular-nums">{qty(l.system ?? 0)}</TableCell>
+                      <TableCell className="py-2 pr-3 text-right tabular-nums">{qty(l.counted ?? 0)}</TableCell>
+                      <TableCell className={"py-2 text-right font-medium tabular-nums" + ((l.difference ?? 0) < 0 ? " text-destructive" : "")}>{(l.difference ?? 0) > 0 ? "+" : ""}{qty(l.difference ?? 0)}</TableCell>
                     </>
                   ) : (
                     <>
-                      <td className="py-2 pr-3 text-right tabular-nums">{qty(l.quantity ?? 0)} {l.unit ?? ""}{l.baseQuantity !== undefined && l.baseQuantity !== l.quantity && <span className="block text-xs text-muted-foreground">{qty(l.baseQuantity)} in base unit</span>}</td>
-                      {showValue && costed && <td className="py-2 text-right tabular-nums">{l.ratePaise != null ? formatPaise(l.ratePaise) : "—"}</td>}
+                      <TableCell className="py-2 pr-3 text-right tabular-nums">{qty(l.quantity ?? 0)} {l.unit ?? ""}{l.baseQuantity !== undefined && l.baseQuantity !== l.quantity && <span className="block text-xs text-muted-foreground">{qty(l.baseQuantity)} in base unit</span>}</TableCell>
+                      {showValue && costed && <TableCell className="py-2 text-right tabular-nums">{l.ratePaise != null ? formatPaise(l.ratePaise) : "—"}</TableCell>}
                     </>
                   )}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </Section>
       <div className="grid gap-5 lg:grid-cols-[1fr_320px] print:hidden">

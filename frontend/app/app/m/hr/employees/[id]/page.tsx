@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { CalendarDays, ChevronLeft, ChevronRight, Eye, IndianRupee, KeyRound, LogOut, Pencil, RotateCcw, Trash2 } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
 import { ConfirmDialog, EmptyState } from "@/components/common"
 import { PageError, PageLoading, ErrorState } from "@/components/page-states"
 import { ActionMenu, BackLink, DetailHeader, Pill, Section, StatGrid, Tabs } from "@/components/page-parts"
@@ -217,14 +218,30 @@ function EmployeeView() {
             { label: "Deducts", value: [e.pf && "PF", e.esi && "ESI", e.pt && "PT"].filter(Boolean).join(", ") || "Nothing statutory" },
           ]} />
           <Section title="Salary structure" description="Before loss of pay, overtime and loan instalments" action={<span className="flex gap-1.5"><Link href={`/app/m/hr/payroll/salaries/${e.id}`} className={buttonVariants({ size: "sm", variant: "outline" })}><Eye /> Loans & overtime</Link>{can("hr.payroll.create") && e.status !== "exited" && <Button size="sm" onClick={() => setOpen("salary")}><Pencil /> Change</Button>}</span>} flush>
-            <table className="w-full text-sm">
-              <tbody className="divide-y">
-                <tr><td className="px-5 py-2.5">Basic</td><td className="px-5 py-2.5 text-right tabular-nums">{formatPaise(e.basicPaise)}</td></tr>
-                {allowances.map((i, k) => <tr key={`a${k}`}><td className="px-5 py-2.5">{i.name}{i.calc === "percent" && <span className="ml-1 text-xs text-muted-foreground">({Number(i.amount) / 100}% of basic)</span>}</td><td className="px-5 py-2.5 text-right tabular-nums">{formatPaise(val(i))}</td></tr>)}
-                <tr className="bg-muted/50 font-semibold"><td className="px-5 py-2.5">Gross</td><td className="px-5 py-2.5 text-right tabular-nums">{formatPaise(gross)}</td></tr>
-                {deductions.map((i, k) => <tr key={`d${k}`} className="text-muted-foreground"><td className="px-5 py-2.5">{i.name}</td><td className="px-5 py-2.5 text-right tabular-nums">− {formatPaise(val(i))}</td></tr>)}
-              </tbody>
-            </table>
+            <Table className="text-sm">
+              <TableBody className="[&_tr]:border-0 divide-y">
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="px-5 py-2.5">Basic</TableCell>
+                  <TableCell className="px-5 py-2.5 text-right tabular-nums">{formatPaise(e.basicPaise)}</TableCell>
+                </TableRow>
+                {allowances.map((i, k) => (
+                  <TableRow key={`a${k}`} className="hover:bg-transparent">
+                    <TableCell className="px-5 py-2.5 whitespace-normal">{i.name}{i.calc === "percent" && <span className="ml-1 text-xs text-muted-foreground">({Number(i.amount) / 100}% of basic)</span>}</TableCell>
+                    <TableCell className="px-5 py-2.5 text-right tabular-nums">{formatPaise(val(i))}</TableCell>
+                  </TableRow>
+                ))}
+                <TableRow className="bg-muted/50 font-semibold hover:bg-muted/50">
+                  <TableCell className="px-5 py-2.5">Gross</TableCell>
+                  <TableCell className="px-5 py-2.5 text-right tabular-nums">{formatPaise(gross)}</TableCell>
+                </TableRow>
+                {deductions.map((i, k) => (
+                  <TableRow key={`d${k}`} className="text-muted-foreground hover:bg-transparent">
+                    <TableCell className="px-5 py-2.5 whitespace-normal">{i.name}</TableCell>
+                    <TableCell className="px-5 py-2.5 text-right tabular-nums">− {formatPaise(val(i))}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </Section>
         </div>
       )}

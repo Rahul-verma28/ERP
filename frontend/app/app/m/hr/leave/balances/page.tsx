@@ -5,6 +5,7 @@ import Link from "next/link"
 import { CalendarDays, Download, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/app-shell"
 import { EmptyState } from "@/components/common"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
@@ -43,22 +44,29 @@ export default function LeaveBalancesPage() {
             {rows.map((r) => (
               <section key={r.id} className="ui-surface overflow-hidden">
                 <header className="flex items-center gap-3 border-b px-4 py-3"><Avatar name={r.name} /><span className="min-w-0"><Link href={`/app/m/hr/employees/${r.id}?tab=leave`} className="block truncate font-semibold hover:underline">{r.name}</Link><span className="font-mono text-xs text-muted-foreground">{r.code}</span></span></header>
-                <table className="w-full text-sm">
-                  <thead className="text-xs text-muted-foreground"><tr className="border-b"><th className="px-4 py-2 text-left font-medium">Leave type</th><th className="px-2 py-2 text-right font-medium">Total</th><th className="px-2 py-2 text-right font-medium">Used</th><th className="px-4 py-2 text-right font-medium">Available</th></tr></thead>
-                  <tbody className="divide-y">
+                <Table className="text-sm">
+                  <TableHeader className="text-xs text-muted-foreground">
+                    <TableRow className="border-b hover:bg-transparent">
+                      <TableHead className="px-4 py-2 text-left font-medium">Leave type</TableHead>
+                      <TableHead className="px-2 py-2 text-right font-medium">Total</TableHead>
+                      <TableHead className="px-2 py-2 text-right font-medium">Used</TableHead>
+                      <TableHead className="px-4 py-2 text-right font-medium">Available</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="[&_tr]:border-0 divide-y">
                     {data.types.map((t) => {
                       const l = r.leave.find((x) => x.typeId === t.id)
                       return (
-                        <tr key={t.id}>
-                          <td className="px-4 py-2"><span className="flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(t.color).dot)} />{t.name}{l?.pending ? <span className="text-xs text-warning ">({l.pending} waiting)</span> : null}</span></td>
-                          <td className="px-2 py-2 text-right tabular-nums">{t.daysPerYear || "∞"}</td>
-                          <td className={cn("px-2 py-2 text-right tabular-nums", l?.used ? "text-danger " : "text-muted-foreground")}>{l?.used ?? 0}</td>
-                          <td className={cn("px-4 py-2 text-right font-semibold tabular-nums", l?.left === 0 ? "text-destructive" : "text-success ")}>{l?.left ?? "∞"}</td>
-                        </tr>
+                        <TableRow key={t.id} className="border-0 hover:bg-transparent">
+                          <TableCell className="px-4 py-2 whitespace-normal"><span className="flex items-center gap-2"><span className={cn("size-2 rounded-full", tone(t.color).dot)} />{t.name}{l?.pending ? <span className="text-xs text-warning ">({l.pending} waiting)</span> : null}</span></TableCell>
+                          <TableCell className="px-2 py-2 text-right tabular-nums">{t.daysPerYear || "∞"}</TableCell>
+                          <TableCell className={cn("px-2 py-2 text-right tabular-nums", l?.used ? "text-danger " : "text-muted-foreground")}>{l?.used ?? 0}</TableCell>
+                          <TableCell className={cn("px-4 py-2 text-right font-semibold tabular-nums", l?.left === 0 ? "text-destructive" : "text-success ")}>{l?.left ?? "∞"}</TableCell>
+                        </TableRow>
                       )
                     })}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </section>
             ))}
           </div>

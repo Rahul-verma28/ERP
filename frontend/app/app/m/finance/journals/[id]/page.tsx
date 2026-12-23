@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Copy, FilePlus2, Pencil, Printer, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ConfirmDialog } from "@/components/common"
 import { PageError, PageLoading } from "@/components/page-states"
 import { ActionMenu, BackLink, DetailHeader, DetailList, Section } from "@/components/page-parts"
@@ -48,20 +49,33 @@ export default function JournalPage() {
       />
       <Section title="Journal voucher" description={j.narration} flush>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-xs text-muted-foreground"><tr className="border-b"><th className="px-5 py-2.5 text-left font-medium">Ledger</th><th className="px-5 py-2.5 text-left font-medium">Note</th><th className="px-5 py-2.5 text-right font-medium">Debit</th><th className="px-5 py-2.5 text-right font-medium">Credit</th></tr></thead>
-            <tbody className="divide-y">
+          <Table className="text-sm">
+            <TableHeader className="text-xs text-muted-foreground">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="px-5 py-2.5 text-left font-medium">Ledger</TableHead>
+                <TableHead className="px-5 py-2.5 text-left font-medium">Note</TableHead>
+                <TableHead className="px-5 py-2.5 text-right font-medium">Debit</TableHead>
+                <TableHead className="px-5 py-2.5 text-right font-medium">Credit</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="[&_tr]:border-0 divide-y">
               {j.lines.map((l, i) => (
-                <tr key={l.id ?? i}>
-                  <td className="px-5 py-2.5 font-medium"><Link href={ledgerHref(l.ledgerKey)} className="hover:underline">{l.creditPaise ? <span className="pl-6">To {l.ledger}</span> : l.ledger}</Link></td>
-                  <td className="px-5 py-2.5 text-muted-foreground">{l.description ?? ""}</td>
-                  <td className="px-5 py-2.5 text-right tabular-nums">{l.debitPaise ? formatPaise(l.debitPaise) : ""}</td>
-                  <td className="px-5 py-2.5 text-right tabular-nums">{l.creditPaise ? formatPaise(l.creditPaise) : ""}</td>
-                </tr>
+                <TableRow key={l.id ?? i} className="border-0">
+                  <TableCell className="px-5 py-2.5 font-medium"><Link href={ledgerHref(l.ledgerKey)} className="hover:underline">{l.creditPaise ? <span className="pl-6">To {l.ledger}</span> : l.ledger}</Link></TableCell>
+                  <TableCell className="px-5 py-2.5 whitespace-normal text-muted-foreground">{l.description ?? ""}</TableCell>
+                  <TableCell className="px-5 py-2.5 text-right tabular-nums">{l.debitPaise ? formatPaise(l.debitPaise) : ""}</TableCell>
+                  <TableCell className="px-5 py-2.5 text-right tabular-nums">{l.creditPaise ? formatPaise(l.creditPaise) : ""}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-            <tfoot className="border-t bg-muted/40 font-semibold"><tr><td className="px-5 py-2.5" colSpan={2}>Total</td><td className="px-5 py-2.5 text-right tabular-nums">{formatPaise(j.totalPaise)}</td><td className="px-5 py-2.5 text-right tabular-nums">{formatPaise(j.totalPaise)}</td></tr></tfoot>
-          </table>
+            </TableBody>
+            <TableFooter className="border-t bg-muted/40 font-semibold">
+              <TableRow className="hover:bg-transparent">
+                <TableCell className="px-5 py-2.5" colSpan={2}>Total</TableCell>
+                <TableCell className="px-5 py-2.5 text-right tabular-nums">{formatPaise(j.totalPaise)}</TableCell>
+                <TableCell className="px-5 py-2.5 text-right tabular-nums">{formatPaise(j.totalPaise)}</TableCell>
+              </TableRow>
+            </TableFooter>
+          </Table>
         </div>
       </Section>
       <Section title="Details">

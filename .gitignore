@@ -41,3 +41,6 @@ docs/handover/
 # Local tools & spreadsheets
 .claude/
 *.xlsx
+
+# Screenshot pass of every ERP page (test business data; local only)
+docs/ui-overhaul/pages/

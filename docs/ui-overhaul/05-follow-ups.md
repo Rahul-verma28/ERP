@@ -4,19 +4,18 @@ Things found in the ERP UI and not changed in this pass. Each item says why it w
 
 ## Not finished in the sweep (Phase 5)
 
-1. **Hand-written tables: 24 ERP pages and 41 files in total** still use `<table>` instead of `DataList`. Each one has its own sorting, empty and loading handling, and no mobile card view. Pages (from `01-inventory.md`):
-   - Catalog: `/app/m/catalog/:id`
-   - CRM: `/app/m/crm/reports`
-   - Finance: `/app/m/finance/journals/:id`
-   - HR: `/app/m/hr/attendance`, `/app/m/hr/attendance/month`, `/app/m/hr/employees/:id`, `/app/m/hr/leave/balances`, `/app/m/hr/payroll/salaries/:id`, `/app/m/hr/recruitment/setup`, `/app/m/hr/setup`
-   - Inventory: `/app/m/inventory/entries/:id`, `/app/m/inventory/import`
-   - POS: `/app/m/pos/shifts/:id`
-   - Purchase: `/app/m/purchase/capture/:id`, `/app/m/purchase/new`, `/app/m/purchase/reorder`, `/app/m/purchase/:id`
-   - Reports: `/app/m/reports/summary`
+1. **Hand-written tables: 31 files still use `<table>`** (the guard's `rawTableFiles`; it was 41 at the start of the pass). Ten read-only tables were moved to the shared `Table` primitive in `components/ui/table.tsx` in the last round: purchase detail items, inventory count entry lines, purchase capture lines, journal voucher, CRM reports by owner, catalog stock ledger and location list, employee salary structure, reports summary, leave balances and the attendance month grid. Those keep their own columns, so they are not `DataList`.
+   Still hand-written, app pages and the customer portal (15):
+   - HR: `/app/m/hr/attendance` (editable marks), `/app/m/hr/payroll/salaries/:id` (editable), `/app/m/hr/recruitment/setup`, `/app/m/hr/setup`
+   - Inventory: `/app/m/inventory/import` (editable mapping)
+   - POS: `/app/m/pos/shifts/:id` (count inputs)
+   - Purchase: `/app/m/purchase/new` (line editor), `/app/m/purchase/reorder` (quantity inputs)
    - Support: `/app/m/support/setup`
    - Settings: `/app/settings/ai`, `/app/settings/data`, `/app/settings/documents`, `/app/settings/notifications`, `/app/settings/security`
    - Customer portal: `/portal/:slug`
-   Why left: each table has its own columns and actions; converting them is page work, and it changes behaviour (sort, export) that must be checked per page.
+   Still hand-written, components (16): `components/account/notifications-section.tsx` and `security-sections.tsx`, `credit-notes.tsx`, `crm/dialogs.tsx`, `dashboard/parts.tsx` (a generic table wrapper that takes raw children) and `dashboard/tabs.tsx` (two tables, one with checkboxes), `finance/books.tsx`, `finance/reports.tsx`, `hr/leave-week.tsx`, `hr/list-editor.tsx`, `pay-supplier.tsx`, `pos/dialogs.tsx`, `purchase-return-form.tsx`, `receive-payment.tsx`, `sales-doc-editor.tsx`, and `sales-doc-view.tsx`.
+   Print pages (`app/print/*`) and `thermal-receipt.tsx` are out of scope by decision and are not counted.
+   Why left: the editable ones contain inputs and selects per row, so each needs its own check of focus, validation and save; the components are used from several pages. Converting the markup alone is safe, but each file needs a visual check, which was not done for every file (see Phase 6 below).
 
 2. **Inline styles: 63 uses.** Biggest files: `components/dashboard/parts.tsx` (9), `app/app/m/hr/page.tsx` (6), `app/app/settings/documents/page.tsx` (6), `components/bookings/time-grid.tsx` (5), `components/brand-editor.tsx` (3). Most are computed widths (bars, the time-grid position) that need a CSS variable or a utility, not a token. Why left: each one needs a decision about dynamic values.
 

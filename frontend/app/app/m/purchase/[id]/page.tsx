@@ -8,6 +8,7 @@ import { Ban, Building2, Check, FileText, IndianRupee, MapPin, Package, Pencil, 
 import { todayInIndia } from "@contracts/validation"
 import { ActionMenu, BackLink, DetailHeader, Pill, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/app-shell"
 import { ConfirmDialog, StatusBadge } from "@/components/common"
 import { PaySupplierDialog } from "@/components/pay-supplier"
@@ -138,29 +139,35 @@ export default function PurchaseDocPage() {
 
           <section className="ui-surface overflow-hidden">
             <h2 className={cardTitle}><Package className="size-4 text-primary" aria-hidden /> Items</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-sm">
-                <thead className="bg-muted/50 text-left text-sm">
-                  <tr><th className="py-3 pr-3 pl-5 font-semibold">Product</th><th className="px-3 text-right font-semibold">Qty</th>{doneLabel && <th className="px-3 text-right font-semibold">{doneLabel}</th>}<th className="px-3 text-right font-semibold">Unit price</th><th className="px-3 text-right font-semibold">Discount</th><th className="px-3 text-right font-semibold">GST</th><th className="pr-5 text-right font-semibold">Total</th></tr>
-                </thead>
-                <tbody>
-                  {doc.lines.map((l) => (
-                    <tr key={l.id} className="border-t align-top">
-                      <td className="py-3 pr-3 pl-5">
-                        <span className="font-medium">{l.description}</span>
-                        <span className="block text-xs text-muted-foreground">{[l.hsnSac && `HSN ${l.hsnSac}`, l.batchNo && `Batch ${l.batchNo}`, l.expiryDate && `Exp ${formatDate(l.expiryDate)}`, l.serials.length ? `S/N ${l.serials.join(", ")}` : null, l.landedPaise ? `+ ${formatPaise(l.landedPaise)} landed cost` : null].filter(Boolean).join(" · ")}</span>
-                      </td>
-                      <td className="px-3 py-3 text-right tabular-nums">{qty(l.quantity)} {l.unit}</td>
-                      {doneLabel && <td className="px-3 py-3 text-right tabular-nums">{qty(l.doneQuantity)}</td>}
-                      <td className="px-3 py-3 text-right tabular-nums">{formatPaise(l.unitPricePaise)}</td>
-                      <td className="px-3 py-3 text-right tabular-nums">{l.discountPaise ? formatPaise(l.discountPaise) : "—"}</td>
-                      <td className="px-3 py-3 text-right tabular-nums">{l.gstRateBp / 100}%</td>
-                      <td className="py-3 pr-5 text-right font-medium tabular-nums">{formatPaise(l.taxablePaise)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table className="min-w-[640px] text-sm">
+              <TableHeader className="bg-muted/50">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="py-3 pr-3 pl-5 font-semibold">Product</TableHead>
+                  <TableHead className="px-3 text-right font-semibold">Qty</TableHead>
+                  {doneLabel && <TableHead className="px-3 text-right font-semibold">{doneLabel}</TableHead>}
+                  <TableHead className="px-3 text-right font-semibold">Unit price</TableHead>
+                  <TableHead className="px-3 text-right font-semibold">Discount</TableHead>
+                  <TableHead className="px-3 text-right font-semibold">GST</TableHead>
+                  <TableHead className="pr-5 text-right font-semibold">Total</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {doc.lines.map((l) => (
+                  <TableRow key={l.id} className="align-top">
+                    <TableCell className="py-3 pr-3 pl-5 whitespace-normal">
+                      <span className="font-medium">{l.description}</span>
+                      <span className="block text-xs text-muted-foreground">{[l.hsnSac && `HSN ${l.hsnSac}`, l.batchNo && `Batch ${l.batchNo}`, l.expiryDate && `Exp ${formatDate(l.expiryDate)}`, l.serials.length ? `S/N ${l.serials.join(", ")}` : null, l.landedPaise ? `+ ${formatPaise(l.landedPaise)} landed cost` : null].filter(Boolean).join(" · ")}</span>
+                    </TableCell>
+                    <TableCell className="px-3 py-3 text-right tabular-nums">{qty(l.quantity)} {l.unit}</TableCell>
+                    {doneLabel && <TableCell className="px-3 py-3 text-right tabular-nums">{qty(l.doneQuantity)}</TableCell>}
+                    <TableCell className="px-3 py-3 text-right tabular-nums">{formatPaise(l.unitPricePaise)}</TableCell>
+                    <TableCell className="px-3 py-3 text-right tabular-nums">{l.discountPaise ? formatPaise(l.discountPaise) : "—"}</TableCell>
+                    <TableCell className="px-3 py-3 text-right tabular-nums">{l.gstRateBp / 100}%</TableCell>
+                    <TableCell className="py-3 pr-5 text-right font-medium tabular-nums">{formatPaise(l.taxablePaise)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
             {doc.notes && <p className="border-t px-5 py-4 text-sm text-muted-foreground">{doc.notes}</p>}
           </section>
         </div>
