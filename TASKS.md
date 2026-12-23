@@ -55,6 +55,15 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - [x] One server with Docker Compose and Caddy (HTTPS).
 - [x] Database backup on every deploy (last 7 kept).
 
+**Module scenarios (23 Dec, `backend/src/__tests__/moduleScenarios.test.ts`)**
+- [x] Sales: a quotation opens again when its draft or invoice goes; rounding and free goods carry over; no future payment dates; an advance can't be used twice; part returns go back to the right batch.
+- [x] Purchase: Record refund when the supplier owes you; the bill file stays on posting; two people can't pay one bill at once; a full return leaves nothing due; cheque and bank payments need a reference.
+- [x] Inventory: Cancel transfer for goods on the way. Counter: split cash, and payments undone in the same shift.
+- [x] HR: night shift clock-out the next morning; deductions never exceed the wage; people on notice become "left" after their last day.
+- [x] Bookings, Tasks, Support, CRM: no invoice for a cancelled appointment; month-end repeats; "own" scope holds on changes; a won deal makes the lead a customer; the next follow-up date stays right.
+- [x] Books lock (Finance › Setup): entries up to the chosen day can't be added, changed or cancelled; old invoices can still be paid today. Kept in the database (migration `20261223000000_books_lock`), stories in `booksLock.test.ts`. Finance settings can be saved now (the API refused them before).
+- [x] AI: "Hide amounts from AI" now keeps salaries out of answers; a routing config can name only `*_API_KEY` variables and https addresses.
+
 ## Waiting for a decision
 
 - [ ] Module switches (M1–M7): the client turns modules on or off at signup and in Settings › Modules. This is a proposal only.
@@ -70,23 +79,36 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - [ ] Phases B–G: predictions, CRM intelligence, document and data intelligence, AI prepares and you approve, proof of value, customer health score.
 - [x] Phase 7 (plan phase H), simplified 19 Dec 2026: extra AI credits from the Console (+ Credits: an order at ₹0.10 a credit, or free by Admin), used after the plan credits and never expiring. Console AI is now Usage first, plus an Admin-only Models page; plans hold only AI credits a month. Own AI key (BYOK) dropped.
 - [x] AI failures, 19 Dec 2026: no balance (402), a wrong or missing key and an unreachable provider stop at once with "AI is paused on AHEAD’s side… No credits were used" (the provider's other models are not tried); a model the provider no longer has (404/400) rests 30 min and its backup answers; no new attempt after 90 s. The ERP tells the Console (`/ai-health`, at once and every hour) and Admin sees a red banner on AI › Usage and Models. Owners get the "credits running low" note and email at 80% and when used up (the Settings › AI switch did nothing before). Embedding costs now count in the right credit period. Models table shows jobs, ₹ per 1M tokens, credits per 1M and this month's tokens and cost. Open: a second provider as backup if OpenRouter is down.
+- [x] AI use and cost, 21 Dec 2026: Settings › AI has one People list (limit and use), Where credits went, and Get more credits (AHEAD’s clients pay by link; a partner’s client asks the partner). Console: Test on AI › Models (a new model must pass before it is added) and a credits and margin calculator on the plan’s AI step. The paid backup for reading bills is now `gemini-3.5-flash-lite` (OpenRouter dropped `gemini-2.5-flash`); on the live Console, Admin sets it in AI › Models.
 - [x] Console AI › Models, 19 Dec 2026: the models list is the shared DataList (search, In use / Not used / Inactive / Problem tabs, filters by what it is for and price, pages, CSV). Add model: pick from the provider's own list (OpenRouter, read without a key) and prices, size and abilities fill in; "What it is for" sets tools, images and voice by itself. Rerank and text-to-speech are not offered (nothing uses them).
 - [ ] Later: AI inbox and an MCP server.
+
+**Hardware, company login, WhatsApp** (plan of 19 Dec 2026; decisions taken as suggested: manual mark wins over the machine, order 2 → 1 → 3 → 4)
+- [x] Phase 2 Barcode, 20 Dec 2026: label sizes A4 (3 × 8) plus thermal rolls 50 × 25, 38 × 25 and 100 × 50 mm (one label per page, size remembered); Generate next to Barcode on the item form and Generate barcodes / Print labels on selected items (EAN-13 starting with 2, kept for in-store codes); camera scan button (phone or laptop camera, BarcodeDetector or zxing) in POS, the item picker on every bill and stock entry, and the Items and Stock search. Held-up item is read once; show it again for one more.
+- [x] Phase 1 backend, 20 Dec 2026: eSSL / ZKTeco ADMS at `/iclock/cdata`, `/iclock/getrequest`, `/iclock/devicecmd` (serial must be added first, rate limited, only user ID and name read; fingerprints, faces, photos, passwords and card numbers never stored); every punch in `hr_punches` (duplicates skipped); first punch = In, last = Out, double press within 5 min = one punch, night shift morning punch closes the night before, late and overtime from the shift; a day marked by HR, leave or self clock-in is never overwritten. Unmatched IDs wait and are linked to an employee; punch file import (YYYY-MM-DD or DD/MM/YYYY). Attendance machine ID on the employee form and profile; Machine tag on Attendance › Daily. Caddy opens plain HTTP on port 80 for `/iclock/*` only (not yet tried on the server). Demo: `npx tsx prisma/demo-devices.ts <tenantId>`.
+- [ ] Phase 1 screens: Attendance › Machines and Punches, Add machine, Import punch file (wireframe shown 20 Dec, waiting for approval). Then test with a real eSSL MB20 / MB160.
+- [ ] Phase 3 company login and Phase 4 WhatsApp: need a domain, Microsoft Entra keys and Meta keys first.
 
 **Console**
 - [ ] Enterprise quote screen.
 - [ ] Coupons that repeat on every renewal.
 - [ ] IP lock for Console sign-in.
 
+**Finance and HR (found in the 23 Dec check)**
+- [ ] GST registration or composition changed later recalculates purchase credit in old months too, even locked ones. Keep the setting with its start date.
+- [ ] Full and final settlement when someone leaves: leave encashment, notice recovery, loan balance, gratuity.
+- [ ] Offer to switch off the login when an employee leaves.
+
 **Purchase batch 2**
+- [ ] Supplier advances: money paid before the invoice comes.
 - [ ] TDS on purchases (194Q/194C), GSTR-2B match, RFQ and supplier quotes.
-- [ ] PO approval, recurring bills, revaluing stock when the bill price differs, and print or send a PO.
+- [ ] PO approval, recurring bills, revaluing stock when the bill price differs, and sending a PO by email or WhatsApp (print works).
 
 **Inventory**
 - [ ] Quality inspection, kits, rack and bin, manufacturing, and job work.
 
 **CRM**
-- [ ] Follow-up desk, auto-assign, and inbound leads.
+- [ ] Auto-assign and inbound leads (website form, WhatsApp). Convert to customer does not ask for a missing mobile or state.
 
 **Industries**
 - [ ] More industry templates, such as restaurant (KOT), jewellery, clinic, school fees, and garage job cards.
