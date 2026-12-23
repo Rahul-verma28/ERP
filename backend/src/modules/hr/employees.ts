@@ -7,6 +7,7 @@ import { DateStr, Paise } from '../../kernel/query';
 import { audit } from '../audit/service';
 import { bundle, nameParts, namesFrom } from './bundle';
 import { ensureHr, getConfig } from './setup';
+import { rematchEmployee } from './devices';
 import { zFileRef } from '../../kernel/zodRules';
 
 // Employees: who they are, where they work, how they are paid, and the salary structure
@@ -31,6 +32,7 @@ export const EmployeeInput = z.object({
   designationId: opt(z.string().uuid()),
   managerId: opt(z.string().uuid()),
   shiftId: opt(z.string().uuid()),
+  deviceCode: opt(z.string().trim().regex(/^[0-9A-Za-z]{1,20}$/, 'Digits and letters only, up to 20')),
   employmentType: z.enum(EMPLOYMENT_TYPES).default('full_time'),
   joinedOn: DateStr,
   probationEndsOn: opt(DateStr),
@@ -122,6 +124,10 @@ async function check(ctx: TenantCtx, b: EmployeeInput, exceptId?: string) {
   if (b.probationEndsOn && b.probationEndsOn < b.joinedOn) fields.probationEndsOn = 'Must be after the joining date';
   if (b.pf && !b.basicPaise) fields.basicPaise = 'Enter basic pay to deduct PF';
   if (b.phone && (await db().employee.findFirst({ where: { tenantId: ctx.tenantId, phone: b.phone, id: exceptId ? { not: exceptId } : undefined } }))) fields.phone = 'Another employee has this mobile number';
+  if (b.deviceCode) {
+    const holder = await db().employee.findFirst({ where: { tenantId: ctx.tenantId, deviceCode: b.deviceCode, id: exceptId ? { not: exceptId } : undefined }, select: { name: true } });
+    if (holder) fields.deviceCode = `${holder.name} already has this device code`;
+  }
   if (Object.keys(fields).length) throw new AppError('VALIDATION_FAILED', Object.values(fields)[0], { fields });
 }
 
@@ -148,6 +154,7 @@ export async function createEmployee(ctx: TenantCtx, b: EmployeeInput) {
   const shiftId = b.shiftId ?? (await db().hrShift.findFirst({ where: { tenantId: ctx.tenantId, isDefault: true } }))?.id ?? null;
   const code = await nextCode(ctx);
   const e = await db().employee.create({ data: { ...data(b), shiftId, code, tenantId: ctx.tenantId, createdBy: ctx.userId } });
+  if (e.deviceCode) await rematchEmployee(ctx.tenantId, e.id, null, e.deviceCode);
   await audit({ action: 'hr.employee.create', entity: 'employee', entityId: e.id, after: { code, name: e.name } });
   return getEmployee(ctx, e.id);
 }
@@ -158,6 +165,8 @@ export async function updateEmployee(ctx: TenantCtx, id: string, b: EmployeeInpu
   if (e.version !== version) throw new AppError('CONFLICT', 'Someone else changed this employee. Reload and try again.');
   await check(ctx, b, id);
   await db().employee.update({ where: { id }, data: { ...data(b), version: { increment: 1 } } });
+  // A new or changed device code: the machine's punches move to the right person
+  if (b.deviceCode !== undefined && (b.deviceCode ?? null) !== e.deviceCode) await rematchEmployee(ctx.tenantId, id, e.deviceCode, b.deviceCode ?? null);
   await audit({ action: 'hr.employee.update', entity: 'employee', entityId: id, before: { basicPaise: e.basicPaise, departmentId: e.departmentId, designationId: e.designationId }, after: { basicPaise: b.basicPaise, departmentId: b.departmentId, designationId: b.designationId } });
   return getEmployee(ctx, id);
 }
@@ -191,6 +200,8 @@ export async function deleteEmployee(ctx: TenantCtx, id: string) {
     db().hrSalaryItem.deleteMany({ where: { tenantId: ctx.tenantId, employeeId: id } }),
     db().hrOvertime.deleteMany({ where: { tenantId: ctx.tenantId, employeeId: id } }),
   ]);
+    // Machine punches stay in the log, back in the unmatched list
+    db().hrPunch.updateMany({ where: { tenantId: ctx.tenantId, employeeId: id }, data: { employeeId: null } }),
   await db().employee.delete({ where: { id } });
   await audit({ action: 'hr.employee.delete', entity: 'employee', entityId: id, before: { code: e.code, name: e.name } });
 }

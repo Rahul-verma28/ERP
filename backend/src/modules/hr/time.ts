@@ -36,7 +36,7 @@ async function holidaysBetween(ctx: TenantCtx, from: string, to: string) {
 }
 
 /** Worked, late and overtime minutes from clock-in and clock-out against the shift */
-function minutes(shift: { startsAt: string; endsAt: string; breakMinutes: number; graceMinutes: number } | null, clockIn?: string | null, clockOut?: string | null) {
+export function minutes(shift: { startsAt: string; endsAt: string; breakMinutes: number; graceMinutes: number } | null, clockIn?: string | null, clockOut?: string | null) {
   if (!clockIn || !clockOut) return { worked: 0, late: shift && clockIn ? Math.max(0, toMinutes(clockIn) - toMinutes(shift.startsAt) - shift.graceMinutes) : 0, overtime: 0 };
   let span = toMinutes(clockOut) - toMinutes(clockIn);
   if (span < 0) span += 24 * 60;

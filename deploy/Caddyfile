@@ -4,7 +4,20 @@
 {$ERP_DOMAIN} {
 	encode zstd gzip
 	reverse_proxy /api/* backend:5000
+	reverse_proxy /iclock/* backend:5000
 	reverse_proxy frontend:3000
+}
+
+# Attendance machines (eSSL / ZKTeco ADMS): most can't speak HTTPS and some take only an IP
+# address, so plain HTTP on port 80 is open for the /iclock path alone, whatever name or IP the
+# machine uses. Everything else on port 80 still goes to HTTPS.
+http://{$ERP_DOMAIN}, http:// {
+	handle /iclock/* {
+		reverse_proxy backend:5000
+	}
+	handle {
+		redir https://{host}{uri} permanent
+	}
 }
 
 {$CONSOLE_DOMAIN} {

@@ -25,6 +25,8 @@ export interface Employee {
   designationId: string | null
   managerId: string | null
   shiftId: string | null
+  /** User ID on the attendance machine */
+  deviceCode?: string | null
   employmentType: EmploymentType
   joinedOn: string
   probationEndsOn: string | null

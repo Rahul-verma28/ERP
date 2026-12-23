@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env';
 import routes from './routes';
+import admsRoutes from './modules/hr/adms';
 import { requestId } from './middleware/request';
 import { errorHandler, notFoundRoute } from './middleware/error';
 
@@ -20,6 +21,8 @@ app.disable('x-powered-by');
 // Standard middlewares
 app.use(helmet());
 app.use(cors({ origin: env.APP_URL, credentials: true }));
+// Attendance machines (eSSL / ZKTeco ADMS) post plain text and carry no login: their own small API
+app.use('/iclock', admsRoutes);
 // Keep the raw bytes too: payment webhooks are signed over the exact body (design v2 Step 4b)
 app.use(express.json({ limit: '1mb', verify: (req, _res, buf) => { (req as unknown as { rawBody: Buffer }).rawBody = buf; } }));
 app.use(cookieParser());

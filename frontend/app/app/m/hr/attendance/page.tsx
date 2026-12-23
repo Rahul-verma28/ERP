@@ -119,6 +119,7 @@ export default function AttendancePage() {
                               <span className="inline-flex gap-1" role="radiogroup" aria-label={`Attendance of ${r.name}`}>
                                 {BUTTONS.map(([k, short, label]) => <button key={k} type="button" role="radio" aria-checked={e.status === k} title={label} disabled={!edit} onClick={() => change(r, { status: e.status === k ? null : k })} className={cn("h-8 min-w-9 rounded-lg border px-2 text-xs font-semibold transition-colors hover:bg-muted disabled:opacity-60", e.status === k && ON[k])}>{short}</button>)}
                                 {(r.attendance?.lateMinutes ?? 0) > 0 && !edits[r.id] && <Pill color="orange" className="ml-1">Late {r.attendance!.lateMinutes}m</Pill>}
+                                {r.attendance?.source === "device" && !edits[r.id] && <Pill color="blue" className="ml-1" title="From the attendance machine. Change it here and your mark stays.">Machine</Pill>}
                               </span>
                             )}
                           </td>

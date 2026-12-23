@@ -1999,6 +1999,8 @@ model Employee {
   designationId   String?   @map("designation_id") @db.Uuid
   managerId       String?   @map("manager_id") @db.Uuid
   shiftId         String?   @map("shift_id") @db.Uuid
+  /// The user ID this person has on the attendance machine (eSSL / ZKTeco), to match punches
+  deviceCode      String?   @map("device_code") @db.VarChar(20)
   /// full_time | part_time | contract | intern | temporary
   employmentType  String    @default("full_time") @map("employment_type") @db.VarChar(12)
   joinedOn        DateTime  @map("joined_on") @db.Date
@@ -2028,6 +2030,7 @@ model Employee {
   updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@unique([tenantId, code])
+  @@unique([tenantId, deviceCode])
   @@index([tenantId, status])
   @@index([memberId])
   @@map("employees")
@@ -2103,7 +2106,7 @@ model Attendance {
   workedMinutes   Int      @default(0) @map("worked_minutes")
   lateMinutes     Int      @default(0) @map("late_minutes")
   overtimeMinutes Int      @default(0) @map("overtime_minutes")
-  /// manual | self | leave
+  /// manual | self | leave | device (filled from machine punches; a manual mark always wins)
   source          String   @default("manual") @db.VarChar(8)
   notes           String?
   createdBy       String?  @map("created_by") @db.Uuid
@@ -2113,6 +2116,76 @@ model Attendance {
   @@unique([employeeId, date])
   @@index([tenantId, date])
   @@map("attendance")
+}
+
+/// An attendance machine (eSSL / ZKTeco) that pushes punches over ADMS. The serial number is
+/// how a machine is known, so it is unique across all businesses.
+model HrDevice {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  name           String
+  serialNumber   String    @unique @map("serial_number") @db.VarChar(40)
+  branchId       String?   @map("branch_id") @db.Uuid
+  isActive       Boolean   @default(true) @map("is_active")
+  lastSeenAt     DateTime? @map("last_seen_at") @db.Timestamptz
+  lastPunchAt    DateTime? @map("last_punch_at") @db.Timestamptz
+  lastIp         String?   @map("last_ip") @db.VarChar(64)
+  /// What the machine reports: firmware, user and punch counts, its own IP
+  info           Json?
+  /// Where the machine's punch and user logs were read up to (it resumes from here)
+  attStamp       String?   @map("att_stamp") @db.VarChar(20)
+  operStamp      String?   @map("oper_stamp") @db.VarChar(20)
+  /// One command waiting for the machine, e.g. send all punches again
+  pendingCommand String?   @map("pending_command") @db.VarChar(200)
+  commandId      Int       @default(0) @map("command_id")
+  commandSentAt  DateTime? @map("command_sent_at") @db.Timestamptz
+  version        Int       @default(1)
+  createdBy      String?   @map("created_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId])
+  @@map("hr_devices")
+}
+
+/// A person enrolled on a machine: only the user ID and name it reports. Fingerprint and face
+/// templates, passwords and card numbers are never stored.
+model HrDeviceUser {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  deviceId  String   @map("device_id") @db.Uuid
+  pin       String   @db.VarChar(20)
+  name      String?
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@id([deviceId, pin])
+  @@index([tenantId, pin])
+  @@map("hr_device_users")
+}
+
+/// Every punch as it came from a machine or an imported file. The day's first and last punch
+/// become the attendance clock-in and clock-out.
+model HrPunch {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  deviceId   String?  @map("device_id") @db.Uuid
+  /// Empty until a person with this device code is found
+  employeeId String?  @map("employee_id") @db.Uuid
+  deviceCode String   @map("device_code") @db.VarChar(20)
+  punchedAt  DateTime @map("punched_at") @db.Timestamptz
+  /// The local (India) day and time of the punch
+  localDate  DateTime @map("local_date") @db.Date
+  localTime  String   @map("local_time") @db.VarChar(8)
+  /// What the machine says it was: 0 in, 1 out, 2 break out, 3 break in, 4 overtime in, 5 overtime out
+  state      Int      @default(0) @db.SmallInt
+  /// How the person was checked: 0 password, 1 finger, 4 card, 15 face
+  verify     Int      @default(0) @db.SmallInt
+  /// device | import
+  source     String   @default("device") @db.VarChar(8)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([tenantId, deviceCode, punchedAt])
+  @@index([tenantId, localDate])
+  @@index([tenantId, employeeId, localDate])
+  @@map("hr_punches")
 }
 
 model LeaveType {

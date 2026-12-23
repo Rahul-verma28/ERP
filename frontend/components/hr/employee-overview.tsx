@@ -158,6 +158,7 @@ export function EmployeeOverview({ e }: { e: Employee }) {
             ["Employment type", <Pill key="t" color="emerald">{EMPLOYMENT_LABEL[e.employmentType]}</Pill>],
             ["Date of joining", formatDate(e.joinedOn)],
             ["Shift", shift ? `${shift.name} · ${shift.startsAt}–${shift.endsAt}` : "—"],
+            ["Attendance machine ID", e.deviceCode || "Not set"],
             ["Reports to", e.managerId ? <Link key="m" href={`/app/m/hr/employees/${e.managerId}`} className="text-primary hover:underline">{e.manager}</Link> : "—"],
             ["Probation ends", e.probationEndsOn ? formatDate(e.probationEndsOn) : "—"],
             ["Login", e.member ? `${e.member.name}` : "Not linked"],

@@ -10,6 +10,7 @@ import * as pay from './payroll';
 import * as people from './people';
 import { hrDashboard } from './dashboard';
 import * as rec from './records';
+import * as dev from './devices';
 
 // HR & Payroll API.
 
@@ -74,6 +75,17 @@ router.post('/hr/attendance', P('hr.attendance.edit'), validate(time.MarkInput),
 router.delete('/hr/attendance', P('hr.attendance.edit'), validate(z.object({ employeeId: z.string().uuid(), date: DateStr }), 'query'), tx(async (req, res) => { const q = req.query as Q; await time.clearAttendance(req.ctx!, q.employeeId!, q.date!); res.status(204).end(); }));
 router.get('/hr/me', tx(async (req, res) => { res.json(await time.myToday(req.ctx!)); }));
 router.post('/hr/me/clock', P('hr.attendance.create'), validate(z.object({ action: z.enum(['in', 'out']) })), tx(async (req, res) => { res.json(await time.clock(req.ctx!, req.body.action)); }));
+
+// ── Attendance machines and punches ──
+router.get('/hr/devices', P('hr.attendance.view'), tx(async (req, res) => { res.json(await dev.listDevices(req.ctx!)); }));
+router.post('/hr/devices', P('hr.attendance.edit'), validate(dev.DeviceInput), tx(async (req, res) => { res.status(201).json(await dev.createDevice(req.ctx!, req.body)); }));
+router.patch('/hr/devices/:id', P('hr.attendance.edit'), validate(IdParam, 'params'), validate(dev.DevicePatch), tx(async (req, res) => { res.json(await dev.updateDevice(req.ctx!, id(req), req.body)); }));
+router.delete('/hr/devices/:id', P('hr.attendance.edit'), validate(IdParam, 'params'), tx(async (req, res) => { await dev.deleteDevice(req.ctx!, id(req)); res.status(204).end(); }));
+router.post('/hr/devices/:id/refetch', P('hr.attendance.edit'), validate(IdParam, 'params'), tx(async (req, res) => { res.json(await dev.refetchDevice(req.ctx!, id(req))); }));
+router.get('/hr/punches', P('hr.attendance.view'), validate(dev.PunchList, 'query'), tx(async (req, res) => { res.json(await dev.listPunches(req.ctx!, req.query as unknown as z.infer<typeof dev.PunchList>, await emp.hrReach(req.ctx!))); }));
+router.get('/hr/punches/unmatched', P('hr.attendance.edit'), tx(async (req, res) => { res.json(await dev.unmatchedCodes(req.ctx!)); }));
+router.post('/hr/punches/link', P('hr.attendance.edit'), validate(dev.LinkInput), tx(async (req, res) => { await emp.assertReach(req.ctx!, [req.body.employeeId]); res.json(await dev.linkCode(req.ctx!, req.body)); }));
+router.post('/hr/punches/import', P('hr.attendance.edit'), validate(dev.ImportInput), tx(async (req, res) => { res.json(await dev.importPunches(req.ctx!, req.body)); }));
 
 // ── Leave ──
 router.get('/hr/leave-week', P('hr.leave.view'), validate(z.object({ start: DateStr }), 'query'), tx(async (req, res) => { res.json(await time.leaveWeek(req.ctx!, (req.query as { start: string }).start)); }));

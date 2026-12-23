@@ -37,7 +37,7 @@ const STEPS = [
 ]
 const STEP_FIELDS: Record<string, string[]> = {
   personal: ["photoUrl", "name", "phone", "email", "gender", "dob"],
-  job: ["employmentType", "joinedOn", "probationEndsOn", "branchId", "departmentId", "designationId", "managerId", "shiftId", "memberId"],
+  job: ["employmentType", "joinedOn", "probationEndsOn", "branchId", "departmentId", "designationId", "managerId", "shiftId", "deviceCode", "memberId"],
   contact: ["address.line1", "address.line2", "address.country", "address.city", "address.state", "address.pincode", "emergency.name", "emergency.relation", "emergency.phone", "bank.holder", "bank.bankName", "bank.branch", "bank.accountNo", "bank.ifsc"],
   pay: ["payType", "basicPaise", "pf", "esi", "pt", "pan", "aadhaarLast4", "uan", "esiNo", "notes"],
 }
@@ -45,7 +45,7 @@ const STEP_FIELDS: Record<string, string[]> = {
 const blank = (e?: Employee | null) => ({
   photoUrl: e?.photoUrl ?? "", name: e?.name ?? "", phone: e?.phone ?? "", email: e?.email ?? "", gender: e?.gender ?? "", dob: e?.dob?.slice(0, 10) ?? "",
   employmentType: (e?.employmentType ?? "full_time") as EmploymentType, joinedOn: e?.joinedOn.slice(0, 10) ?? todayInIndia(), probationEndsOn: e?.probationEndsOn?.slice(0, 10) ?? "",
-  branchId: e?.branchId ?? "", departmentId: e?.departmentId ?? "", designationId: e?.designationId ?? "", managerId: e?.managerId ?? "", shiftId: e?.shiftId ?? "", memberId: e?.memberId ?? "",
+  branchId: e?.branchId ?? "", departmentId: e?.departmentId ?? "", designationId: e?.designationId ?? "", managerId: e?.managerId ?? "", shiftId: e?.shiftId ?? "", deviceCode: e?.deviceCode ?? "", memberId: e?.memberId ?? "",
   line1: e?.address?.line1 ?? "", line2: e?.address?.line2 ?? "", country: e?.address?.country ?? "India", city: e?.address?.city ?? "", state: e?.address?.state ?? "", pincode: e?.address?.pincode ?? "",
   emName: e?.emergency?.name ?? "", emRelation: e?.emergency?.relation ?? "", emPhone: e?.emergency?.phone ?? "",
   holder: e?.bank?.holder ?? "", bankName: e?.bank?.bankName ?? "", bankBranch: e?.bank?.branch ?? "", accountNo: e?.bank?.accountNo ?? "", ifsc: e?.bank?.ifsc ?? "",
@@ -118,7 +118,7 @@ export function EmployeeForm({ employee }: { employee?: Employee | null }) {
     const body = {
       photoUrl: f.photoUrl || null, name: f.name.trim(), phone: n(f.phone), email: n(f.email), gender: n(f.gender), dob: n(f.dob),
       employmentType: f.employmentType, joinedOn: f.joinedOn, probationEndsOn: n(f.probationEndsOn),
-      branchId: n(f.branchId), departmentId: n(f.departmentId), designationId: n(f.designationId), managerId: n(f.managerId), shiftId: n(f.shiftId), memberId: n(f.memberId),
+      branchId: n(f.branchId), departmentId: n(f.departmentId), designationId: n(f.designationId), managerId: n(f.managerId), shiftId: n(f.shiftId), deviceCode: n(f.deviceCode), memberId: n(f.memberId),
       address: { line1: n(f.line1), line2: n(f.line2), country: n(f.country), city: n(f.city), state: n(f.state), pincode: n(f.pincode) },
       emergency: { name: n(f.emName), relation: n(f.emRelation), phone: n(f.emPhone) },
       bank: { holder: n(f.holder), bankName: n(f.bankName), branch: n(f.bankBranch), accountNo: n(f.accountNo), ifsc: n(f.ifsc) },
@@ -173,6 +173,7 @@ export function EmployeeForm({ employee }: { employee?: Employee | null }) {
                 <Field label="Designation" error={errors.designationId}><DesignationSelect value={f.designationId} departmentId={f.departmentId} onChange={(v) => set("designationId", v)} aria-label="Designation" /></Field>
                 <Field label="Reports to" error={errors.managerId}><EmployeeSelect value={f.managerId} exclude={employee?.id} onChange={(v) => set("managerId", v)} placeholder="Their manager (optional)" aria-label="Reports to" /></Field>
                 <Field label="Shift" error={errors.shiftId} hint="Leave empty for the default shift"><ShiftSelect value={f.shiftId} onChange={(v) => set("shiftId", v)} aria-label="Shift" /></Field>
+                <Field label="Attendance machine ID" error={errors.deviceCode} hint="The user ID this person has on the fingerprint or face machine"><Input value={f.deviceCode} inputMode="numeric" maxLength={20} placeholder="e.g. 12" onChange={(e) => set("deviceCode", e.target.value.replace(/[^0-9A-Za-z]/g, ""))} /></Field>
                 {(branches.data?.data.length ?? 0) > 1 && <Field label="Branch" error={errors.branchId}><SearchSelect value={f.branchId} onChange={(v) => set("branchId", v)} options={[{ value: "", label: "No branch" }, ...activeOr(branches.data?.data ?? [], f.branchId).map((b) => ({ value: b.id, label: b.name }))]} aria-label="Branch" /></Field>}
                 <Field label="Probation ends" error={errors.probationEndsOn}><Input type="date" value={f.probationEndsOn} min={f.joinedOn} onChange={(e) => set("probationEndsOn", e.target.value)} /></Field>
                 {can("tenant.member.view") && (
