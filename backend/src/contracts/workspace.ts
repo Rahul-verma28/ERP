@@ -246,6 +246,8 @@ export interface WorkspacePreferences {
   finance: {
     /** Expenses above this amount need the bill or receipt attached (null = never required) */
     receiptRequiredAbovePaise: number | null;
+    /** Books lock: entries dated on or before this day can't be added, changed or cancelled (YYYY-MM-DD; null = open). The database enforces it */
+    lockedUpTo: string | null;
   };
   /** Settings › Module settings › Sales */
   sales: {
@@ -297,7 +299,7 @@ export const DEFAULT_PREFERENCES: WorkspacePreferences = {
   payments: { bankHolder: '', bankAccount: '', ifsc: '', upiId: '', showUpiQr: false },
   taxes: { composition: false, compositionRateBp: null, pricesIncludeTax: true, roundOff: false, defaultGstRateBp: 1800, hsnDigits: 4, reverseCharge: false, eInvoicing: false },
   inventory: { blockNegative: false, adjustmentApprovalPaise: 500_000, backdateDays: 7, valuation: 'average', nearExpiryDays: 30, purchaseOrders: false },
-  finance: { receiptRequiredAbovePaise: null },
+  finance: { receiptRequiredAbovePaise: null, lockedUpTo: null },
   sales: { quotationValidDays: 30, deliveryDays: 7, invoiceDueDays: null, creditLimit: 'block' },
   purchase: { billDueDays: null, poExpectedDays: null },
   items: { defaultUnit: 'pcs', trackStock: true, lowStockLevel: null },

@@ -114,7 +114,7 @@ router.patch('/tenant/profile', requirePermission('tenant.settings.edit'), valid
 router.put(
   '/tenant/preferences/:section',
   requirePermission('tenant.settings.edit'),
-  validate(z.object({ section: z.enum(['documents', 'payments', 'taxes', 'inventory', 'branding', 'sales', 'purchase', 'items', 'tasks']) }), 'params'),
+  validate(z.object({ section: z.enum(Object.keys(workspace.PREFERENCE_SCHEMAS) as [workspace.PreferenceSection, ...workspace.PreferenceSection[]]) }), 'params'),
   tx(async (req, res) => {
     res.json(await workspace.updatePreferences(req.ctx!.tenantId, req.params.section as workspace.PreferenceSection, req.body));
   }),

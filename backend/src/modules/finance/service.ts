@@ -276,12 +276,14 @@ export async function renameCategory(ctx: TenantCtx, id: string, name: string) {
   const c = await db().finCategory.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!c) throw notFound('Category');
   if (name.toLowerCase() !== c.name.toLowerCase() && (await db().finCategory.findFirst({ where: { tenantId: ctx.tenantId, kind: c.kind, name: { equals: name, mode: 'insensitive' } } }))) throw new AppError('VALIDATION_FAILED', 'This category already exists.', { fields: { name: 'Already used' } });
-  // Entries keep their category by name: rename them too
+  // Entries keep their category by name: rename them too, also in locked months (no figure moves)
+  await db().$queryRaw`select set_config('app.books_lock_off', '1', true)`;
   if (c.kind === 'expense') await db().expense.updateMany({ where: { tenantId: ctx.tenantId, category: c.name }, data: { category: name } });
   else await db().income.updateMany({ where: { tenantId: ctx.tenantId, category: c.name }, data: { category: name } });
   const oldKey = `${c.kind === 'expense' ? 'exp' : 'inc'}:${c.name}`;
   const newKey = `${c.kind === 'expense' ? 'exp' : 'inc'}:${name}`;
   await db().journalLine.updateMany({ where: { tenantId: ctx.tenantId, ledgerKey: oldKey }, data: { ledgerKey: newKey } });
+  await db().$queryRaw`select set_config('app.books_lock_off', '', true)`;
   return db().finCategory.update({ where: { id }, data: { name } });
 }
 

@@ -12,7 +12,9 @@ import { Pill, Section } from "@/components/page-parts"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useSharedApi } from "@/lib/use-api"
-import { formatPaise } from "@/lib/format"
+import { formatDate, formatPaise } from "@/lib/format"
+import { todayInIndia } from "@contracts/validation"
+import { Field } from "@/components/form"
 import { InlineSave } from "@/components/save-bar"
 
 // Finance setup: the categories expenses and other income are filed under. Accounts live on Cash & Bank.
@@ -167,6 +169,73 @@ function ReceiptRule() {
   )
 }
 
+/** YYYY-MM-DD of the last day of last month: what most people close once their GST return is filed */
+function lastMonthEnd(today: string) {
+  const [y, m] = today.split("-").map(Number)
+  return new Date(Date.UTC(y, m - 1, 0)).toISOString().slice(0, 10)
+}
+
+const dayBefore = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+
+/** Closed months stay as they were reported: nothing up to the chosen day can be added, changed or cancelled */
+function BooksLock() {
+  const { can } = useAuth()
+  const { data, reload } = useSharedApi<{ preferences: { finance?: { lockedUpTo?: string | null } } }>(can("tenant.settings.view") ? "/tenant/workspace" : null)
+  const saved = data?.preferences.finance?.lockedUpTo ?? null
+  const [on, setOn] = React.useState<boolean | null>(null)
+  const [upTo, setUpTo] = React.useState<string | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const [opening, setOpening] = React.useState(false)
+  if (!data) return null
+  const edit = can("tenant.settings.edit")
+  const today = todayInIndia()
+  const isOn = on ?? saved != null
+  const value = upTo ?? saved ?? lastMonthEnd(today)
+  const next = isOn ? value : null
+  const dirty = next !== saved
+  const error = isOn && (!value ? "Choose the date" : value >= today ? "Choose a day before today" : "")
+  // An earlier day, or no lock, lets closed entries be changed again
+  const opens = saved != null && (next === null || next < saved)
+  const discard = () => { setOn(null); setUpTo(null) }
+  async function save() {
+    setBusy(true)
+    try {
+      await api.put("/tenant/preferences/finance", { lockedUpTo: next })
+      await reload()
+      discard()
+      toast.success(next ? `Books are locked up to ${formatDate(next)}` : "Books are open")
+    } catch (e) {
+      toast.error(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Section title="Books lock" description="Close the months you have already reported, for example after filing your GST return." action={saved ? <Pill color="emerald">Locked up to {formatDate(saved)}</Pill> : undefined}>
+      <div className="grid gap-4">
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" className="mt-0.5 size-4 accent-primary" disabled={!edit} checked={isOn} onChange={(e) => setOn(e.target.checked)} />
+          <span><span className="font-medium">Lock old entries</span><span className="block text-muted-foreground">Invoices, purchases, payments, expenses, journals and stock up to this day can&apos;t be added, changed or cancelled by anyone. Payments made today for an old invoice still work.</span></span>
+        </label>
+        {isOn && (
+          <Field label="Locked up to" required error={error || undefined} className="max-w-xs">
+            <Input type="date" value={value} max={dayBefore(today)} disabled={!edit} onChange={(e) => setUpTo(e.target.value)} />
+          </Field>
+        )}
+        {edit && <InlineSave dirty={dirty} saving={busy} onDiscard={discard} onSave={() => { if (error) return; if (opens) setOpening(true); else void save() }} saveLabel="Save" />}
+      </div>
+      <ConfirmDialog
+        open={opening}
+        onOpenChange={setOpening}
+        title="Open closed entries again?"
+        description={`${next ? `Entries after ${formatDate(next)} up to ${formatDate(saved ?? "")}` : `Entries up to ${formatDate(saved ?? "")}`} can be changed again. Figures you have already reported may no longer match.`}
+        confirmLabel="Open entries"
+        onConfirm={save}
+      />
+    </Section>
+  )
+}
+
 export default function FinanceSettingsPage() {
   const { can } = useAuth()
   if (!can("finance.expense.view")) return <NoAccessPage title="Finance setup" permission="finance.expense.view" />
@@ -177,6 +246,7 @@ export default function FinanceSettingsPage() {
         <Categories kind="expense" />
         <Categories kind="income" />
       </div>
+      <BooksLock />
       <ReceiptRule />
     </div>
   )

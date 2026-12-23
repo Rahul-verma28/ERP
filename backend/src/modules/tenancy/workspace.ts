@@ -2,7 +2,8 @@ import { z } from 'zod';
 import type { Prisma } from '@prisma/client';
 import { db, withPlatform } from '../../kernel/db';
 import { AppError } from '../../kernel/errors';
-import { GST_RATES_BP, financialYear } from '../../kernel/gst';
+import { GST_RATES_BP, financialYear, todayIST } from '../../kernel/gst';
+import { DateStr } from '../../kernel/query';
 import * as rules from '../../contracts/validation';
 import {
   BRANCH_BANDS,
@@ -198,6 +199,7 @@ export const PREFERENCE_SCHEMAS = {
   }),
   finance: z.object({
     receiptRequiredAbovePaise: z.number().int().min(0, 'Enter 0 or more').max(10_000_000_000).nullable(),
+    lockedUpTo: DateStr.refine((d) => d < todayIST(), 'Choose a day before today').nullable(),
   }),
   sales: z.object({
     quotationValidDays: z.number().int().min(1, 'Enter 1 to 365').max(365, 'Enter 1 to 365'),
