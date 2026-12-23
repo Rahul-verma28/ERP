@@ -68,6 +68,7 @@ export interface HrConfig {
   pf: { enabled: boolean; employeeBp: number; employerBp: number; capped: boolean; wageCapPaise: number }
   esi: { enabled: boolean; employeeBp: number; employerBp: number; grossLimitPaise: number }
   pt: { enabled: boolean; state: string; slabs: { abovePaise: number; amountPaise: number }[] }
+  leaving: { noticeDays: number; /** null = the types that carry forward */ encashTypeIds: string[] | null; gratuity: boolean }
   lists: Record<ListKey, string[]>
   cycles: Cycle[]
   listNotes: Record<string, string>
@@ -161,4 +162,42 @@ export interface HrRecord<T = Record<string, unknown>> {
 }
 export function useRecords<T>(kind: "trainer" | "assessment" | "offer" | "checklist" | "onboarding") {
   return useSharedApi<{ data: HrRecord<T>[] }>(`/hr/records/${kind}`)
+}
+
+export type SettlementStatus = "not_started" | "draft" | "final" | "paid"
+export const SETTLEMENT_STATUS: Record<SettlementStatus, { label: string; color: string }> = {
+  not_started: { label: "Not started", color: "slate" }, draft: { label: "Draft", color: "amber" }, final: { label: "Final", color: "blue" }, paid: { label: "Paid", color: "emerald" },
+}
+export interface SettlementRow {
+  /** The employee */
+  id: string; settlementId: string | null; employee: string; employeeCode: string; exitOn: string; payBy: string
+  status: SettlementStatus; netPaise: number | null; paidOn: string | null
+}
+export interface ExtraLine { name: string; amountPaise: number }
+/** Full and final settlement. A draft is worked out live; a final one keeps its numbers */
+export interface Settlement {
+  id: string; employeeId: string; number: string; exitOn: string; status: Exclude<SettlementStatus, "not_started">
+  /** null = as worked out */
+  leaveDays: number | null; noticeDays: number | null; payGratuity: boolean
+  extras: ExtraLine[]; extraDeductions: ExtraLine[]
+  loginOff: boolean; itemsReturned: boolean; notes: string | null
+  earnings: (Line & { note?: string })[]; deductions: (Line & { note?: string })[]; employer: Line[]
+  grossPaise: number; deductionsPaise: number; netPaise: number; employerPaise: number
+  paidOn: string | null; account: string | null; version: number; createdAt: string; updatedAt: string
+  company: { name: string }
+  login: { active: boolean; canChange: boolean } | null
+  details: {
+    payBy: string; monthsServed: number; reason: string | null
+    alerts: { text: string; href: string }[]
+    salary: { month: string; lines: Line[]; inPayroll?: { runId: string; status: string } }
+    leave: { types: { name: string; earned: number; taken: number; left: number }[]; worked: number; ratePaise: number; basePaise: number; per: number }
+    gratuity: { due: boolean; amountPaise: number; note: string }
+    notice: { worked: number; ratePaise: number; basePaise: number; per: number; note: string }
+    employee: { name: string; code: string; designation: string | null; department: string | null; joinedOn: string; pan: string | null; uan: string | null; bank: Employee["bank"] }
+  }
+}
+export function servedLabel(months: number) {
+  const y = Math.floor(months / 12)
+  const m = months % 12
+  return [y && `${y} year${y === 1 ? "" : "s"}`, m && `${m} month${m === 1 ? "" : "s"}`].filter(Boolean).join(" ") || "Under a month"
 }

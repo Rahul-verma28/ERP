@@ -5,7 +5,7 @@ import type { TenantCtx } from '../../kernel/context';
 import { todayIST } from '../../kernel/gst';
 import { DateStr, Paise } from '../../kernel/query';
 import { audit } from '../audit/service';
-import { createEmployee, EmployeeInput, hrReach, myEmployee, names } from './employees';
+import { createEmployee, EmployeeInput, hrReach, moveSettlement, myEmployee, names } from './employees';
 import { Prisma } from '@prisma/client';
 import { bundle, nameParts, namesFrom } from './bundle';
 import { zFileRef } from '../../kernel/zodRules';
@@ -107,7 +107,8 @@ export async function setActionStatus(ctx: TenantCtx, id: string, b: z.infer<typ
     }
     if (a.kind === 'resignation' || a.kind === 'termination') {
       const last = iso(a.effectiveOn)!;
-      await db().employee.update({ where: { id: a.employeeId }, data: { exitOn: a.effectiveOn, exitReason: `${a.kind === 'resignation' ? 'Resigned' : `Terminated: ${a.typeName}`}. ${a.description ?? ''}`.trim(), status: last <= todayIST() ? 'exited' : 'on_notice', version: { increment: 1 } } });
+      await moveSettlement(ctx, a.employeeId, last);
+      await db().employee.update({ where: { id: a.employeeId }, data: { exitOn: a.effectiveOn, exitReason: `${a.kind === 'resignation' ? 'Resigned' : `Terminated: ${a.typeName}`}. ${a.description ?? ''}`.trim(), status: last < todayIST() ? 'exited' : 'on_notice', version: { increment: 1 } } });
     }
   }
   await db().hrAction.update({ where: { id }, data: { status: b.status, response: b.response ?? a.response, decidedBy: ctx.userId, decidedAt: new Date(), version: { increment: 1 } } });

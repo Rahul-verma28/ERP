@@ -25,7 +25,7 @@ const pct = (base: bigint, bp: number) => (base * BigInt(bp) + 5_000n) / 10_000n
 const upToRupee = (p: bigint) => ((p + 99n) / 100n) * 100n;
 const n = (b: bigint) => Number(b);
 
-export interface Line { name: string; amountPaise: number; code?: string; loanId?: string; manual?: boolean }
+export interface Line { name: string; amountPaise: number; code?: string; loanId?: string; manual?: boolean; note?: string }
 
 function monthRange(month: string) {
   const y = Number(month.slice(0, 4));
@@ -40,18 +40,27 @@ const LEDGERS = { pf: ['PF payable', 'liability'], esi: ['ESI payable', 'liabili
 const SALARY = 'Salaries & wages';
 const EMPLOYER = 'Employer PF & ESI';
 
-async function payrollLedgers(ctx: TenantCtx) {
-  await ensureFinance(ctx);
-  for (const name of [SALARY, EMPLOYER]) {
-    if (!(await db().finCategory.findFirst({ where: { tenantId: ctx.tenantId, kind: 'expense', name } }))) {
-      await db().finCategory.create({ data: { tenantId: ctx.tenantId, kind: 'expense', name, position: await db().finCategory.count({ where: { tenantId: ctx.tenantId, kind: 'expense' } }) } });
-    }
+/** An expense category payroll posts to, made if missing; gives its ledger key */
+export async function expenseCategory(ctx: TenantCtx, name: string) {
+  if (!(await db().finCategory.findFirst({ where: { tenantId: ctx.tenantId, kind: 'expense', name } }))) {
+    await db().finCategory.create({ data: { tenantId: ctx.tenantId, kind: 'expense', name, position: await db().finCategory.count({ where: { tenantId: ctx.tenantId, kind: 'expense' } }) } });
   }
+  return `exp:${name}`;
+}
+
+/** A ledger payroll posts to, made if missing and opened again if closed; gives its key */
+export async function ledger(ctx: TenantCtx, name: string, group: string) {
+  const l = (await db().finLedger.findFirst({ where: { tenantId: ctx.tenantId, name } })) ?? (await db().finLedger.create({ data: { tenantId: ctx.tenantId, name, group, description: 'Made by payroll' } }));
+  if (!l.isActive) await db().finLedger.update({ where: { id: l.id }, data: { isActive: true } });
+  return `led:${l.id}`;
+}
+
+export async function payrollLedgers(ctx: TenantCtx) {
+  await ensureFinance(ctx);
+  for (const name of [SALARY, EMPLOYER]) await expenseCategory(ctx, name);
   const out = {} as Record<keyof typeof LEDGERS, string>;
   for (const [k, [name, group]] of Object.entries(LEDGERS) as [keyof typeof LEDGERS, readonly [string, string]][]) {
-    const l = (await db().finLedger.findFirst({ where: { tenantId: ctx.tenantId, name } })) ?? (await db().finLedger.create({ data: { tenantId: ctx.tenantId, name, group, description: 'Made by payroll' } }));
-    if (!l.isActive) await db().finLedger.update({ where: { id: l.id }, data: { isActive: true } });
-    out[k] = `led:${l.id}`;
+    out[k] = await ledger(ctx, name, group);
   }
   return out;
 }
@@ -64,7 +73,7 @@ interface SlipCalc {
   snapshot: Record<string, unknown>; overtimeIds: string[]
 }
 
-async function computeSlip(ctx: TenantCtx, cfg: HrConfig, month: string, e: Employee, items: HrSalaryItem[], holidays: { fromDate: Date; toDate: Date; name: string; paid: boolean; optional: boolean }[], lookup: Awaited<ReturnType<typeof names>>): Promise<SlipCalc> {
+export async function computeSlip(ctx: TenantCtx, cfg: HrConfig, month: string, e: Employee, items: HrSalaryItem[], holidays: { fromDate: Date; toDate: Date; name: string; paid: boolean; optional: boolean }[], lookup: Awaited<ReturnType<typeof names>>, opts: { loans: boolean } = { loans: true }): Promise<SlipCalc> {
   const r = monthRange(month);
   const from = iso(e.joinedOn) > r.from ? iso(e.joinedOn) : r.from;
   const to = e.exitOn && iso(e.exitOn) < r.to ? iso(e.exitOn) : r.to;
@@ -135,7 +144,7 @@ async function computeSlip(ctx: TenantCtx, cfg: HrConfig, month: string, e: Empl
   deductions.splice(0, deductions.length, ...deductions.filter((d) => d.amountPaise > 0));
   // Loan and advance instalments, never more than what is still owed and capped to remaining wage capacity
   let currentDed = deductions.reduce((s, x) => s + BigInt(x.amountPaise), 0n);
-  const loans = await db().hrLoan.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id, status: 'active', startsMonth: { lte: month } } });
+  const loans = opts.loans ? await db().hrLoan.findMany({ where: { tenantId: ctx.tenantId, employeeId: e.id, status: 'active', startsMonth: { lte: month } } }) : [];
   for (const l of loans) {
     const left = l.amountPaise - (await recovered(ctx, l.id));
     let emi = left < l.emiPaise ? left : l.emiPaise;
@@ -160,26 +169,30 @@ async function computeSlip(ctx: TenantCtx, cfg: HrConfig, month: string, e: Empl
   };
 }
 
-/** What has been taken back of a loan through payslips (in any run not cancelled) */
-async function recovered(ctx: TenantCtx, loanId: string) {
+/** What has been taken back of a loan through payslips (in any run not cancelled) and a final settlement */
+export async function recovered(ctx: TenantCtx, loanId: string) {
   const slips = await db().payslip.findMany({ where: { tenantId: ctx.tenantId, deductions: { array_contains: [{ loanId }] } }, select: { deductions: true } });
-  return slips.reduce((s, p) => s + (p.deductions as unknown as Line[]).filter((d) => d.loanId === loanId).reduce((a, d) => a + BigInt(d.amountPaise), 0n), 0n);
+  const settled = await db().hrSettlement.findMany({ where: { tenantId: ctx.tenantId, status: { not: 'draft' }, deductions: { array_contains: [{ loanId }] } }, select: { deductions: true } });
+  return [...slips, ...settled].reduce((s, p) => s + (p.deductions as unknown as Line[]).filter((d) => d.loanId === loanId).reduce((a, d) => a + BigInt(d.amountPaise), 0n), 0n);
 }
 
 async function buildSlips(ctx: TenantCtx, runId: string, month: string, number: (code: string) => string) {
   const r = monthRange(month);
-  const [cfg, emps, items, holidays, lookup, existing] = await Promise.all([
+  const [cfg, emps, items, holidays, lookup, existing, settlements] = await Promise.all([
     getConfig(ctx),
     db().employee.findMany({ where: { tenantId: ctx.tenantId, joinedOn: { lte: day(r.to) }, OR: [{ exitOn: null }, { exitOn: { gte: day(r.from) } }] }, orderBy: { name: 'asc' } }),
     db().hrSalaryItem.findMany({ where: { tenantId: ctx.tenantId } }),
     db().holiday.findMany({ where: { tenantId: ctx.tenantId, fromDate: { lte: day(r.to) }, toDate: { gte: day(r.from) } } }),
     names(ctx),
     db().payslip.findMany({ where: { runId }, select: { employeeId: true } }),
+    db().hrSettlement.findMany({ where: { tenantId: ctx.tenantId, exitOn: { gte: day(r.from), lte: day(r.to) } }, select: { employeeId: true, status: true, salaryIncluded: true } }),
   ]);
+  // Someone being settled gets this month's salary in the settlement, not here
+  const settled = new Set(settlements.filter((x) => x.status === 'draft' || x.salaryIncluded).map((x) => x.employeeId));
   const have = new Set(existing.map((x) => x.employeeId));
   let made = 0;
   for (const e of emps) {
-    if (have.has(e.id) || e.basicPaise <= 0n) continue;
+    if (have.has(e.id) || settled.has(e.id) || e.basicPaise <= 0n) continue;
     const s = await computeSlip(ctx, cfg, month, e, items.filter((i) => i.employeeId === e.id), holidays, lookup);
     const { overtimeIds, ...slip } = s;
     const p = await db().payslip.create({

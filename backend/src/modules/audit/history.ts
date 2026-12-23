@@ -24,6 +24,7 @@ export const HISTORY_KINDS = {
   warehouse: { entities: ['stock_location'], permission: 'inventory.warehouse.view' },
   employee: { entities: ['employee', 'hr_action', 'hr_record', 'leave_application'], permission: 'hr.employee.view' },
   payroll: { entities: ['payroll_run'], permission: 'hr.payroll.view' },
+  settlement: { entities: ['hr_settlement'], permission: 'hr.payroll.view' },
   expense: { entities: ['expense', 'recurring_expense'], permission: 'finance.expense.view' },
   income: { entities: ['income'], permission: 'finance.expense.view' },
   journal: { entities: ['journal'], permission: 'finance.expense.view' },

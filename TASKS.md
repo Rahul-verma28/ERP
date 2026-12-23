@@ -96,8 +96,9 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 
 **Finance and HR (found in the 23 Dec check)**
 - [ ] GST registration or composition changed later recalculates purchase credit in old months too, even locked ones. Keep the setting with its start date.
-- [ ] Full and final settlement when someone leaves: leave encashment, notice recovery, loan balance, gratuity.
-- [ ] Offer to switch off the login when an employee leaves.
+- [x] Full and final settlement when someone leaves: leave encashment, notice recovery, loan balance, gratuity. HR › Payroll › Settlements; rules in HR › Setup › Leaving. Rules still need a CA's check: 2 working days, 15/26, ₹20 lakh, leave at basic ÷ 26.
+- [x] Offer to switch off the login when an employee leaves (on the settlement, after the last day).
+- [ ] Settlement: leave carried over from last year is not counted (the leave module keeps no carried balance), so those days are typed in; TDS on gratuity and leave is added by hand.
 
 **Purchase batch 2**
 - [ ] Supplier advances: money paid before the invoice comes.

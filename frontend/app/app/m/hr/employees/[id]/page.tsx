@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { CalendarDays, ChevronLeft, ChevronRight, Eye, IndianRupee, KeyRound, LogOut, Pencil, RotateCcw, Trash2 } from "lucide-react"
+import { HandCoins, CalendarDays, ChevronLeft, ChevronRight, Eye, IndianRupee, KeyRound, LogOut, Pencil, RotateCcw, Trash2 } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
 import { ConfirmDialog, EmptyState } from "@/components/common"
@@ -160,6 +160,16 @@ function EmployeeView() {
   const val = (i: { calc: string; amount: number }) => (i.calc === "percent" ? Math.round((e.basicPaise * Number(i.amount)) / 10_000) : Number(i.amount))
   const gross = e.basicPaise + allowances.reduce((s, i) => s + val(i), 0)
 
+  // Opens their full and final settlement, starting it if there is none yet
+  async function settle() {
+    try {
+      const s = await api.post<{ id: string }>("/hr/settlements", { employeeId: e!.id })
+      router.push(`/app/m/hr/payroll/settlements/${s.id}`)
+    } catch (err) {
+      toast.error(errorMessage(err))
+    }
+  }
+
   async function rejoin() {
     try {
       await api.post(`/hr/employees/${e!.id}/rejoin`, {})
@@ -182,6 +192,7 @@ function EmployeeView() {
         actions={<>
           {can("hr.employee.edit") && <Link href={`/app/m/hr/employees/${e.id}/edit`} className={buttonVariants({ variant: "outline" })}><Pencil /> Edit</Link>}
           {can("hr.payroll.create") && e.status !== "exited" && <Button onClick={() => setOpen("salary")}><IndianRupee /> Salary</Button>}
+          {can("hr.payroll.create") && e.exitOn && <Button variant={e.status === "exited" ? "default" : "outline"} onClick={() => void settle()}><HandCoins /> Settlement</Button>}
           <ActionMenu items={[
             can("tenant.member.create") && !e.memberId && e.status !== "exited" && { label: "Give app login", icon: KeyRound, onClick: () => setOpen("login") },
             e.member && can("tenant.member.view") && { label: `Login: ${e.member.name}`, icon: KeyRound, href: "/app/users" },

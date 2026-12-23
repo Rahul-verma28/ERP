@@ -76,6 +76,13 @@ const EXACT: Record<string, string> = {
   'hr.payroll.process': 'Processed payroll',
   'hr.payroll.pay': 'Marked salaries paid',
   'hr.payroll.unpay': 'Undid a salary payment',
+  'hr.settlement.create': 'Started a final settlement',
+  'hr.settlement.edit': 'Changed a final settlement',
+  'hr.settlement.finalise': 'Finalised a settlement',
+  'hr.settlement.reopen': 'Reopened a settlement',
+  'hr.settlement.pay': 'Paid a final settlement',
+  'hr.settlement.unpay': 'Undid a settlement payment',
+  'hr.settlement.delete': 'Deleted a final settlement',
   'hr.leave.apply': 'Applied for leave',
   'crm.lead.bulk_delete': 'Deleted leads in bulk',
 };

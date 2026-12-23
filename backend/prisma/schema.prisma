@@ -2118,6 +2118,52 @@ model Attendance {
   @@map("attendance")
 }
 
+/// Full and final settlement of a person who leaves: one per employee. A draft is worked out live;
+/// the lines and totals are kept once it is final.
+model HrSettlement {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  employeeId      String    @unique @map("employee_id") @db.Uuid
+  number          String    @db.VarChar(40)
+  exitOn          DateTime  @map("exit_on") @db.Date
+  /// draft | final | paid
+  status          String    @default("draft") @db.VarChar(8)
+  /// Set by hand; empty = as worked out
+  leaveDays       Decimal?  @map("leave_days") @db.Decimal(5, 1)
+  noticeDays      Int?      @map("notice_days")
+  payGratuity     Boolean   @default(true) @map("pay_gratuity")
+  /// [{ name, amountPaise }]
+  extras          Json      @default("[]")
+  extraDeductions Json      @default("[]") @map("extra_deductions")
+  /// Switch off the person's login after the last day
+  loginOff        Boolean   @default(false) @map("login_off")
+  loginOffAt      DateTime? @map("login_off_at") @db.Timestamptz
+  itemsReturned   Boolean   @default(false) @map("items_returned")
+  notes           String?
+  /// The last month's salary is paid here, so payroll leaves it out
+  salaryIncluded  Boolean   @default(false) @map("salary_included")
+  earnings        Json      @default("[]")
+  deductions      Json      @default("[]")
+  employer        Json      @default("[]")
+  details         Json?
+  grossPaise      BigInt    @default(0) @map("gross_paise")
+  deductionsPaise BigInt    @default(0) @map("deductions_paise")
+  /// Below zero: the person owes the business
+  netPaise        BigInt    @default(0) @map("net_paise")
+  employerPaise   BigInt    @default(0) @map("employer_paise")
+  finalisedAt     DateTime? @map("finalised_at") @db.Timestamptz
+  paidOn          DateTime? @map("paid_on") @db.Date
+  accountId       String?   @map("account_id") @db.Uuid
+  journalId       String?   @map("journal_id") @db.Uuid
+  version         Int       @default(1)
+  createdBy       String?   @map("created_by") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, status])
+  @@map("hr_settlements")
+}
+
 /// An attendance machine (eSSL / ZKTeco) that pushes punches over ADMS. The serial number is
 /// how a machine is known, so it is unique across all businesses.
 model HrDevice {

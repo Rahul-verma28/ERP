@@ -153,7 +153,8 @@ export async function attendanceSummary(ctx: TenantCtx, month: string) {
 
 type Part = { name: string; code?: string; amountPaise: number };
 
-/** The month's payslips, one row each, with PF, ESI, PT and the employer's share split out. */
+/** The month's payslips, one row each, with PF, ESI, PT and the employer's share split out. Someone whose
+    last salary went out in their final settlement is here too, with that salary only: PF and ESI are due on it. */
 export async function payrollRegister(ctx: TenantCtx, month: string) {
   const t = ctx.tenantId;
   const b = await bundle({
@@ -164,10 +165,27 @@ export async function payrollRegister(ctx: TenantCtx, month: string) {
       from payslips s join payroll_runs r on r.id = s.run_id join employees e on e.id = s.employee_id left join hr_departments d on d.id = e.department_id
       where s.tenant_id = ${t}::uuid and r.month = ${month} ${await empScope(ctx)}
       order by e.name`,
+    settled: Prisma.sql`
+      select s.id, s.number, s.status, s.paid_on, s.earnings, s.deductions, s.employer, s.details, s.employer_paise, e.id as employee_id, e.code, e.name, e.uan, e.esi_no, e.pan, d.name as department
+      from hr_settlements s join employees e on e.id = s.employee_id left join hr_departments d on d.id = e.department_id
+      where s.tenant_id = ${t}::uuid and s.status <> 'draft' and s.salary_included and to_char(s.exit_on, 'YYYY-MM') = ${month} ${await empScope(ctx)}`,
   });
+  for (const x of b.settled) {
+    const salary = (x.details as { salary: { lines: Part[]; daysInMonth?: number; payableDays?: number; lopDays?: number } }).salary;
+    // What was taken from the salary itself: not notice, loans or anything added by hand
+    const deductions = ((x.deductions ?? []) as (Part & { manual?: boolean; loanId?: string })[]).filter((l) => !l.manual && !l.loanId && l.code !== 'notice');
+    const gross = salary.lines.reduce((s, l) => s + n(l.amountPaise), 0);
+    const taken = deductions.reduce((s, l) => s + n(l.amountPaise), 0);
+    if (!gross) continue;
+    b.rows.push({
+      ...x, status: x.status === 'paid' ? 'paid' : 'unpaid', settlement: true, daysInMonth: salary.daysInMonth ?? 0, payableDays: salary.payableDays ?? 0, lopDays: salary.lopDays ?? 0,
+      basicPaise: salary.lines.filter((l) => l.code === 'basic').reduce((s, l) => s + n(l.amountPaise), 0), earnings: salary.lines, deductions, grossPaise: gross, deductionsPaise: taken, netPaise: gross - taken,
+    });
+  }
+  b.rows.sort((x, y) => String(x.name).localeCompare(String(y.name)));
   const by = (parts: unknown, code: string) => ((parts ?? []) as Part[]).filter((x) => x.code === code).reduce((s, x) => s + n(x.amountPaise), 0);
   const rows = b.rows.map((x) => ({
-    id: x.id as string, number: x.number as string, status: x.status as string, paidOn: x.paidOn as Date | null, employeeId: x.employeeId as string, code: x.code as string, name: x.name as string,
+    id: x.id as string, number: x.number as string, settlement: !!x.settlement, status: x.status as string, paidOn: x.paidOn as Date | null, employeeId: x.employeeId as string, code: x.code as string, name: x.name as string,
     department: x.department as string | null, uan: x.uan as string | null, esiNo: x.esiNo as string | null, pan: x.pan as string | null,
     daysInMonth: n(x.daysInMonth), payableDays: n(x.payableDays), lopDays: n(x.lopDays), basicPaise: n(x.basicPaise),
     grossPaise: n(x.grossPaise), pfPaise: by(x.deductions, 'pf'), esiPaise: by(x.deductions, 'esi'), ptPaise: by(x.deductions, 'pt'), loanPaise: by(x.deductions, 'loan'),

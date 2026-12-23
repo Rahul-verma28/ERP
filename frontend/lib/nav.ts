@@ -254,6 +254,11 @@ export const HRM_NAV = {
           label: "Overtime",
           href: "/app/m/hr/payroll/overtime",
           permission: "hr.payroll.view"
+        },
+        {
+          label: "Settlements",
+          href: "/app/m/hr/payroll/settlements",
+          permission: "hr.payroll.view"
         }
       ]
     },

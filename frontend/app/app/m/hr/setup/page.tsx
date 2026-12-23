@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
-import { Award, BadgeMinus, BadgePlus, Building2, CalendarClock, CalendarDays, Check, Clock, FileText, FolderOpen, HandCoins, Landmark, Megaphone, MessageSquareWarning, Network, Pencil, Plus, ShieldAlert, Trash2, UserX, Users, X, type LucideIcon } from "lucide-react"
+import { Award, BadgeMinus, BadgePlus, Building2, CalendarClock, CalendarDays, Check, Clock, DoorOpen, FileText, FolderOpen, HandCoins, Landmark, Megaphone, MessageSquareWarning, Network, Pencil, Plus, ShieldAlert, Trash2, UserX, Users, X, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -119,6 +119,30 @@ function PayrollForm({ cfg }: { cfg: HrConfig }) {
       </Section>
       {edit && <InlineSave dirty={JSON.stringify(f) !== JSON.stringify({ pf: cfg.pf, esi: cfg.esi, pt: cfg.pt })} onDiscard={() => setF({ pf: cfg.pf, esi: cfg.esi, pt: cfg.pt })} onSave={() => void save(f, "Payroll rules saved")} saveLabel="Save payroll rules" />}
     </div>
+  )
+}
+
+function Leaving() {
+  const { cfg, look } = useConfig()
+  return cfg ? <LeavingForm cfg={cfg} types={(look.data?.leaveTypes ?? []).filter((t) => t.paid)} /> : <PageLoading />
+}
+
+function LeavingForm({ cfg, types }: { cfg: HrConfig; types: { id: string; name: string; carryForward: boolean; isActive: boolean }[] }) {
+  const { save, edit } = useConfig()
+  const saved = { noticeDays: cfg.leaving.noticeDays, encashTypeIds: cfg.leaving.encashTypeIds ?? types.filter((t) => t.carryForward).map((t) => t.id), gratuity: cfg.leaving.gratuity }
+  const [f, setF] = React.useState(saved)
+  const flip = (id: string) => setF({ ...f, encashTypeIds: types.map((t) => t.id).filter((x) => (x === id ? !f.encashTypeIds.includes(x) : f.encashTypeIds.includes(x))) })
+  return (
+    <Section title="Leaving" description="Used in the full and final settlement of people who leave.">
+      <div className="grid gap-5">
+        <Field label="Notice period" hint="Days not served are taken back from people who resign"><NumberStepper max={180} suffix="days" value={String(f.noticeDays)} disabled={!edit} onChange={(v) => setF({ ...f, noticeDays: Number(v || 0) })} className="max-w-48" aria-label="Notice period" /></Field>
+        <Field label="Leave paid out on leaving" hint="Unused days, at basic ÷ 26">
+          <div className="flex flex-wrap gap-1.5">{types.filter((t) => t.isActive || f.encashTypeIds.includes(t.id)).map((t) => { const on = f.encashTypeIds.includes(t.id); return <Button key={t.id} type="button" size="sm" variant={on ? "default" : "outline"} disabled={!edit} aria-pressed={on} onClick={() => flip(t.id)}>{t.name}</Button> })}</div>
+        </Field>
+        <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm"><span><span className="font-medium">Pay gratuity</span><span className="block text-xs text-muted-foreground">For businesses with 10 or more staff. Due after 5 years, or 1 year for contract staff.</span></span><Switch checked={f.gratuity} disabled={!edit} onCheckedChange={(v) => setF({ ...f, gratuity: v })} aria-label="Pay gratuity" /></label>
+        {edit && <InlineSave dirty={JSON.stringify(f) !== JSON.stringify(saved)} onDiscard={() => setF(saved)} onSave={() => void save({ leaving: f }, "Leaving rules saved")} />}
+      </div>
+    </Section>
   )
 }
 
@@ -313,12 +337,12 @@ function DocumentTypes() {
   )
 }
 
-type Key = "branches" | "departments" | "designations" | "documentTypes" | ListKey | "rules" | "payroll"
+type Key = "branches" | "departments" | "designations" | "documentTypes" | ListKey | "rules" | "payroll" | "leaving"
 const MENU: { group: string; items: [Key, string, LucideIcon][] }[] = [
   { group: "Organisation", items: [["branches", "Branches", Building2], ["departments", "Departments", Network], ["designations", "Designations", Users]] },
   { group: "Documents", items: [["documentTypes", "Document Types", FileText], ["documentCategories", "Document Categories", FolderOpen]] },
   { group: "Types", items: [["awardTypes", "Award Types", Award], ["terminationTypes", "Termination Types", UserX], ["warningTypes", "Warning Types", ShieldAlert], ["complaintTypes", "Complaint Types", MessageSquareWarning], ["holidayTypes", "Holiday Types", CalendarDays], ["announcementCategories", "Announcement Categories", Megaphone], ["eventTypes", "Event Types", CalendarClock], ["allowanceTypes", "Allowance Types", BadgePlus], ["deductionTypes", "Deduction Types", BadgeMinus], ["loanTypes", "Loan Types", HandCoins]] },
-  { group: "Rules", items: [["rules", "Working Days & IDs", Clock], ["payroll", "PF, ESI & PT", Landmark]] },
+  { group: "Rules", items: [["rules", "Working Days & IDs", Clock], ["payroll", "PF, ESI & PT", Landmark], ["leaving", "Leaving", DoorOpen]] },
 ]
 
 export default function HrSetupPage() {
@@ -361,7 +385,8 @@ function Setup() {
             {tab === "documentTypes" && <DocumentTypes />}
             {tab === "rules" && <Rules />}
             {tab === "payroll" && <Payroll />}
-            {!["branches", "departments", "designations", "documentTypes", "rules", "payroll"].includes(tab) && <ListEditor key={tab} list={tab as ListKey} title={label} />}
+            {tab === "leaving" && <Leaving />}
+            {!["branches", "departments", "designations", "documentTypes", "rules", "payroll", "leaving"].includes(tab) && <ListEditor key={tab} list={tab as ListKey} title={label} />}
           </>}
         </div>
       </div>

@@ -217,7 +217,7 @@ export const LeaveInput = z.object({
 }).refine((l) => l.toDate >= l.fromDate, { message: 'The end date must be on or after the start', path: ['toDate'] })
   .refine((l) => !l.halfDay || l.fromDate === l.toDate, { message: 'A half day is for one date only', path: ['halfDay'] });
 
-function leaveYear(cfg: HrConfig, date: string) {
+export function leaveYear(cfg: HrConfig, date: string) {
   const y = Number(date.slice(0, 4));
   const m = Number(date.slice(5, 7));
   const start = m >= cfg.leaveYearStart ? y : y - 1;

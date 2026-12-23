@@ -23,6 +23,8 @@ export const HrConfig = z.object({
   esi: z.object({ enabled: z.boolean().default(true), employeeBp: z.number().int().min(0).max(1000).default(75), employerBp: z.number().int().min(0).max(1000).default(325), grossLimitPaise: Paise.default(2_100_000) }).default({}),
   /** Professional Tax: set by each state; a monthly amount above a gross salary */
   pt: z.object({ enabled: z.boolean().default(false), state: z.string().max(40).default(''), slabs: z.array(Slab).max(10).default([{ abovePaise: 1_000_000, amountPaise: 20_000 }]) }).default({}),
+  /** When someone leaves: notice asked for, leave types paid out (null = the ones that carry forward), gratuity */
+  leaving: z.object({ noticeDays: z.number().int().min(0).max(180).default(30), encashTypeIds: z.array(z.string().uuid()).max(20).nullable().default(null), gratuity: z.boolean().default(true) }).default({}),
   lists: z.object({
     awardTypes: z.array(z.string().trim().min(1).max(60)).default(['Employee of the month', 'Best performer', 'Long service', 'Customer hero', 'Team player']),
     warningTypes: z.array(z.string().trim().min(1).max(60)).default(['Late coming', 'Absent without notice', 'Misconduct', 'Poor performance', 'Policy breach']),

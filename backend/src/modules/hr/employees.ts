@@ -171,10 +171,20 @@ export async function updateEmployee(ctx: TenantCtx, id: string, b: EmployeeInpu
   return getEmployee(ctx, id);
 }
 
+/** The last day changed: a draft settlement follows it (or goes, when the person stays); a final one stands */
+export async function moveSettlement(ctx: TenantCtx, employeeId: string, exitOn: string | null) {
+  const s = await db().hrSettlement.findFirst({ where: { tenantId: ctx.tenantId, employeeId } });
+  if (!s) return;
+  if (s.status !== 'draft') throw new AppError('CONFLICT', `Their full and final settlement is ${s.status === 'paid' ? 'paid' : 'final'}. Reopen it first${exitOn ? '' : ', or add them as a new employee'}.`);
+  if (exitOn) await db().hrSettlement.update({ where: { id: s.id }, data: { exitOn: dateOf(exitOn)! } });
+  else await db().hrSettlement.delete({ where: { id: s.id } });
+}
+
 export const ExitInput = z.object({ exitOn: DateStr, exitReason: z.string().trim().min(3, 'Say why they are leaving').max(500) });
 export async function exitEmployee(ctx: TenantCtx, id: string, b: z.infer<typeof ExitInput>) {
   const e = await db().employee.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!e) throw notFound('Employee');
+  await moveSettlement(ctx, id, b.exitOn);
   if (b.exitOn < e.joinedOn.toISOString().slice(0, 10)) throw new AppError('VALIDATION_FAILED', 'The last day cannot be before joining.', { fields: { exitOn: 'Before joining' } });
   const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
   await db().employee.update({ where: { id }, data: { exitOn: dateOf(b.exitOn)!, exitReason: b.exitReason, status: b.exitOn < today ? 'exited' : 'on_notice', version: { increment: 1 } } });
@@ -185,6 +195,7 @@ export async function exitEmployee(ctx: TenantCtx, id: string, b: z.infer<typeof
 export async function rejoinEmployee(ctx: TenantCtx, id: string) {
   const e = await db().employee.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!e) throw notFound('Employee');
+  await moveSettlement(ctx, id, null);
   await db().employee.update({ where: { id }, data: { exitOn: null, exitReason: null, status: 'active', version: { increment: 1 } } });
   await audit({ action: 'hr.employee.rejoin', entity: 'employee', entityId: id, before: { exitOn: e.exitOn, status: e.status } });
   return getEmployee(ctx, id);
@@ -194,6 +205,7 @@ export async function deleteEmployee(ctx: TenantCtx, id: string) {
   const e = await db().employee.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!e) throw notFound('Employee');
   const slips = await db().payslip.count({ where: { tenantId: ctx.tenantId, employeeId: id } });
+  if (await db().hrSettlement.count({ where: { tenantId: ctx.tenantId, employeeId: id, status: { not: 'draft' } } })) throw new AppError('CONFLICT', 'This employee has a final settlement, so they stay in the records.');
   if (slips) throw new AppError('CONFLICT', 'This employee has payslips. Mark them as left instead of deleting.');
   await Promise.all([
     db().attendance.deleteMany({ where: { tenantId: ctx.tenantId, employeeId: id } }),

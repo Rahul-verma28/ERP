@@ -31,7 +31,7 @@ export function useTabParam<K extends string>(keys: readonly K[], fallback: K) {
 
 export type HistoryKind =
   | "item" | "price_list" | "customer" | "supplier" | "lead" | "deal" | "sales_doc" | "quotation" | "payment" | "purchase" | "supplier_payment"
-  | "stock_entry" | "warehouse" | "employee" | "payroll" | "expense" | "income" | "journal" | "account" | "project" | "approval" | "ticket"
+  | "stock_entry" | "warehouse" | "employee" | "payroll" | "settlement" | "expense" | "income" | "journal" | "account" | "project" | "approval" | "ticket"
 
 interface Entry { id: string; at: string; action: string; other: string | null; by: string; details: { key: string; value: unknown; was?: unknown }[] }
 
@@ -43,6 +43,7 @@ const SAID: Record<string, string> = {
   "billing.gst_refs.save": "E-invoice / e-way details saved", "billing.opening_balance.set": "Opening balance set", "crm.contact.import": "Imported",
   "sales.order.invoice": "Invoiced", "sales.order.challan": "Delivery challan made", "sales.delivery.invoice": "Invoiced",
   "inventory.supplier_payment.create": "Payment made", "inventory.supplier_payment.reverse": "Payment reversed", "member.role_change": "Role changed",
+  "hr.settlement.create": "Settlement started", "hr.settlement.edit": "Settlement changed", "hr.settlement.finalise": "Settlement finalised", "hr.settlement.unpay": "Payment undone",
 }
 const VERB: Record<string, string> = {
   create: "created", update: "updated", edit: "edited", delete: "deleted", issue: "issued", cancel: "cancelled", archive: "archived", restore: "restored",
@@ -51,6 +52,7 @@ const VERB: Record<string, string> = {
 const KEY: Record<string, string> = {
   totalPaise: "Total", amountPaise: "Amount", valuePaise: "Value", basicPaise: "Basic pay", discountBp: "Discount", number: "Number", invoice: "Invoice", bill: "Bill",
   creditNote: "Credit note", advance: "Advance", from: "Made from", method: "Paid by", reason: "Reason", name: "Name", title: "Title", status: "Status", lines: "Lines",
+  netPaise: "Net", leaveDays: "Leave days", noticeDays: "Notice days", payGratuity: "Gratuity", employee: "Employee", journal: "Journal entry",
   exitOn: "Last day", exitReason: "Why", type: "Type", kind: "Kind", supplier: "Supplier", contact: "Customer", bills: "Bills", isDefault: "Default",
 }
 export function actionLabel(action: string) {

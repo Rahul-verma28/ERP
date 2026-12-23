@@ -11,6 +11,7 @@ import * as people from './people';
 import { hrDashboard } from './dashboard';
 import * as rec from './records';
 import * as dev from './devices';
+import * as fnf from './settlement';
 
 // HR & Payroll API.
 
@@ -122,6 +123,17 @@ router.get('/hr/overtime', P('hr.payroll.view'), validate(Month.partial().extend
 router.post('/hr/overtime', P('hr.payroll.create'), validate(pay.OvertimeInput), tx(async (req, res) => { res.status(201).json(await pay.saveOvertime(req.ctx!, req.body)); }));
 router.put('/hr/overtime/:id', P('hr.payroll.create'), validate(IdParam, 'params'), validate(pay.OvertimeInput), tx(async (req, res) => { res.json(await pay.saveOvertime(req.ctx!, req.body, id(req))); }));
 router.delete('/hr/overtime/:id', P('hr.payroll.create'), validate(IdParam, 'params'), tx(async (req, res) => { await pay.deleteOvertime(req.ctx!, id(req)); res.status(204).end(); }));
+
+// ── Full and final settlement ──
+router.get('/hr/settlements', P('hr.payroll.view'), tx(async (req, res) => { res.json(await fnf.listSettlements(req.ctx!)); }));
+router.post('/hr/settlements', P('hr.payroll.create'), validate(fnf.StartInput), tx(async (req, res) => { res.status(201).json(await fnf.startSettlement(req.ctx!, req.body)); }));
+router.get('/hr/settlements/:id', P('hr.payroll.view'), validate(IdParam, 'params'), tx(async (req, res) => { res.json(await fnf.getSettlement(req.ctx!, id(req))); }));
+router.put('/hr/settlements/:id', P('hr.payroll.create'), validate(IdParam, 'params'), validate(fnf.SettlementPatch), tx(async (req, res) => { res.json(await fnf.updateSettlement(req.ctx!, id(req), req.body)); }));
+router.delete('/hr/settlements/:id', P('hr.payroll.create'), validate(IdParam, 'params'), tx(async (req, res) => { await fnf.deleteSettlement(req.ctx!, id(req)); res.status(204).end(); }));
+router.post('/hr/settlements/:id/finalise', P('hr.payroll.approve'), validate(IdParam, 'params'), tx(async (req, res) => { res.json(await fnf.finaliseSettlement(req.ctx!, id(req))); }));
+router.post('/hr/settlements/:id/reopen', P('hr.payroll.approve'), validate(IdParam, 'params'), tx(async (req, res) => { res.json(await fnf.reopenSettlement(req.ctx!, id(req))); }));
+router.post('/hr/settlements/:id/pay', P('hr.payroll.approve'), validate(IdParam, 'params'), validate(fnf.SettlementPay), tx(async (req, res) => { res.json(await fnf.paySettlement(req.ctx!, id(req), req.body)); }));
+router.post('/hr/settlements/:id/undo-payment', P('hr.payroll.approve'), validate(IdParam, 'params'), tx(async (req, res) => { res.json(await fnf.undoSettlementPayment(req.ctx!, id(req))); }));
 
 // ── Career and conduct ──
 router.get('/hr/actions', P('hr.career.view'), validate(z.object({ kind: z.enum(people.ACTION_KINDS).optional(), employeeId: z.string().uuid().optional(), status: z.string().max(20).optional() }), 'query'), tx(async (req, res) => { res.json(await people.listActions(req.ctx!, req.query as never)); }));

@@ -17,7 +17,7 @@ import { NoAccessPage } from "@/components/page-states"
 // PF, ESI and PT split out (for the challans), and leave taken by type.
 
 interface AttRow { id: string; code: string; name: string; department: string | null; designation: string | null; present: number; halfDay: number; absent: number; leave: number; off: number; unmarked: number; lateDays: number; lateMinutes: number; overtimeMinutes: number; workedMinutes: number; attendancePct: number }
-interface PayRow { id: string; number: string; status: string; paidOn: string | null; employeeId: string; code: string; name: string; department: string | null; uan: string | null; esiNo: string | null; pan: string | null; daysInMonth: number; payableDays: number; lopDays: number; basicPaise: number; grossPaise: number; overtimePaise: number; pfPaise: number; esiPaise: number; ptPaise: number; loanPaise: number; otherPaise: number; deductionsPaise: number; netPaise: number; employerPaise: number }
+interface PayRow { /** Last salary, paid in a final settlement: id is the settlement */ settlement?: boolean; id: string; number: string; status: string; paidOn: string | null; employeeId: string; code: string; name: string; department: string | null; uan: string | null; esiNo: string | null; pan: string | null; daysInMonth: number; payableDays: number; lopDays: number; basicPaise: number; grossPaise: number; overtimePaise: number; pfPaise: number; esiPaise: number; ptPaise: number; loanPaise: number; otherPaise: number; deductionsPaise: number; netPaise: number; employerPaise: number }
 interface LeaveRow { id: string; code: string; name: string; department: string | null; taken: Record<string, number>; total: number; unpaid: number; pending: number; rejected: number }
 interface LeaveType { id: string; name: string; code: string; paid: boolean }
 type Sums = Record<string, number>
@@ -70,13 +70,13 @@ function Payroll() {
     <DataList<PayRow>
       id="hr-report-payroll"
       load={wholeReport<PayRow>((p) => `/reports/payroll?month=${p.month ?? lastMonth()}`, (r, q) => `${r.name} ${r.code} ${r.number} ${r.uan ?? ""}`.toLowerCase().includes(q))}
-      header={{ title: "Payroll Register", description: "Every payslip of the month with PF, ESI and professional tax split out, for the challans and your CA." }}
+      header={{ title: "Payroll Register", description: "Every payslip of the month with PF, ESI and professional tax split out, for the challans and your CA. Last salaries paid in a final settlement are included." }}
       filters={[monthFilter()]}
       defaultFilters={{ month: lastMonth() }}
       top={(r) => {
         const s = (r.sums ?? {}) as Sums
         return <SummaryCards items={[
-          { label: "Gross pay", value: formatPaise(s.grossPaise ?? 0), hint: `${s.people ?? 0} payslips`, color: "blue", icon: IndianRupee },
+          { label: "Gross pay", value: formatPaise(s.grossPaise ?? 0), hint: `${s.people ?? 0} ${s.people === 1 ? "person" : "people"}`, color: "blue", icon: IndianRupee },
           { label: "Net paid out", value: formatPaise(s.netPaise ?? 0), hint: s.unpaid ? `${s.unpaid} not paid yet` : "All paid", color: "emerald", icon: Wallet },
           { label: "PF + ESI (staff)", value: formatPaise((s.pfPaise ?? 0) + (s.esiPaise ?? 0)), hint: `PF ${formatPaise(s.pfPaise ?? 0)} · ESI ${formatPaise(s.esiPaise ?? 0)}`, color: "violet", icon: FileBarChart },
           { label: "Employer's share", value: formatPaise(s.employerPaise ?? 0), hint: "PF and ESI you pay on top", color: "amber", icon: FileBarChart },
@@ -103,7 +103,7 @@ function Payroll() {
         { key: "status", header: "Status", csv: (r) => (r.status === "paid" ? `Paid ${r.paidOn?.slice(0, 10) ?? ""}` : "Not paid"), cell: (r) => r.status === "paid" ? <Badge variant="outline" className="border-success-border/40 text-success ">Paid {r.paidOn ? formatDate(r.paidOn) : ""}</Badge> : <Badge variant="outline" className="border-warning-border/40 text-warning ">Not paid</Badge> },
       ]}
       searchPlaceholder="Search name, code or UAN"
-      rowHref={(r) => `/app/m/hr/employees/${r.employeeId}?tab=payslips`}
+      rowHref={(r) => (r.settlement ? `/app/m/hr/payroll/settlements/${r.id}` : `/app/m/hr/employees/${r.employeeId}?tab=payslips`)}
       exportName="payroll-register"
       emptyState={<EmptyState icon={FileBarChart} title="No payroll for this month" description="Run payroll for the month first; its payslips show here." />}
     />

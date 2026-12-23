@@ -2,6 +2,7 @@ import { prisma, withTenant } from '../../kernel/db';
 import { JobTally } from '../../kernel/jobs';
 import { audit } from '../audit/service';
 import { db } from '../../kernel/db';
+import { switchOffLogin } from './settlement';
 
 // Hourly: people on notice whose last day has passed (India time) are marked as left, so they stop
 // showing in attendance, payroll and pickers. Each business runs on its own.
@@ -21,6 +22,9 @@ export async function runHrLeavers(now = new Date()) {
       });
     });
   }
+  // Logins to switch off once the last day has passed (asked for on the settlement)
+  const logins = await prisma.hrSettlement.findMany({ where: { status: { not: 'draft' }, loginOff: true, loginOffAt: null, exitOn: { lt: today } }, select: { id: true, tenantId: true } });
+  for (const s of logins) await tally.item(`settlement ${s.id}`, () => withTenant({ kind: 'system', tenantId: s.tenantId }, () => switchOffLogin({ tenantId: s.tenantId }, s.id)));
   tally.note(left > 0 && `${left} marked as left`);
   return tally;
 }
