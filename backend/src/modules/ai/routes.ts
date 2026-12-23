@@ -5,11 +5,12 @@ import { AppError } from '../../kernel/errors';
 import { DateStr } from '../../kernel/query';
 import { validate } from '../../middleware/request';
 import { requirePermission, tenantAuth, tx } from '../../middleware/auth';
-import { AI_FEATURES } from '../../contracts/ai';
+import { AI_FEATURES, typicalAt } from '../../contracts/ai';
 import { chat } from './gateway';
 import { routing } from './routing';
 import { AI_NOTICE, AI_NOTICE_VERSION, QuotaInput, SettingsInput, currentPeriod, effectiveQuality, featureOn, listQuotas, planAi, readSettings, saveQuotas, saveSettings } from './settings';
 import { walletSummary } from './wallet';
+import { monthUse } from './monthUse';
 import { ask, deleteConversation, getConversation, listConversations, rate } from './assistant';
 import { captureBill, getCapture, markUsed } from './capture';
 import { smartSearch } from './search';
@@ -27,10 +28,12 @@ router.get('/settings/ai', requirePermission('ai.settings.view'), tx(async (req,
   const ctx = req.ctx!;
   const [settings, plan, cfg] = await Promise.all([readSettings(ctx.tenantId), planAi(ctx.tenantId), routing()]);
   const period = currentPeriod(plan.anchorDay);
+  const quality = effectiveQuality(settings.quality, plan.qualities);
   res.json({
     settings,
     plan: { creditsPerMonth: plan.creditsPerMonth, extraCredits: plan.extraCredits ?? 0, features: plan.features, qualities: plan.qualities, byok: plan.byok },
-    quality: effectiveQuality(settings.quality, plan.qualities),
+    quality,
+    typical: { question: typicalAt(cfg, quality, 'question')?.credits ?? null, bill: typicalAt(cfg, quality, 'bill')?.credits ?? null },
     wallet: await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, period, plan.creditsPerMonth, settings.personCapPct, plan.extraCredits),
     notice: { version: AI_NOTICE_VERSION, text: AI_NOTICE },
     routingVersion: cfg.version,
@@ -55,14 +58,9 @@ router.get('/ai/wallet', requirePermission('ai.usage.view'), tx(async (req, res)
   res.json(await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, currentPeriod(plan.anchorDay), plan.creditsPerMonth, settings.personCapPct, plan.extraCredits));
 }));
 
-/** Credits used this period by each person, most first (Settings › AI) */
-router.get('/ai/usage/people', requirePermission('ai.settings.view'), tx(async (req, res) => {
-  const ctx = req.ctx!;
-  const plan = await planAi(ctx.tenantId);
-  const from = new Date(`${currentPeriod(plan.anchorDay)}T00:00:00+05:30`);
-  const rows = await db().aiRequest.groupBy({ by: ['userId'], where: { tenantId: ctx.tenantId, createdAt: { gte: from }, credits: { gt: 0 } }, _sum: { credits: true }, orderBy: { _sum: { credits: 'desc' } }, take: 10 });
-  const people = await db().user.findMany({ where: { id: { in: rows.map((r) => r.userId).filter((x): x is string => !!x) } }, select: { id: true, name: true } });
-  res.json({ data: rows.map((r) => ({ name: people.find((p) => p.id === r.userId)?.name ?? 'Automations', credits: r._sum.credits ?? 0 })) });
+/** This credit period's use by person and by feature (Settings › AI) */
+router.get('/ai/usage/month', requirePermission('ai.settings.view'), tx(async (req, res) => {
+  res.json(await monthUse(req.ctx!));
 }));
 
 const UsageQuery = z.object({

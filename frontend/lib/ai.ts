@@ -47,7 +47,17 @@ export interface AiSettingsResponse {
   quality: AiQuality
   wallet: AiWallet
   notice: { version: string; text: string }
+  /** Credits a usual question and bill cost with today's models; null when no model does it */
+  typical: { question: number | null; bill: number | null }
   routingVersion: number
+}
+
+const credits = (n: number) => `${n} credit${n === 1 ? "" : "s"}`
+/** "about 2 credits a question or bill" */
+export function creditsEach({ question: q, bill: b }: AiSettingsResponse["typical"]) {
+  if (q !== null && b !== null && q !== b) return `about ${credits(q)} a question, ${credits(b)} a bill`
+  if (q !== null) return `about ${credits(q)} a question${b === null ? "" : " or bill"}`
+  return b === null ? "charged by the length of the answer" : `about ${credits(b)} a bill`
 }
 
 export interface QuotaRule {
@@ -56,6 +66,34 @@ export interface QuotaRule {
   userId?: string | null
   perPerson: boolean
   monthlyCap: number
+}
+
+export interface AiPerson {
+  userId: string
+  name: string
+  role: { id: string; name: string }
+  /** Owner or Admin: no limit unless one is set for them */
+  manager: boolean
+  used: number
+}
+
+/** This credit period's use, by person and by feature */
+export interface AiMonthUse {
+  period: string
+  people: AiPerson[]
+  automations: number
+  left: number
+  features: { feature: AiFeature | "test"; credits: number; times: number }[]
+}
+
+/** Extra credits: who bills them, the price, and what is waiting (from the AHEAD Console) */
+export interface ExtraCredits {
+  billedBy: { kind: "ahead" } | { kind: "partner"; name: string }
+  /** Credits can be added now (the plan is running) */
+  open: boolean
+  unitPaise: number
+  order: { id: string; credits: number; totalPaise: number; expiresAt: string } | null
+  ask: { credits: number; askedBy: string; askedAt: string } | null
 }
 
 export interface UsageRow {

@@ -10,6 +10,8 @@ import { createAccessLink } from '../identity/accessLinks';
 import { applyLicence } from './service';
 import { ProvisionInput, provisionWorkspace } from './provision';
 import { applyRouting } from '../ai/routing';
+import { testModel } from '../ai/modelTest';
+import { AI_MODEL_KINDS } from '../../contracts/ai';
 
 // Provisioning API: the only way the Console changes or reads anything in this ERP. Every call is
 // signed (kernel/signedCalls.ts). Mounted at /api/v1/internal/v1. See docs/architecture/console-erp-split.md.
@@ -34,6 +36,30 @@ router.put('/tenants/:id/licence', validate(Id, 'params'), validate(z.object({ l
 /** A newer signed AI routing config (providers, models, task profiles) for this installation */
 router.put('/ai-routing', validate(z.object({ token: z.string().min(50).max(200_000) })), async (req, res) => {
   res.json(await applyRouting(req.body.token));
+});
+
+const ModelDef = z.object({
+  key: z.string().min(2).max(121),
+  provider: z.string().min(2).max(121),
+  model: z.string().min(1).max(160),
+  kind: z.enum(AI_MODEL_KINDS),
+  tools: z.boolean(),
+  vision: z.boolean(),
+  audio: z.boolean().optional(),
+  contextTokens: z.number().positive(),
+  maxOutput: z.number().positive(),
+  costIn: z.number().min(0),
+  costOut: z.number().min(0),
+  markup: z.number().min(1).max(10),
+  free: z.boolean(),
+  mayTrain: z.boolean(),
+  dataRegion: z.enum(['global', 'in']),
+  active: z.boolean(),
+  dims: z.number().int().positive().optional(),
+});
+/** Try one model (saved or not yet) with this server's key; AHEAD pays, no business's credits */
+router.post('/ai-test', validate(z.object({ model: ModelDef })), async (req, res) => {
+  res.json(await testModel(req.body.model));
 });
 
 /** A fresh one-use setup link for the owner (handover, lost access); older ones stop working */

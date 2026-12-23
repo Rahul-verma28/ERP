@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Plus, ShieldCheck, Sparkles, SplitSquareHorizontal, Trash2, Users, Wand2 } from "lucide-react"
+import { Plus, ShieldCheck, Sparkles, Trash2, Wand2 } from "lucide-react"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -16,17 +16,21 @@ import { NativeSelect } from "@/components/form"
 import { ErrorState, NoAccess } from "@/components/page-states"
 import { SettingsPage } from "@/components/settings-shell"
 import { Segmented, SettingRow, SettingsCard } from "@/components/settings-parts"
-import { AI_FEATURES, resetsOn, type AiSettings, type AiSettingsResponse, type QuotaRule } from "@/lib/ai"
+import { CreditUses } from "@/components/ai/credit-uses"
+import { CreditsWaiting, GetCreditsButton, GetCreditsDialog } from "@/components/ai/get-credits"
+import { Meter } from "@/components/ai/meter"
+import { PeopleCredits } from "@/components/ai/people-credits"
+import { creditsEach, AI_FEATURES, resetsOn, type AiMonthUse, type AiSettings, type AiSettingsResponse, type ExtraCredits, type QuotaRule } from "@/lib/ai"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { formatNumber } from "@/lib/format"
 import { useApi } from "@/lib/use-api"
-import type { UserRow } from "@/lib/users"
 import { cn } from "@/lib/utils"
 
-// Settings › AI, the one AI page for the owner: on or off, credits left, the three features in
-// plain words, how much each person may use, who used how much, and privacy tucked away. Which
-// AI model answers is set by AHEAD in the Console, not here. One Save, shown only when changed.
+// Settings › AI, the one AI page for the owner: on or off, credits left and getting more, the
+// features in plain words, one list of people with their limit and use, where the credits went,
+// and privacy tucked away. Which AI model answers is set by AHEAD in the Console, not here.
+// One Save, shown only when changed.
 
 type Draft = Omit<AiSettings, "version" | "consentedAt" | "quality"> & { acceptNotice: boolean; rules: QuotaRule[] }
 
@@ -34,6 +38,9 @@ export default function AiSettingsPage() {
   const { can, me } = useAuth()
   const settings = useApi<AiSettingsResponse>(can("ai.settings.view") ? "/settings/ai" : null)
   const quotas = useApi<{ data: QuotaRule[] }>(can("ai.settings.view") ? "/settings/ai/quotas" : null)
+  const { reload: reloadSettings } = settings
+  const { reload: reloadQuotas } = quotas
+  const reloadAll = React.useCallback(async () => void (await Promise.all([reloadSettings(), reloadQuotas()])), [reloadSettings, reloadQuotas])
   if (!can("ai.settings.view")) {
     if (me?.modules?.ai?.status === "inactive") return <NoAccess what="AI (not part of your plan)" />
     return <NoAccess what="AI settings" />
@@ -56,7 +63,7 @@ export default function AiSettingsPage() {
           info={settings.data}
           rules={quotas.data.data}
           editable={editable}
-          onSaved={async () => void (await Promise.all([settings.reload(), quotas.reload()]))}
+          onSaved={reloadAll}
         />
       )}
     </SettingsPage>
@@ -97,7 +104,7 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
     if (firstOn && !draft.acceptNotice) out.acceptNotice = "Tick this to switch AI on"
     if (!Number.isInteger(draft.personCapPct) || draft.personCapPct < 0 || draft.personCapPct > 100) out.personCapPct = "Enter 0 to 100"
     draft.rules.forEach((r, i) => {
-      if (!r.roleId && !r.userId) out[`rule${i}`] = "Pick a role or a person"
+      if (!r.roleId && !r.userId) out[`rule${i}`] = "Pick a role"
       else if (!Number.isInteger(r.monthlyCap) || r.monthlyCap < 0) out[`rule${i}`] = "Enter credits (0 or more)"
     })
     const keys = draft.rules.map((r) => r.roleId ?? `u:${r.userId}`)
@@ -129,6 +136,22 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
     }
   }
 
+  // Use, and extra credits (bought through AHEAD's Console: only for people who may buy)
+  const { can: may } = useAuth()
+  const use = useApi<AiMonthUse>("/ai/usage/month")
+  const credits = useApi<ExtraCredits>(may("tenant.billing.edit") ? "/billing/credits" : null)
+  const [buying, setBuying] = React.useState(false)
+  const extra = credits.data?.open && info.settings.enabled ? credits.data : null
+  const waiting = !!extra?.order
+  const { reload: reloadCredits } = credits
+  // Back from the payment page: the order is gone and the credits are here
+  React.useEffect(() => {
+    if (!waiting) return
+    const back = () => void Promise.all([reloadCredits(), onSaved()])
+    window.addEventListener("focus", back)
+    return () => window.removeEventListener("focus", back)
+  }, [waiting, reloadCredits, onSaved])
+
   const usedPct = wallet.allowance ? Math.min(100, Math.round(((wallet.used + wallet.reserved) / wallet.allowance) * 100)) : 100
 
   return (
@@ -157,13 +180,19 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
             </div>
             <span className="text-xs text-muted-foreground">
               {wallet.extra.left > 0 && <>Includes {formatNumber(wallet.extra.left)} extra credits, which don&apos;t expire · </>}
-              Plan credits reset {resetsOn(wallet.period)} · about 1 credit a question or bill
+              Plan credits reset {resetsOn(wallet.period)} · {creditsEach(info.typical)}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-            <div className={cn("h-full", usedPct >= 90 ? "bg-warning-solid" : "bg-primary")} style={{ width: `${usedPct}%` }} />
-          </div>
+          <Meter pct={usedPct} label="Credits used this month" className="h-2" />
+          {extra && !extra.order && !extra.ask && (
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-muted-foreground">Need more this month? Add extra credits any time.</span>
+              <GetCreditsButton info={extra} onClick={() => setBuying(true)} />
+            </div>
+          )}
         </div>
+        {extra && (extra.order || extra.ask) && <div className="mt-3"><CreditsWaiting info={extra} onChange={() => setBuying(true)} /></div>}
+        {extra && buying && <GetCreditsDialog info={extra} each={creditsEach(info.typical)} onClose={() => setBuying(false)} onDone={(next) => { setBuying(false); if (next) credits.setData(next); else void credits.reload() }} />}
       </SettingsCard>
 
       <SettingsCard id="features" icon={Wand2} title="What AI can do for you" description="Switch off anything your team should not use.">
@@ -189,9 +218,22 @@ function Editor({ info, rules, editable, onSaved }: { info: AiSettingsResponse; 
         </div>
       </SettingsCard>
 
-      <CreditSplit draft={draft} set={set} errors={errors} editable={can} allowance={plan.creditsPerMonth} />
+      <PeopleCredits
+        use={use.data}
+        error={use.error}
+        onRetry={() => void use.reload()}
+        rules={draft.rules}
+        setRules={(rules) => set({ rules })}
+        sharePct={draft.personCapPct}
+        setSharePct={(personCapPct) => set({ personCapPct })}
+        shareError={errors.personCapPct}
+        allowance={wallet.allowance}
+        editable={can}
+      >
+        <RoleLimits draft={draft} set={set} errors={errors} editable={can} />
+      </PeopleCredits>
 
-      <UsedBy allowance={plan.creditsPerMonth} />
+      {(use.data || !use.error) && <CreditUses use={use.data} labels={FEATURE_PLAIN} />}
 
       <SettingsCard id="data-rules" icon={ShieldCheck} title="Privacy" description="Bank, PAN, Aadhaar and card numbers are never sent to AI.">
         <details className="group">
@@ -241,99 +283,33 @@ const FEATURE_PLAIN: Record<(typeof SHOWN_FEATURES)[number], { label: string; hi
   drafting: { label: "Writing help", hint: "Drafts payment reminders, follow-ups and replies. You check and send; it never sends by itself." },
 }
 
-function UsedBy({ allowance }: { allowance: number }) {
-  const used = useApi<{ data: { name: string; credits: number }[] }>("/ai/usage/people")
-  const rows = used.data?.data ?? []
-  const top = Math.max(1, ...rows.map((r) => r.credits))
-  return (
-    <SettingsCard id="used-by" icon={Users} title="Who used how much this month" description="Only counts are kept, never what was asked.">
-      {!used.data ? (
-        <Skeleton className="h-16 rounded-lg" />
-      ) : !rows.length ? (
-        <p className="rounded-xl border border-dashed px-4 py-6 text-center text-xs text-muted-foreground">Nobody has used AI yet this month.</p>
-      ) : (
-        <div className="overflow-hidden rounded-xl border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2 font-medium">Person</th>
-                <th className="hidden px-3 py-2 font-medium sm:table-cell">Share of use</th>
-                <th className="px-3 py-2 text-right font-medium">Credits used</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.name} className="border-t">
-                  <td className="px-3 py-2.5 font-medium">{r.name}</td>
-                  <td className="hidden w-1/2 px-3 py-2.5 sm:table-cell">
-                    <span className="block h-1.5 overflow-hidden rounded-full bg-muted" title={`${Math.round((r.credits / Math.max(1, allowance)) * 100)}% of this month's credits`}>
-                      <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(2, (r.credits / top) * 100)}%` }} />
-                    </span>
-                  </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{formatNumber(r.credits)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </SettingsCard>
-  )
-}
-
-function CreditSplit({ draft, set, errors, editable, allowance }: { draft: Draft; set: (p: Partial<Draft>) => void; errors: Record<string, string>; editable: boolean; allowance: number }) {
-  const { can } = useAuth()
+/** A limit for everyone in a role: each of them, or the role together. A person's own limit wins. */
+function RoleLimits({ draft, set, errors, editable }: { draft: Draft; set: (p: Partial<Draft>) => void; errors: Record<string, string>; editable: boolean }) {
   const roles = useApi<{ data: { id: string; name: string }[] }>("/roles")
-  const users = useApi<{ data: UserRow[] }>(can("tenant.member.view") ? "/users" : null)
-  const people = (users.data?.data ?? []).filter((u) => u.kind === "member" && u.userId && u.status === "active")
-  const options = [
-    ...(roles.data?.data ?? []).map((r) => ({ value: `r:${r.id}`, label: r.name, keywords: "role" })),
-    ...people.map((u) => ({ value: `u:${u.userId}`, label: u.name, keywords: `person ${u.email ?? ""} ${u.mobile ?? ""}` })),
-  ]
-  const nameOf = (r: QuotaRule) => options.find((o) => o.value === (r.roleId ? `r:${r.roleId}` : `u:${r.userId}`))?.label
+  const options = (roles.data?.data ?? []).map((r) => ({ value: r.id, label: r.name }))
+  // People's own limits live in the list above; only the role ones are edited here
+  const rows = draft.rules.map((rule, i) => ({ rule, i })).filter(({ rule }) => !rule.userId)
   const update = (i: number, patch: Partial<QuotaRule>) => set({ rules: draft.rules.map((r, j) => (j === i ? { ...r, ...patch } : r)) })
-  const share = Math.floor((allowance * draft.personCapPct) / 100)
   return (
-    <SettingsCard id="credit-split" icon={SplitSquareHorizontal} title="How much each person can use" description="So one person can't use the whole month. Owner and admins have no limit.">
-      <SettingRow title="Each person, up to" description={`That is ${formatNumber(share)} credits a month for each person.`} error={errors.personCapPct} htmlFor="person-cap">
-        <div className="flex items-center gap-2">
-          <Input id="person-cap" inputMode="numeric" className="w-20 text-right tabular-nums" value={String(draft.personCapPct)} onChange={(e) => set({ personCapPct: Number(e.target.value.replace(/\D/g, "").slice(0, 3) || 0) })} disabled={!editable} />
-          <span className="text-sm text-muted-foreground">%</span>
-        </div>
-      </SettingRow>
-      <details className="mt-3" open={draft.rules.length > 0}>
-      <summary className="cursor-pointer text-sm font-medium text-primary">Set a different limit for a role or a person</summary>
+    <details className="mt-4 border-t pt-3" open={rows.length > 0 || undefined}>
+      <summary className="cursor-pointer text-sm font-medium text-primary">Set a limit for a whole role</summary>
       <div className="mt-3 grid gap-2">
-        {draft.rules.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">No different limits yet. Everyone uses the share above.</p>
-        ) : (
+        {rows.length > 0 && (
           <div className="overflow-hidden rounded-xl border">
-            <div className="hidden grid-cols-[minmax(0,1fr)_10rem_9rem_2.5rem] gap-3 bg-muted/50 px-3 py-2 text-xs font-medium text-muted-foreground sm:grid">
-              <span>Role or person</span>
+            <div className="hidden grid-cols-[minmax(0,1fr)_12rem_9rem_2.5rem] gap-3 bg-muted/50 px-4 py-2 text-xs font-medium text-muted-foreground sm:grid" aria-hidden>
+              <span>Role</span>
               <span>Limit applies to</span>
               <span className="text-right">Credits a month</span>
-              <span className="sr-only">Remove</span>
+              <span />
             </div>
-            {draft.rules.map((r, i) => (
-              <div key={i} className="grid gap-2 border-t px-3 py-2.5 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_10rem_9rem_2.5rem] sm:items-center sm:gap-3 sm:first:border-t">
-                <SearchSelect
-                  aria-label="Role or person"
-                  value={r.roleId ? `r:${r.roleId}` : r.userId ? `u:${r.userId}` : ""}
-                  onChange={(v) => update(i, v.startsWith("r:") ? { roleId: v.slice(2), userId: null } : { userId: v.slice(2), roleId: null, perPerson: false })}
-                  options={options}
-                  placeholder={nameOf(r) ?? "Pick a role or a person"}
-                  searchable
-                  disabled={!editable}
-                />
-                {r.roleId ? (
-                  <NativeSelect aria-label="Limit applies to" value={r.perPerson ? "each" : "all"} onChange={(e) => update(i, { perPerson: e.target.value === "each" })} disabled={!editable}>
-                    <option value="each">Each person in it</option>
-                    <option value="all">The whole role together</option>
-                  </NativeSelect>
-                ) : (
-                  <span className="text-xs text-muted-foreground">{r.userId ? "This person only" : "Pick who first"}</span>
-                )}
-                <Input aria-label="Credits a month" inputMode="numeric" className="text-right tabular-nums" value={String(r.monthlyCap)} onChange={(e) => update(i, { monthlyCap: Number(e.target.value.replace(/\D/g, "").slice(0, 8) || 0) })} disabled={!editable} />
+            {rows.map(({ rule: r, i }) => (
+              <div key={i} className="grid gap-2 border-t px-4 py-3 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_12rem_9rem_2.5rem] sm:items-center sm:gap-3 sm:first:border-t">
+                <SearchSelect aria-label="Role" value={r.roleId ?? ""} onChange={(v) => update(i, { roleId: v })} options={options} placeholder="Pick a role" searchable disabled={!editable} />
+                <NativeSelect aria-label="Limit applies to" value={r.perPerson ? "each" : "all"} onChange={(e) => update(i, { perPerson: e.target.value === "each" })} disabled={!editable}>
+                  <option value="each">Each person in it</option>
+                  <option value="all">The whole role together</option>
+                </NativeSelect>
+                <Input aria-label="Credits a month" inputMode="numeric" className="text-right tabular-nums" value={String(r.monthlyCap)} onChange={(e) => update(i, { monthlyCap: Number(e.target.value.replace(/\D/g, "").slice(0, 7) || 0) })} disabled={!editable} />
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove this limit" onClick={() => set({ rules: draft.rules.filter((_, j) => j !== i) })} disabled={!editable}>
                   <Trash2 />
                 </Button>
@@ -342,15 +318,16 @@ function CreditSplit({ draft, set, errors, editable, allowance }: { draft: Draft
             ))}
           </div>
         )}
-        {editable && (
+        {editable ? (
           <div>
-            <Button type="button" variant="outline" size="sm" onClick={() => set({ rules: [...draft.rules, { roleId: null, userId: null, perPerson: true, monthlyCap: share }] })} disabled={draft.rules.length >= 200}>
-              <Plus /> Add a limit
+            <Button type="button" variant="outline" size="sm" onClick={() => set({ rules: [...draft.rules, { roleId: null, userId: null, perPerson: true, monthlyCap: 100 }] })} disabled={draft.rules.length >= 200}>
+              <Plus /> Add a role limit
             </Button>
           </div>
+        ) : (
+          rows.length === 0 && <p className="text-xs text-muted-foreground">No role has its own limit.</p>
         )}
       </div>
-      </details>
-    </SettingsCard>
+    </details>
   )
 }

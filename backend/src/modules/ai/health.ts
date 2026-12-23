@@ -39,12 +39,14 @@ export function classify(e: unknown): { scope: 'provider' | 'model' | 'attempt';
   return { scope: 'attempt' };
 }
 
+/** Only the provider's own words (its JSON also carries account ids) */
+export const providerWords = (detail: string) => /"message"\s*:\s*"([^"]{1,200})"/.exec(detail)?.[1] ?? detail.replace(/\{.*\}/s, '').trim();
+
 export function noteProblem(kind: AiHealthEntry['kind'], key: string, problem: AiProblem, detail: string, now = new Date()) {
   const id = `${kind}:${key}`;
   const was = problems.get(id);
   const fresh = !was || was.problem !== problem;
-  // Only the provider's own words (its JSON also carries account ids)
-  detail = /"message"\s*:\s*"([^"]{1,200})"/.exec(detail)?.[1] ?? detail.replace(/\{.*\}/s, '').trim();
+  detail = providerWords(detail);
   problems.set(id, { kind, key, problem, detail: detail.slice(0, 200), firstAt: fresh ? now.toISOString() : was.firstAt, lastAt: now.toISOString(), count: fresh ? 1 : was.count + 1 });
   console.error(`[ai] ${kind} ${key}: ${problem} (${detail.slice(0, 120)})`);
   if (fresh || now.getTime() - pushedAt > PUSH_EVERY_MS) void pushHealth(now);

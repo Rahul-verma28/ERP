@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { db } from '../../kernel/db';
 import { AppError } from '../../kernel/errors';
+import { personLimit } from '../../contracts/ai';
 
 // Credits: reserve before a call, settle after. The wallet row is locked for the reservation, so
 // twenty people asking at once can never spend past the business's credits or anyone's cap.
@@ -87,7 +88,7 @@ export async function personCap(tenantId: string, userId: string, roleId: string
   const roleKey = (await db().role.findUnique({ where: { id: roleId }, select: { key: true, tenantId: true } }));
   const manager = !!roleKey && roleKey.tenantId === null && (roleKey.key === 'owner' || roleKey.key === 'admin');
   return {
-    person: own ? own.monthlyCap : role?.perPerson ? role.monthlyCap : manager ? allowance : Math.floor((allowance * personCapPct) / 100),
+    person: personLimit({ own: own?.monthlyCap, role: role?.perPerson ? role.monthlyCap : null, manager }, allowance, personCapPct) ?? allowance,
     roleTotal: role && !role.perPerson ? role.monthlyCap : null,
   };
 }

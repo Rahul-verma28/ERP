@@ -93,6 +93,11 @@ export function recordFailure(modelKey: string, now = Date.now()) {
 export const recordSuccess = (modelKey: string) => failures.delete(modelKey);
 /** The provider no longer has this model: skip it for a while (its backup answers) */
 export const restModel = (modelKey: string, ms: number, now = Date.now()) => restUntil.set(modelKey, now + ms);
+/** The model just answered a test: use it again at once */
+export const wakeModel = (modelKey: string) => {
+  failures.delete(modelKey);
+  restUntil.delete(modelKey);
+};
 export const resting = (modelKey: string, now = Date.now()) => (restUntil.get(modelKey) ?? 0) > now;
 /** Tests only */
 export const resetHealth = () => {

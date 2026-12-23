@@ -26,7 +26,7 @@ export const CREDIT_INR = 0.1;
 
 const KEY_RE = /^[a-z0-9][a-z0-9._:/-]{1,120}$/i;
 /** An environment variable that holds a key; never the key itself */
-const KEY_REF_RE = /^[A-Z][A-Z0-9_]{2,60}_(API_KEY|KEY)$/;
+const KEY_REF_RE = /^(?!TEXTBEE)[A-Z][A-Z0-9_]{2,60}_API_KEY$/;
 
 export interface AiProviderDef {
   key: string;
@@ -93,7 +93,7 @@ export function routingError(c: unknown): string | null {
   for (const p of c.providers as unknown[]) {
     if (!isObj(p) || typeof p.key !== 'string' || !KEY_RE.test(p.key)) return 'A provider has a bad key';
     if (p.adapter !== 'openai_compatible') return `Provider ${p.key}: unknown adapter`;
-    if (typeof p.baseUrl !== 'string' || !/^https?:\/\/[^\s]+$/.test(p.baseUrl)) return `Provider ${p.key}: base URL must be a web address`;
+    if (typeof p.baseUrl !== 'string' || !/^https:\/\/[^\s]+$/.test(p.baseUrl)) return `Provider ${p.key}: base URL must start with https://`;
     if (typeof p.keyRef !== 'string' || !KEY_REF_RE.test(p.keyRef)) return `Provider ${p.key}: key reference must be an environment variable name ending in _API_KEY`;
     if (providers.has(p.key)) return `Provider ${p.key} is listed twice`;
     providers.add(p.key);
@@ -180,6 +180,52 @@ export function creditsFor(costUsd: number, usdToInr: number, markup: number): n
 export const costOf = (m: Pick<AiModelDef, 'costIn' | 'costOut'>, tokensIn: number, tokensOut: number) => (tokensIn * m.costIn + tokensOut * m.costOut) / 1e6;
 
 /**
+ * What a typical question and a typical bill photo cost a model in tokens. Used for the price
+ * hints on the Console's Models page and the plan calculator; real calls are charged as used.
+ */
+export const TYPICAL_CALLS = {
+  question: { profile: 'chat.fast', tokensIn: 6000, tokensOut: 600 },
+  bill: { profile: 'extract.document', tokensIn: 5500, tokensOut: 800 },
+} as const satisfies Record<string, { profile: AiProfile; tokensIn: number; tokensOut: number }>;
+export type TypicalCall = keyof typeof TYPICAL_CALLS;
+
+/** Credits charged, and what AHEAD pays (₹), for one typical call on one model */
+export function typicalCost(m: AiModelDef, call: TypicalCall, usdToInr: number) {
+  const t = TYPICAL_CALLS[call];
+  const usd = m.free ? 0 : costOf(m, t.tokensIn, t.tokensOut);
+  return { credits: creditsFor(usd, usdToInr, m.markup), costInr: usd * usdToInr };
+}
+
+/** The same for the model that answers first at a level; null when no active model does that job */
+export function typicalAt(cfg: AiRoutingConfig, quality: AiQuality, call: TypicalCall) {
+  const keys = cfg.profiles[TYPICAL_CALLS[call].profile]?.[quality] ?? [];
+  const m = keys.map((k) => cfg.models.find((x) => x.key === k)).find((x) => x?.active);
+  return m ? { model: m.key, ...typicalCost(m, call, cfg.usdToInr) } : null;
+}
+
+/**
+ * How many credits one person may use in a month: their own limit, else their role's limit for each
+ * person, else no limit for owner and admins (null), else everyone's share. The wallet enforces
+ * this and Settings › AI shows it, so both always agree.
+ */
+export function personLimit(p: { own?: number | null; role?: number | null; manager: boolean }, allowance: number, sharePct: number): number | null {
+  if (p.own != null) return p.own;
+  if (p.role != null) return p.role;
+  return p.manager ? null : Math.floor((allowance * sharePct) / 100);
+}
+
+/** The answer to the Console's "Test" on a model: each thing the model should do, tried once */
+export interface AiModelTest {
+  ok: boolean;
+  /** One plain sentence: what worked, or what to do */
+  message: string;
+  checks: { key: 'answer' | 'lookup' | 'picture' | 'recording' | 'search'; ok: boolean; note: string }[];
+  ms: number;
+  costUsd: number;
+  at: string;
+}
+
+/**
  * The first day of the current credit period. With a billing day (from the licence's period end)
  * the period runs from that day each month; without one it is the calendar month. Dates are
  * the business's own day in India (YYYY-MM-DD).
@@ -207,7 +253,7 @@ export function nextPeriodStart(period: string, anchorDay?: number | null): stri
 /**
  * Built-in routing used until the Console sends one (development, a new installation):
  * OpenRouter, free models for the Free level, cheap paid models above. Prices as listed on
- * OpenRouter on 1 Dec 2026.
+ * OpenRouter on 1 Dec 2026 (gemini-3.5-flash-lite: 21 Dec 2026).
  */
 export const DEFAULT_ROUTING: AiRoutingConfig = {
   typ: 'ahead-ai-routing',
@@ -221,7 +267,7 @@ export const DEFAULT_ROUTING: AiRoutingConfig = {
     { key: 'or/gpt-oss-120b', provider: 'openrouter', model: 'openai/gpt-oss-120b', kind: 'llm', tools: true, vision: false, contextTokens: 131_072, maxOutput: 8192, costIn: 0.05, costOut: 0.25, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
     { key: 'or/deepseek-flash', provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1017', kind: 'llm', tools: true, vision: false, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.02, costOut: 0.2, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
     { key: 'or/gemini-2.5-flash-lite', provider: 'openrouter', model: 'google/gemini-2.5-flash-lite', kind: 'vision', tools: true, vision: true, audio: true, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.1, costOut: 0.4, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
-    { key: 'or/gemini-2.5-flash', provider: 'openrouter', model: 'google/gemini-2.5-flash', kind: 'llm', tools: true, vision: true, audio: true, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.3, costOut: 2.5, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
+    { key: 'or/gemini-3.5-flash-lite', provider: 'openrouter', model: 'google/gemini-3.5-flash-lite', kind: 'llm', tools: true, vision: true, audio: true, contextTokens: 1_048_576, maxOutput: 8192, costIn: 0.3, costOut: 2.5, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
     { key: 'or/bge-m3', provider: 'openrouter', model: 'baai/bge-m3', kind: 'embedding', tools: false, vision: false, contextTokens: 8192, maxOutput: 1, costIn: 0.01, costOut: 0, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true, dims: 1024 },
     { key: 'or/claude-haiku-4.5', provider: 'openrouter', model: 'anthropic/claude-haiku-4.5', kind: 'llm', tools: true, vision: true, contextTokens: 200_000, maxOutput: 8192, costIn: 1, costOut: 5, markup: 2, free: false, mayTrain: false, dataRegion: 'global', active: true },
   ],
@@ -232,6 +278,6 @@ export const DEFAULT_ROUTING: AiRoutingConfig = {
     'embed.default': { free: [], economy: ['or/bge-m3'] },
     // Speech to text: models that take audio in; none of the free ones do
     'stt.default': { free: [], economy: ['or/gemini-2.5-flash-lite'] },
-    'extract.document': { free: ['or/gemma-4-31b-free'], economy: ['or/gemini-2.5-flash-lite'] },
+    'extract.document': { free: ['or/gemma-4-31b-free'], economy: ['or/gemini-2.5-flash-lite', 'or/gemini-3.5-flash-lite'] },
   },
 };
