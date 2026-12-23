@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { ArrowLeftRight, Banknote, Expand, Loader2, Lock, Package, PauseCircle, Pencil, ScanBarcode, Search, Settings2, Shrink, Store, Trash2, Undo2, User, X } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { CameraScanButton } from "@/components/camera-scan"
 import { EmptyState, MoneyInput } from "@/components/common"
 import { Field, FormError } from "@/components/form"
 import { NumberStepper } from "@/components/number-stepper"
@@ -158,6 +159,13 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
     else toast.error(shown.length ? "More than one item matches. Tap the one you want." : `No item with code ${code}`)
   }
 
+  /** A code read by the camera: same rule as a scanner, but only an exact barcode or code adds */
+  function onCameraCode(code: string) {
+    const hit = all.find((i) => i.barcode === code) ?? all.find((i) => i.sku?.toLowerCase() === code.toLowerCase())
+    if (hit) { add(hit); toast.success(`Added ${hit.name}`) }
+    else toast.error(`No item with code ${code}`)
+  }
+
   const update = (key: string, patch: Partial<CartLine>) => setCart((c) => ({ ...c, lines: c.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)) }))
   const remove = (key: string) => setCart((c) => ({ ...c, lines: c.lines.filter((l) => l.key !== key) }))
   const clear = () => { setCart(emptyCart()); setEditing(null) }
@@ -249,8 +257,9 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
         <section className="flex min-h-0 flex-col gap-3 rounded-2xl border bg-card p-3">
           <div className="relative">
             <ScanBarcode className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
-            <Input ref={search} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} placeholder="Scan a barcode, or type a name or code (F2)" className="h-11 pl-10 text-base" aria-label="Scan or search items" />
-            {query && <button type="button" onClick={() => setQuery("")} className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground" aria-label="Clear search"><X className="size-4" /></button>}
+            <Input ref={search} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} placeholder="Scan a barcode, or type a name or code (F2)" className="h-11 pr-20 pl-10 text-base" aria-label="Scan or search items" />
+            {query && <button type="button" onClick={() => setQuery("")} className="absolute top-1/2 right-11 -translate-y-1/2 text-muted-foreground" aria-label="Clear search"><X className="size-4" /></button>}
+            <CameraScanButton keepOpen className="absolute top-1/2 right-1.5 -translate-y-1/2" onCode={onCameraCode} />
           </div>
           {categories.length > 0 && (
             <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Categories">

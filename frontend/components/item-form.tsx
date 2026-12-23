@@ -18,6 +18,7 @@ import { Field, FormError, NativeSelect } from "@/components/form"
 import { ImagePicker } from "@/components/image-picker"
 import { Stepper, type Step } from "@/components/stepper"
 import { NumberStepper } from "@/components/number-stepper"
+import { CameraScanButton } from "@/components/camera-scan"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { categoryColour, type Category, type Item } from "@/lib/catalog"
@@ -125,6 +126,7 @@ export function ItemForm({ editId, copyId }: { editId?: string | null; copyId?: 
   const [error, setError] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
   const [variants, setVariants] = React.useState(false)
+  const [makingCode, setMakingCode] = React.useState(false)
 
   const item = editId ? source.data : null
   // A copy starts from another item: same prices and settings, a new name, no SKU or barcode
@@ -139,6 +141,10 @@ export function ItemForm({ editId, copyId }: { editId?: string | null; copyId?: 
   const fresh: Form = { ...BLANK, unit: d?.items.defaultUnit || BLANK.unit, gstRateBp: d?.gstRateBp ?? BLANK.gstRateBp, trackStock: canStock && (d?.items.trackStock ?? true), reorderLevel: d?.items.lowStockLevel != null ? String(d.items.lowStockLevel) : "", locationId: startAt }
   const form: Form = { ...(item ? fromItem(item) : copy ? { ...copy, locationId: startAt } : fresh), ...edits }
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setEdits((e) => ({ ...e, [k]: v }))
+  async function makeBarcode() {
+    setMakingCode(true)
+    try { set("barcode", (await api.get<{ barcode: string }>("/items/barcodes/next")).barcode) } catch (e) { toast.error(errorMessage(e)) } finally { setMakingCode(false) }
+  }
   // Editing: Save works only once a value differs from the saved item
   const unchanged = !!item && (Object.keys(edits) as (keyof Form)[]).every((k) => JSON.stringify(edits[k]) === JSON.stringify(fromItem(item)[k]))
   const editable = item ? can("catalog.item.edit") : can("catalog.item.create")
@@ -310,7 +316,13 @@ export function ItemForm({ editId, copyId }: { editId?: string | null; copyId?: 
                 </div>
               )}
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Barcode" hint="Scan into bills; printed on labels" error={errors.barcode}><Input value={form.barcode} onChange={(e) => set("barcode", e.target.value)} maxLength={48} disabled={!editable} placeholder="Scan it or type the number" /></Field>
+                <Field label="Barcode" hint="The one printed on the pack, or Generate one for your own labels" error={errors.barcode}>
+                  <div className="flex gap-1.5">
+                    <Input value={form.barcode} onChange={(e) => set("barcode", e.target.value)} maxLength={48} disabled={!editable} placeholder="Scan it or type the number" />
+                    {editable && <CameraScanButton variant="outline" size="icon" title="Read the barcode with the camera" onCode={(c) => set("barcode", c)} />}
+                    {editable && !form.barcode.trim() && <Button type="button" variant="outline" disabled={makingCode} onClick={() => void makeBarcode()}>{makingCode ? "Generating…" : "Generate"}</Button>}
+                  </div>
+                </Field>
                 <div className="grid grid-cols-[1fr_8rem] gap-2">
                   <Field label="Second unit" hint="e.g. box, carton" error={errors.altUnit}><Input value={form.altUnit} onChange={(e) => set("altUnit", e.target.value)} maxLength={20} disabled={!editable} placeholder="e.g. box" /></Field>
                   <Field label={`${form.unit} in one`} error={errors.altFactor}><NumberStepper decimals min={0} value={form.altFactor} onChange={(v) => set("altFactor", v)} suffix={form.unit} placeholder="e.g. 12" disabled={!editable || !form.altUnit.trim()} /></Field>

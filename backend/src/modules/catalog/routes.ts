@@ -112,6 +112,61 @@ router.get('/items', requirePermission('catalog.item.view'), validate(ItemList, 
   res.json({ ...r, data, sums: costHidden ? { ...r.sums, stockValue: null } : r.sums });
 }));
 
+// ── Barcodes made by AHEAD ──
+// EAN-13 numbers starting with 2: GS1 keeps that prefix for codes used inside one business, so they
+// never clash with a code a maker printed. 2 + an 11-digit counter + the check digit.
+
+/** The EAN-13 check digit for twelve digits */
+export function ean13CheckDigit(twelve: string): number {
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(twelve[i]) * (i % 2 === 0 ? 1 : 3);
+  return (10 - (sum % 10)) % 10;
+}
+const IN_STORE = /^2\d{12}$/;
+
+/** Hands out the next free in-store codes for this business. Call inside the request transaction. */
+async function nextBarcodes(tenantId: string, count: number): Promise<string[]> {
+  await db().$queryRaw`select 1 as ok from pg_advisory_xact_lock(hashtext(${`item-barcode:${tenantId}`}))`;
+  const used = await db().item.findMany({ where: { barcode: { startsWith: '2' } }, select: { barcode: true } });
+  const taken = new Set(used.map((u) => u.barcode!));
+  let n = used.reduce((max, u) => (IN_STORE.test(u.barcode!) ? Math.max(max, Number(u.barcode!.slice(1, 12))) : max), 0);
+  const out: string[] = [];
+  while (out.length < count) {
+    n += 1;
+    const twelve = `2${String(n).padStart(11, '0')}`;
+    const code = `${twelve}${ean13CheckDigit(twelve)}`;
+    if (!taken.has(code)) out.push(code);
+  }
+  return out;
+}
+
+/** A free code for the item form to fill in; saved only when the item is saved */
+router.get('/items/barcodes/next', requirePermission('catalog.item.view'), tx(async (req, res) => {
+  res.json({ barcode: (await nextBarcodes(req.ctx!.tenantId, 1))[0] });
+}));
+
+const MakeBarcodes = z.object({
+  ids: z.array(z.string().uuid()).min(1).max(1000).optional(),
+  missing: z.literal(true).optional(),
+}).refine((b) => !!b.ids !== !!b.missing, { message: 'Give the items, or ask for every item without a barcode' });
+
+/** Gives a barcode to products that have none: the chosen ones, or every active product */
+router.post('/items/barcodes', requirePermission('catalog.item.edit'), validate(MakeBarcodes), tx(async (req, res) => {
+  const ctx = req.ctx!;
+  const { ids } = req.body as z.infer<typeof MakeBarcodes>;
+  const items = await db().item.findMany({
+    where: { type: 'product', OR: [{ barcode: null }, { barcode: '' }], ...(ids ? { id: { in: ids } } : { isActive: true }) },
+    select: { id: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
+  const codes = await nextBarcodes(ctx.tenantId, items.length);
+  for (let i = 0; i < items.length; i++) {
+    await db().item.update({ where: { id: items[i].id }, data: { barcode: codes[i], version: { increment: 1 } } });
+  }
+  if (items.length) await audit({ action: 'catalog.item.barcodes', entity: 'item', entityId: items[0].id, after: { count: items.length, first: codes[0], last: codes[codes.length - 1] } });
+  res.json({ made: items.length, skipped: ids ? ids.length - items.length : 0 });
+}));
+
 router.get('/items/:id', requirePermission('catalog.item.view'), validate(IdParam, 'params'), tx(async (req, res) => {
   const item = await db().item.findUnique({ where: { id: String(req.params.id) } });
   if (!item) throw notFound('Item');

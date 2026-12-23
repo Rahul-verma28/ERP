@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Columns3, Download, LayoutGrid, List, ListFilter, MoreHorizontal } from "lucide-react"
 import { toast } from "sonner"
+import { CameraScanButton } from "@/components/camera-scan"
 import { Button } from "@/components/ui/button"
 import { SearchSelect } from "@/components/search-select"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -225,6 +226,7 @@ export function DataList<T extends { id: string }>({
   params: baseParams = {},
   defaultFilters,
   noSearch,
+  scan,
   summary,
   top,
   tabs,
@@ -259,6 +261,8 @@ export function DataList<T extends { id: string }>({
   defaultFilters?: Record<string, string>
   /** The list cannot be searched */
   noSearch?: boolean
+  /** Offer a camera button that reads a barcode into the search box */
+  scan?: boolean
   /** A figure from the response, shown beside the search box */
   summary?: (response: Record<string, unknown>) => React.ReactNode
   /** Shown above the table from the same response, e.g. summary cards */
@@ -513,7 +517,12 @@ export function DataList<T extends { id: string }>({
           </div>
         )}
         <div className="flex flex-wrap items-center gap-2 p-4">
-          {!noSearch && <SearchInput value={search} onChange={setSearch} placeholder={searchPlaceholder} className="w-full sm:w-80" />}
+          {!noSearch && (scan ? (
+            <div className="flex w-full items-center gap-1 sm:w-auto">
+              <SearchInput value={search} onChange={setSearch} placeholder={searchPlaceholder} className="w-full sm:w-80" />
+              <CameraScanButton variant="outline" size="icon" title="Scan a barcode with the camera" onCode={setSearch} />
+            </div>
+          ) : <SearchInput value={search} onChange={setSearch} placeholder={searchPlaceholder} className="w-full sm:w-80" />)}
           {summary?.(state.raw)}
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <div className="hidden rounded-xl border p-0.5 md:flex" role="radiogroup" aria-label="Show as">

@@ -90,6 +90,7 @@ function StockList() {
       header={{ title: "Stock", description: "How much of each item you have, in each warehouse. Sales and purchases change it by themselves.", primary: add, more: [...more, { label: "Warehouses", href: "/app/m/inventory/warehouses" }, { label: "Stock entries", href: "/app/m/inventory/entries" }, { label: "Transfers", href: "/app/m/inventory/transfers" }] }}
       columns={columns}
       searchPlaceholder="Search item, SKU or scan a barcode"
+      scan
       presetLabel="Show"
       presets={[{ key: "all", label: "All items", params: {}, countKey: "all" }, { key: "in", label: "In stock", params: { show: "in" }, countKey: "in" }, { key: "low", label: "Low stock", params: { show: "low" }, countKey: "low" }, { key: "out", label: "Out of stock", params: { show: "out" }, countKey: "out" }]}
       tabs

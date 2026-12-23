@@ -7,6 +7,7 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
 import { Package, Plus, ScanLine, Search, Wrench, X } from "lucide-react"
+import { CameraScanButton } from "@/components/camera-scan"
 import { Spinner } from "@/components/common"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/form"
@@ -313,6 +314,18 @@ export function ItemPicker({ onPick, id, allowCreate = false, defaultGstRateBp, 
       setAdding(false)
     }
   }
+  /** A code read by the camera: add the item whose barcode or SKU is exactly that */
+  async function pickByCode(code: string) {
+    try {
+      const r = await api.get<{ data: ItemOption[] }>(`/items?limit=10&q=${encodeURIComponent(code)}`)
+      const c = code.toLowerCase()
+      const hit = r.data.find((x) => x.barcode?.toLowerCase() === c) ?? r.data.find((x) => x.sku?.toLowerCase() === c)
+      if (hit) { choose(hit); toast.success(`Added ${hit.name}`) }
+      else toast.error(`No item has the barcode ${code}`)
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
   const stockOf = (i: ItemOption) => {
     if (!i.trackStock) return null
     if (locationId) return i.warehouses?.find((w) => w.id === locationId)?.quantity ?? 0
@@ -415,7 +428,8 @@ export function ItemPicker({ onPick, id, allowCreate = false, defaultGstRateBp, 
           } else if (e.key === "Escape") setOpen(false)
         }}
       />
-      <span className="pointer-events-none absolute top-1/2 right-3.5 hidden -translate-y-1/2 items-center gap-1 text-xs text-muted-foreground sm:flex"><ScanLine className="size-3.5" aria-hidden /> Scan ready</span>
+      <span className="pointer-events-none absolute top-1/2 right-11 hidden -translate-y-1/2 items-center gap-1 text-xs text-muted-foreground sm:flex"><ScanLine className="size-3.5" aria-hidden /> Scan ready</span>
+      <CameraScanButton keepOpen className="absolute top-1/2 right-1.5 -translate-y-1/2" onCode={pickByCode} />
       {panel && (inDialog ? panel : box ? createPortal(panel, document.body) : null)}
     </div>
   )

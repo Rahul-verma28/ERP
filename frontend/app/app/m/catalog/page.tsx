@@ -58,6 +58,24 @@ export default function ItemsPage() {
     }
   }
 
+  function printLabels(rows: Item[]) {
+    const products = rows.filter((r) => r.type === "product")
+    if (!products.length) { toast.error("Labels are for products. Choose at least one product."); return }
+    if (products.length > 100) toast.message("Labels open for the first 100 products. Print those, then choose the rest.")
+    window.open(`/print/labels?ids=${products.slice(0, 100).map((r) => r.id).join(",")}`, "_blank", "noopener")
+  }
+  async function makeBarcodes(rows: Item[]) {
+    const need = rows.filter((r) => r.type === "product" && !r.barcode)
+    if (!need.length) { toast.message("Every chosen product already has a barcode."); return }
+    try {
+      const r = await api.post<{ made: number }>("/items/barcodes", { ids: need.map((x) => x.id).slice(0, 1000) })
+      toast.success(`${r.made} product${r.made === 1 ? "" : "s"} got a barcode. Print labels to stick them on.`)
+      refresh()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+
   const columns: Column<Item>[] = [
     {
       key: "item", header: "Product", hideable: false, sort: (r) => r.name, csv: (r) => r.name,
@@ -134,6 +152,7 @@ export default function ItemsPage() {
         header={{ title, description: "Everything you buy and sell: prices, GST, stock. Open one to see where it is and how it moved.", primary: create, more: [...(can("catalog.item.create") && showStock ? [{ label: "Import items and stock", href: "/app/m/inventory/import" }] : []), { label: "Price lists", href: "/app/m/catalog/price-lists" }, ...(showStock ? [{ label: "Stock by warehouse", href: "/app/m/inventory" }] : [])] }}
         columns={columns}
         searchPlaceholder="Search name, SKU, HSN or barcode"
+        scan
         presets={PRESETS}
         presetLabel="Show"
         tabs
@@ -155,6 +174,10 @@ export default function ItemsPage() {
           ...(places.length ? [{ key: "locationId", label: "Warehouse", options: places.map((w) => ({ value: w.id, label: w.name })) }] : []),
         ]}
         rowHref={(r) => `/app/m/catalog/${r.id}`}
+        bulkActions={[
+          { label: "Print labels", run: (rows) => printLabels(rows) },
+          ...(can("catalog.item.edit") ? [{ label: "Generate barcodes", run: (rows: Item[]) => void makeBarcodes(rows) }] : []),
+        ]}
         exportName="items"
         emptyState={<EmptyState icon={Package} title="No items yet" description="Add what you buy and sell so you can bill it in seconds." action={create} />}
       />
