@@ -13,7 +13,7 @@ import { DataList, HeaderLink, periodFilter, type Column, type ViewPreset } from
 import { SummaryCards, type SummaryCard } from "@/components/summary-cards"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatDate, formatPaise, initials } from "@/lib/format"
+import { formatDate, formatPaise, initials, plural } from "@/lib/format"
 import { KIND_PLURAL, invoiceStatus, returnStatus, type PurchaseDoc, type PurchaseKind } from "@/lib/purchase"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
@@ -61,7 +61,7 @@ function cards(kind: PurchaseKind, r: Totals): SummaryCard[] {
     { label: "Total billed", value: m("all"), hint: `${n("all") - n("draft") - n("cancelled")} posted invoices`, color: "blue", icon: FileText },
     { label: "This month", value: m("month"), hint: "Posted this month", color: "violet", icon: CalendarDays },
     { label: "Paid", value: m("paid"), hint: `${n("paid")} fully paid`, color: "emerald", icon: Wallet },
-    { label: "To pay", value: m("balance"), hint: `${n("unpaid") + n("part_paid")} invoices open`, color: "amber", icon: IndianRupee },
+    { label: "To pay", value: m("balance"), hint: `${plural(n("unpaid") + n("part_paid"), "invoice")} open`, color: "amber", icon: IndianRupee },
     { label: "Overdue", value: m("overdue"), hint: `${n("overdue")} past due date`, color: "rose", icon: AlarmClock },
   ]
   if (kind === "purchase_return") return [

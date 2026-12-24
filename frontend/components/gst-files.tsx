@@ -10,7 +10,7 @@ import { Field, FormError, NativeSelect } from "@/components/form"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
-import { formatPaise } from "@/lib/format"
+import { formatPaise, plural } from "@/lib/format"
 import { todayInIndia } from "@contracts/validation"
 
 // E-way bill and e-invoice without a GST provider account: download the portal's JSON here,
@@ -138,7 +138,7 @@ export function EwayBillDialog({ ids, label, doc, hasChallan, onClose, onSaved }
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>E-way bill {ids.length > 1 ? `for ${ids.length} bills` : doc?.number ?? ""}</DialogTitle>
+          <DialogTitle>E-way bill {ids.length > 1 ? `for ${plural(ids.length, "bill")}` : doc?.number ?? ""}</DialogTitle>
           <DialogDescription>Download the file, upload it on ewaybillgst.gov.in › E-waybill › Generate Bulk, then type the number you get here.</DialogDescription>
         </DialogHeader>
         {doc && doc.kind === "invoice" && doc.totalPaise < 5_000_000 && (
@@ -240,7 +240,7 @@ export function EInvoiceDialog({ ids, label, doc, onClose, onSaved }: { ids: str
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>E-invoice {ids.length > 1 ? `for ${ids.length} bills` : doc?.number ?? ""}</DialogTitle>
+          <DialogTitle>E-invoice {ids.length > 1 ? `for ${plural(ids.length, "bill")}` : doc?.number ?? ""}</DialogTitle>
           <DialogDescription>Download the file, upload it on einvoice1.gst.gov.in › e-Invoice › Bulk Upload, then type the IRN and acknowledgement you get here.</DialogDescription>
         </DialogHeader>
         <Problems error={error} />

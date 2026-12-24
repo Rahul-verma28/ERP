@@ -14,7 +14,7 @@ import { DataList, HeaderLink, type Column, type ViewPreset } from "@/components
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { categoryColour, type Category, type Item } from "@/lib/catalog"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
 import { FileImg } from "@/components/file-field"
@@ -30,7 +30,7 @@ const PRESETS: ViewPreset[] = [
 const ago = (iso: string | null | undefined) => {
   if (!iso) return null
   const days = Math.round((Date.now() - new Date(iso).getTime()) / 86_400_000)
-  return days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`
+  return days <= 0 ? "today" : days === 1 ? "yesterday" : `${plural(days, "day")} ago`
 }
 
 const iconLink = buttonVariants({ variant: "ghost", size: "icon-sm" })

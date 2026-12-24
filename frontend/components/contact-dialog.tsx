@@ -22,6 +22,7 @@ import { useApi } from "@/lib/use-api"
 import { Cancelled, useForm } from "@/lib/use-form"
 import { cn } from "@/lib/utils"
 import { activeOr } from "@/lib/active"
+import { plural } from "@/lib/format"
 
 // Adding or editing a lead or a customer. They ask for different things:
 // a lead is someone who may buy, so a name and a way to reach them is enough;
@@ -76,7 +77,7 @@ export interface Contact {
 export const LEAD_SOURCES = ["Walk-in", "Phone call", "WhatsApp", "Instagram", "Facebook", "Google", "Website", "Referral", "Other"]
 /** Payment terms offered first; anything else is typed as a number of days */
 export const PAYMENT_TERMS = [0, 7, 15, 30, 45, 60, 90]
-export const termsLabel = (days: number | null | undefined) => (days == null || days === 0 ? "Due on receipt" : `${days} days`)
+export const termsLabel = (days: number | null | undefined) => (days == null || days === 0 ? "Due on receipt" : `${plural(days, "day")}`)
 
 type Duplicate = { id: string; name: string; type: "customer" | "lead" } | null
 

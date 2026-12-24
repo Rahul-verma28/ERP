@@ -15,7 +15,7 @@ import { ErrorState, NoAccess, PageLoading } from "@/components/page-states"
 // How stock behaves in this business.
 
 export default function InventorySettingsPage() {
-  const { can } = useAuth()
+  const { can, reload: reloadUser } = useAuth()
   const ws = useApi<{ preferences: { inventory: { blockNegative: boolean; adjustmentApprovalPaise: number; backdateDays: number; valuation: "average" | "fifo"; nearExpiryDays: number; purchaseOrders: boolean } } }>(can("tenant.settings.view") ? "/tenant/workspace" : null)
   const [form, setForm] = React.useState<{ blockNegative: boolean; adjustmentApprovalPaise: number | null; backdateDays: string; valuation: "average" | "fifo"; nearExpiryDays: string; purchaseOrders: boolean } | null>(null)
   const [errors, setErrors] = React.useState<Record<string, string>>({})
@@ -32,8 +32,8 @@ export default function InventorySettingsPage() {
     try {
       await api.put("/tenant/preferences/inventory", { blockNegative: v!.blockNegative, adjustmentApprovalPaise: v!.adjustmentApprovalPaise ?? 0, backdateDays: Number(v!.backdateDays || 0), valuation: v!.valuation, nearExpiryDays: Number(v!.nearExpiryDays || 30), purchaseOrders: v!.purchaseOrders })
       toast.success("Stock rules saved")
-      // The menu is built from the signed-in details, so a changed switch needs a fresh load
-      if (v!.purchaseOrders !== current?.purchaseOrders) return window.location.reload()
+      // The menu shows or hides Purchase Orders and Goods Receipts
+      if (v!.purchaseOrders !== current?.purchaseOrders) await reloadUser()
       setForm(null)
       await ws.reload()
     } catch (err) {

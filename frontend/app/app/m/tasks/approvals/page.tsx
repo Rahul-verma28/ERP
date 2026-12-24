@@ -15,7 +15,7 @@ import { RecordView } from "@/components/record-view"
 import { ApprovalDialog, DecideDialog } from "@/components/tasks/forms"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatDate, formatDateTime, formatPaise } from "@/lib/format"
+import { formatDate, formatDateTime, formatPaise, plural } from "@/lib/format"
 import { APPROVAL_KIND, APPROVAL_STATUS, type Approval } from "@/lib/tasks"
 
 // Approvals: someone asks, a named person approves or rejects with a note. Waiting for me first.
@@ -85,7 +85,7 @@ function ApprovalsPage() {
             { label: "Amount waiting", value: formatPaise(s.pendingPaise ?? 0), hint: "Not yet decided", color: "blue", icon: IndianRupee },
             { label: "Approved this month", value: formatPaise(s.approvedMonthPaise ?? 0), hint: `${c.approved ?? 0} approved in all`, color: "emerald", icon: ShieldCheck },
             { label: "Late", value: s.late ?? 0, hint: "Past the date needed", color: "rose", icon: AlarmClock },
-            { label: "Usual wait", value: s.avgHours ? (s.avgHours >= 24 ? `${Math.round(s.avgHours / 24)} days` : `${s.avgHours} hours`) : "—", hint: "From asking to a decision", color: "violet", icon: Hourglass },
+            { label: "Usual wait", value: s.avgHours ? (s.avgHours >= 24 ? `${plural(Math.round(s.avgHours / 24), "day")}` : `${s.avgHours} hours`) : "—", hint: "From asking to a decision", color: "violet", icon: Hourglass },
           ]} />
         }}
         rowClick={(a) => setViewing(a)}

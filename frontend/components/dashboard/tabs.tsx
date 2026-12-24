@@ -6,7 +6,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import type { DashboardTab } from "@contracts/dashboard"
 import { api, errorMessage } from "@/lib/api"
-import { formatDate, formatDateTime } from "@/lib/format"
+import { formatDate, formatDateTime, plural } from "@/lib/format"
 import { isError, type Query } from "@/lib/dashboard"
 import { cn } from "@/lib/utils"
 import { ActionButton, AreaChart, Bars, Donut, Kpi, KpiRow, Meter, MiniTable, SHADES, WARN, Widget, WidgetLink, money, pill, td, th, tones } from "./parts"
@@ -34,7 +34,6 @@ const NARROW = 12
 const THIRD = 10
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })
-const plural = (n: number, w: string) => `${n} ${n === 1 ? w : w.endsWith("y") ? `${w.slice(0, -1)}ies` : `${w}s`}`
 const METHOD: Record<string, string> = { upi: "UPI", cash: "Cash", card: "Card", bank: "Bank transfer", cheque: "Cheque", other: "Other" }
 const STAGE: Record<string, string> = { new: "New", contacted: "Contacted", qualified: "Qualified", converted: "Converted", lost: "Lost" }
 const STAGE_COLOR: Record<string, string> = { new: SHADES[3], contacted: SHADES[2], qualified: SHADES[1], converted: "var(--primary)", lost: "var(--input)" }
@@ -213,7 +212,7 @@ const billing: Record<string, WidgetDef> = {
         <KpiRow>
           <Kpi label="Invoiced" value={money(d.invoiced.value)} change={d.invoiced.change} note={plural(d.invoiced.count, "invoice")} href="/app/m/billing" />
           {d.collected && <Kpi label="Collected" value={money(d.collected.value)} change={d.collected.change} note={d.collected.share !== null ? `${d.collected.share}% of invoiced` : ""} />}
-          <Kpi label="Outstanding" value={money(d.outstanding.value)} note={`${plural(d.outstanding.count, "invoice")}${d.outstanding.oldestDays !== null ? ` · oldest ${d.outstanding.oldestDays} days` : ""}`} tone={d.outstanding.value ? "red" : undefined} href="/app/m/billing" />
+          <Kpi label="Outstanding" value={money(d.outstanding.value)} note={`${plural(d.outstanding.count, "invoice")}${d.outstanding.oldestDays !== null ? ` · oldest ${plural(d.outstanding.oldestDays, "day")}` : ""}`} tone={d.outstanding.value ? "red" : undefined} href="/app/m/billing" />
           <Kpi label="Average invoice" value={money(d.average.value)} change={d.average.change} absolute={(n) => money(n)} note="vs previous period" />
         </KpiRow>
       ),
@@ -941,7 +940,7 @@ const tasks: Record<string, WidgetDef> = {
             <tbody>
               {d.rows.map((r: Any) => (
                 <tr key={r.id}>
-                  <td className={cn(td, "w-28", r.overdueDays && "text-danger ")}>{r.overdueDays ? (r.overdueDays === 1 ? "Yesterday" : `${r.overdueDays} days late`) : "Today"}</td>
+                  <td className={cn(td, "w-28", r.overdueDays && "text-danger ")}>{r.overdueDays ? (r.overdueDays === 1 ? "Yesterday" : `${plural(r.overdueDays, "day")} late`) : "Today"}</td>
                   <td className={td}>
                     <Link href={`/app/m/tasks/${r.id}`} className="hover:underline">
                       {r.title}

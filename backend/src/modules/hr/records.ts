@@ -109,6 +109,10 @@ async function clean(ctx: TenantCtx, kind: RecordKind, raw: unknown, id?: string
     if (kind !== 'onboarding' && ['hired', 'rejected'].includes(c.stage) && !id) throw new AppError('VALIDATION_FAILED', `${c.name} is already ${c.stage}.`, { fields: { candidateId: 'Not open' } });
     if (kind === 'onboarding' && c.stage !== 'hired') throw new AppError('VALIDATION_FAILED', 'Hire the candidate first, then start onboarding.', { fields: { candidateId: 'Not hired yet' } });
   }
+  if (kind === 'offer' && !id) {
+    const open = await db().hrRecord.findFirst({ where: { tenantId: ctx.tenantId, kind, refId, status: { in: ['draft', 'sent', 'accepted'] } } });
+    if (open) throw new AppError('VALIDATION_FAILED', 'This candidate already has an offer. Change that one, or withdraw it first.', { fields: { candidateId: 'Already has an offer' } });
+  }
   if (kind === 'offer' && (data.joiningOn as string) < todayIST() && !id) throw new AppError('VALIDATION_FAILED', 'The joining date has passed.', { fields: { joiningOn: 'In the past' } });
   if (kind === 'checklist') {
     data.items = (data.items as z.infer<typeof Item>[]).map((it) => ({ ...it, id: randomUUID() }));
@@ -140,14 +144,15 @@ export async function createRecord(ctx: TenantCtx, kind: RecordKind, raw: unknow
   return r;
 }
 
-async function find(ctx: TenantCtx, id: string) {
-  const r = await db().hrRecord.findFirst({ where: { id, tenantId: ctx.tenantId } });
+/** The kind comes from the address the permission was checked on, so it must match the record */
+async function find(ctx: TenantCtx, kind: RecordKind, id: string) {
+  const r = await db().hrRecord.findFirst({ where: { id, kind, tenantId: ctx.tenantId } });
   if (!r) throw notFound('Record');
   return r;
 }
 
-export async function updateRecord(ctx: TenantCtx, id: string, raw: unknown, version: number) {
-  const r = await find(ctx, id);
+export async function updateRecord(ctx: TenantCtx, kind: RecordKind, id: string, raw: unknown, version: number) {
+  const r = await find(ctx, kind, id);
   if (r.version !== version) throw new AppError('CONFLICT', 'Someone else changed this. Reload and try again.');
   if (r.kind === 'offer' && ['accepted'].includes(r.status)) throw new AppError('CONFLICT', 'An accepted offer cannot be changed.');
   const { data, refId } = await clean(ctx, r.kind as RecordKind, raw, id);
@@ -157,8 +162,8 @@ export async function updateRecord(ctx: TenantCtx, id: string, raw: unknown, ver
 }
 
 export const StatusInput = z.object({ status: z.string().min(1).max(16) });
-export async function setRecordStatus(ctx: TenantCtx, id: string, status: string) {
-  const r = await find(ctx, id);
+export async function setRecordStatus(ctx: TenantCtx, kind: RecordKind, id: string, status: string) {
+  const r = await find(ctx, kind, id);
   if (!STATUSES[r.kind as RecordKind].includes(status)) throw new AppError('VALIDATION_FAILED', 'Choose a status from the list.');
   if (r.kind === 'offer') {
     const d = r.data as { employeeId?: string };
@@ -170,8 +175,8 @@ export async function setRecordStatus(ctx: TenantCtx, id: string, status: string
   return db().hrRecord.update({ where: { id }, data: { status, version: { increment: 1 } } });
 }
 
-export async function deleteRecord(ctx: TenantCtx, id: string) {
-  const r = await find(ctx, id);
+export async function deleteRecord(ctx: TenantCtx, kind: RecordKind, id: string) {
+  const r = await find(ctx, kind, id);
   if (r.kind === 'offer' && (r.data as { employeeId?: string }).employeeId) throw new AppError('CONFLICT', 'This offer made an employee. It stays in the history.');
   if (r.kind === 'checklist' && (await db().hrRecord.count({ where: { tenantId: ctx.tenantId, kind: 'onboarding', data: { path: ['checklistId'], equals: id } } }))) throw new AppError('CONFLICT', 'Onboardings use this checklist. Mark it inactive instead.');
   await db().hrRecord.delete({ where: { id } });
@@ -179,7 +184,7 @@ export async function deleteRecord(ctx: TenantCtx, id: string) {
 
 /** Accepted offer → employee, with the offered salary, position and joining date */
 export async function convertOffer(ctx: TenantCtx, id: string) {
-  const r = await find(ctx, id);
+  const r = await find(ctx, 'offer', id);
   if (r.kind !== 'offer') throw notFound('Offer');
   if (r.status !== 'accepted') throw new AppError('CONFLICT', 'Mark the offer as accepted first.');
   const d = r.data as z.infer<typeof Offer> & { employeeId?: string };
@@ -191,7 +196,7 @@ export async function convertOffer(ctx: TenantCtx, id: string) {
 
 /** Tick an onboarding task done (or not); all required done completes the onboarding */
 export async function toggleTask(ctx: TenantCtx, id: string, taskId: string, done: boolean) {
-  const r = await find(ctx, id);
+  const r = await find(ctx, 'onboarding', id);
   if (r.kind !== 'onboarding') throw notFound('Onboarding');
   const d = r.data as { tasks: { id: string; required: boolean; doneAt: string | null }[] };
   const tasks = d.tasks.map((t) => (t.id === taskId ? { ...t, doneAt: done ? new Date().toISOString() : null } : t));

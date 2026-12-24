@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { tone, useCrmSetup } from "@/lib/crm"
-import { formatPaise } from "@/lib/format"
+import { formatPaise, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
 
@@ -63,7 +63,7 @@ export default function CrmReportsPage() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpi("Open leads", data.leads.open, `${data.leads.total} in all`)}
         {kpi("Lead conversion", `${data.leads.conversionRate}%`, `${data.leads.converted} converted · ${data.leads.lost} lost`, "text-primary")}
-        {kpi("Open deals", formatPaise(data.deals.openValuePaise), `${data.deals.open} deals · likely ${formatPaise(data.deals.weightedPaise)}`)}
+        {kpi("Open deals", formatPaise(data.deals.openValuePaise), `${plural(data.deals.open, "deal")} · likely ${formatPaise(data.deals.weightedPaise)}`)}
         {kpi("Won", formatPaise(data.deals.wonValuePaise), `${data.deals.won} won · win rate ${data.deals.winRate}%`, "text-success ")}
       </div>
       <div className="grid gap-5 lg:grid-cols-2">

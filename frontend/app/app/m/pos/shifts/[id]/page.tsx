@@ -15,7 +15,7 @@ import { PageError, PageLoading } from "@/components/page-states"
 import { Difference } from "@/components/pos/bits"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatDateTime, formatPaise } from "@/lib/format"
+import { formatDateTime, formatPaise, plural } from "@/lib/format"
 import { MOVE_REASON, NOTES, TENDER_LABEL, type Register, type ShiftSummary } from "@/lib/pos"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
@@ -54,7 +54,7 @@ export default function ShiftPage({ params }: { params: Promise<{ id: string }> 
         }
       />
       <StatGrid className="lg:grid-cols-5" items={[
-        { label: "Sales", value: formatPaise(s.totals.salesPaise), hint: `${s.totals.bills} bills · average ${formatPaise(s.totals.averagePaise)}`, color: "blue", icon: ShoppingBag },
+        { label: "Sales", value: formatPaise(s.totals.salesPaise), hint: `${plural(s.totals.bills, "bill")} · average ${formatPaise(s.totals.averagePaise)}`, color: "blue", icon: ShoppingBag },
         { label: "Cash expected", value: formatPaise(s.cash.expectedPaise), hint: "In the drawer now", color: "emerald", icon: Banknote },
         { label: "UPI & card", value: formatPaise(methodRows.filter(([m]) => m !== "cash").reduce((a, [, v]) => a + v.inPaise - v.outPaise, 0)), hint: "Into the bank account", color: "violet", icon: Smartphone },
         { label: "On account", value: formatPaise(s.totals.duePaise), hint: "Owed by customers", color: "amber", icon: Wallet },

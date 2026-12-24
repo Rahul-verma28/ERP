@@ -14,7 +14,7 @@ import { AccessDialog } from "@/components/users/forms"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
-import { formatDate, formatDateTime, formatPaise } from "@/lib/format"
+import { formatDate, formatDateTime, formatPaise, plural } from "@/lib/format"
 import { ACTION, SCOPE, deviceName, type UserDetail } from "@/lib/users"
 import { cn } from "@/lib/utils"
 
@@ -67,7 +67,7 @@ function UserPage() {
       <StatGrid items={[
         { label: "Last sign-in", value: u.lastLoginAt ? formatDate(u.lastLoginAt) : "Never", hint: u.devices.length ? `${u.devices.length} device${u.devices.length === 1 ? "" : "s"} signed in` : "No device signed in now", icon: Clock, color: "blue" },
         { label: "Two-step", value: u.mfaEnabled ? "On" : "Off", hint: u.mfaEnabled ? "Code from their phone at sign-in" : "Ask them to turn it on in My account", icon: u.mfaEnabled ? ShieldCheck : ShieldAlert, color: u.mfaEnabled ? "emerald" : "amber" },
-        { label: "Open work", value: c.tasks + c.tickets + c.appointments, hint: `${c.tasks} tasks · ${c.tickets} tickets · ${c.appointments} bookings`, icon: CheckSquare, color: "violet" },
+        { label: "Open work", value: c.tasks + c.tickets + c.appointments, hint: `${plural(c.tasks, "task")} · ${plural(c.tickets, "ticket")} · ${c.appointments} bookings`, icon: CheckSquare, color: "violet" },
         { label: "Billed, 30 days", value: formatPaise(c.invoiced30Paise), hint: `${c.invoices30} invoice${c.invoices30 === 1 ? "" : "s"} they made`, icon: IndianRupee, color: "emerald" },
       ]} />
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[

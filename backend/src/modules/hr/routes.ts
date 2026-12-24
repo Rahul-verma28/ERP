@@ -199,16 +199,18 @@ const recPerm = (action: 'view' | 'create' | 'edit' | 'delete') => async (req: P
   return P(`${RECORD_PERM[kind]}.${action}`)(req, res, next);
 };
 const Kind = validate(z.object({ kind: z.enum(rec.RECORD_KINDS) }), 'params');
+// validate() keeps only what the schema names, so the addresses with an id need it here too
+const KindId = validate(z.object({ kind: z.enum(rec.RECORD_KINDS), id: z.string().uuid() }), 'params');
 router.get('/hr/records/:kind', Kind, recPerm('view'), tx(async (req, res) => { res.json(await rec.listRecords(req.ctx!, req.params.kind as rec.RecordKind, typeof req.query.refId === 'string' && /^[0-9a-f-]{36}$/.test(req.query.refId) ? req.query.refId : undefined)); }));
 router.post('/hr/records/:kind', Kind, recPerm('create'), tx(async (req, res) => { res.status(201).json(await rec.createRecord(req.ctx!, req.params.kind as rec.RecordKind, req.body)); }));
-router.put('/hr/records/:kind/:id', Kind, recPerm('edit'), tx(async (req, res) => {
+router.put('/hr/records/:kind/:id', KindId, recPerm('edit'), tx(async (req, res) => {
   const { version, ...b } = req.body as { version: number };
-  res.json(await rec.updateRecord(req.ctx!, String(req.params.id), b, Number(version)));
+  res.json(await rec.updateRecord(req.ctx!, req.params.kind as rec.RecordKind, String(req.params.id), b, Number(version)));
 }));
-router.post('/hr/records/:kind/:id/status', Kind, recPerm('edit'), validate(rec.StatusInput), tx(async (req, res) => { res.json(await rec.setRecordStatus(req.ctx!, String(req.params.id), req.body.status)); }));
-router.post('/hr/records/:kind/:id/convert', Kind, P('hr.employee.create'), tx(async (req, res) => { res.json(await rec.convertOffer(req.ctx!, String(req.params.id))); }));
-router.post('/hr/records/:kind/:id/task', Kind, recPerm('edit'), validate(z.object({ taskId: z.string().min(1).max(60), done: z.boolean() })), tx(async (req, res) => { res.json(await rec.toggleTask(req.ctx!, String(req.params.id), req.body.taskId, req.body.done)); }));
-router.delete('/hr/records/:kind/:id', Kind, recPerm('delete'), tx(async (req, res) => { await rec.deleteRecord(req.ctx!, String(req.params.id)); res.status(204).end(); }));
+router.post('/hr/records/:kind/:id/status', KindId, recPerm('edit'), validate(rec.StatusInput), tx(async (req, res) => { res.json(await rec.setRecordStatus(req.ctx!, req.params.kind as rec.RecordKind, String(req.params.id), req.body.status)); }));
+router.post('/hr/records/:kind/:id/convert', KindId, P('hr.employee.create'), tx(async (req, res) => { res.json(await rec.convertOffer(req.ctx!, String(req.params.id))); }));
+router.post('/hr/records/:kind/:id/task', KindId, recPerm('edit'), validate(z.object({ taskId: z.string().min(1).max(60), done: z.boolean() })), tx(async (req, res) => { res.json(await rec.toggleTask(req.ctx!, String(req.params.id), req.body.taskId, req.body.done)); }));
+router.delete('/hr/records/:kind/:id', KindId, recPerm('delete'), tx(async (req, res) => { await rec.deleteRecord(req.ctx!, req.params.kind as rec.RecordKind, String(req.params.id)); res.status(204).end(); }));
 router.get('/hr/payslips', P('hr.payslip.view'), validate(z.object({ month: z.string().regex(/^\d{4}-\d{2}$/).optional(), status: z.enum(['paid', 'unpaid']).optional(), employeeId: z.string().uuid().optional() }), 'query'), tx(async (req, res) => { res.json(await rec.allPayslips(req.ctx!, req.query as Q)); }));
 router.get('/hr/acknowledgments', P('hr.workplace.view'), tx(async (req, res) => { res.json(await rec.acknowledgments(req.ctx!)); }));
 

@@ -15,6 +15,7 @@ import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import type { Role } from "@/lib/types"
 import type { UserRow } from "@/lib/users"
+import { plural } from "@/lib/format"
 
 // Roles: what each kind of person can see and do. Ready-made roles come with each module; copy one
 // to make your own. The list shows who has each role, so a change's reach is clear before it's made.
@@ -74,7 +75,7 @@ export default function RolesPage() {
           const c = (res.counts ?? {}) as Record<string, number>
           return <SummaryCards items={[
             { label: "Roles", value: c.all ?? 0, hint: `${c.ready ?? 0} ready-made for your modules`, color: "blue", icon: ShieldCheck },
-            { label: "In use", value: c.used ?? 0, hint: `${Number(res.people ?? 0)} people have a role`, color: "emerald", icon: Users },
+            { label: "In use", value: c.used ?? 0, hint: `${plural(Number(res.people ?? 0), "person")} with a role`, color: "emerald", icon: Users },
             { label: "Your own", value: c.custom ?? 0, hint: freePlan ? "Needs a paid plan" : "Copied and changed to fit", color: "violet", icon: Sparkles },
           ]} />
         }}

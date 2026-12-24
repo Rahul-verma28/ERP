@@ -8,7 +8,7 @@ import { SummaryCards } from "@/components/summary-cards"
 import { DOT } from "@/components/tasks/forms"
 import { Money, hours, ist, range, wholeReport } from "@/components/reports/kit"
 import { useAuth } from "@/lib/auth"
-import { formatPaise } from "@/lib/format"
+import { formatPaise, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
 
@@ -37,7 +37,7 @@ function Report() {
         return (
           <div className="grid gap-4">
             <SummaryCards items={[
-              { label: "Time logged", value: hours(s.minutes ?? 0), hint: `${s.people ?? 0} people logged time`, color: "blue", icon: Timer },
+              { label: "Time logged", value: hours(s.minutes ?? 0), hint: `${plural(s.people ?? 0, "person")} logged time`, color: "blue", icon: Timer },
               { label: "Billable", value: hours(s.billableMinutes ?? 0), hint: `${s.billablePct ?? 0}% of the time`, color: "emerald", icon: Clock },
               { label: "Billable value", value: formatPaise(s.valuePaise ?? 0), hint: "At each project's hourly rate", color: "violet", icon: IndianRupee },
             ]} />

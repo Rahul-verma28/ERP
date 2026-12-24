@@ -7,7 +7,7 @@ import { DataList, periodFilter } from "@/components/data-list"
 import { SummaryCards } from "@/components/summary-cards"
 import { ist, qtyText, range, wholeReport } from "@/components/reports/kit"
 import { useAuth } from "@/lib/auth"
-import { formatPaise } from "@/lib/format"
+import { formatPaise, plural } from "@/lib/format"
 import { TENDER_LABEL } from "@/lib/pos"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
@@ -41,9 +41,9 @@ export default function PosReportPage() {
         return (
           <div className="grid gap-4">
             <SummaryCards items={[
-              { label: "Counter sales", value: formatPaise(s.salesPaise ?? 0), hint: `${s.bills ?? 0} bills`, color: "blue", icon: ShoppingBag },
+              { label: "Counter sales", value: formatPaise(s.salesPaise ?? 0), hint: `${plural(s.bills ?? 0, "bill")}`, color: "blue", icon: ShoppingBag },
               { label: "Before GST", value: formatPaise(s.taxablePaise ?? 0), hint: `GST ${formatPaise((s.salesPaise ?? 0) - (s.taxablePaise ?? 0))}`, color: "violet", icon: Receipt },
-              { label: "Average bill", value: formatPaise(s.averagePaise ?? 0), hint: `${qtyText(s.items ?? 0)} items sold`, color: "emerald", icon: Package },
+              { label: "Average bill", value: formatPaise(s.averagePaise ?? 0), hint: `${plural(qtyText(s.items ?? 0), "item")} sold`, color: "emerald", icon: Package },
               { label: "Taken in cash", value: formatPaise(cash), hint: methods.filter((m) => m.method !== "cash").map((m) => `${TENDER_LABEL[m.method] ?? m.method} ${formatPaise(m.amountPaise, true)}`).join(" · ") || "No other payments", color: "amber", icon: Banknote },
               { label: "Returns", value: formatPaise(s.returnsPaise ?? 0), hint: `${s.returns ?? 0} returns`, color: "rose", icon: Undo2 },
             ]} />

@@ -120,6 +120,7 @@ function EntryForm() {
     })
     if (kind === "adjustment" && !reason) errs.reason = "Choose a reason"
     if (kind === "transfer" && !toLocationId) errs.toLocationId = "Choose where it goes"
+    else if (kind === "transfer" && toLocationId === from) errs.toLocationId = "Choose a different warehouse"
     setErrors(errs)
     if (Object.keys(errs).length) return
     setBusy(true)
@@ -273,10 +274,16 @@ function EntryForm() {
   )
 }
 
+/** A fresh form for each kind: what was typed for stock in must not go out with a transfer */
+function Keyed() {
+  const kind = useSearchParams().get("kind") ?? "stock_in"
+  return <EntryForm key={kind} />
+}
+
 export default function NewStockEntryPage() {
   return (
     <React.Suspense>
-      <EntryForm />
+      <Keyed />
     </React.Suspense>
   )
 }

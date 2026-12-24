@@ -109,7 +109,7 @@ export function ChecklistEditor({ value, onChange }: { value: ChecklistStep[]; o
         </div>
       ))}
       <div className="flex gap-2">
-        <Input value={text} maxLength={200} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add() } }} placeholder="Add a step, e.g. Call the supplier" aria-label="New step" />
+        <Input value={text} maxLength={200} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add() } }} onBlur={add} placeholder="Add a step, e.g. Call the supplier" aria-label="New step" />
         <Button type="button" variant="outline" onClick={add} disabled={!text.trim()}><Plus /> Add</Button>
       </div>
     </div>

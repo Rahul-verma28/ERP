@@ -15,7 +15,7 @@ import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { formatDate, formatPaise } from "@/lib/format"
-import { CHANNEL, PRIORITY, useAgents, useSupportSettings, type Article, type Channel, type Ticket, type TicketPriority } from "@/lib/support"
+import { categoryKey, CHANNEL, PRIORITY, useAgents, useSupportSettings, type Article, type Channel, type Ticket, type TicketPriority } from "@/lib/support"
 import { useChanged } from "@/lib/use-dirty"
 import { AttachmentsField, attachPending } from "@/components/file-field"
 import type { UploadedFile } from "@/lib/files"
@@ -40,7 +40,7 @@ export function TicketDialog({ ticket, defaults, onClose, onSaved }: { ticket?: 
   const [who, setWho] = React.useState<"customer" | "guest">(defaults?.contact || !edit ? "customer" : ticket?.contactId ? "customer" : "guest")
   const [contact, setContact] = React.useState<ContactOption | null>(defaults?.contact ?? null)
   const [f, setF] = React.useState({
-    subject: ticket?.subject ?? "", description: ticket?.description ?? "", category: ticket?.category ?? "complaint", priority: ticket?.priority ?? ("medium" as TicketPriority),
+    subject: ticket?.subject ?? "", description: ticket?.description ?? "", category: ticket ? categoryKey(ticket.category) : "complaint", priority: ticket?.priority ?? ("medium" as TicketPriority),
     channel: ticket?.channel ?? ("phone" as Channel), assigneeId: ticket ? ticket.assigneeId ?? "" : agents.some((a) => a.id === me?.user.id) ? me?.user.id ?? "" : "",
     guestName: "", guestPhone: "", guestEmail: "", invoiceId: ticket?.invoiceId ?? defaults?.invoiceId ?? "", serial: ticket?.serial ?? "", labels: ticket?.labels ?? [],
   })

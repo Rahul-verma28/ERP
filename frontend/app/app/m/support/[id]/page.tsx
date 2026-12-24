@@ -18,7 +18,7 @@ import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { formatDate, formatDateTime, formatPaise } from "@/lib/format"
-import { CHANNEL, OPEN_STATUSES, PRIORITY, STATUS, categoryOf, duration, slaText, useAgents, useSupportSettings, waLink, type Article, type Message, type Ticket, type TicketPriority, type TicketStatus } from "@/lib/support"
+import { CHANNEL, OPEN_STATUSES, PRIORITY, STATUS, categoryKey, categoryOf, duration, slaText, useAgents, useSupportSettings, waLink, type Article, type Message, type Ticket, type TicketPriority, type TicketStatus } from "@/lib/support"
 import { cn } from "@/lib/utils"
 import { AttachmentsField } from "@/components/file-field"
 
@@ -138,8 +138,7 @@ function TicketPage() {
   if (!t) return <PageLoading />
   const canEdit = can("support.ticket.edit")
   const open = OPEN_STATUSES.includes(t.status)
-  // The ticket API sends the category with its label and colour; older code sent only the key
-  const catKey = typeof t.category === "string" ? t.category : (t.category as { key: string }).key
+  const catKey = categoryKey(t.category)
   const cat = categoryOf(settings?.categories, catKey)
   const agent = (aid: string | null) => (aid ? agents?.data.find((a) => a.id === aid)?.name ?? "someone" : "nobody")
   const me = agents?.me

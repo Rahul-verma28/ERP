@@ -16,7 +16,7 @@ import { todayInIndia } from "@contracts/validation"
 import { api } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { dueLabel, useCrmSetup, type Deal } from "@/lib/crm"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { useDebounced } from "@/lib/use-list"
 import { cn } from "@/lib/utils"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
@@ -42,7 +42,7 @@ function DealCard({ deal, actions, today }: { deal: Deal; actions: ReturnType<ty
         {due && <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-medium", due.late ? "bg-danger-subtle text-danger dark:bg-danger-solid/15 " : "bg-muted text-muted-foreground")}>{due.late ? due.text : `Closes ${formatDate(deal.expectedCloseOn!)}`}</span>}
       </div>
       <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>{deal.tasks.total > 0 ? `✓ ${deal.tasks.done}/${deal.tasks.total} tasks` : "No tasks"}</span>
+        <span>{deal.tasks.total > 0 ? `✓ ${deal.tasks.done}/${plural(deal.tasks.total, "task")}` : "No tasks"}</span>
         {deal.owner && <span title={deal.owner.name} className="grid size-6 place-items-center rounded-full bg-muted text-xs font-semibold">{deal.owner.name.slice(0, 2).toUpperCase()}</span>}
       </div>
     </article>
@@ -91,7 +91,7 @@ function DealBoard({ pipelineId, version, actions, onAdd, today }: { pipelineId:
 const ago = (iso: string | null | undefined) => {
   if (!iso) return null
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
-  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : `${days} days ago`
+  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : `${plural(days, "day")} ago`
 }
 
 export default function DealsPage() {
@@ -182,10 +182,10 @@ export default function DealsPage() {
             const c = (res.counts ?? {}) as Record<string, number>
             const m = (res.sums ?? {}) as Record<string, number>
             return <SummaryCards items={[
-              { label: "Open pipeline", value: formatPaise(m.open ?? 0), hint: `${c.open ?? 0} deals · ${formatPaise(m.weighted ?? 0)} weighted`, color: "blue", icon: Handshake },
-              { label: "Closing in 30 days", value: formatPaise(m.closing ?? 0), hint: `${c.closing ?? 0} deals`, color: "amber", icon: CalendarClock },
+              { label: "Open pipeline", value: formatPaise(m.open ?? 0), hint: `${plural(c.open ?? 0, "deal")} · ${formatPaise(m.weighted ?? 0)} weighted`, color: "blue", icon: Handshake },
+              { label: "Closing in 30 days", value: formatPaise(m.closing ?? 0), hint: `${plural(c.closing ?? 0, "deal")}`, color: "amber", icon: CalendarClock },
               { label: "Past close date", value: c.late ?? 0, hint: "Open deals that should have closed", color: "rose", icon: AlarmClock },
-              { label: "Won this month", value: formatPaise(m.wonMonth ?? 0), hint: `${m.wonMonthCount ?? 0} deals · ${formatPaise(m.won ?? 0)} all time`, color: "emerald", icon: Trophy },
+              { label: "Won this month", value: formatPaise(m.wonMonth ?? 0), hint: `${plural(m.wonMonthCount ?? 0, "deal")} · ${formatPaise(m.won ?? 0)} all time`, color: "emerald", icon: Trophy },
               { label: "Win rate", value: `${m.winPct ?? 0}%`, hint: `${c.won ?? 0} won · ${c.lost ?? 0} lost · avg ${formatPaise(m.avgWon ?? 0)}`, color: "violet", icon: Percent },
             ]} />
           }}

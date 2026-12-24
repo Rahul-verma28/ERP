@@ -34,3 +34,10 @@ export const initials = (name: string) =>
 
 /** GST state codes (one list, shared with the API) */
 export { GST_STATES } from "@contracts/validation"
+
+/** 1 bill, 2 bills, 3 entries, 1 person */
+export function plural(n: number | string, word: string) {
+  if (Number(n) === 1) return `${n} ${word}`
+  if (word === "person") return `${n} people`
+  return `${n} ${word.endsWith("y") && !word.endsWith("ay") ? `${word.slice(0, -1)}ies` : word.endsWith("ch") ? `${word}es` : `${word}s`}`
+}

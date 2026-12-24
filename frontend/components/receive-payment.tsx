@@ -134,9 +134,9 @@ export function ReceiveDialog({ initial, bill, onClose, onSaved }: {
   const [accountId, setAccountId] = React.useState("")
   const [notes, setNotes] = React.useState("")
   const [proof, setProof] = React.useState<string | null>(null)
-  // Opened from a bill: the payment goes on that bill until changed by hand
-  const [put, setPut] = React.useState<Record<string, number | null>>(bill ? { [bill.id]: bill.duePaise } : {})
-  const [touched, setTouched] = React.useState(!!bill)
+  const [put, setPut] = React.useState<Record<string, number | null>>({})
+  // "bill": all on the bill this was opened from · "oldest": oldest bills first · "hand": as typed in the rows
+  const [spread, setSpread] = React.useState<"bill" | "oldest" | "hand">(bill ? "bill" : "oldest")
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [error, setError] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
@@ -146,8 +146,8 @@ export function ReceiveDialog({ initial, bill, onClose, onSaved }: {
   const totalDue = open.reduce((s, b) => s + b.duePaise, 0)
   const ref = REFERENCE[method]
 
-  // Until a row is changed by hand, the amount goes on the oldest bills first
-  const shares = touched ? put : oldestFirst(open, amount ?? 0)
+  // Until a row is changed by hand, the shares follow the amount
+  const shares = spread === "hand" ? put : oldestFirst(spread === "bill" ? open.filter((b) => b.id === bill?.id) : open, amount ?? 0)
   const onBills = walkIn ? amount ?? 0 : open.reduce((s, b) => s + (shares[b.id] ?? 0), 0)
   const advance = (amount ?? 0) - onBills
   const clear = (key: string) => { setErrors((e) => (e[key] ? { ...e, [key]: "" } : e)); setError(null) }
@@ -155,12 +155,12 @@ export function ReceiveDialog({ initial, bill, onClose, onSaved }: {
   function chooseContact(c: ContactOption | null) {
     setContact(c)
     setPut({})
-    setTouched(false)
+    setSpread("oldest")
     clear("contactId")
   }
   function setShare(id: string, v: number | null) {
-    setPut({ ...(touched ? put : shares), [id]: v })
-    setTouched(true)
+    setPut({ ...shares, [id]: v })
+    setSpread("hand")
     clear(`bill.${id}`)
     clear("allocations")
   }
@@ -254,7 +254,7 @@ export function ReceiveDialog({ initial, bill, onClose, onSaved }: {
             <Field label="Amount received" required error={errors.amountPaise} hint={!walkIn && contact && totalDue > 0 ? `They owe ${formatPaise(totalDue)} on ${open.length} bill${open.length === 1 ? "" : "s"}` : undefined}>
               <div className="flex gap-2">
                 <MoneyInput value={amount} autoFocus onChange={(v) => { setAmount(v); clear("amountPaise"); clear("allocations") }} aria-label="Amount received" />
-                {!walkIn && contact && totalDue > 0 && <Button type="button" variant="outline" onClick={() => { setAmount(totalDue); setTouched(false); clear("amountPaise") }}>Full due</Button>}
+                {!walkIn && contact && totalDue > 0 && <Button type="button" variant="outline" onClick={() => { setAmount(totalDue); setSpread("oldest"); clear("amountPaise") }}>Full due</Button>}
               </div>
             </Field>
             <Field label="Date" required error={errors.paidOn}><Input type="date" value={paidOn} max={today} onChange={(e) => { setPaidOn(e.target.value); clear("paidOn") }} /></Field>
@@ -274,7 +274,7 @@ export function ReceiveDialog({ initial, bill, onClose, onSaved }: {
             <section className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold">Put it on bills</h3>
-                {open.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => { setTouched(false); setPut({}) }}>Oldest first</Button>}
+                {open.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => { setSpread("oldest"); setPut({}) }}>Oldest first</Button>}
               </div>
               {bills.loading && !bills.data ? (
                 <div className="grid place-items-center py-6"><Spinner /></div>

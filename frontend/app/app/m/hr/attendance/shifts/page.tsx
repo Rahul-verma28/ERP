@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/auth"
 import { useHrLookups, type Shift } from "@/lib/hr"
 import { useChanged } from "@/lib/use-dirty"
 import { NoAccessPage } from "@/components/page-states"
+import { plural } from "@/lib/format"
 
 // Shifts: working hours, break and grace time. Late marks and overtime are worked out from them.
 
@@ -117,7 +118,7 @@ export default function ShiftsPage() {
     <>
       <HrTabs tabs={TABS.attendance} active="shifts" />
       {look.data && <SummaryCards className="mb-4" items={[
-        { label: "Total shifts", value: all.length, hint: `${all.reduce((n, x) => n + x.employees, 0)} people on a shift`, color: "blue", icon: Layers },
+        { label: "Total shifts", value: all.length, hint: `${plural(all.reduce((n, x) => n + x.employees, 0), "person")} on a shift`, color: "blue", icon: Layers },
         { label: "Active", value: all.filter((x) => x.isActive).length, hint: `${all.filter((x) => !x.isActive).length} inactive`, color: "emerald", icon: Users },
         { label: "Day shifts", value: all.filter((x) => !x.isNight).length, color: "amber", icon: Sun },
         { label: "Night shifts", value: all.filter((x) => x.isNight).length, color: "violet", icon: Moon },

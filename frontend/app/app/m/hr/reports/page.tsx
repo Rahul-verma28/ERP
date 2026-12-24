@@ -8,7 +8,7 @@ import { DataList, periodFilter } from "@/components/data-list"
 import { SummaryCards } from "@/components/summary-cards"
 import { Money, ReportTabs, hours, lastMonth, monthFilter, range, thisMonth, useReportTab, wholeReport } from "@/components/reports/kit"
 import { useAuth } from "@/lib/auth"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { useSharedApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
@@ -36,7 +36,7 @@ function Attendance() {
       top={(r) => {
         const s = (r.sums ?? {}) as Sums
         return <SummaryCards items={[
-          { label: "People", value: s.people ?? 0, hint: `${r.days ?? 0} days in the month`, color: "blue", icon: Users },
+          { label: "People", value: s.people ?? 0, hint: `${plural(Number(r.days ?? 0), "day")} in the month`, color: "blue", icon: Users },
           { label: "Average attendance", value: `${s.avgPct ?? 0}%`, hint: "Present out of working days", color: "emerald", icon: CalendarCheck },
           { label: "Absent days", value: s.absent ?? 0, hint: "Without leave", color: "rose", icon: UserX },
           { label: "Late arrivals", value: s.lateDays ?? 0, hint: "Days someone came late", color: "amber", icon: Clock },
@@ -125,8 +125,8 @@ function Leave() {
       top={(r) => {
         const s = (r.sums ?? {}) as Sums
         return <SummaryCards items={[
-          { label: "Leave taken", value: `${s.days ?? 0} days`, hint: `${s.people ?? 0} people took leave`, color: "blue", icon: Plane },
-          { label: "Waiting", value: `${s.pending ?? 0} days`, hint: "Applied, not decided", color: "amber", icon: Clock },
+          { label: "Leave taken", value: `${plural(s.days ?? 0, "day")}`, hint: `${plural(s.people ?? 0, "person")} took leave`, color: "blue", icon: Plane },
+          { label: "Waiting", value: `${plural(s.pending ?? 0, "day")}`, hint: "Applied, not decided", color: "amber", icon: Clock },
         ]} />
       }}
       columns={[

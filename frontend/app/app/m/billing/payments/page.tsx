@@ -15,7 +15,7 @@ import { KIND_LABEL, methodLabel, ReceiptDialog, ReceiveDialog, type Receipt } f
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
-import { formatDate, formatPaise, initials } from "@/lib/format"
+import { formatDate, formatPaise, initials, plural } from "@/lib/format"
 import { PAYMENT_METHODS } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import { PageLoading } from "@/components/page-states"
@@ -115,10 +115,10 @@ export default function PaymentsReceivedPage() {
           const s = (res.sums ?? {}) as Record<string, number>
           const c = (res.counts ?? {}) as Record<string, number>
           return <SummaryCards items={[
-            { label: "Total received", value: formatPaise(s.received ?? 0), hint: `${c.active ?? 0} payments · ${s.customers ?? 0} customers`, color: "blue", icon: Wallet },
-            { label: "This month", value: formatPaise(s.month ?? 0), hint: `${s.monthCount ?? 0} payments`, color: "violet", icon: CalendarDays },
-            { label: "By bank, UPI or card", value: formatPaise(s.bank ?? 0), hint: `${s.bankCount ?? 0} payments`, color: "emerald", icon: Landmark },
-            { label: "In cash", value: formatPaise(s.cash ?? 0), hint: `${s.cashCount ?? 0} payments`, color: "amber", icon: Banknote },
+            { label: "Total received", value: formatPaise(s.received ?? 0), hint: `${plural(c.active ?? 0, "payment")} · ${plural(s.customers ?? 0, "customer")}`, color: "blue", icon: Wallet },
+            { label: "This month", value: formatPaise(s.month ?? 0), hint: `${plural(s.monthCount ?? 0, "payment")}`, color: "violet", icon: CalendarDays },
+            { label: "By bank, UPI or card", value: formatPaise(s.bank ?? 0), hint: `${plural(s.bankCount ?? 0, "payment")}`, color: "emerald", icon: Landmark },
+            { label: "In cash", value: formatPaise(s.cash ?? 0), hint: `${plural(s.cashCount ?? 0, "payment")}`, color: "amber", icon: Banknote },
             { label: "Advance left", value: formatPaise(s.advanceLeft ?? 0), hint: `${c.advance ?? 0} advances · ${c.reversed ?? 0} reversed`, color: "slate", icon: PiggyBank },
           ]} />
         }}

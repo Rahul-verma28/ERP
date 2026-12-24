@@ -14,7 +14,7 @@ import { ModuleLocked, PageLoading, PageError } from "@/components/page-states"
 import { CashMoveDialog, CustomerDialog, DoneDialog, HeldDialog, PayDialog, ReturnDialog, SerialDialog, type HeldBill, type SaleResult } from "@/components/pos/dialogs"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatPaise, formatDateTime } from "@/lib/format"
+import { formatPaise, formatDateTime, plural } from "@/lib/format"
 import { cartTotals, emptyCart, type Cart, type CartLine, type PosItem, type Register, type ShiftSummary, type Tender } from "@/lib/pos"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
@@ -243,7 +243,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
         <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><Store className="size-4" /></span>
         <span className="mr-auto min-w-0">
           <span className="block font-semibold leading-tight">{shift.counter.name}</span>
-          <span className="text-xs text-muted-foreground">{shift.number} · {shift.openedByName} · since {formatDateTime(shift.openedAt)} · {shift.totals.bills} bills · {formatPaise(shift.totals.salesPaise)}</span>
+          <span className="text-xs text-muted-foreground">{shift.number} · {shift.openedByName} · since {formatDateTime(shift.openedAt)} · {plural(shift.totals.bills, "bill")} · {formatPaise(shift.totals.salesPaise)}</span>
         </span>
         <Button variant="outline" size="sm" onClick={() => setDialog("held")}><PauseCircle /> On hold{held.data?.data.length ? ` (${held.data.data.length})` : ""}</Button>
         <Button variant="outline" size="sm" onClick={() => setDialog("cash")}><Banknote /> Cash in/out</Button>

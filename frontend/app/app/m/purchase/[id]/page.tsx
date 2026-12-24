@@ -9,7 +9,7 @@ import { todayInIndia } from "@contracts/validation"
 import { ActionMenu, BackLink, DetailHeader, Pill, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ConfirmDialog, StatusBadge } from "@/components/common"
+import { ConfirmDialog, StatusBadge, statusWord } from "@/components/common"
 import { PaySupplierDialog, SupplierRefundDialog } from "@/components/pay-supplier"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
@@ -57,7 +57,7 @@ export default function PurchaseDocPage() {
 
   const today = todayInIndia()
   const late = isBill && live && doc.balancePaise > 0 && !!doc.dueDate && doc.dueDate.slice(0, 10) < today
-  const statusText = label(doc.kind, doc.status) ?? doc.status.replace(/_/g, " ")
+  const statusText = label(doc.kind, doc.status) ?? statusWord(doc.status)
   const statusColor = doc.status === "cancelled" ? "slate" : draft ? "slate" : ["paid", "issued", "closed", "received"].includes(doc.status) ? "emerald" : ["part_paid", "part_received", "approved"].includes(doc.status) ? "amber" : late ? "rose" : "blue"
   const stepList: Step[] | null = steps
     ? steps.map(([key, text], i) => { const at = steps.findIndex(([k]) => k === doc.status); return { key, label: text, state: at < 0 ? "todo" : i < at ? "done" : i === at ? "current" : "todo", color: key === "paid" || key === "issued" ? "emerald" : key === "part_paid" || key === "approved" ? "amber" : key === "draft" ? "slate" : "blue" } })

@@ -19,7 +19,7 @@ import { ContactPicker, ItemPicker, useDirectory, type ContactOption } from "@/c
 import { todayInIndia } from "@contracts/validation"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatPaise } from "@/lib/format"
+import { formatPaise, plural } from "@/lib/format"
 import { tone, useCrmSetup, type CrmProduct, type Deal, type Lead, type Stage } from "@/lib/crm"
 import { cn } from "@/lib/utils"
 import { useChanged } from "@/lib/use-dirty"
@@ -116,6 +116,7 @@ export function LabelPicker({ value, onChange }: { value: string[]; onChange: (v
           <Button type="button" size="sm" variant="outline" disabled={typed.trim().length < 2} onClick={async () => { if (await addOption("label", typed.trim(), setup.reload)) { toggle(typed.trim()); setTyped("") } }}>Add</Button>
         </div>
       )}
+      {typed.trim() && <p className="text-xs text-warning">Press Add to put “{typed.trim()}” on; it isn&apos;t saved yet.</p>}
     </div>
   )
 }
@@ -412,7 +413,7 @@ export function AssignDialog({ count, current, onClose, onConfirm }: { count: nu
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
-        <DialogHeader><DialogTitle>Assign {count === 1 ? "lead" : `${count} leads`}</DialogTitle><DialogDescription>They get a notification.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Assign {count === 1 ? "lead" : `${plural(count, "lead")}`}</DialogTitle><DialogDescription>They get a notification.</DialogDescription></DialogHeader>
         <Field label="Assign to" required><OwnerSelect value={owner} onChange={setOwner} aria-label="Assign to" /></Field>
         <FormError message={error} />
         <DialogFooter>

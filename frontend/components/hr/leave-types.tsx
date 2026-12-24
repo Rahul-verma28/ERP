@@ -18,6 +18,7 @@ import { useHrLookups, type LeaveType } from "@/lib/hr"
 import { tone } from "@/lib/tones"
 import { cn } from "@/lib/utils"
 import { useChanged } from "@/lib/use-dirty"
+import { plural } from "@/lib/format"
 
 // Leave types: an add/edit form on the left, every type on the right — name, what it is for,
 // days a year, paid or unpaid, and whether it can be applied for.
@@ -93,7 +94,7 @@ export function LeaveTypes() {
   }
   const columns: Column<LeaveType>[] = [
     { key: "name", header: "Leave type", hideable: false, sort: (t) => t.name, csv: (t) => t.name, cell: (t) => <span className="flex items-center gap-3"><span className={cn("grid size-9 shrink-0 place-items-center rounded-xl text-primary-foreground", tone(t.color).dot)}><CalendarDays className="size-4" /></span><span className="min-w-0"><span className="block font-medium">{t.name} <span className="font-mono text-xs text-muted-foreground">{t.code}</span></span><span className="block max-w-80 truncate text-xs text-muted-foreground">{t.description || "—"}</span></span></span> },
-    { key: "days", header: "Days / year", align: "right", sort: (t) => t.daysPerYear, csv: (t) => t.daysPerYear, cell: (t) => <span className="font-medium tabular-nums">{t.daysPerYear ? `${t.daysPerYear} days` : "No limit"}</span> },
+    { key: "days", header: "Days / year", align: "right", sort: (t) => t.daysPerYear, csv: (t) => t.daysPerYear, cell: (t) => <span className="font-medium tabular-nums">{t.daysPerYear ? `${plural(t.daysPerYear, "day")}` : "No limit"}</span> },
     { key: "pay", header: "Payment type", csv: (t) => (t.paid ? "Paid" : "Unpaid"), cell: (t) => <Pill color={t.paid ? "emerald" : "amber"}>{t.paid ? "Paid" : "Unpaid"}</Pill> },
     { key: "carry", header: "Carry forward", defaultHidden: true, csv: (t) => (t.carryForward ? "Yes" : "No"), cell: (t) => (t.carryForward ? "Yes" : "No") },
     { key: "status", header: "Status", csv: (t) => (t.isActive ? "Active" : "Inactive"), cell: (t) => <Pill color={t.isActive ? "emerald" : "slate"} dot>{t.isActive ? "Active" : "Inactive"}</Pill> },

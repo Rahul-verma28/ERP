@@ -72,9 +72,20 @@ function Editor({ data, tab, event, setEvent, onSaved }: { data: Data; tab: "cus
   const dirty = JSON.stringify(s) !== JSON.stringify(data.settings)
   useUnsavedChanges(dirty)
 
-  const save = async (next = s, message = "Notifications saved") => {
-    setSaving(true)
+  const save = async (message = "Notifications saved") => {
     setError(null)
+    // One draft holds the switches and the messages, so one Save sends both
+    const next = { ...s, customer: { ...s.customer } }
+    for (const e of CUSTOMER_EVENTS) {
+      const m = s.customer[e.key]
+      const problem = !m.subject.trim() ? "Add a subject" : templateProblems(e.key, m)
+      if (problem) {
+        setEvent(e.key)
+        return setError(`${e.label}: ${problem}`)
+      }
+      next.customer[e.key] = { ...m, subject: m.subject.trim(), body: m.body.trim() }
+    }
+    setSaving(true)
     try {
       await api.put("/tenant/notifications", next)
       toast.success(message)
@@ -236,22 +247,29 @@ function Editor({ data, tab, event, setEvent, onSaved }: { data: Data; tab: "cus
         <FormError message={error} />
         {saveRow}
       </section>
-      <TemplateEditor key={event} event={event} settings={s} defaults={data.defaults} editable={editable} onSave={(t) => {
-        const next = { ...s, customer: { ...s.customer, [event]: { ...s.customer[event], ...t } } }
-        setS(next)
-        return save(next, "Message saved")
-      }} />
+      <TemplateEditor
+        key={event}
+        event={event}
+        value={s.customer[event]}
+        saved={data.settings.customer[event]}
+        defaults={data.defaults}
+        editable={editable}
+        saving={saving}
+        onChange={(t) => setS((c) => ({ ...c, customer: { ...c.customer, [event]: { ...c.customer[event], ...t } } }))}
+        onSave={() => void save("Message saved")}
+      />
     </div>
   )
 }
 
-function TemplateEditor({ event, settings, defaults, editable, onSave }: { event: CustomerEvent; settings: NotificationSettings; defaults: NotificationSettings; editable: boolean; onSave: (t: { subject: string; body: string }) => Promise<void> }) {
+type MessageText = { subject: string; body: string }
+
+function TemplateEditor({ event, value, saved, defaults, editable, saving, onChange, onSave }: { event: CustomerEvent; value: MessageText; saved: MessageText; defaults: NotificationSettings; editable: boolean; saving: boolean; onChange: (t: Partial<MessageText>) => void; onSave: () => void }) {
   const { me } = useAuth()
   const def = CUSTOMER_EVENTS.find((e) => e.key === event)!
-  const saved = settings.customer[event]
-  const [subject, setSubject] = React.useState(saved.subject)
-  const [body, setBody] = React.useState(saved.body)
-  const [busy, setBusy] = React.useState<"save" | "test" | null>(null)
+  const { subject, body } = value
+  const [testing, setTesting] = React.useState(false)
+  const busy = saving || testing
   const bodyRef = React.useRef<HTMLTextAreaElement>(null)
   const problem = templateProblems(event, { subject, body })
   const vars = { ...SAMPLE, business: me?.tenant?.name ?? "Your business" }
@@ -260,10 +278,10 @@ function TemplateEditor({ event, settings, defaults, editable, onSave }: { event
   const insert = (v: string) => {
     const el = bodyRef.current
     const token = `{${v}}`
-    if (!el) return setBody((b) => b + token)
+    if (!el) return onChange({ body: body + token })
     const start = el.selectionStart ?? body.length
     const end = el.selectionEnd ?? body.length
-    setBody(body.slice(0, start) + token + body.slice(end))
+    onChange({ body: body.slice(0, start) + token + body.slice(end) })
     requestAnimationFrame(() => {
       el.focus()
       el.setSelectionRange(start + token.length, start + token.length)
@@ -274,10 +292,10 @@ function TemplateEditor({ event, settings, defaults, editable, onSave }: { event
     <section className="flex w-full shrink-0 flex-col gap-2.5 ui-surface px-4 py-3.5 xl:w-[380px]" aria-label={`${def.label} email template`}>
       <h2 className="text-base font-bold">{def.label} · Email</h2>
       <Field label="Subject" error={!subject.trim() ? "Add a subject" : null}>
-        <Input value={subject} onChange={(e) => setSubject(e.target.value)} disabled={!editable} maxLength={150} />
+        <Input value={subject} onChange={(e) => onChange({ subject: e.target.value })} disabled={!editable} maxLength={150} />
       </Field>
       <Field label="Message" error={problem} count={[body.length, 1000]}>
-        <Textarea ref={bodyRef} value={body} onChange={(e) => setBody(e.target.value)} disabled={!editable} rows={5} maxLength={1000} />
+        <Textarea ref={bodyRef} value={body} onChange={(e) => onChange({ body: e.target.value })} disabled={!editable} rows={5} maxLength={1000} />
       </Field>
       <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
         Insert:
@@ -303,16 +321,16 @@ function TemplateEditor({ event, settings, defaults, editable, onSave }: { event
         <Button
           variant="outline"
           size="sm"
-          disabled={!!problem || busy !== null}
+          disabled={!!problem || busy}
           onClick={async () => {
-            setBusy("test")
+            setTesting(true)
             try {
               const r = await api.post<{ sentTo: string }>("/tenant/notifications/test", { event, subject, body })
               toast.success(`Test sent to ${r.sentTo}`)
             } catch (e) {
               toast.error(errorMessage(e))
             } finally {
-              setBusy(null)
+              setTesting(false)
             }
           }}
         >
@@ -322,24 +340,17 @@ function TemplateEditor({ event, settings, defaults, editable, onSave }: { event
           variant="outline"
           size="sm"
           disabled={!editable || (subject === defaults.customer[event].subject && body === defaults.customer[event].body)}
-          onClick={() => {
-            setSubject(defaults.customer[event].subject)
-            setBody(defaults.customer[event].body)
-          }}
+          onClick={() => onChange({ subject: defaults.customer[event].subject, body: defaults.customer[event].body })}
         >
           Reset to default
         </Button>
         <Button
           size="sm"
           className="ml-auto"
-          disabled={!editable || !changed || !!problem || !subject.trim() || busy !== null}
-          onClick={async () => {
-            setBusy("save")
-            await onSave({ subject: subject.trim(), body: body.trim() })
-            setBusy(null)
-          }}
+          disabled={!editable || !changed || !!problem || !subject.trim() || busy}
+          onClick={onSave}
         >
-          {busy === "save" ? "Saving…" : "Save"}
+          {saving ? "Saving…" : "Save"}
         </Button>
       </div>
     </section>

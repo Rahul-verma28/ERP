@@ -16,7 +16,7 @@ import { SettingsPage } from "@/components/settings-shell"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { timeAgo, type SessionRow } from "@/lib/account"
 import { useAuth } from "@/lib/auth"
-import { formatDateTime } from "@/lib/format"
+import { formatDateTime, plural } from "@/lib/format"
 import { useApi } from "@/lib/use-api"
 import type { Role } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -200,7 +200,7 @@ function TwoStepPolicy({ data, roles, editable, propose }: { data: SecurityData;
           <NativeSelect className="h-8 w-28 text-xs" value={grace} disabled={!editable} onChange={(e) => setGrace(e.target.value)} aria-label="Grace period">
             {[0, 3, 7, 14, 30].map((d) => (
               <option key={d} value={d}>
-                {d === 0 ? "None" : `${d} days`}
+                {d === 0 ? "None" : `${plural(d, "day")}`}
               </option>
             ))}
           </NativeSelect>
@@ -235,7 +235,7 @@ function TwoStepPolicy({ data, roles, editable, propose }: { data: SecurityData;
             onClick={() =>
               propose({ ...p, mfa: { ...p.mfa, policy: choice, roleIds: choice === "roles" ? roleIds : [], graceDays: Number(grace) } }, [
                 ["Who needs it", describe(p.mfa.policy, p.mfa.roleIds), describe(choice, roleIds)],
-                ...(Number(grace) !== p.mfa.graceDays ? ([["Grace period", `${p.mfa.graceDays} days`, `${grace} days`]] as [string, string, string][]) : []),
+                ...(Number(grace) !== p.mfa.graceDays ? ([["Grace period", `${plural(p.mfa.graceDays, "day")}`, `${plural(grace, "day")}`]] as [string, string, string][]) : []),
               ])
             }
           >
@@ -255,7 +255,7 @@ function PasswordPolicy({ policy, editable, propose }: { policy: SecurityPolicy;
   const [d, setD] = React.useState(p)
   const must = [p.requireNumber && "a number", p.requireSymbol && "a symbol"].filter(Boolean).join(" and ") || "a letter"
   const summary = (x: typeof p) => describePasswordPolicy(x)
-  const expiry = (n: number) => (n ? `${n} days` : "Never")
+  const expiry = (n: number) => (n ? `${plural(n, "day")}` : "Never")
   return (
     <section id="passwords" className={cn(card, "gap-2")}>
       <div className="flex items-center justify-between">
@@ -416,7 +416,7 @@ function SessionPolicy({ policy, editable, propose }: { policy: SecurityPolicy; 
                 setOpen(false)
                 propose({ ...policy, sessions: d }, [
                   ...(d.idleMinutes !== s.idleMinutes ? ([["Inactivity sign-out", idleLabel(s.idleMinutes), idleLabel(d.idleMinutes)]] as [string, string, string][]) : []),
-                  ...(d.maxDays !== s.maxDays ? ([["Longest session", `${s.maxDays} days`, `${d.maxDays} days`]] as [string, string, string][]) : []),
+                  ...(d.maxDays !== s.maxDays ? ([["Longest session", `${plural(s.maxDays, "day")}`, `${plural(d.maxDays, "day")}`]] as [string, string, string][]) : []),
                 ])
               }}
             >

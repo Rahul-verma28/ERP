@@ -21,7 +21,7 @@ import { todayInIndia } from "@contracts/validation"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { dueLabel, LEAD_STATUS, tone, useCrmSetup, type Lead } from "@/lib/crm"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { useDebounced } from "@/lib/use-list"
 import { cn } from "@/lib/utils"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
@@ -140,7 +140,7 @@ function LeadBoard({ pipelineId, version, actions, onAdd, today }: { pipelineId:
 const ago = (iso: string | null | undefined) => {
   if (!iso) return null
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
-  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : `${days} days ago`
+  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : `${plural(days, "day")} ago`
 }
 
 export default function LeadsPage() {
@@ -266,7 +266,7 @@ export default function LeadsPage() {
               { label: `Open ${leads.toLowerCase()}`, value: c.open ?? 0, hint: `${formatPaise(m.openValue ?? 0)} expected · ${c.mine ?? 0} yours`, color: "blue", icon: Users },
               { label: "New this month", value: m.newThisMonth ?? 0, hint: `${m.convertedThisMonth ?? 0} converted this month`, color: "violet", icon: Sparkles },
               { label: "Follow up today", value: c.today ?? 0, hint: `${c.nofollow ?? 0} have no follow-up date`, color: "amber", icon: CalendarClock },
-              { label: "Follow-up missed", value: c.overdue ?? 0, hint: `${m.lateTasks ?? 0} tasks late`, color: "rose", icon: AlarmClock },
+              { label: "Follow-up missed", value: c.overdue ?? 0, hint: `${plural(m.lateTasks ?? 0, "task")} late`, color: "rose", icon: AlarmClock },
               { label: "Converted", value: `${m.conversionPct ?? 0}%`, hint: `${c.converted ?? 0} converted · ${c.lost ?? 0} lost`, color: "emerald", icon: Trophy },
             ]} />
           }}

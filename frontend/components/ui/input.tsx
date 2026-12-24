@@ -35,6 +35,7 @@ function Input({ className, type, mask, onChange, onKeyDown, placeholder, ...pro
         onKeyDown?.(e)
       }}
       {...props}
+      {...(rule?.show && typeof props.value === "string" ? { value: rule.show(props.value) } : {})}
     />
   )
 }

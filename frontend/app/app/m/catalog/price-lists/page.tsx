@@ -12,7 +12,7 @@ import { PriceListDialog, type PriceList } from "@/components/catalog/price-list
 import { DataList, remoteList } from "@/components/data-list"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatPaise } from "@/lib/format"
+import { formatPaise, plural } from "@/lib/format"
 import { NoAccessPage } from "@/components/page-states"
 
 // Rates for a group of customers: a discount on everything, and exact prices for some items.
@@ -78,7 +78,7 @@ export default function PriceListsPage() {
         onOpenChange={(o) => !o && setRemoving(null)}
         destructive
         title={`Delete ${removing?.name}?`}
-        description={`${removing?.customerCount ?? 0} customers go back to standard prices. Bills already made don't change. To keep their prices but stop using the list for others, make it inactive instead.`}
+        description={`${plural(removing?.customerCount ?? 0, "customer")} will use standard prices. Bills already made don't change. To keep their prices but stop using the list for others, make it inactive instead.`}
         confirmLabel="Delete"
         onConfirm={async () => {
           try {

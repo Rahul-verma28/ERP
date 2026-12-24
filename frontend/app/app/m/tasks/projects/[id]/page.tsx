@@ -16,7 +16,7 @@ import { ErrorState, PageError, PageLoading } from "@/components/page-states"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
-import { formatDate, formatDateTime, formatPaise } from "@/lib/format"
+import { formatDate, formatDateTime, formatPaise, plural } from "@/lib/format"
 import { PRIORITY, PROJECT_STATUS, STATUS, fmtMin, type Project, type Task, type TaskStatus, type TimeLog } from "@/lib/tasks"
 import { cn } from "@/lib/utils"
 import { AboutCard, RecordHistory, useTabParam } from "@/components/record-kit"
@@ -65,7 +65,7 @@ function ProjectPage() {
         </>}
       />
       <SummaryCards items={[
-        { label: "Progress", value: `${p.progress}%`, hint: `${p.taskDone} of ${p.taskTotal} tasks done`, color: "emerald", icon: CheckSquare },
+        { label: "Progress", value: `${p.progress}%`, hint: `${p.taskDone} of ${plural(p.taskTotal, "task")} done`, color: "emerald", icon: CheckSquare },
         { label: "Late tasks", value: p.taskLate, hint: "Open and past due", color: "rose", icon: AlarmClock },
         { label: "Hours logged", value: fmtMin(p.loggedMin), hint: `${fmtMin(p.billableMin)} billable`, color: "amber", icon: Clock },
         { label: p.budgetPaise ? "Budget" : "Time value", value: formatPaise(p.budgetPaise ?? p.billedPaise), hint: p.budgetPaise ? `${p.budgetUsedPct ?? 0}% used by billable time` : p.billable ? "Billable hours at the rate" : "Not billable", color: "violet", icon: IndianRupee },

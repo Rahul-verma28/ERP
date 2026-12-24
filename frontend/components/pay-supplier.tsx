@@ -106,8 +106,9 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
   const [reference, setReference] = React.useState("")
   const [accountId, setAccountId] = React.useState("")
   const [proof, setProof] = React.useState<string | null>(null)
-  const [put, setPut] = React.useState<Record<string, number | null>>(bill ? { [bill.id]: bill.duePaise } : {})
-  const [touched, setTouched] = React.useState(!!bill)
+  const [put, setPut] = React.useState<Record<string, number | null>>({})
+  // "bill": all on the bill this was opened from · "oldest": oldest bills first · "hand": as typed in the rows
+  const [spread, setSpread] = React.useState<"bill" | "oldest" | "hand">(bill ? "bill" : "oldest")
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [error, setError] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
@@ -116,14 +117,14 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
   const open = bills.data?.data ?? []
   const totalDue = open.reduce((s, b) => s + b.duePaise, 0)
   const ref = REFERENCE[method]
-  const shares = touched ? put : oldestFirst(open, amount ?? 0)
+  const shares = spread === "hand" ? put : oldestFirst(spread === "bill" ? open.filter((b) => b.id === bill?.id) : open, amount ?? 0)
   const onBills = open.reduce((s, b) => s + (shares[b.id] ?? 0), 0)
   const left = (amount ?? 0) - onBills
   const clear = (key: string) => { setErrors((e) => (e[key] ? { ...e, [key]: "" } : e)); setError(null) }
 
   function setShare(id: string, v: number | null) {
-    setPut({ ...(touched ? put : shares), [id]: v })
-    setTouched(true)
+    setPut({ ...shares, [id]: v })
+    setSpread("hand")
     clear(`bill.${id}`)
     clear("allocations")
   }
@@ -197,12 +198,12 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
         <form onSubmit={save} className="grid gap-5" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Supplier" required error={errors.contactId} className="sm:col-span-2">
-              {bill ? <div className="flex h-10 items-center rounded-xl border bg-muted/40 px-3 text-sm font-medium">{supplier?.companyName || supplier?.name}</div> : <SupplierPicker value={supplier} allowCreate={false} onChange={(c) => { setSupplier(c); setPut({}); setTouched(false); clear("contactId"); clear("allocations") }} />}
+              {bill ? <div className="flex h-10 items-center rounded-xl border bg-muted/40 px-3 text-sm font-medium">{supplier?.companyName || supplier?.name}</div> : <SupplierPicker value={supplier} allowCreate={false} onChange={(c) => { setSupplier(c); setPut({}); setSpread("oldest"); clear("contactId"); clear("allocations") }} />}
             </Field>
             <Field label="Amount paid" required error={errors.amountPaise} hint={supplier && totalDue > 0 ? `You owe ${formatPaise(totalDue)} on ${open.length} invoice${open.length === 1 ? "" : "s"}` : undefined}>
               <div className="flex gap-2">
                 <MoneyInput value={amount} autoFocus onChange={(v) => { setAmount(v); clear("amountPaise"); clear("allocations"); clear("method") }} aria-label="Amount paid" />
-                {supplier && totalDue > 0 && <Button type="button" variant="outline" onClick={() => { setAmount(totalDue); setTouched(false); clear("amountPaise") }}>Full due</Button>}
+                {supplier && totalDue > 0 && <Button type="button" variant="outline" onClick={() => { setAmount(totalDue); setSpread("oldest"); clear("amountPaise") }}>Full due</Button>}
               </div>
             </Field>
             <Field label="Date" required error={errors.paidOn}><Input type="date" value={paidOn} max={today} onChange={(e) => { setPaidOn(e.target.value); clear("paidOn") }} /></Field>
@@ -222,7 +223,7 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
             <section className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold">Put it on invoices</h3>
-                {open.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => { setTouched(false); setPut({}) }}>Oldest first</Button>}
+                {open.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => { setSpread("oldest"); setPut({}) }}>Oldest first</Button>}
               </div>
               {bills.loading && !bills.data ? (
                 <div className="grid place-items-center py-6"><Spinner /></div>

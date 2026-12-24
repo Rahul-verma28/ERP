@@ -12,7 +12,7 @@ import { SupplierDialog } from "@/components/supplier-dialog"
 import { SummaryCards } from "@/components/summary-cards"
 import { RecordView } from "@/components/record-view"
 import { useAuth } from "@/lib/auth"
-import { formatDate, formatPaise, initials } from "@/lib/format"
+import { formatDate, formatPaise, initials, plural } from "@/lib/format"
 import { stateName } from "@contracts/validation"
 import type { Supplier } from "@/lib/purchase"
 import { cn } from "@/lib/utils"
@@ -64,7 +64,7 @@ export default function SuppliersPage() {
     { key: "balance", header: "You owe", align: "right", sort: (r) => r.balancePaise, csv: (r) => r.balancePaise / 100, cell: (r) => <span className={cn("font-semibold tabular-nums", r.balancePaise > 0 && "text-warning ")}>{owe(r.balancePaise)}</span> },
     { key: "overdue", header: "Overdue", align: "right", sort: (r) => r.overduePaise ?? 0, csv: (r) => (r.overduePaise ?? 0) / 100, cell: (r) => (r.overduePaise ? <span className="tabular-nums text-destructive">{formatPaise(r.overduePaise)}<span className="block text-xs">{r.overdueCount} invoice{r.overdueCount === 1 ? "" : "s"}</span></span> : <span className="text-muted-foreground">—</span>) },
     { key: "last", header: "Last purchase", sort: (r) => r.lastBillOn ?? "", csv: (r) => r.lastBillOn?.slice(0, 10) ?? "", cell: (r) => (r.lastBillOn ? formatDate(r.lastBillOn) : <span className="text-muted-foreground">Never</span>) },
-    { key: "days", header: "Pay within", align: "right", defaultHidden: true, cell: (r) => (r.paymentDays == null ? "—" : `${r.paymentDays} days`), csv: (r) => r.paymentDays ?? "" },
+    { key: "days", header: "Pay within", align: "right", defaultHidden: true, cell: (r) => (r.paymentDays == null ? "—" : `${plural(r.paymentDays, "day")}`), csv: (r) => r.paymentDays ?? "" },
     {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (
@@ -105,8 +105,8 @@ export default function SuppliersPage() {
             { label: "Suppliers", value: c.active ?? 0, hint: `${c.inactive ?? 0} inactive`, color: "blue", icon: Users },
             { label: "Bought this month", value: formatPaise(s.month ?? 0), hint: "Posted invoices", color: "violet", icon: CalendarDays },
             { label: "Total bought", value: formatPaise(s.billed ?? 0), hint: "All posted invoices", color: "slate", icon: Receipt },
-            { label: "You owe", value: formatPaise(s.balance ?? 0), hint: `To ${c.dues ?? 0} suppliers`, color: "amber", icon: IndianRupee },
-            { label: "Overdue", value: formatPaise(s.overdue ?? 0), hint: `${c.overdue ?? 0} suppliers past due`, color: "rose", icon: AlarmClock },
+            { label: "You owe", value: formatPaise(s.balance ?? 0), hint: `To ${plural(c.dues ?? 0, "supplier")}`, color: "amber", icon: IndianRupee },
+            { label: "Overdue", value: formatPaise(s.overdue ?? 0), hint: `${plural(c.overdue ?? 0, "supplier")} past due`, color: "rose", icon: AlarmClock },
           ]} />
         }}
         rowHref={(r) => `/app/m/purchase/suppliers/${r.id}`}
@@ -124,7 +124,7 @@ export default function SuppliersPage() {
             { label: "Email", icon: Mail, value: v.email },
             { label: "GSTIN", value: v.gstin ? <span className="font-mono">{v.gstin}</span> : "Not registered" },
             { label: "State", icon: MapPin, value: v.stateCode ? stateName(v.stateCode) : null },
-            { label: "Pay within", value: v.paymentDays != null ? `${v.paymentDays} days` : "Not set" },
+            { label: "Pay within", value: v.paymentDays != null ? `${plural(v.paymentDays, "day")}` : "Not set" },
             { label: "Last purchase", icon: CalendarDays, value: v.lastBillOn ? formatDate(v.lastBillOn) : "Never" },
             { label: "Invoices", icon: FileText, value: `${v.billCount ?? 0} · ${formatPaise(v.billedPaise ?? 0)}` },
             { label: "Paid", value: formatPaise(v.paidPaise ?? 0), tone: "success" },

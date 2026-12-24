@@ -10,7 +10,7 @@ import { Pill } from "@/components/page-parts"
 import { Difference } from "@/components/pos/bits"
 import { SummaryCards } from "@/components/summary-cards"
 import { useAuth } from "@/lib/auth"
-import { formatDateTime, formatPaise } from "@/lib/format"
+import { formatDateTime, formatPaise, plural } from "@/lib/format"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
@@ -66,7 +66,7 @@ export default function ShiftsPage() {
         const s = (res.sums ?? {}) as Record<string, number>
         const c = (res.counts ?? {}) as Record<string, number>
         return <SummaryCards items={[
-          { label: "Sales in shifts", value: formatPaise(s.sales ?? 0), hint: `${s.bills ?? 0} bills · ${c.all ?? 0} shifts`, color: "blue", icon: TrendingUp },
+          { label: "Sales in shifts", value: formatPaise(s.sales ?? 0), hint: `${plural(s.bills ?? 0, "bill")} · ${plural(c.all ?? 0, "shift")}`, color: "blue", icon: TrendingUp },
           { label: "Cash taken", value: formatPaise(s.cash ?? 0), hint: "Net of cash refunds", color: "emerald", icon: Banknote },
           { label: "UPI & card", value: formatPaise(s.other ?? 0), hint: "Into the bank account", color: "violet", icon: Smartphone },
           { label: "Open now", value: c.open ?? 0, hint: "Shifts not closed yet", color: "amber", icon: Clock },

@@ -139,4 +139,6 @@ export function useSupportSettings() {
 export function useAgents() {
   return useSharedApi<{ data: { id: string; name: string; role: string }[]; me: string }>("/support/agents")
 }
+/** The list sends a ticket's category as its key; one ticket comes with the label and colour too */
+export const categoryKey = (c: string | { key: string }) => (typeof c === "string" ? c : c.key)
 export const categoryOf = (cats: Category[] | undefined, key: string) => cats?.find((c) => c.key === key) ?? { key, label: key, color: "slate" }

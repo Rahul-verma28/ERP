@@ -15,7 +15,7 @@ import { methodLabel } from "@/components/pay-supplier"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { api } from "@/lib/api"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { stateName } from "@contracts/validation"
 import { invoiceStatus, returnStatus, type Supplier } from "@/lib/purchase"
 import { cn } from "@/lib/utils"
@@ -139,11 +139,11 @@ function SupplierPage() {
             <p className="ml-auto self-center text-xs text-muted-foreground">{dates.from || dates.to ? `${dates.from ? formatDate(dates.from) : "Start"} – ${dates.to ? formatDate(dates.to) : "Today"}` : "Everything so far"}</p>
           </div>
           <SummaryCards items={[
-            { label: "Total billed", value: formatPaise(t.billedPaise), hint: `${ov.bills.filter((b) => b.status !== "draft" && b.status !== "cancelled").length} invoices in this period`, color: "blue", icon: FileText },
+            { label: "Total billed", value: formatPaise(t.billedPaise), hint: `${plural(ov.bills.filter((b) => b.status !== "draft" && b.status !== "cancelled").length, "invoice")} in this period`, color: "blue", icon: FileText },
             { label: "Returns", value: formatPaise(t.returnedPaise), hint: `${ov.returns.length} returns in this period`, color: "amber", icon: Undo2 },
-            { label: "Payments", value: formatPaise(t.paidPaise), hint: `${ov.payments.filter((p) => !p.reversed).length} payments in this period`, color: "emerald", icon: Wallet },
+            { label: "Payments", value: formatPaise(t.paidPaise), hint: `${plural(ov.payments.filter((p) => !p.reversed).length, "payment")} in this period`, color: "emerald", icon: Wallet },
             { label: t.balancePaise < 0 ? "They owe you" : "You owe", value: formatPaise(Math.abs(t.balancePaise)), hint: "All time, posted invoices", color: "violet", icon: IndianRupee },
-            { label: "Overdue", value: formatPaise(t.overduePaise), hint: s.overdueCount ? `${s.overdueCount} invoices past due` : "Nothing overdue", color: "rose", icon: AlarmClock },
+            { label: "Overdue", value: formatPaise(t.overduePaise), hint: s.overdueCount ? `${plural(s.overdueCount, "invoice")} past due` : "Nothing overdue", color: "rose", icon: AlarmClock },
           ]} />
         </>
       )}
@@ -206,7 +206,7 @@ function SupplierPage() {
           <DetailList items={[
             ["Supplier name", s.name], ["Firm name", s.companyName], ["Mobile", s.phone], ["Email", s.email],
             ["GSTIN", s.gstin ?? "Not registered"], ["State", s.stateCode ? stateName(s.stateCode) : null],
-            ["Address", [a.line1, a.line2, a.city, a.pincode].filter(Boolean).join(", ")], ["Pay within", s.paymentDays != null ? `${s.paymentDays} days` : null],
+            ["Address", [a.line1, a.line2, a.city, a.pincode].filter(Boolean).join(", ")], ["Pay within", s.paymentDays != null ? `${plural(s.paymentDays, "day")}` : null],
             ["Last purchase", s.lastBillOn ? formatDate(s.lastBillOn) : "Never"], ["Supplier since", s.createdAt ? formatDate(s.createdAt) : null],
           ]} />
           {s.notes && <p className="mt-4 rounded-2xl bg-muted/60 p-3 text-sm whitespace-pre-wrap">{s.notes}</p>}

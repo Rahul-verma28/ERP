@@ -13,7 +13,7 @@ import { IncomeDialog } from "@/components/finance/forms"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useSharedApi } from "@/lib/use-api"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { useFinAccounts, type Income } from "@/lib/finance"
 import { NoAccessPage } from "@/components/page-states"
 
@@ -69,7 +69,7 @@ export default function IncomePage() {
           const s = (res.sums ?? {}) as Record<string, number | string | null>
           const n = (k: string) => Number(s[k] ?? 0)
           return <SummaryCards items={[
-            { label: "Other income", value: formatPaise(n("total")), hint: `${n("count")} entries as filtered`, color: "emerald", icon: TrendingUp },
+            { label: "Other income", value: formatPaise(n("total")), hint: `${plural(n("count"), "entry")} as filtered`, color: "emerald", icon: TrendingUp },
             { label: "This month", value: formatPaise(n("month")), hint: vsLast(n("month"), n("lastMonth")), color: "violet", icon: CalendarDays },
             { label: "Top category", value: (s.topCategory as string | null) ?? "—", hint: s.topCategory ? `${formatPaise(n("topCategoryPaise"))} of ${n("categories")} categories` : "Nothing yet", color: "amber", icon: PieChart },
             { label: "Entries this month", value: n("monthCount"), hint: "Interest, rent, scrap, commission", color: "blue", icon: Wallet },

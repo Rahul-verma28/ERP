@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
+import { ZodError } from 'zod';
 import { AppError } from '../kernel/errors';
 
 export function notFoundRoute(req: Request, _res: Response, next: NextFunction) {
@@ -22,8 +23,11 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     appErr = err;
   } else if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
     appErr = new AppError('CONFLICT', 'A record with these details already exists.', { fields: err.meta?.target });
-  } else if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+  } else if (err instanceof Prisma.PrismaClientKnownRequestError && (err.code === 'P2025' || err.code === 'P2023')) {
     appErr = new AppError('NOT_FOUND', 'Record not found.');
+  } else if (err instanceof ZodError) {
+    // A schema checked inside a service rather than by validate()
+    appErr = new AppError('VALIDATION_FAILED', err.issues[0]?.message ?? 'Some fields are invalid.', { fields: Object.fromEntries(err.issues.map((i) => [i.path.join('.') || '_', i.message])) });
   } else if (err instanceof SyntaxError && 'body' in err) {
     appErr = new AppError('BAD_REQUEST', 'Malformed JSON body.');
   } else if (isDatabaseUnavailable(err)) {

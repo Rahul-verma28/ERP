@@ -14,7 +14,7 @@ import { DataList, type Column } from "@/components/data-list"
 import { ContactDialog, termsLabel, type Contact } from "@/components/contact-dialog"
 import { ImportDialog } from "@/components/contact-import"
 import { useAuth } from "@/lib/auth"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { stateName } from "@contracts/validation"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
@@ -31,9 +31,9 @@ export default function CustomersPage() {
   const [viewing, setViewing] = React.useState<Contact | null>(null)
   const [version, setVersion] = React.useState(0)
   const icon = buttonVariants({ variant: "ghost", size: "icon-sm" })
-  const plural = term("entity.contact.plural", "Customers")
+  const customersWord = term("entity.contact.plural", "Customers")
   const noun = term("entity.contact.singular", "customer").toLowerCase()
-  if (!can("crm.contact.view")) return <NoAccessPage title={plural} permission="crm.contact.view" />
+  if (!can("crm.contact.view")) return <NoAccessPage title={customersWord} permission="crm.contact.view" />
   const dues = can("billing.dues.view")
   const canCreate = can("crm.contact.create")
 
@@ -105,7 +105,7 @@ export default function CustomersPage() {
         path="/contacts"
         params={{ v: String(version) }}
         header={{
-          title: plural,
+          title: customersWord,
           description: dues ? "Everyone you sell to, and what each of them owes you." : "Everyone you sell to.",
           actions: canCreate ? <Button variant="outline" onClick={() => setDialog("import")}><Upload /> Import</Button> : undefined,
           primary: canCreate ? <Button onClick={() => setDialog("new")}><UserPlus /> New {noun}</Button> : undefined,
@@ -125,12 +125,12 @@ export default function CustomersPage() {
           const c = (res.counts ?? {}) as Record<string, number>
           const m = (k: string) => formatPaise(((res.sums ?? {}) as Record<string, number>)[k] ?? 0)
           return <SummaryCards items={[
-            { label: plural, value: c.active ?? 0, hint: `${c.inactive ?? 0} inactive`, color: "blue", icon: Users },
+            { label: customersWord, value: c.active ?? 0, hint: `${c.inactive ?? 0} inactive`, color: "blue", icon: Users },
             ...(dues ? [
               { label: "Sold this month", value: m("month"), hint: "Posted invoices", color: "violet", icon: CalendarDays },
               { label: "Total sold", value: m("billed"), hint: "All posted invoices", color: "slate", icon: Receipt },
-              { label: "They owe you", value: m("balance"), hint: `${c.owes ?? 0} customers · ${m("advance")} advance with you`, color: "amber", icon: IndianRupee },
-              { label: "Overdue", value: m("overdue"), hint: `${c.overdue ?? 0} customers past due`, color: "rose", icon: AlarmClock },
+              { label: "They owe you", value: m("balance"), hint: `${plural(c.owes ?? 0, "customer")} · ${m("advance")} advance with you`, color: "amber", icon: IndianRupee },
+              { label: "Overdue", value: m("overdue"), hint: `${plural(c.overdue ?? 0, "customer")} past due`, color: "rose", icon: AlarmClock },
             ] : []),
           ]} />
         }}
@@ -139,7 +139,7 @@ export default function CustomersPage() {
         emptyState={
           <EmptyState
             icon={Users}
-            title={`No ${plural.toLowerCase()} yet`}
+            title={`No ${customersWord.toLowerCase()} yet`}
             description="Add the people you sell to, or import your list from Excel. Their invoices, payments and dues show here."
             action={canCreate ? <Button onClick={() => setDialog("new")}>New {noun}</Button> : undefined}
           />

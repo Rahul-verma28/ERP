@@ -127,4 +127,18 @@ export const api = {
   upload: <T>(path: string, file: Blob, name: string) => request<T>("POST", path, file, false, name),
 }
 
-export const errorMessage = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.")
+/** "opening.quantity" → "Opening quantity" */
+const fieldName = (key: string) => {
+  const words = key.replace(/\.\d+(?=\.|$)/g, "").replace(/\./g, " ").replace(/(Paise|Bp|Id)$/, "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export const errorMessage = (e: unknown) => {
+  if (!(e instanceof Error)) return "Something went wrong."
+  // The server's general line names no field; a box the form doesn't mark would leave the person guessing
+  if (e instanceof ApiError && e.code === "VALIDATION_FAILED" && e.message === "Some fields are invalid.") {
+    const [key, message] = Object.entries(e.fields)[0] ?? []
+    if (key && message) return key === "_" ? message : `${fieldName(key)}: ${message}`
+  }
+  return e.message
+}

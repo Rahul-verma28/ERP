@@ -19,7 +19,7 @@ import { todayInIndia } from "@contracts/validation"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useSharedApi } from "@/lib/use-api"
-import { formatDate } from "@/lib/format"
+import { formatDate, plural } from "@/lib/format"
 import { useRecords, type HrRecord } from "@/lib/hr"
 import { cn } from "@/lib/utils"
 import { useChanged } from "@/lib/use-dirty"
@@ -73,7 +73,7 @@ function OnboardingDialog({ row, onClose, onSaved }: { row: Row | null; onClose:
         <DialogHeader><DialogTitle>{row ? "Edit onboarding" : "Start onboarding"}</DialogTitle><DialogDescription>The checklist&apos;s tasks get due dates from the start date.</DialogDescription></DialogHeader>
         <form onSubmit={save} className="grid gap-4" noValidate>
           <Field label="Hired candidate" required error={errors.candidateId} hint={hired.length ? undefined : "Hire someone from Candidates or Offers first"}><SearchSelect value={f.candidateId} onChange={(v) => set("candidateId", v)} disabled={!!row} searchable options={hired.map((c) => ({ value: c.id, label: `${c.name} · ${c.job}` }))} placeholder="Choose who is joining" aria-label="Hired candidate" /></Field>
-          <Field label="Checklist" required error={errors.checklistId} hint={lists.data?.data.length ? undefined : "Make a checklist in Recruitment → System Setup"}><SearchSelect value={checklistId} onChange={(v) => set("checklistId", v)} disabled={!!row} options={(lists.data?.data ?? []).filter((l) => l.status === "active" || l.id === checklistId).map((l) => ({ value: l.id, label: `${l.data.name} · ${l.data.items.length} tasks${l.data.isDefault ? " (default)" : ""}` }))} placeholder="Choose the checklist" aria-label="Checklist" /></Field>
+          <Field label="Checklist" required error={errors.checklistId} hint={lists.data?.data.length ? undefined : "Make a checklist in Recruitment → System Setup"}><SearchSelect value={checklistId} onChange={(v) => set("checklistId", v)} disabled={!!row} options={(lists.data?.data ?? []).filter((l) => l.status === "active" || l.id === checklistId).map((l) => ({ value: l.id, label: `${l.data.name} · ${plural(l.data.items.length, "task")}${l.data.isDefault ? " (default)" : ""}` }))} placeholder="Choose the checklist" aria-label="Checklist" /></Field>
           <Field label="Starts on" required error={errors.startOn}><Input type="date" value={f.startOn} onChange={(e) => set("startOn", e.target.value)} /></Field>
           <Field label="Buddy" hint="Someone who helps them settle in"><EmployeeSelect value={f.buddyId} onChange={(v) => set("buddyId", v)} placeholder="Choose a buddy (optional)" aria-label="Buddy" /></Field>
           <Field label="Notes"><Textarea rows={2} maxLength={2000} value={f.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Optional" /></Field>

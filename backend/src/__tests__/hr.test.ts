@@ -134,23 +134,26 @@ describe('hr & payroll', () => {
       const c = await people.saveCandidate(ctx, people.CandidateInput.parse({ jobId: job.id, name: 'Kiran', phone: '9123456780' }));
       const a = await rec.createRecord(ctx, 'assessment', { candidateId: c.id, title: 'Practical task', onDate: '2026-09-10', score: 8, maxScore: 10 });
       await expect(rec.createRecord(ctx, 'assessment', { candidateId: c.id, title: 'X', onDate: '2026-09-10', score: 11, maxScore: 10 })).rejects.toThrow();
-      await rec.setRecordStatus(ctx, a.id, 'passed');
+      await rec.setRecordStatus(ctx, 'assessment', a.id, 'passed');
 
       const joining = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
       const offer = await rec.createRecord(ctx, 'offer', { candidateId: c.id, position: 'Sales executive', salaryPaise: 1_800_000, joiningOn: joining });
       expect((await db().hrCandidate.findUniqueOrThrow({ where: { id: c.id } })).stage).toBe('offer');
+      await expect(rec.createRecord(ctx, 'offer', { candidateId: c.id, position: 'Sales executive', salaryPaise: 1_900_000, joiningOn: joining })).rejects.toThrow('already has an offer');
+      // The address says what the permission was checked for, so an offer can't be reached as an assessment
+      await expect(rec.deleteRecord(ctx, 'assessment', offer.id)).rejects.toThrow('not found');
       await expect(rec.convertOffer(ctx, offer.id)).rejects.toThrow('accepted');
-      await rec.setRecordStatus(ctx, offer.id, 'accepted');
+      await rec.setRecordStatus(ctx, 'offer', offer.id, 'accepted');
       const e = await rec.convertOffer(ctx, offer.id);
       expect(e.basicPaise).toBe(1_800_000n);
       expect((await db().hrCandidate.findUniqueOrThrow({ where: { id: c.id } })).stage).toBe('hired');
-      await expect(rec.deleteRecord(ctx, offer.id)).rejects.toThrow('history');
+      await expect(rec.deleteRecord(ctx, 'offer', offer.id)).rejects.toThrow('history');
 
       const list = await rec.createRecord(ctx, 'checklist', { name: 'New joiner', isDefault: true, items: [{ task: 'Collect PAN and Aadhaar', dueDay: 0 }, { task: 'Billing software training', dueDay: 3 }, { task: 'Lunch with team', dueDay: 1, required: false }] });
       const ob = await rec.createRecord(ctx, 'onboarding', { candidateId: c.id, checklistId: list.id, startOn: '2026-10-01' });
       const tasks = (ob.data as { tasks: { id: string; required: boolean; dueOn: string }[] }).tasks;
       expect(tasks[1].dueOn).toBe('2026-10-04');
-      await expect(rec.deleteRecord(ctx, list.id)).rejects.toThrow('inactive');
+      await expect(rec.deleteRecord(ctx, 'checklist', list.id)).rejects.toThrow('inactive');
       await rec.toggleTask(ctx, ob.id, tasks[0].id, true);
       const done = await rec.toggleTask(ctx, ob.id, tasks[1].id, true);
       expect(done.status).toBe('completed');

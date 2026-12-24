@@ -9,7 +9,7 @@ import { DataList, periodFilter, type Column } from "@/components/data-list"
 import { Pill } from "@/components/page-parts"
 import { SummaryCards } from "@/components/summary-cards"
 import { useAuth } from "@/lib/auth"
-import { formatDate, formatPaise, initials } from "@/lib/format"
+import { formatDate, formatPaise, initials, plural } from "@/lib/format"
 import { TENDER_LABEL } from "@/lib/pos"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
@@ -82,9 +82,9 @@ export default function CounterBillsPage() {
       top={(res) => {
         const s = (res.sums ?? {}) as Record<string, number>
         return <SummaryCards items={[
-          { label: "Counter sales", value: formatPaise(s.sales ?? 0), hint: `${s.bills ?? 0} bills`, color: "blue", icon: ShoppingBag },
-          { label: "Today", value: formatPaise(s.today ?? 0), hint: `${s.todayBills ?? 0} bills`, color: "violet", icon: CalendarDays },
-          { label: "Average bill", value: formatPaise(s.average ?? 0), hint: `${Number((s.items ?? 0).toFixed(0))} items sold`, color: "emerald", icon: Receipt },
+          { label: "Counter sales", value: formatPaise(s.sales ?? 0), hint: `${plural(s.bills ?? 0, "bill")}`, color: "blue", icon: ShoppingBag },
+          { label: "Today", value: formatPaise(s.today ?? 0), hint: `${plural(s.todayBills ?? 0, "bill")}`, color: "violet", icon: CalendarDays },
+          { label: "Average bill", value: formatPaise(s.average ?? 0), hint: `${plural(Number((s.items ?? 0).toFixed(0)), "item")} sold`, color: "emerald", icon: Receipt },
           { label: "On account", value: formatPaise(s.due ?? 0), hint: "Still owed by customers", color: "amber", icon: Wallet },
           { label: "Returned", value: formatPaise(s.returned ?? 0), hint: "Goods taken back", color: "rose", icon: Undo2 },
         ]} />

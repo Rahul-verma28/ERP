@@ -14,7 +14,7 @@ import { PageError, PageLoading } from "@/components/page-states"
 import { AboutCard, RecordHistory, useTabParam } from "@/components/record-kit"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
 
@@ -148,7 +148,7 @@ function PriceListPage() {
         onOpenChange={setRemoving}
         destructive
         title={`Delete ${l.name}?`}
-        description={`${l.sums.customers} customers go back to standard prices. Bills already made don't change.`}
+        description={`${plural(l.sums.customers, "customer")} will use standard prices. Bills already made don't change.`}
         confirmLabel="Delete"
         onConfirm={async () => {
           try {

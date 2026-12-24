@@ -55,6 +55,13 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - [x] One server with Docker Compose and Caddy (HTTPS).
 - [x] Database backup on every deploy (last 7 kept).
 
+**Form check (24 Dec, existing forms filled with real data: save, reopen, change, delete)**
+- Fixed, could not be saved or changed: offers, assessments, onboarding, checklists and employee documents; a ticket edited from its own page.
+- Fixed, lost what was typed: message text in Settings > Notifications when a switch was saved with it; stock typed for one kind of entry going out with another; a checklist step or skill not yet added.
+- Fixed, blocked a normal case: a part payment from a bill (customer and supplier).
+- One open offer for each candidate. A broken link shows "Not found". Errors name the field. Saved mobiles show their 10 digits.
+- Not checked with real data: payroll runs, stock count, files uploaded in forms, sign-in changes (email, mobile, password, two-step).
+
 **Screen check (23 Dec, every existing page, no new feature)**
 
 - [x] Every page opened on desktop and phone widths, as Owner, Manager, Cashier and Employee, and in an empty business; forms submitted empty.

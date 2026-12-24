@@ -14,7 +14,7 @@ import { todayInIndia } from "@contracts/validation"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
-import { formatDate } from "@/lib/format"
+import { formatDate, plural } from "@/lib/format"
 import { openFile } from "@/lib/files"
 import { NoAccessPage } from "@/components/page-states"
 
@@ -85,7 +85,7 @@ export default function AcknowledgmentsPage() {
         top={(r) => {
           const c = (r.counts ?? {}) as Record<string, number>
           return <SummaryCards items={[
-            { label: "To acknowledge", value: c.all ?? 0, hint: `${Number(r.docCount ?? 0)} documents · ${Number(r.people ?? 0)} people`, color: "blue", icon: FileText },
+            { label: "To acknowledge", value: c.all ?? 0, hint: `${plural(Number(r.docCount ?? 0), "document")} · ${plural(Number(r.people ?? 0), "person")}`, color: "blue", icon: FileText },
             { label: "Acknowledged", value: c.acknowledged ?? 0, hint: share(c.acknowledged ?? 0, c.all ?? 0), color: "emerald", icon: CheckCircle2 },
             { label: "Pending", value: c.pending ?? 0, hint: share(c.pending ?? 0, c.all ?? 0), color: "amber", icon: Clock },
             { label: "Pending over 7 days", value: Number(r.overdue ?? 0), hint: "Remind them", color: "rose", icon: Users },
@@ -115,7 +115,7 @@ export default function AcknowledgmentsPage() {
             { label: "Effective from", value: viewing.effectiveOn ? formatDate(viewing.effectiveOn) : null },
             { label: "Link", value: null, href: viewing.url },
             { label: "Assigned by", value: `${viewing.assignedBy ?? "—"} · ${formatDate(viewing.assignedOn)}` },
-            { label: "Acknowledged at", value: viewing.ackedAt ? formatDate(viewing.ackedAt) : `Not yet · waiting ${waited(viewing)} days`, tone: viewing.ackedAt ? "success" : waited(viewing) > 7 ? "danger" : undefined },
+            { label: "Acknowledged at", value: viewing.ackedAt ? formatDate(viewing.ackedAt) : `Not yet · waiting ${plural(waited(viewing), "day")}`, tone: viewing.ackedAt ? "success" : waited(viewing) > 7 ? "danger" : undefined },
           ]}
           footer={<>
             {viewing.status === "pending" && viewing.employeeId === myId && <Button onClick={() => { void ack(viewing); setViewing(null) }}><CheckCircle2 /> I have read it</Button>}

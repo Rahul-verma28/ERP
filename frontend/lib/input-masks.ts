@@ -4,6 +4,8 @@
 export type InputMask = keyof typeof MASKS
 export interface MaskRule {
   clean: (v: string) => string
+  /** How a saved value reads in the box, when that differs from how it is stored */
+  show?: (v: string) => string
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"]
   autoCapitalize?: string
 }
@@ -15,7 +17,7 @@ export const MASKS = {
   /** Indian mobile: 10 digits, whether or not +91 or a leading 0 was pasted with it */
   mobile: { clean: (v: string) => digits(v).replace(/^(91|0)(?=\d{10}$)/, "").slice(0, 10), inputMode: "numeric" },
   /** A customer's phone: 10 digits, or a number written with its country code (+44 …) */
-  phone: { clean: (v: string) => (v.trimStart().startsWith("+") ? `+${v.replace(/[^\d ]/g, "").replace(/^ +/, "").slice(0, 18)}` : digits(v).replace(/^0(?=\d{10}$)/, "").slice(0, 10)), inputMode: "tel" },
+  phone: { clean: (v: string) => (v.trimStart().startsWith("+") ? `+${v.replace(/[^\d ]/g, "").replace(/^ +/, "").slice(0, 18)}` : digits(v).replace(/^0(?=\d{10}$)/, "").slice(0, 10)), inputMode: "tel", show: (v: string) => v.replace(/^\+91(?=[6-9]\d{9}$)/, "") },
   pincode: { clean: (v: string) => digits(v).slice(0, 6), inputMode: "numeric" },
   gstin: { clean: (v: string) => upperAlnum(v).slice(0, 15), autoCapitalize: "characters" },
   pan: { clean: (v: string) => upperAlnum(v).slice(0, 10), autoCapitalize: "characters" },

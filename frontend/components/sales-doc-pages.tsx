@@ -27,7 +27,7 @@ import type { ContactOption } from "@/components/pickers"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
-import { formatDate, formatPaise } from "@/lib/format"
+import { formatDate, formatPaise, plural } from "@/lib/format"
 import { PAYMENT_METHODS } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import { docApi, docLabel, docPath, type DocKind, type SalesDoc } from "@/lib/sales"
@@ -75,10 +75,10 @@ function listCards(kind: Kind, r: Totals): SummaryCard[] {
   const m = (k: string) => formatPaise(r.sums?.[k] ?? 0)
   const n = (k: string) => c[k] ?? 0
   if (kind === "invoice") return [
-    { label: "Total invoiced", value: m("all"), hint: `${n("all") - n("draft") - n("cancelled")} posted · ${n("customers")} customers`, color: "blue", icon: FileText },
+    { label: "Total invoiced", value: m("all"), hint: `${n("all") - n("draft") - n("cancelled")} posted · ${plural(n("customers"), "customer")}`, color: "blue", icon: FileText },
     { label: "This month", value: m("month"), hint: "Posted this month", color: "violet", icon: CalendarDays },
     { label: "Received", value: m("received"), hint: `${n("paid")} fully paid`, color: "emerald", icon: Wallet },
-    { label: "To receive", value: m("balance"), hint: `${n("unpaid")} invoices open`, color: "amber", icon: IndianRupee },
+    { label: "To receive", value: m("balance"), hint: `${plural(n("unpaid"), "invoice")} open`, color: "amber", icon: IndianRupee },
     { label: "Overdue", value: m("overdue"), hint: `${n("overdue")} past due date`, color: "rose", icon: AlarmClock },
   ]
   if (kind === "quotation") return [

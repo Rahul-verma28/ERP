@@ -218,8 +218,10 @@ export function ItemForm({ editId, copyId }: { editId?: string | null; copyId?: 
       router.push(`/app/m/catalog/${saved.id}`)
     } catch (e) {
       if (e instanceof ApiError) {
-        setErrors(e.fields)
-        const i = steps.findIndex((s) => Object.keys(e.fields).some((f) => STEP_FIELDS[s.key]?.includes(f)))
+        // "opening.quantity" belongs to the opening stock box
+        const refused = Object.fromEntries(Object.entries(e.fields).map(([k, v]) => [k.split(".")[0], v]))
+        setErrors(refused)
+        const i = steps.findIndex((s) => Object.keys(refused).some((f) => STEP_FIELDS[s.key]?.includes(f)))
         if (i >= 0) setStep(i)
       }
       setError(errorMessage(e))

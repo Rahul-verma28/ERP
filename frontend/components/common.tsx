@@ -83,10 +83,13 @@ const STATUS_TONE: Record<string, string> = {
 
 const STATUS_LABEL: Record<string, string> = { partially_paid: "Partly paid", in_progress: "In progress", no_show: "No-show", todo: "To do", part_received: "Part received", part_paid: "Part paid" }
 
+/** "part_received" → "Part received", "open" → "Open" */
+export const statusWord = (status: string) => STATUS_LABEL[status] ?? status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, " ")
+
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   return (
     <Pill color={STATUS_TONE[status] ?? "slate"} strike={status === "cancelled"} className="capitalize">
-      {label ?? STATUS_LABEL[status] ?? status.replace(/_/g, " ")}
+      {label ?? statusWord(status)}
     </Pill>
   )
 }

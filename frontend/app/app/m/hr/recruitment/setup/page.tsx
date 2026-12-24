@@ -20,6 +20,7 @@ import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useHrLookups, type HrRecord } from "@/lib/hr"
 import { NoAccessPage } from "@/components/page-states"
+import { plural } from "@/lib/format"
 
 // Recruitment setup: onboarding checklists (the tasks a new joiner goes through), their task
 // categories, and the offer letter template.
@@ -103,7 +104,7 @@ function Checklists() {
   const columns: Column<Row>[] = [
     { key: "name", header: "Checklist", hideable: false, sort: (r) => r.data.name, csv: (r) => r.data.name, cell: (r) => <span className="flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><ListChecks className="size-4" /></span><span className="font-medium">{r.data.name}{r.data.isDefault && <Pill color="blue" className="ml-2">Default</Pill>}</span></span> },
     { key: "items", header: "Tasks", align: "right", csv: (r) => r.data.items.length, cell: (r) => <span title={r.data.items.map((i) => i.task).join(", ")}>{r.data.items.length}<span className="block text-xs text-muted-foreground">{r.data.items.filter((i) => i.required).length} must-do</span></span> },
-    { key: "days", header: "Spread over", csv: (r) => Math.max(0, ...r.data.items.map((i) => i.dueDay)), cell: (r) => `${Math.max(0, ...r.data.items.map((i) => i.dueDay)) + 1} days` },
+    { key: "days", header: "Spread over", csv: (r) => Math.max(0, ...r.data.items.map((i) => i.dueDay)), cell: (r) => `${plural(Math.max(0, ...r.data.items.map((i) => i.dueDay)) + 1, "day")}` },
     { key: "status", header: "Status", csv: (r) => r.status, cell: (r) => <Pill color={r.status === "active" ? "emerald" : "slate"} dot>{r.status === "active" ? "Active" : "Inactive"}</Pill> },
     { key: "actions", header: "Actions", hideable: false, cell: (r) => edit ? <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}><Button variant="ghost" size="icon-sm" title="Edit" aria-label={`Edit ${r.data.name}`} onClick={() => setEditing(r)}><Pencil /></Button><ActionMenu label="More actions" items={[!r.data.isDefault && { label: "Make default", icon: Star, onClick: () => void makeDefault(r) }, { label: r.status === "active" ? "Make inactive" : "Make active", icon: r.status === "active" ? Pause : Play, onClick: () => void status(r, r.status === "active" ? "inactive" : "active") }, "-", can("hr.recruitment.delete") && { label: "Delete", icon: Trash2, destructive: true, onClick: () => setDeleting(r) }]} /></span> : null },
   ]

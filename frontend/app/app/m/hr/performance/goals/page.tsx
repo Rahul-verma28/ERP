@@ -18,7 +18,7 @@ import { EmployeeSelect, HrTabs, ListSelect, TABS } from "@/components/hr/picker
 import { todayInIndia } from "@contracts/validation"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { formatDate } from "@/lib/format"
+import { formatDate, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useChanged } from "@/lib/use-dirty"
 import { NoAccessPage } from "@/components/page-states"
@@ -107,7 +107,7 @@ export default function GoalsPage() {
       </span>
     ) },
     { key: "start", header: "Start date", sort: (g) => g.startsOn, csv: (g) => g.startsOn.slice(0, 10), cell: (g) => formatDate(g.startsOn) },
-    { key: "deadline", header: "End date", sort: (g) => g.endsOn, csv: (g) => g.endsOn.slice(0, 10), cell: (g) => { const left = Math.round((new Date(g.endsOn.slice(0, 10)).getTime() - new Date(todayInIndia()).getTime()) / 86_400_000); return <span>{formatDate(g.endsOn)}{g.status !== "completed" && <span className={cn("block text-xs", left < 0 ? "text-danger " : "text-muted-foreground")}>{left < 0 ? `${-left} days late` : left === 0 ? "Due today" : `${left} days left`}</span>}</span> } },
+    { key: "deadline", header: "End date", sort: (g) => g.endsOn, csv: (g) => g.endsOn.slice(0, 10), cell: (g) => { const left = Math.round((new Date(g.endsOn.slice(0, 10)).getTime() - new Date(todayInIndia()).getTime()) / 86_400_000); return <span>{formatDate(g.endsOn)}{g.status !== "completed" && <span className={cn("block text-xs", left < 0 ? "text-danger " : "text-muted-foreground")}>{left < 0 ? `${plural(-left, "day")} late` : left === 0 ? "Due today" : `${plural(left, "day")} left`}</span>}</span> } },
     { key: "status", header: "Status", csv: (g) => STATUS[g.status].label, cell: (g) => <Pill color={STATUS[g.status].color} dot>{STATUS[g.status].label}</Pill> },
     { key: "actions", header: "Actions", hideable: false, cell: (g) => <span className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>{edit && <Button variant="ghost" size="icon-sm" title="Edit" aria-label="Edit goal" onClick={() => setEditing(g)}><Pencil /></Button>}<ActionMenu label="More actions" items={[edit && g.progress < 100 && { label: "Mark done", icon: Target, onClick: () => void progress(g, 100) }, "-", can("hr.performance.delete") && { label: "Delete", icon: Trash2, destructive: true, onClick: () => setDeleting(g) }]} /></span> },
   ]

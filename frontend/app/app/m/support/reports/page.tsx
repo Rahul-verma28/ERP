@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth"
 import { duration } from "@/lib/support"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
+import { plural } from "@/lib/format"
 
 // Customer Service report: tickets in a period by category, person, channel, customer or day, with
 // how fast the first reply and the fix came, how many met the SLA, and the customers' rating.
@@ -41,7 +42,7 @@ function Report() {
               { label: "Resolved", value: s.resolved ?? 0, hint: s.total ? `${Math.round(((s.resolved ?? 0) / s.total) * 100)}% of them` : "—", color: "emerald", icon: CheckCircle2 },
               { label: "First reply", value: duration(s.avgFirstMin), hint: "Average time to answer", color: "amber", icon: Timer },
               { label: "Fixed in", value: duration(s.avgResolveMin), hint: s.slaMetPct !== null && s.slaMetPct !== undefined ? `${s.slaMetPct}% within SLA` : "Average time to resolve", color: "violet", icon: AlarmClock },
-              { label: "Rating", value: s.csat ? `${s.csat} / 5` : "—", hint: s.rated ? `${s.rated} customers rated` : "No ratings yet", color: "rose", icon: Star },
+              { label: "Rating", value: s.csat ? `${s.csat} / 5` : "—", hint: s.rated ? `${plural(s.rated, "customer")} rated` : "No ratings yet", color: "rose", icon: Star },
             ]} />
             <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border p-1 text-sm" role="tablist" aria-label="Group by">
               {BY.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={by === k} onClick={() => setBy(k)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", by === k && "bg-primary text-primary-foreground")}>{l}</button>)}

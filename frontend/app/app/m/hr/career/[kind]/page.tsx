@@ -19,7 +19,7 @@ import { todayInIndia } from "@contracts/validation"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useSharedApi } from "@/lib/use-api"
-import { formatDate } from "@/lib/format"
+import { formatDate, plural } from "@/lib/format"
 import { ACTION_STATUS, type ActionKind, type HrAction, type ListKey } from "@/lib/hr"
 import { useChanged } from "@/lib/use-dirty"
 import { activeOr } from "@/lib/active"
@@ -266,7 +266,7 @@ export default function CareerPage() {
         k.list && { label: k.typeLabel!, value: typePill(viewing) },
         k.severity && { label: "Severity", value: viewing.severity ? <Pill color={SEVERITY[viewing.severity]}>{SEVERITY_LABEL[viewing.severity] ?? viewing.severity}</Pill> : null },
         { label: k.dateLabel, value: formatDate(viewing.onDate) },
-        !!k.effLabel && { label: k.effLabel, value: viewing.effectiveOn ? `${formatDate(viewing.effectiveOn)} · ${daysBetween(viewing.onDate, viewing.effectiveOn)} days later` : null },
+        !!k.effLabel && { label: k.effLabel, value: viewing.effectiveOn ? `${formatDate(viewing.effectiveOn)} · ${plural(daysBetween(viewing.onDate, viewing.effectiveOn), "day")} later` : null },
         k.subject && { label: "Subject", value: viewing.subject, full: true },
         { label: k.reasonRequired ? "Reason" : "Details", value: viewing.description, full: true },
         !!viewing.response && { label: kind === "warning" ? "Employee response / note" : "Decision note", value: viewing.response, full: true, tone: viewing.status === "rejected" ? "danger" : undefined },
