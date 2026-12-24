@@ -52,7 +52,7 @@ export interface AiSettingsResponse {
   routingVersion: number
 }
 
-const credits = (n: number) => `${n} credit${n === 1 ? "" : "s"}`
+export const credits = (n: number) => `${n} credit${n === 1 ? "" : "s"}`
 /** "about 2 credits a question or bill" */
 export function creditsEach({ question: q, bill: b }: AiSettingsResponse["typical"]) {
   if (q !== null && b !== null && q !== b) return `about ${credits(q)} a question, ${credits(b)} a bill`
@@ -204,6 +204,8 @@ export interface AskStatus {
   inPlan: boolean
   enabled: boolean
   featureOn: boolean
+  /** Credits a usual question and bill cost with today's models */
+  typical: AiSettingsResponse["typical"]
   /** Bill capture and smart search are on for this business */
   capture: boolean
   search: boolean

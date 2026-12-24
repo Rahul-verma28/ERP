@@ -205,7 +205,7 @@ function Departments({ kind }: { kind: "departments" | "designations" }) {
         id={`hr-${kind}`}
         load={localList(async () => (await api.get<{ data: Row[] }>(path)).data, (r, q) => r.name.toLowerCase().includes(q))}
         params={{ v: String(version) }}
-        header={{ title: dept ? "Departments" : "Designations", description: dept ? "Teams in the business, at a branch or all of them. Pick one for each employee." : "Job titles within each department. Promotions move people between them.", primary: add }}
+        header={{ inPage: true, title: dept ? "Departments" : "Designations", description: dept ? "Teams in the business, at a branch or all of them. Pick one for each employee." : "Job titles within each department. Promotions move people between them.", primary: add }}
         columns={columns}
         searchPlaceholder="Search"
         rowClick={(r) => edit && setEditing(r)}
@@ -261,7 +261,7 @@ function Branches() {
         params={{ v: String(version) }}
         presetLabel="Show"
         presets={[{ key: "active", label: "Active", params: { show: "active" }, countKey: "active" }, { key: "inactive", label: "Inactive", params: { show: "inactive" }, countKey: "inactive" }, { key: "all", label: "All", params: {}, countKey: "all" }]}
-        header={{ title: "Branches", description: "Your shops and offices. Departments and employees are placed at a branch. Edit, address, GSTIN and making a branch inactive are in Settings → Branches.", primary: addBtn, more: [{ label: "Manage branches in Settings", href: "/app/settings/branches" }] }}
+        header={{ inPage: true, title: "Branches", description: "Your shops and offices. Departments and employees are placed at a branch. Edit, address, GSTIN and making a branch inactive are in Settings → Branches.", primary: addBtn, more: [{ label: "Manage branches in Settings", href: "/app/settings/branches" }] }}
         columns={columns}
         searchPlaceholder="Search branch"
         exportName="branches"

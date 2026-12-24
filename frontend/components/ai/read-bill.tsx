@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { FileUp, Loader2, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import type { AskStatus, Capture } from "@/lib/ai"
+import { credits, type AskStatus, type Capture } from "@/lib/ai"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { uploadFile } from "@/lib/files"
@@ -30,12 +30,12 @@ export function ReadBillButton() {
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <Sparkles className="text-primary" /> Read a bill with AI
       </Button>
-      {open && <ReadBillDialog onClose={() => setOpen(false)} />}
+      {open && <ReadBillDialog each={status.data.typical?.bill ?? null} onClose={() => setOpen(false)} />}
     </>
   )
 }
 
-function ReadBillDialog({ onClose }: { onClose: () => void }) {
+function ReadBillDialog({ each, onClose }: { each: number | null; onClose: () => void }) {
   const router = useRouter()
   const [file, setFile] = React.useState<File | null>(null)
   const [problem, setProblem] = React.useState<string | null>(null)
@@ -75,7 +75,7 @@ function ReadBillDialog({ onClose }: { onClose: () => void }) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Read a supplier bill</DialogTitle>
-          <DialogDescription>AI reads the bill; you check every field before anything is saved. About 1 credit a page.</DialogDescription>
+          <DialogDescription>AI reads the bill; you check every field before anything is saved.{each ? ` About ${credits(each)} a bill.` : ""}</DialogDescription>
         </DialogHeader>
         <button
           type="button"

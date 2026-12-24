@@ -7,12 +7,11 @@ import { toast } from "sonner"
 import { CheckCheck, Copy, ListChecks, MessageSquare, Pencil, Play, Plus, Send, ShieldCheck, Timer, Trash2, XCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { PageHeader } from "@/components/app-shell"
 import { ConfirmDialog } from "@/components/common"
 import { ActionMenu, Avatar, BackLink, DetailHeader, DetailList, Pill, Section } from "@/components/page-parts"
 import { ApprovalDialog, TaskDialog, TimeDialog } from "@/components/tasks/forms"
 import { ProjectDot } from "@/components/tasks/bits"
-import { PageLoading } from "@/components/page-states"
+import { PageError, PageLoading } from "@/components/page-states"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
@@ -49,7 +48,7 @@ export default function TaskPage() {
   const [cancelling, setCancelling] = React.useState(false)
   const [comment, setComment] = React.useState("")
   const [busy, setBusy] = React.useState(false)
-  if (res.error && !res.data) return <PageHeader title="Task not found" description={errorMessage(res.error)} />
+  if (res.error && !res.data) return <PageError error={res.error} onRetry={() => void res.reload()} />
   const t = res.data
   if (!t) return <PageLoading />
   const reload = () => void res.reload()

@@ -26,7 +26,7 @@ import { formatPaise } from "@/lib/format"
 import { GST_RATES } from "@/lib/money"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
-import { PageLoading } from "@/components/page-states"
+import { NoAccessPage, PageError, PageLoading } from "@/components/page-states"
 import { FileImg } from "@/components/file-field"
 
 const BLANK = { type: "product" as Item["type"], name: "", sku: "", categoryId: "", unit: "pcs", pricePaise: null as number | null, costPricePaise: null as number | null, gstRateBp: 1800, hsnSac: "", durationMin: "", description: "", imageUrl: null as string | null, trackStock: true, reorderLevel: "", tracking: "none" as NonNullable<Item["tracking"]>, altUnit: "", altFactor: "", barcode: "", openingQty: "", locationId: "", custom: {} as Record<string, unknown> }
@@ -131,7 +131,8 @@ export function ItemForm({ editId, copyId }: { editId?: string | null; copyId?: 
   const item = editId ? source.data : null
   // A copy starts from another item: same prices and settings, a new name, no SKU or barcode
   const copy = copyId && source.data ? { ...fromItem(source.data), name: `${source.data.name} (copy)`, sku: "", barcode: "", openingQty: "" } : null
-  if ((editId || copyId) && source.error) return <PageHeader title="Not found" description={errorMessage(source.error)} />
+  if (!editId && !can("catalog.item.create")) return <NoAccessPage title="Create item" permission="catalog.item.create" what="a new item" />
+  if ((editId || copyId) && source.error) return <PageError error={source.error} onRetry={() => void source.reload()} />
   if ((editId || copyId) && !source.data) return <PageLoading />
 
   const canStock = can("inventory.stock.view")
@@ -256,7 +257,7 @@ export function ItemForm({ editId, copyId }: { editId?: string | null; copyId?: 
               <Field label="Name" required error={errors.name}><Input value={form.name} onChange={(e) => set("name", e.target.value)} disabled={!editable} maxLength={160} placeholder={isProduct ? "e.g. Ceiling fan 48 inch, white" : "e.g. Fan installation"} autoFocus={!item} /></Field>
               <Field label="SKU" error={errors.sku}>
                 <div className="flex gap-2">
-                  <Input value={form.sku} onChange={(e) => set("sku", e.target.value)} disabled={!editable} maxLength={40} placeholder="e.g. FAN-48-WHT" />
+                  <Input value={form.sku} aria-label="SKU" onChange={(e) => set("sku", e.target.value)} disabled={!editable} maxLength={40} placeholder="e.g. FAN-48-WHT" />
                   <Button type="button" variant="outline" disabled={!editable} onClick={skuFromName}>Generate</Button>
                 </div>
               </Field>
@@ -318,7 +319,7 @@ export function ItemForm({ editId, copyId }: { editId?: string | null; copyId?: 
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Barcode" hint="The one printed on the pack, or Generate one for your own labels" error={errors.barcode}>
                   <div className="flex gap-1.5">
-                    <Input value={form.barcode} onChange={(e) => set("barcode", e.target.value)} maxLength={48} disabled={!editable} placeholder="Scan it or type the number" />
+                    <Input value={form.barcode} aria-label="Barcode" onChange={(e) => set("barcode", e.target.value)} maxLength={48} disabled={!editable} placeholder="Scan it or type the number" />
                     {editable && <CameraScanButton variant="outline" size="icon" title="Read the barcode with the camera" onCode={(c) => set("barcode", c)} />}
                     {editable && !form.barcode.trim() && <Button type="button" variant="outline" disabled={makingCode} onClick={() => void makeBarcode()}>{makingCode ? "Generating…" : "Generate"}</Button>}
                   </div>

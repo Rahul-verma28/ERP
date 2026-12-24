@@ -112,7 +112,7 @@ export function LabelPicker({ value, onChange }: { value: string[]; onChange: (v
       </div>
       {can("crm.pipeline.edit") && (
         <div className="flex max-w-xs gap-2">
-          <Input value={typed} maxLength={40} onChange={(e) => setTyped(e.target.value)} placeholder="New label, e.g. Diwali offer" className="h-8 text-xs" onKeyDown={async (e) => { if (e.key === "Enter") { e.preventDefault(); if (typed.trim().length >= 2 && (await addOption("label", typed.trim(), setup.reload))) { toggle(typed.trim()); setTyped("") } } }} />
+          <Input value={typed} aria-label="New label" maxLength={40} onChange={(e) => setTyped(e.target.value)} placeholder="New label, e.g. Diwali offer" className="h-8 text-xs" onKeyDown={async (e) => { if (e.key === "Enter") { e.preventDefault(); if (typed.trim().length >= 2 && (await addOption("label", typed.trim(), setup.reload))) { toggle(typed.trim()); setTyped("") } } }} />
           <Button type="button" size="sm" variant="outline" disabled={typed.trim().length < 2} onClick={async () => { if (await addOption("label", typed.trim(), setup.reload)) { toggle(typed.trim()); setTyped("") } }}>Add</Button>
         </div>
       )}

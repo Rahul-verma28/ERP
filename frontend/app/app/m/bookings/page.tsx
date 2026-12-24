@@ -18,7 +18,7 @@ import { useApi, useSharedApi } from "@/lib/use-api"
 import { formatPaise } from "@/lib/format"
 import { STATUS, dayOf, type Appointment, type StaffRow } from "@/lib/bookings"
 import { cn } from "@/lib/utils"
-import { NoAccessPage } from "@/components/page-states"
+import { ErrorState, NoAccessPage } from "@/components/page-states"
 
 // The calendar: a day with a column per person, a week of hours, or a month. Click empty space to
 // book; click an appointment to confirm, check in, finish, remind or invoice it.
@@ -89,7 +89,7 @@ function CalendarPage() {
         {(["scheduled", "confirmed", "completed", "no_show", "cancelled"] as const).map((k) => <span key={k} className="flex items-center gap-1.5"><span className={cn("size-2.5 rounded-sm border-2", { scheduled: "border-dashed border-warning-border", confirmed: "border-info-border bg-info-solid", completed: "border-success-border bg-success-solid", no_show: "border-danger-border bg-danger-solid", cancelled: "border-input bg-muted-foreground" }[k])} />{STATUS[k].label}</span>)}
         <span>· Colours follow the service</span>
       </div>
-      {!res.data || !staff.data ? <div className="grid place-items-center py-24"><Spinner /></div> : mode === "month" ? (
+      {(res.error && !res.data) || (staff.error && !staff.data) ? <ErrorState error={res.error ?? staff.error} onRetry={() => { void res.reload(); void staff.reload() }} /> : !res.data || !staff.data ? <div className="grid place-items-center py-24"><Spinner /></div> : mode === "month" ? (
         <div className="ui-surface p-4">
           <MonthCalendar month={date.slice(0, 7)} onMonth={(m) => setDate(`${m}-01`)} onPick={(id) => setViewing(items.find((a) => a.id === id) ?? null)} onDay={(d) => { setDate(d); setMode("day") }}
             items={items.filter((a) => a.status !== "cancelled").map((a) => ({ id: a.id, title: `${new Date(a.startAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })} ${a.customerName ?? a.title}`, from: dayOf(a.startAt), to: dayOf(a.startAt), color: a.color, striped: a.status === "scheduled", sub: a.staff?.name }))} />

@@ -9,6 +9,7 @@ import { MoneyInput, SearchInput, Spinner } from "@/components/common"
 import { Field, FormError } from "@/components/form"
 import { NumberStepper } from "@/components/number-stepper"
 import { api, ApiError, errorMessage } from "@/lib/api"
+import { ErrorState } from "@/components/page-states"
 import { useApi } from "@/lib/use-api"
 import { useDebounced } from "@/lib/use-list"
 import { formatPaise } from "@/lib/format"
@@ -78,7 +79,7 @@ export function PriceListDialog({ list, onClose, onSaved }: { list: Pick<PriceLi
             <Field label="Discount %" error={errors.discountBp}><NumberStepper decimals max={100} suffix="%" value={discount} onChange={setDiscount} placeholder="e.g. 10" /></Field>
           </div>
           <SearchInput value={search} onChange={setSearch} placeholder="Search items" />
-          {!items.data ? <div className="grid place-items-center py-6"><Spinner /></div> : items.data.data.length === 0 ? <p className="text-sm text-muted-foreground">No items yet.</p> : (
+          {items.error && !items.data ? <ErrorState error={items.error} onRetry={() => void items.reload()} /> : !items.data ? <div className="grid place-items-center py-6"><Spinner /></div> : items.data.data.length === 0 ? <p className="text-sm text-muted-foreground">No items yet.</p> : (
             <ul className="grid gap-2">
               {items.data.data.map((it) => (
                 <li key={it.id} className="flex items-center justify-between gap-3 text-sm">

@@ -207,7 +207,7 @@ export default function PayrollRunPage() {
         id="hr-payslips"
         load={localList(async () => (await api.get<PayrollRun>(`/hr/payroll/${id}`)).payslips ?? [], (p, q) => `${p.employee} ${p.employeeCode}`.toLowerCase().includes(q))}
         params={{ v: String(version) }}
-        header={{ title: "Payslips", description: "Days paid count loss-of-pay (LOP) off: absences, half days and unpaid leave." }}
+        header={{ inPage: true, title: "Payslips", description: "Days paid count loss-of-pay (LOP) off: absences, half days and unpaid leave." }}
         columns={columns}
         searchPlaceholder="Search employee"
         bulkActions={run.status === "processed" && can("hr.payroll.approve") ? [{ label: "Pay selected", run: (rows) => { const u = rows.filter((r) => r.status === "unpaid"); if (!u.length) toast.error("These are already paid"); else setPaying(u) } }] : undefined}

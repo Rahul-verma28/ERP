@@ -351,7 +351,7 @@ function PurchaseForm({ kind, editId, fromId, supplierId, captureId }: { kind: F
           <section className="ui-surface grid gap-2 p-5 text-sm">
             <h2 className="mb-1 font-semibold">Summary</h2>
             <p className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{formatPaise(itemsValue)}</span></p>
-            <p className="flex justify-between"><span className="text-muted-foreground">Discount</span><span className="text-destructive tabular-nums">−{formatPaise(discountValue)}</span></p>
+            {discountValue > 0 && <p className="flex justify-between"><span className="text-muted-foreground">Discount</span><span className="text-destructive tabular-nums">−{formatPaise(discountValue)}</span></p>}
             {charges > 0 && <p className="flex justify-between"><span className="text-muted-foreground">Freight</span><span className="tabular-nums">{formatPaise(charges)}</span></p>}
             <p className="flex justify-between"><span className="text-muted-foreground">GST{reverseCharge ? " (you pay)" : ""}</span><span className="tabular-nums">{formatPaise(tax)}</span></p>
             <p className="flex items-center justify-between border-t pt-2 font-semibold"><span>{reverseCharge ? "To supplier" : "Total"}</span><span className="text-xl text-primary tabular-nums">{formatPaise(total)}</span></p>

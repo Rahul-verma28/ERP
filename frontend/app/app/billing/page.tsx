@@ -312,7 +312,7 @@ function BuyDialog({ plan, cycle: startCycle, extraUserPaise, currentExtra, onCl
           </Field>
           <Field label="Coupon" error={couponError} success={applied ? `${applied} applied` : null}>
             <div className="flex gap-2">
-              <Input value={coupon} onChange={(e) => { setCoupon(e.target.value.toUpperCase()); setCouponError(null) }} placeholder="e.g. WELCOME10" maxLength={20} className="font-mono uppercase" />
+              <Input value={coupon} aria-label="Coupon" onChange={(e) => { setCoupon(e.target.value.toUpperCase()); setCouponError(null) }} placeholder="e.g. WELCOME10" maxLength={20} className="font-mono uppercase" />
               <Button type="button" variant="outline" disabled={!coupon.trim() || loading} onClick={() => { setCouponError(null); setApplied(coupon.trim()) }}>Apply</Button>
             </div>
           </Field>

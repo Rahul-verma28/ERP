@@ -7,7 +7,7 @@ import { ArrowRightLeft, BookOpen, CheckCheck, Pencil, Plus, TrendingUp } from "
 import { Button } from "@/components/ui/button"
 import { EmptyState, MoneyInput } from "@/components/common"
 import { DataList, periodFilter } from "@/components/data-list"
-import { PageError, PageLoading } from "@/components/page-states"
+import { NotFoundPage, PageError, PageLoading } from "@/components/page-states"
 import { ActionMenu, BackLink, DetailHeader, Pill, StatGrid } from "@/components/page-parts"
 import { AccountDialog, ExpenseDialog, IncomeDialog, TransferDialog } from "@/components/finance/forms"
 import { api, errorMessage } from "@/lib/api"
@@ -37,7 +37,7 @@ export default function AccountPage() {
   if (accounts.error) return <PageError error={accounts.error} onRetry={() => void accounts.reload()} />
   if (!accounts.data) return <PageLoading />
   const a = accounts.data.data.find((x) => x.id === id)
-  if (!a) return <PageError error={new Error("This account was not found.")} onRetry={() => router.push("/app/m/finance/accounts")} />
+  if (!a) return <NotFoundPage title="Account not found" back={{ href: "/app/m/finance/accounts", label: "Cash & bank" }} />
   const Icon = KIND_ICON[a.kind]
   const done = () => { setOpen(null); setVersion((v) => v + 1); void accounts.reload() }
   const write = can("finance.expense.create")
@@ -102,7 +102,7 @@ export default function AccountPage() {
           const start = Number(cursor ?? 0)
           return { ...r, data: all.slice(start, start + limit), nextCursor: start + limit < all.length ? String(start + limit) : null, total: all.length }
         }}
-        header={{ title: "Passbook", description: "Newest first, with the balance after each entry." }}
+        header={{ inPage: true, title: "Passbook", description: "Newest first, with the balance after each entry." }}
         filters={[periodFilter(me?.tenant?.fyStartMonth ?? 4, "Period")]}
         presetLabel={reconciles ? "Show" : undefined}
         presets={reconciles ? [{ key: "all", label: "All", params: {} }, { key: "open", label: "Not cleared", params: { show: "open" } }, { key: "cleared", label: "Cleared", params: { show: "cleared" } }] : undefined}

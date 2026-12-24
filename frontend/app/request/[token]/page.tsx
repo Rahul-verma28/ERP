@@ -62,7 +62,7 @@ export default function RequestPage({ params }: { params: Promise<{ token: strin
 
   return (
     <Shell r={r}>
-      <section className="grid gap-2 rounded-3xl bg-card p-5 shadow-sm">
+      <section className="grid grid-cols-1 gap-2 rounded-3xl bg-card p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-sm font-semibold text-success">{r.number}</span>
           <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", TONE[r.status] ?? TONE.open)}>{r.statusLabel}</span>
@@ -71,7 +71,7 @@ export default function RequestPage({ params }: { params: Promise<{ token: strin
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="size-3.5" /> Raised {when(r.createdAt)} · {r.category}{r.resolvedAt ? ` · resolved ${when(r.resolvedAt)}` : ""}</p>
       </section>
 
-      <section className="grid gap-3 rounded-3xl bg-card p-5 shadow-sm">
+      <section className="grid grid-cols-1 gap-3 rounded-3xl bg-card p-5 shadow-sm">
         <h3 className="font-semibold">Updates</h3>
         <ol className="grid gap-3">
           {r.messages.map((m) => m.kind === "event" ? (
@@ -105,7 +105,7 @@ export default function RequestPage({ params }: { params: Promise<{ token: strin
       </section>
 
       {r.canRate && (
-        <section className="grid gap-3 rounded-3xl bg-card p-5 shadow-sm">
+        <section className="grid grid-cols-1 gap-3 rounded-3xl bg-card p-5 shadow-sm">
           <h3 className="font-semibold">How did we do?</h3>
           <div className="flex gap-1" role="radiogroup" aria-label="Rating">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={`${n} star${n === 1 ? "" : "s"}`} onClick={() => setStars(n)}><Star className={cn("size-8", n <= stars ? "fill-warning-solid text-warning" : "text-muted-foreground")} /></button>)}</div>
           <Textarea rows={2} maxLength={1000} className="bg-card" value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Anything we could do better (optional)" aria-label="Feedback" />
@@ -121,7 +121,7 @@ export default function RequestPage({ params }: { params: Promise<{ token: strin
 function Shell({ r, children }: { r?: Request; children: React.ReactNode }) {
   return (
     <div className="light-scope min-h-svh bg-muted px-4 py-6 text-foreground">
-      <div className="mx-auto grid max-w-xl gap-4">
+      <div className="mx-auto grid grid-cols-1 max-w-xl gap-4">
         {r && (
           <header className="flex items-center gap-3 rounded-3xl bg-card p-4 shadow-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -130,7 +130,7 @@ function Shell({ r, children }: { r?: Request; children: React.ReactNode }) {
             {r.business.phone && <a href={`tel:${r.business.phone}`} className="inline-flex items-center gap-1 text-sm font-medium text-success"><Phone className="size-4" /> Call</a>}
           </header>
         )}
-        <main className="grid gap-4">{children}</main>
+        <main className="grid grid-cols-1 gap-4">{children}</main>
         <p className="text-center text-xs text-muted-foreground">Support by AHEAD</p>
       </div>
     </div>

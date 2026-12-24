@@ -183,7 +183,7 @@ function Apply() {
             <Field label="Mobile" error={errors.mobile} required>
               <div className="flex gap-2">
                 <span className="grid h-11 w-14 shrink-0 place-items-center rounded-3xl bg-muted text-sm text-muted-foreground">+91</span>
-                <Input mask="mobile" value={f.mobile} onChange={(e) => set("mobile")(e.target.value)} autoComplete="tel-national" inputMode="numeric" placeholder="98765 43210" aria-invalid={!!errors.mobile} />
+                <Input aria-label="Mobile" mask="mobile" value={f.mobile} onChange={(e) => set("mobile")(e.target.value)} autoComplete="tel-national" inputMode="numeric" placeholder="98765 43210" aria-invalid={!!errors.mobile} />
               </div>
             </Field>
             <Field label="Email" error={errors.email} required>

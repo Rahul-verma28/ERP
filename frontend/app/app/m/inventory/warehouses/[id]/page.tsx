@@ -18,7 +18,7 @@ import { useApi } from "@/lib/use-api"
 import { formatDate, formatPaise } from "@/lib/format"
 import { ENTRY_LABEL, qty, type StockEntry, type StockLocation, type StockRow } from "@/lib/inventory"
 import { cn } from "@/lib/utils"
-import { PageError, PageLoading } from "@/components/page-states"
+import { NotFoundPage, PageError, PageLoading } from "@/components/page-states"
 import { AboutCard, RecordHistory, useTabParam } from "@/components/record-kit"
 
 // One warehouse: where it is, what is in it, and every entry that moved stock in or out by hand.
@@ -39,7 +39,7 @@ function WarehousePage() {
   if (list.error) return <PageError error={list.error} />
   if (!list.data) return <PageLoading />
   const w = list.data.data.find((x) => x.id === id)
-  if (!w) return <EmptyState icon={Warehouse} title="Warehouse not found" description="It may have been removed." />
+  if (!w) return <NotFoundPage title="Warehouse not found" back={{ href: "/app/m/inventory/warehouses", label: "Warehouses" }} />
 
   async function act(patch: Record<string, unknown>, done: string) {
     try {

@@ -98,7 +98,7 @@ function PriceListPage() {
           })}
           tabs
           presets={[{ key: "all", label: "All items", params: {}, countKey: "all" }, { key: "exact", label: "Own price", params: { show: "exact" }, countKey: "exact" }, { key: "discount", label: "List discount", params: { show: "discount" }, countKey: "discount" }]}
-          header={{ title: "Prices on this list", description: canEdit ? "Type a price to give an item its own rate on this list; clear it to go back to the discount." : "What each item costs a customer on this list." }}
+          header={{ inPage: true, title: "Prices on this list", description: canEdit ? "Type a price to give an item its own rate on this list; clear it to go back to the discount." : "What each item costs a customer on this list." }}
           columns={[
             { key: "name", header: "Item", hideable: false, sort: (r) => r.name, csv: (r) => r.name, cell: (r) => <span><Link href={`/app/m/catalog/${r.id}`} onClick={(e) => e.stopPropagation()} className="font-medium hover:underline">{r.name}</Link><span className="block text-xs text-muted-foreground">{[r.sku, r.category, r.unit].filter(Boolean).join(" · ")}</span></span> },
             { key: "base", header: "Standard", align: "right", sort: (r) => r.basePaise, csv: (r) => r.basePaise / 100, cell: (r) => <span className="tabular-nums text-muted-foreground">{formatPaise(r.basePaise)}</span> },
@@ -120,7 +120,7 @@ function PriceListPage() {
         <DataList<CustomerRow>
           id="price-list-customers"
           load={localList(async () => l.customers, (r, q) => `${r.name} ${r.person ?? ""} ${r.phone ?? ""} ${r.gstin ?? ""}`.toLowerCase().includes(q))}
-          header={{ title: "Customers on this list", description: "Choose the price list on a customer to add them here." }}
+          header={{ inPage: true, title: "Customers on this list", description: "Choose the price list on a customer to add them here." }}
           columns={[
             { key: "name", header: "Customer", hideable: false, sort: (r) => r.name, csv: (r) => r.name, cell: (r) => <span><span className="font-medium">{r.name}</span>{r.person && <span className="block text-xs text-muted-foreground">{r.person}</span>}</span> },
             { key: "phone", header: "Mobile", csv: (r) => r.phone ?? "", cell: (r) => r.phone ?? "—" },

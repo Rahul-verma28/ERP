@@ -177,7 +177,7 @@ function InviteForm({ token, p }: { token: string; p: Preview }) {
             <Field label="Mobile number" error={err("mobile")} required hint={p.mobile ? "Set by the person who invited you" : undefined}>
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-0 grid w-12 place-items-center border-r text-sm text-muted-foreground">+91</span>
-                <Input mask="mobile" value={mobile} onChange={(e) => setMobile(e.target.value)} disabled={!!p.mobile} inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" className="pl-14" aria-invalid={!!err("mobile")} />
+                <Input aria-label="Mobile" mask="mobile" value={mobile} onChange={(e) => setMobile(e.target.value)} disabled={!!p.mobile} inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" className="pl-14" aria-invalid={!!err("mobile")} />
               </div>
             </Field>
           </>

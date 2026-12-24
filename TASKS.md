@@ -55,6 +55,11 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - [x] One server with Docker Compose and Caddy (HTTPS).
 - [x] Database backup on every deploy (last 7 kept).
 
+**Screen check (23 Dec, every existing page, no new feature)**
+
+- [x] Every page opened on desktop and phone widths, as Owner, Manager, Cashier and Employee, and in an empty business; forms submitted empty.
+- [x] Tall dialogs scroll, wrong links and crashes show a clear page with the menu, endless spinners now offer Retry, and forms a role cannot save no longer open.
+
 **Module scenarios (23 Dec, `backend/src/__tests__/moduleScenarios.test.ts`)**
 - [x] Sales: a quotation opens again when its draft or invoice goes; rounding and free goods carry over; no future payment dates; an advance can't be used twice; part returns go back to the right batch.
 - [x] Sales, second round: a challan's goods can be returned after billing; a draft from an order or challan keeps to its quantities; no future-dated invoices, challans or advances; an e-invoice over 24 hours old needs a credit note; Issue, Convert and Challan run once when pressed twice.

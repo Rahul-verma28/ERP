@@ -66,10 +66,10 @@ export default function AccountPage() {
   const p = data.profile
 
   return (
-    <div className="grid w-full content-start gap-6">
+    <div className="grid w-full grid-cols-1 content-start gap-6">
       <Hero account={data} role={auth.me?.role?.name ?? null} onEdit={() => setDialog("name")} onPhoto={() => { void reload(); void auth.reload() }} />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
         <nav aria-label="My account" className="flex gap-1 overflow-x-auto lg:sticky lg:top-20 lg:grid lg:overflow-visible">
           {sections.map((s) => (
             <a key={s.id} href={`#${s.id}`} className="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-muted hover:text-foreground">
@@ -78,7 +78,7 @@ export default function AccountPage() {
           ))}
         </nav>
 
-        <div className="grid min-w-0 gap-8">
+        <div className="grid min-w-0 grid-cols-1 gap-8">
           <Section id="profile" title="Personal details" hint="How you sign in and how people see you.">
             <Rows>
               <Row label="Full name" value={p.name} action={<Button variant="outline" size="sm" onClick={() => setDialog("name")}>Edit</Button>} />
@@ -109,7 +109,7 @@ export default function AccountPage() {
           )}
 
           <Section id="devices" title="Devices & sign-ins" hint="Where your account is open, and recent sign-ins.">
-            <div className="grid gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <SessionsCard rows={sessions.data?.sessions ?? null} reload={sessions.reload} />
               <SignInsCard />
             </div>
@@ -204,7 +204,7 @@ function Hero({ account, role, onEdit, onPhoto }: { account: AccountOverview; ro
 
 function Section({ id, title, hint, children }: { id: string; title: string; hint: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={`${id}-title`} className="grid scroll-mt-20 gap-3" id={id}>
+    <section aria-labelledby={`${id}-title`} className="grid scroll-mt-20 grid-cols-1 gap-3" id={id}>
       <div>
         <h2 id={`${id}-title`} className="text-base font-semibold">{title}</h2>
         <p className="text-sm text-muted-foreground">{hint}</p>

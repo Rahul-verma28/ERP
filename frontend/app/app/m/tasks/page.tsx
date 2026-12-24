@@ -22,7 +22,7 @@ import { useApi, useSharedApi } from "@/lib/use-api"
 import { formatDate, formatDateTime } from "@/lib/format"
 import { PRIORITY, STATUS, fmtMin, usePeople, type Project, type Task, type TaskStatus } from "@/lib/tasks"
 import { cn } from "@/lib/utils"
-import { NoAccessPage } from "@/components/page-states"
+import { ErrorState, NoAccessPage } from "@/components/page-states"
 
 // Tasks: one list, a board by status and a calendar by due date. Everything from the row: start,
 // finish, edit, log time, ask for approval, copy, cancel. One request brings the rows, the tab
@@ -170,7 +170,7 @@ function TasksPage() {
       ) : (
         <div className="grid gap-4">
           <PageHeader title="Tasks" description={view === "board" ? "Drag a card to move it. Done cards stay here for the record." : "Tasks on the day they are due. Click a day to add one."} actions={<div className="flex flex-wrap items-center gap-2">{toggle}<HeaderLink href="/app/m/tasks/projects">Projects</HeaderLink>{add}</div>} />
-          {!board.data ? <div className="grid place-items-center py-24"><Spinner /></div> : view === "board" ? (
+          {board.error && !board.data ? <ErrorState error={board.error} onRetry={() => void board.reload()} /> : !board.data ? <div className="grid place-items-center py-24"><Spinner /></div> : view === "board" ? (
             <Board<Task & { stageId: string }>
               stages={BOARD.map((b, i) => ({ id: b.id, pipelineId: "", kind: "deal", name: b.name, color: b.color, position: i, probability: null }))}
               items={live.map((t) => ({ ...t, stageId: t.status }))}

@@ -145,9 +145,9 @@ export default function BookPage({ params }: { params: Promise<{ slug: string }>
 function Shell({ page, children }: { page?: PageData; children: React.ReactNode }) {
   return (
     <div className="light-scope min-h-svh bg-muted px-4 py-6 text-foreground">
-      <div className="mx-auto grid max-w-xl gap-5">
+      <div className="mx-auto grid grid-cols-1 max-w-xl gap-5">
         {page && (
-          <header className="grid gap-1 rounded-3xl bg-card p-5 shadow-sm">
+          <header className="grid grid-cols-1 gap-1 rounded-3xl bg-card p-5 shadow-sm">
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {page.business.logoUrl ? <img src={page.business.logoUrl} alt="" className="size-12 rounded-xl object-cover" /> : <span className="grid size-12 place-items-center rounded-xl bg-success-solid text-lg font-bold text-primary-foreground">{page.business.name.slice(0, 1)}</span>}
@@ -165,7 +165,7 @@ function Shell({ page, children }: { page?: PageData; children: React.ReactNode 
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-3 rounded-3xl bg-card p-5 shadow-sm">
+    <section className="grid grid-cols-1 gap-3 rounded-3xl bg-card p-5 shadow-sm">
       <h2 className="flex items-center gap-2 font-semibold"><span className="grid size-6 place-items-center rounded-full bg-success-solid text-xs text-primary-foreground">{n}</span>{title}</h2>
       {children}
     </section>

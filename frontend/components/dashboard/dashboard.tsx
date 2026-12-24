@@ -275,7 +275,8 @@ function TabBody({ tab, q, layout, ctxBase }: { tab: DashboardTab; q: Query; lay
         const [from, w] = splitWidgetKey(k, tab)
         if (from !== tab) return <CrossWidget key={k} tab={from} widget={w} q={q} ctxBase={ctxBase} />
         const def = defs[w]
-        if (!def) return null
+        // Loaded without this widget: the person's role doesn't include it (e.g. no appointments), so it isn't shown
+        if (!def || (own.data && own.data[w] === undefined)) return null
         return (
           <div key={k} className="min-w-0 lg:[grid-column:span_var(--span)/span_var(--span)]" style={{ "--span": def.span } as React.CSSProperties}>
             {def.render(own.data ? own.data[w] : undefined, ctx)}
@@ -289,7 +290,7 @@ function TabBody({ tab, q, layout, ctxBase }: { tab: DashboardTab; q: Query; lay
 function CrossWidget({ tab, widget, q, ctxBase }: { tab: DashboardTab; widget: string; q: Query; ctxBase: Pick<WidgetCtx, "can" | "term" | "go"> }) {
   const d = useTabData(tab, q)
   const def = TAB_WIDGETS[tab]?.[widget]
-  if (!def) return null
+  if (!def || (d.data && !d.error && d.data[widget] === undefined)) return null
   const span = def.span === 30 ? 30 : 15
   return (
     <div className="min-w-0 lg:[grid-column:span_var(--span)/span_var(--span)]" style={{ "--span": span } as React.CSSProperties}>

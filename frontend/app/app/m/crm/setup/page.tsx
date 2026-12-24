@@ -163,7 +163,7 @@ function OptionList({ kind, title, hint, rows, reload, colored }: { kind: CrmOpt
       </ul>
       <form onSubmit={add} className="grid gap-2 border-t px-5 py-3">
         {colored && <ColorPick value={color} onChange={setColor} />}
-        <div className="flex gap-2"><Input value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setError(null) }} placeholder={`New ${title.toLowerCase().replace(/s$/, "")}`} className="h-9" /><Button type="submit" size="sm"><Plus /> Add</Button></div>
+        <div className="flex gap-2"><Input aria-label={`New ${title.toLowerCase().replace(/s$/, "")}`} value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setError(null) }} placeholder={`New ${title.toLowerCase().replace(/s$/, "")}`} className="h-9" /><Button type="submit" size="sm"><Plus /> Add</Button></div>
         {error && <p className="text-xs text-destructive">{error}</p>}
       </form>
     </section>

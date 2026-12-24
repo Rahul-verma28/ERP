@@ -192,7 +192,7 @@ async function executeRun(run: AutomationRun) {
       const off = streak >= FAIL_STREAK_LIMIT;
       await prisma.automationRule.update({ where: { id: rule.id }, data: { failStreak: streak, lastRunAt: new Date(), ...(off ? { status: 'inactive' } : {}) } });
       await withTenant(ctx, () =>
-        notify(rule.ownerUserId, off ? `Automation "${rule.name}" was switched off` : `Automation "${rule.name}" failed`, off ? `It failed ${streak} times in a row. Last problem: ${why}` : `Step ${i + 1} (${step.type}): ${why}`, `/app/m/automation/runs/${run.id}`),
+        notify(rule.ownerUserId, off ? `Automation "${rule.name}" was switched off` : `Automation "${rule.name}" failed`, off ? `It failed ${streak} times in a row. Last problem: ${why}` : `Step ${i + 1} (${step.type}): ${why}`, '/app/m/automation/sent'),
       );
       return;
     }

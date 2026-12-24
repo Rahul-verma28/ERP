@@ -155,10 +155,31 @@ export function TableSkeleton({ rows = 6, columns = 5 }: { rows?: number; column
  * when the page can reload its data, otherwise it reloads the page.
  */
 export function PageError({ error, onRetry, title }: { error: unknown; onRetry?: () => void; title?: string }) {
+  if (error instanceof ApiError && error.status === 404) return <NotFoundPage description={error.message} />
   const offline = error instanceof ApiError && error.status === 0
   return (
     <div className="ui-surface mx-auto my-6 max-w-xl">
       <ErrorState error={error} title={title ?? (offline ? "You seem to be offline" : "Couldn't load this page")} onRetry={onRetry ?? (() => window.location.reload())} />
+    </div>
+  )
+}
+
+/** A wrong link, or a record that was deleted: say so and offer a way out, not Retry */
+export function NotFoundPage({ title = "Not found", description = "This page doesn't exist, or it was removed.", back }: { title?: string; description?: string; back?: { href: string; label: string } }) {
+  return (
+    <div className="ui-surface mx-auto my-6 w-full max-w-xl">
+      <StateFrame
+        icon={<SearchX className="size-5" />}
+        title={title}
+        action={
+          <>
+            {back ? <Link href={back.href} className={buttonVariants({ variant: "outline" })}>{back.label}</Link> : <Button variant="outline" onClick={() => window.history.back()}>Go back</Button>}
+            <Link href="/app" className={buttonVariants()}>Dashboard</Link>
+          </>
+        }
+      >
+        {description}
+      </StateFrame>
     </div>
   )
 }
@@ -203,7 +224,7 @@ export function NoAccessPage({ title, permission, what }: { title: string; permi
   }
   return (
     <LockedPage title={title} icon={<ShieldAlert className="size-5" />} heading="You don't have access">
-      Your role can&apos;t open {what ?? title.toLowerCase()}. Ask your admin to change your role.
+      Your role can&apos;t open {what ?? title}. Ask your admin to change your role.
     </LockedPage>
   )
 }

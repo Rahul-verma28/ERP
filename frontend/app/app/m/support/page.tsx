@@ -20,7 +20,7 @@ import { useApi } from "@/lib/use-api"
 import { formatDateTime } from "@/lib/format"
 import { CHANNEL, PRIORITY, STATUS, categoryOf, duration, useAgents, useSupportSettings, waLink, type TicketRow, type TicketStatus } from "@/lib/support"
 import { cn } from "@/lib/utils"
-import { NoAccessPage } from "@/components/page-states"
+import { ErrorState, NoAccessPage } from "@/components/page-states"
 
 // Tickets: every complaint and request, the ones running late on their SLA first. Take one, reply,
 // put it on hold or resolve it from the row; open it for the conversation and the warranty.
@@ -157,7 +157,7 @@ function TicketsPage() {
       ) : (
         <div className="grid gap-4">
           <PageHeader title="Tickets" description="Drag a card to change its status. Resolving asks what was done." actions={<div className="flex flex-wrap items-center gap-2">{toggle}<HeaderLink href="/app/m/support/knowledge">Knowledge base</HeaderLink>{add}</div>} />
-          {!board.data ? <div className="grid place-items-center py-24"><Spinner /></div> : (
+          {board.error && !board.data ? <ErrorState error={board.error} onRetry={() => void board.reload()} /> : !board.data ? <div className="grid place-items-center py-24"><Spinner /></div> : (
             <Board<TicketRow & { stageId: string }>
               stages={BOARD.map((s, i) => ({ id: s, pipelineId: "", kind: "deal", name: STATUS[s].label, color: STATUS[s].color, position: i, probability: null }))}
               items={board.data.data.filter((t) => t.status !== "closed").map((t) => ({ ...t, stageId: t.status }))}

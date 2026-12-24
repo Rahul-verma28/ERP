@@ -5,7 +5,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { AlertTriangle, ArrowUp, CalendarDays, Check, CheckCircle2, ClipboardList, Copy, IndianRupee, Link2, Loader2, Mic, Package, Receipt, Sparkles, Square, ThumbsDown, ThumbsUp, Truck, Wallet, X } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { SUGGESTIONS, streamChat, type AskStatus, type ChatMessage } from "@/lib/ai"
+import { SUGGESTIONS, credits, streamChat, type AskStatus, type ChatMessage } from "@/lib/ai"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { formatNumber } from "@/lib/format"
@@ -277,7 +277,7 @@ export function AskChat({ conversationId, onConversation, status, compact, initi
                   </Button>
                 )}
                 <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                  {voice.state === "working" ? "Writing out what you said…" : left === null ? "" : `About 1 credit a question · ${formatNumber(left)} left`}
+                  {voice.state === "working" ? "Writing out what you said…" : left === null ? "" : `${status?.typical?.question ? `About ${credits(status.typical.question)} a question · ` : ""}${formatNumber(left)} left`}
                 </span>
                 {live ? (
                   <Button type="button" size="icon-sm" variant="outline" className="rounded-full" aria-label="Stop answering" onClick={() => stop.current?.abort()}><Square className="size-3.5 fill-current" /></Button>

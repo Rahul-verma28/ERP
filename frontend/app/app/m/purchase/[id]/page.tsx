@@ -9,7 +9,6 @@ import { todayInIndia } from "@contracts/validation"
 import { ActionMenu, BackLink, DetailHeader, Pill, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { PageHeader } from "@/components/app-shell"
 import { ConfirmDialog, StatusBadge } from "@/components/common"
 import { PaySupplierDialog, SupplierRefundDialog } from "@/components/pay-supplier"
 import { api, errorMessage } from "@/lib/api"
@@ -18,7 +17,7 @@ import { useApi } from "@/lib/use-api"
 import { formatDate, formatPaise } from "@/lib/format"
 import { qty } from "@/lib/inventory"
 import { INVOICE_STEPS, KIND_LABEL, KIND_PATH, KIND_PLURAL, RETURN_STEPS, invoiceStatus, returnStatus, type PurchaseDoc } from "@/lib/purchase"
-import { PageLoading } from "@/components/page-states"
+import { PageError, PageLoading } from "@/components/page-states"
 import { AboutCard, RecordHistory } from "@/components/record-kit"
 
 // A purchase document with what happened since: received or billed quantities, documents made
@@ -37,7 +36,7 @@ export default function PurchaseDocPage() {
   const [cancelling, setCancelling] = React.useState(false)
   const [deleting, setDeleting] = React.useState(false)
   const router = useRouter()
-  if (res.error) return <PageHeader title="Not found" description={errorMessage(res.error)} />
+  if (res.error) return <PageError error={res.error} onRetry={() => void res.reload()} />
   if (!doc) return <PageLoading />
 
   const draft = doc.status === "draft"

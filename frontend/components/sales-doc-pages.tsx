@@ -31,7 +31,7 @@ import { formatDate, formatPaise } from "@/lib/format"
 import { PAYMENT_METHODS } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import { docApi, docLabel, docPath, type DocKind, type SalesDoc } from "@/lib/sales"
-import { PageError, PageLoading } from "@/components/page-states"
+import { NoAccessPage, PageError, PageLoading } from "@/components/page-states"
 import { AboutCard, RecordHistory } from "@/components/record-kit"
 
 type Kind = DocKind
@@ -420,6 +420,9 @@ function NewDoc({ kind }: { kind: Kind }) {
 }
 
 export function SalesDocNew({ kind }: { kind: Kind }) {
+  const { can } = useAuth()
+  const create = `${perm(kind)}.create`
+  if (!can(create)) return <NoAccessPage title={docLabel(kind)} permission={create} what={`a new ${docLabel(kind).toLowerCase()}`} />
   return (
     <React.Suspense>
       <NewDoc kind={kind} />
@@ -428,8 +431,12 @@ export function SalesDocNew({ kind }: { kind: Kind }) {
 }
 
 export function SalesDocEdit({ kind, id }: { kind: Kind; id: string }) {
-  const { data, error } = useApi<SalesDoc>(`${docApi(kind)}/${id}`)
-  if (error) return <PageError error={error} />
+  const { can } = useAuth()
+  const edit = `${perm(kind)}.edit`
+  const allowed = can(edit)
+  const { data, error, reload } = useApi<SalesDoc>(allowed ? `${docApi(kind)}/${id}` : null)
+  if (!allowed) return <NoAccessPage title={docLabel(kind)} permission={edit} what={`${docLabel(kind).toLowerCase()} changes`} />
+  if (error) return <PageError error={error} onRetry={() => void reload()} />
   if (!data) return <PageLoading />
   return (
     <>

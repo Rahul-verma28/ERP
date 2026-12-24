@@ -83,7 +83,7 @@ export default function SupportFormPage({ params }: { params: Promise<{ slug: st
   return (
     <Shell page={page}>
       {page.articles.length > 0 && (
-        <section className="grid gap-2 rounded-3xl bg-card p-5 shadow-sm">
+        <section className="grid grid-cols-1 gap-2 rounded-3xl bg-card p-5 shadow-sm">
           <h2 className="flex items-center gap-2 font-semibold"><BookOpen className="size-4 text-success" /> Before you write: quick answers</h2>
           {page.articles.map((a) => (
             <div key={a.id} className="rounded-2xl border">
@@ -93,7 +93,7 @@ export default function SupportFormPage({ params }: { params: Promise<{ slug: st
           ))}
         </section>
       )}
-      <form onSubmit={submit} className="grid gap-4 rounded-3xl bg-card p-5 shadow-sm" noValidate>
+      <form onSubmit={submit} className="grid grid-cols-1 gap-4 rounded-3xl bg-card p-5 shadow-sm" noValidate>
         <h2 className="font-semibold">Tell us what happened</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {field("name", "Your name", <Input className={input} value={f.name} maxLength={120} onChange={(e) => set("name", e.target.value)} aria-invalid={!!errors.name} />, true)}
@@ -125,9 +125,9 @@ export default function SupportFormPage({ params }: { params: Promise<{ slug: st
 function Shell({ page, children }: { page?: FormData; children: React.ReactNode }) {
   return (
     <div className="light-scope min-h-svh bg-muted px-4 py-6 text-foreground">
-      <div className="mx-auto grid max-w-xl gap-5">
+      <div className="mx-auto grid grid-cols-1 max-w-xl gap-5">
         {page && (
-          <header className="grid gap-1 rounded-3xl bg-card p-5 shadow-sm">
+          <header className="grid grid-cols-1 gap-1 rounded-3xl bg-card p-5 shadow-sm">
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {page.business.logoUrl ? <img src={page.business.logoUrl} alt="" className="size-12 rounded-xl object-cover" /> : <span className="grid size-12 place-items-center rounded-xl bg-success-solid text-lg font-bold text-primary-foreground">{page.business.name.slice(0, 1)}</span>}
@@ -137,7 +137,7 @@ function Shell({ page, children }: { page?: FormData; children: React.ReactNode 
             {page.business.phone && <a href={`tel:${page.business.phone}`} className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-success"><Phone className="size-4" /> {page.business.phone}</a>}
           </header>
         )}
-        <main className="grid gap-4">{children}</main>
+        <main className="grid grid-cols-1 gap-4">{children}</main>
         <p className="text-center text-xs text-muted-foreground">Support by AHEAD</p>
       </div>
     </div>

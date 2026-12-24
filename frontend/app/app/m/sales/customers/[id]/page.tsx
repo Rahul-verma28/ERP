@@ -12,7 +12,6 @@ import { ActionMenu, BackLink, DetailHeader, DetailList, Pill, Section, StatGrid
 import { DealDialog } from "@/components/crm/dialogs"
 import { methodLabel } from "@/components/receive-payment"
 import type { Deal } from "@/lib/crm"
-import { PageHeader } from "@/components/app-shell"
 import { ConfirmDialog, EmptyState, Spinner } from "@/components/common"
 import { DataList, periodFilter } from "@/components/data-list"
 import { AdvancesCard } from "@/components/advances"
@@ -102,7 +101,7 @@ function CustomerPage() {
         const start = Number(cursor ?? 0)
         return { openingPaise: r.broughtForwardPaise, closingPaise: r.closingPaise, data: all.slice(start, start + size), nextCursor: start + size < all.length ? String(start + size) : null, total: all.length }
       }}
-      header={{ title: "Ledger", description: "Every invoice, payment and return with this customer, newest first, with the running balance." }}
+      header={{ inPage: true, title: "Ledger", description: "Every invoice, payment and return with this customer, newest first, with the running balance." }}
       filters={[periodFilter(me?.tenant?.fyStartMonth ?? 4, "Period")]}
       summary={(r) => (
         <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
@@ -127,7 +126,7 @@ function CustomerPage() {
     <Card><CardContent className="text-sm text-muted-foreground">You can&apos;t see this customer&apos;s dues. Ask your admin for access to dues.</CardContent></Card>
   )
   const back = <BackLink href="/app/m/sales/customers">Customers</BackLink>
-  if (contact.error) return <PageHeader title="Not found" description={errorMessage(contact.error)} />
+  if (contact.error) return <PageError error={contact.error} onRetry={() => void contact.reload()} />
 
   // The same tree before and after the customer arrives, so the ledger keeps its place and data
   const ready = !!c && c.type === "customer"
@@ -212,7 +211,7 @@ function CustomerPage() {
           id="customer-tickets"
           path="/support/tickets"
           params={{ view: "all", contactId: c.id }}
-          header={{ title: "Tickets", description: "Complaints and requests from this customer.", primary: can("support.ticket.create") ? <Button onClick={() => setNewTicket(true)}>New ticket</Button> : undefined }}
+          header={{ inPage: true, title: "Tickets", description: "Complaints and requests from this customer.", primary: can("support.ticket.create") ? <Button onClick={() => setNewTicket(true)}>New ticket</Button> : undefined }}
           columns={[
             { key: "number", header: "Ticket", hideable: false, sort: (t) => t.number, csv: (t) => t.number, cell: (t) => <span><span className="font-mono text-xs font-semibold text-primary">{t.number}</span><span className="block font-medium">{t.subject}</span></span> },
             { key: "status", header: "Status", csv: (t) => TICKET_STATUS[t.status].label, cell: (t) => <Pill color={TICKET_STATUS[t.status].color}>{TICKET_STATUS[t.status].label}</Pill> },
@@ -233,7 +232,7 @@ function CustomerPage() {
             id="customer-invoices"
             path="/invoices"
             params={{ contactId: id }}
-            header={{ title: "Invoices", description: "Every invoice to this customer, newest first." }}
+            header={{ inPage: true, title: "Invoices", description: "Every invoice to this customer, newest first." }}
             columns={[
               { key: "number", header: "Invoice no.", hideable: false, csv: (r) => r.number ?? "Draft", cell: (r) => <span className="font-mono text-xs font-medium text-primary">{r.number ?? "Draft"}</span> },
               { key: "date", header: "Date", csv: (r) => r.issueDate.slice(0, 10), cell: (r) => formatDate(r.issueDate) },
@@ -253,7 +252,7 @@ function CustomerPage() {
             id="customer-payments"
             path="/payments"
             params={{ contactId: id }}
-            header={{ title: "Payments", description: "Money received from this customer, with the bills it went on." }}
+            header={{ inPage: true, title: "Payments", description: "Money received from this customer, with the bills it went on." }}
             columns={[
               { key: "number", header: "Receipt no.", hideable: false, csv: (r) => r.number, cell: (r) => <span className="font-mono text-xs font-medium text-primary">{r.number}</span> },
               { key: "date", header: "Date", csv: (r) => r.paidOn.slice(0, 10), cell: (r) => formatDate(r.paidOn) },

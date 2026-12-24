@@ -136,7 +136,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="top-[12vh] translate-y-0 gap-0 p-0 sm:max-w-2xl" showCloseButton={false}>
+      <DialogContent className="mt-[10vh] gap-0 self-start p-0 sm:max-w-2xl" showCloseButton={false}>
         <DialogTitle className="sr-only">Search everything</DialogTitle>
         <DialogDescription className="sr-only">Customers, invoices, quotations, appointments, items, actions and pages</DialogDescription>
         <div className="flex items-center gap-2 border-b px-3">

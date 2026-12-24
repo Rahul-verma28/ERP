@@ -436,7 +436,7 @@ function YouScreen({
         <Field label="Mobile" required error={form.errors.mobile === TAKEN ? taken("mobile number", v.mobile) : form.errors.mobile} hint="We'll text you a code to verify it next">
           <div className="flex gap-2">
             <span className="grid h-11 w-14 shrink-0 place-items-center rounded-3xl bg-muted text-sm text-muted-foreground">+91</span>
-            <Input mask="mobile" {...form.field("mobile")} autoComplete="tel-national" inputMode="numeric" placeholder="98765 43210" />
+            <Input aria-label="Mobile" mask="mobile" {...form.field("mobile")} autoComplete="tel-national" inputMode="numeric" placeholder="98765 43210" />
           </div>
         </Field>
         {!oauth && (
@@ -448,7 +448,7 @@ function YouScreen({
         >
           <div className="grid gap-2">
             <div className="relative">
-              <Input {...form.field("password")} type={show ? "text" : "password"} autoComplete="new-password" placeholder="Create a password" className="pr-14" />
+              <Input aria-label="Password" {...form.field("password")} type={show ? "text" : "password"} autoComplete="new-password" placeholder="Create a password" className="pr-14" />
               <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-primary hover:underline" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"}>
                 {show ? "Hide" : "Show"}
               </button>

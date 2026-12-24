@@ -142,6 +142,8 @@ function useStored<T>(key: string | null, fallback: T) {
 }
 
 export interface ListHeader {
+  /** The list sits inside a page that has its own title */
+  inPage?: boolean
   /** e.g. "Sales › Invoices" */
   breadcrumb?: string
   title: string
@@ -474,7 +476,7 @@ export function DataList<T extends { id: string }>({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           {header.breadcrumb && <p className="text-xs text-muted-foreground">{header.breadcrumb}</p>}
-          <h1 className="text-3xl leading-tight font-bold tracking-tight">{header.title}</h1>
+          {header.inPage ? <h2 className="text-xl leading-tight font-bold tracking-tight">{header.title}</h2> : <h1 className="text-3xl leading-tight font-bold tracking-tight">{header.title}</h1>}
           {header.description && <p className="mt-0.5 text-sm text-muted-foreground">{header.description}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -502,7 +504,7 @@ export function DataList<T extends { id: string }>({
 
       <div className="ui-surface ui-rise min-w-0 overflow-hidden">
         {tabs && presets.length > 1 && (
-          <div className="flex gap-1 overflow-x-auto border-b px-3 pt-2" role="tablist" aria-label={presetLabel}>
+          <div className="flex gap-1 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] px-3 pt-2" role="tablist" aria-label={presetLabel}>
             {presets.map((p) => {
               const n = p.countKey && countData ? countData[p.countKey] ?? 0 : undefined
               const on = p.key === preset

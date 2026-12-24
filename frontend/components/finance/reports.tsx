@@ -182,7 +182,7 @@ export function TrialBalance({ fy }: { fy: number }) {
           const start = Number(cursor ?? 0)
           return { ...r, data: all.slice(start, start + limit), nextCursor: start + limit < all.length ? String(start + limit) : null, total: all.length }
         }}
-        header={{ title: "Trial balance", description: "Every ledger's debit or credit balance. The two totals must match." }}
+        header={{ inPage: true, title: "Trial balance", description: "Every ledger's debit or credit balance. The two totals must match." }}
         summary={(r) => {
           const ok = Number(r.debitPaise) === Number(r.creditPaise)
           return <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted-foreground"><span>Debit <strong className="text-foreground tabular-nums">{formatPaise(Number(r.debitPaise ?? 0))}</strong></span><span>Credit <strong className="text-foreground tabular-nums">{formatPaise(Number(r.creditPaise ?? 0))}</strong></span><span className={cn("flex items-center gap-1 font-medium", ok ? "text-success " : "text-destructive")}><Scale className="size-3.5" />{ok ? "Balanced" : "Not balanced"}</span></span>
@@ -353,6 +353,7 @@ export function DayBook() {
         return { all, inPaise: live.filter((x) => x.direction === "in").reduce((s, x) => s + x.amountPaise, 0), outPaise: live.filter((x) => x.direction === "out").reduce((s, x) => s + x.amountPaise, 0), data: all.slice(start, start + limit), nextCursor: start + limit < all.length ? String(start + limit) : null, total: all.length }
       }}
       header={{
+        inPage: true,
         title: "Day book",
         description: "Everything recorded on one day: sales, purchases, payments, expenses and transfers.",
         actions: (

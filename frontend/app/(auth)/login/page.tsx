@@ -254,7 +254,7 @@ export default function LoginPage() {
             <Field label="Mobile number" error={show("mobile") ? errs.mobile : null} hint={otpSent ? undefined : "We'll send a 6-digit code by SMS."}>
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center border-r pr-2.5 pl-3.5 text-sm text-muted-foreground">+91</span>
-                <Input mask="mobile" autoComplete="tel-national" inputMode="numeric" autoFocus value={mobile} onChange={(e) => setMobile(e.target.value)} onBlur={blur("mobile")} disabled={otpSent} placeholder="98765 43210" className="pl-14" />
+                <Input aria-label="Mobile number" mask="mobile" autoComplete="tel-national" inputMode="numeric" autoFocus value={mobile} onChange={(e) => setMobile(e.target.value)} onBlur={blur("mobile")} disabled={otpSent} placeholder="98765 43210" className="pl-14" />
               </div>
             </Field>
             {otpSent && (

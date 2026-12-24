@@ -14,7 +14,7 @@ import { useApi } from "@/lib/use-api"
 import { waLink } from "@/lib/crm"
 import { formatDateTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { NoAccessPage } from "@/components/page-states"
+import { ErrorState, NoAccessPage } from "@/components/page-states"
 
 // Tasks and follow-ups across all leads, customers and deals: what is late, what is due today,
 // what is coming. Tick to finish; call or WhatsApp from the row.
@@ -47,7 +47,7 @@ const ORDER = ["Late", "Today", "Tomorrow", "This week", "Later"]
 export default function TasksPage() {
   const { can } = useAuth()
   const [done, setDone] = React.useState(false)
-  const { data, reload } = useApi<{ data: Row[]; counts?: Record<string, number> }>(`/follow-ups${done ? "?done=true" : ""}`)
+  const { data, error, reload } = useApi<{ data: Row[]; counts?: Record<string, number> }>(`/follow-ups${done ? "?done=true" : ""}`)
   const [now] = React.useState(() => Date.now())
   if (!can("crm.activity.view")) return <NoAccessPage title="Tasks" permission="crm.activity.view" />
 
@@ -81,7 +81,7 @@ export default function TasksPage() {
         <button role="tab" aria-selected={!done} onClick={() => setDone(false)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", !done && "bg-primary text-primary-foreground")}>Pending{data?.counts && <span className="ml-1.5 tabular-nums opacity-80">{data.counts.open}</span>}</button>
         <button role="tab" aria-selected={done} onClick={() => setDone(true)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", done && "bg-primary text-primary-foreground")}>Done{data?.counts && <span className="ml-1.5 tabular-nums opacity-80">{data.counts.done}</span>}</button>
       </div>
-      {!data ? <div className="grid place-items-center py-24"><Spinner /></div> : rows.length === 0 ? (
+      {error && !data ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <div className="grid place-items-center py-24"><Spinner /></div> : rows.length === 0 ? (
         <EmptyState icon={CalendarClock} title={done ? "Nothing finished yet" : "Nothing pending"} description="Add a task or follow-up from a lead or deal so the next step is never forgotten." />
       ) : (
         groups.map(([g, list]) => (

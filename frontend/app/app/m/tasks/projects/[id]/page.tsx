@@ -6,14 +6,13 @@ import { useParams } from "next/navigation"
 import { toast } from "sonner"
 import { AlarmClock, Briefcase, CheckSquare, Clock, IndianRupee, Pencil, Plus, ShieldCheck, Timer } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { PageHeader } from "@/components/app-shell"
 import { Spinner } from "@/components/common"
 import { ActionMenu, Avatar, BackLink, DetailHeader, DetailList, Pill, Section, Tabs } from "@/components/page-parts"
 import { SummaryCards } from "@/components/summary-cards"
 import { Board } from "@/components/crm/board"
 import { ApprovalDialog, ProjectDialog, TaskDialog, TimeDialog } from "@/components/tasks/forms"
 import { DueText, Progress } from "@/components/tasks/bits"
-import { PageLoading } from "@/components/page-states"
+import { ErrorState, PageError, PageLoading } from "@/components/page-states"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
@@ -40,7 +39,7 @@ function ProjectPage() {
   const res = useApi<Detail>(`/task-projects/${id}`)
   const tasks = useApi<{ data: Task[]; sums: { labels: string[] } }>(`/tasks?status=all&projectId=${id}&limit=500`)
   const times = useApi<{ data: TimeLog[] }>(tab === "time" ? `/task-times?projectId=${id}` : null)
-  if (res.error && !res.data) return <PageHeader title="Project not found" description={errorMessage(res.error)} />
+  if (res.error && !res.data) return <PageError error={res.error} onRetry={() => void res.reload()} />
   const p = res.data
   if (!p) return <PageLoading />
   const reload = () => { void res.reload(); void tasks.reload(); void times.reload() }
@@ -84,7 +83,7 @@ function ProjectPage() {
         </div>
       )}
 
-      {(tab === "board" || tab === "list") && !tasks.data && <div className="grid place-items-center py-16"><Spinner /></div>}
+      {(tab === "board" || tab === "list") && !tasks.data && (tasks.error ? <ErrorState error={tasks.error} onRetry={() => void tasks.reload()} /> : <div className="grid place-items-center py-16"><Spinner /></div>)}
       {tab === "board" && tasks.data && (
         <Board<Task & { stageId: string }>
           stages={BOARD.map((b, i) => ({ id: b.id, pipelineId: "", kind: "deal", name: b.name, color: b.color, position: i, probability: null }))}
@@ -123,7 +122,7 @@ function ProjectPage() {
             {p.hours.length ? <ul className="divide-y">{p.hours.map((h) => <li key={h.userId} className="flex items-center gap-3 px-5 py-2.5 text-sm"><Avatar name={h.name} className="size-7 text-xs" /><span className="flex-1">{h.name}</span><span className="tabular-nums">{fmtMin(h.minutes)}{!!h.billableMin && <span className="block text-right text-xs text-muted-foreground">{fmtMin(h.billableMin)} billable</span>}</span></li>)}</ul> : <p className="p-5 text-sm text-muted-foreground">No time logged yet.</p>}
           </Section>
           <Section title="Entries" flush>
-            {!times.data ? <div className="grid place-items-center py-10"><Spinner /></div> : times.data.data.length ? (
+            {times.error && !times.data ? <ErrorState error={times.error} onRetry={() => void times.reload()} /> : !times.data ? <div className="grid place-items-center py-10"><Spinner /></div> : times.data.data.length ? (
               <ul className="divide-y">{times.data.data.map((m) => <li key={m.id} className="flex items-center gap-3 px-5 py-2.5 text-sm"><span className="w-24 text-muted-foreground">{formatDate(m.workDate)}</span><span className="min-w-0 flex-1"><span className="font-medium">{m.userName}</span>{m.task && <> · <Link href={`/app/m/tasks/${m.task.id}`} className="hover:underline">{m.task.title}</Link></>}{m.note && <span className="block truncate text-xs text-muted-foreground">{m.note}</span>}</span>{m.billable && <Pill color="emerald">Billable</Pill>}<span className="tabular-nums">{fmtMin(m.minutes)}</span></li>)}</ul>
             ) : <p className="p-5 text-sm text-muted-foreground">No time logged yet.</p>}
           </Section>

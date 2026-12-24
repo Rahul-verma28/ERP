@@ -6,7 +6,7 @@ import { BookOpen, FilePlus2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/common"
 import { DataList, periodFilter } from "@/components/data-list"
-import { PageError, PageLoading } from "@/components/page-states"
+import { NotFoundPage, PageError, PageLoading } from "@/components/page-states"
 import { BackLink, DetailHeader, Pill } from "@/components/page-parts"
 import { JournalDialog } from "@/components/finance/books"
 import { api } from "@/lib/api"
@@ -37,7 +37,7 @@ function LedgerView() {
   if (ledgers.error) return <PageError error={ledgers.error} onRetry={() => void ledgers.reload()} />
   if (!ledgers.data) return <PageLoading />
   const l = ledgers.data.data.find((x) => x.key === key)
-  if (!l) return <PageError error={new Error("This ledger was not found.")} onRetry={() => router.push("/app/m/finance/ledgers")} />
+  if (!l) return <NotFoundPage title="Ledger not found" description="Choose a ledger from the chart of accounts." back={{ href: "/app/m/finance/ledgers", label: "Chart of accounts" }} />
   const fy = me?.tenant?.fyStartMonth ?? 4
   const pl = l.group === "income" || l.group === "expense"
 
@@ -64,7 +64,7 @@ function LedgerView() {
           const start = Number(cursor ?? 0)
           return { ...r, data: all.slice(start, start + limit), nextCursor: start + limit < all.length ? String(start + limit) : null, total: all.length }
         }}
-        header={{ title: "Entries", description: pl ? "Income and expense ledgers start each period at nothing." : "Newest first, with the balance after each entry." }}
+        header={{ inPage: true, title: "Entries", description: pl ? "Income and expense ledgers start each period at nothing." : "Newest first, with the balance after each entry." }}
         filters={[periodFilter(fy, "Period")]}
         summary={(r) => (
           <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">

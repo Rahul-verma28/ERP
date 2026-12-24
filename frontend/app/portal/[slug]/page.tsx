@@ -168,18 +168,18 @@ function HomeTab({ home, info, go }: { home: Home; info: PortalInfo; go: (t: Tab
         <Stat icon={Wallet} label="Last payment" value={home.lastPayment ? formatPaise(home.lastPayment.amountPaise) : "—"} hint={home.lastPayment ? day(home.lastPayment.paidOn) : "None yet"} />
       </div>
       {(home.waiting.quotes > 0 || home.waiting.requests > 0) && (
-        <section className="grid gap-2 rounded-3xl bg-card p-5 shadow-sm">
+        <section className="grid grid-cols-1 gap-2 rounded-3xl bg-card p-5 shadow-sm">
           {home.waiting.quotes > 0 && info.parts.quotes && <Row onClick={() => go("bills")} icon={FileText} title={`${home.waiting.quotes} quotation${home.waiting.quotes === 1 ? "" : "s"} waiting for you`} text="Accept or decline in one tap" />}
           {home.waiting.requests > 0 && info.parts.requests && <Row onClick={() => go("requests")} icon={LifeBuoy} title={`${home.waiting.requests} request${home.waiting.requests === 1 ? "" : "s"} open`} text="See what the team said" />}
         </section>
       )}
       {home.bookings.length > 0 && (
-        <section className="grid gap-2 rounded-3xl bg-card p-5 shadow-sm">
+        <section className="grid grid-cols-1 gap-2 rounded-3xl bg-card p-5 shadow-sm">
           <h3 className="font-semibold">Coming up</h3>
           {home.bookings.map((b) => <div key={b.id} className="flex items-center gap-3 text-sm"><CalendarCheck className="size-4 text-success" /><span className="min-w-0 flex-1 truncate">{b.service ?? b.title}</span><span className="shrink-0 text-muted-foreground">{when(b.startAt)}</span></div>)}
         </section>
       )}
-      <section className="grid gap-1 rounded-3xl bg-card p-5 text-sm shadow-sm">
+      <section className="grid grid-cols-1 gap-1 rounded-3xl bg-card p-5 text-sm shadow-sm">
         <h3 className="mb-1 font-semibold">Your details with us</h3>
         <p>{home.customer.name}{home.customer.person ? ` · ${home.customer.person}` : ""}</p>
         {home.customer.gstin && <p className="font-mono text-xs">GSTIN {home.customer.gstin}</p>}
@@ -214,7 +214,7 @@ function BillsTab({ slug, session, info, onChanged }: { slug: string; session: P
       {rows.map((d) => {
         const st = d.kind === "quotation" && d.status === "sent" && d.dueDate && d.dueDate.slice(0, 10) < today() ? DOC_STATUS.expired : DOC_STATUS[d.status] ?? { label: d.status, tone: "bg-muted" }
         return (
-          <article key={d.id} className="grid gap-2 rounded-3xl bg-card p-4 shadow-sm">
+          <article key={d.id} className="grid grid-cols-1 gap-2 rounded-3xl bg-card p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <span className="min-w-0"><span className="block text-xs text-muted-foreground">{DOC_KIND[d.kind]} · {day(d.issueDate)}</span><span className="block font-mono text-sm font-semibold">{d.number ?? "—"}</span></span>
               <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold", d.overdue ? "bg-danger-subtle text-danger" : st.tone)}>{d.overdue ? "Overdue" : st.label}</span>
@@ -251,7 +251,7 @@ function StatementTab({ slug, session }: { slug: string; session: PortalSession 
   }, [slug, session, from, to, key])
   const s = res?.key === key ? res : null
   return (
-    <section className="grid gap-3 rounded-3xl bg-card p-5 shadow-sm print:shadow-none">
+    <section className="grid grid-cols-1 gap-3 rounded-3xl bg-card p-5 shadow-sm print:shadow-none">
       <div className="flex flex-wrap items-end gap-2 print:hidden">
         <label className="grid gap-1 text-xs"><span>From</span><Input type="date" className="h-9 bg-card" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} /></label>
         <label className="grid gap-1 text-xs"><span>To</span><Input type="date" className="h-9 bg-card" value={to} min={from} max={today()} onChange={(e) => e.target.value && setTo(e.target.value)} /></label>
@@ -305,7 +305,7 @@ function RequestsTab({ slug, session }: { slug: string; session: PortalSession }
     <div className="grid gap-3">
       {done && <p className="flex items-center gap-2 rounded-2xl bg-success-subtle px-4 py-3 text-sm text-success"><CheckCircle2 className="size-4" /> Request {done} received. We will update you here.</p>}
       {form ? (
-        <form onSubmit={submit} className="grid gap-3 rounded-3xl bg-card p-5 shadow-sm" noValidate>
+        <form onSubmit={submit} className="grid grid-cols-1 gap-3 rounded-3xl bg-card p-5 shadow-sm" noValidate>
           <h3 className="font-semibold">New request</h3>
           <div className="grid gap-1 text-sm"><span className="font-medium">What is it about <span className="text-danger">*</span></span><div className="flex flex-wrap gap-2">{res.categories.map((c) => <button key={c.key} type="button" onClick={() => { setForm({ ...form, category: c.key }); setErrors({}) }} className={cn("rounded-full border px-3 py-1.5 text-sm", form.category === c.key ? "border-success-border bg-success-subtle font-medium text-success" : "bg-card")}>{c.label}</button>)}</div>{errors.category && <span className="text-xs text-danger">{errors.category}</span>}</div>
           <label className="grid gap-1 text-sm"><span className="font-medium">In one line <span className="text-danger">*</span></span><Input className="h-10 bg-card" maxLength={200} value={form.subject} onChange={(e) => { setForm({ ...form, subject: e.target.value }); setErrors({}) }} />{errors.subject && <span className="text-xs text-danger">{errors.subject}</span>}</label>
@@ -338,8 +338,8 @@ function BookingsTab({ slug, session }: { slug: string; session: PortalSession }
   return (
     <div className="grid gap-3">
       {res.bookingSlug && <a href={`/book/${res.bookingSlug}`} target="_blank" rel="noreferrer" className="inline-flex h-11 w-fit items-center gap-2 rounded-xl bg-success-solid px-4 text-sm font-semibold text-primary-foreground hover:bg-success-solid"><CalendarCheck className="size-4" /> Book a visit</a>}
-      <section className="grid gap-2 rounded-3xl bg-card p-5 shadow-sm"><h3 className="font-semibold">Coming up</h3>{coming.length ? coming.map(item) : <p className="text-sm text-muted-foreground">Nothing booked.</p>}</section>
-      {past.length > 0 && <section className="grid gap-2 rounded-3xl bg-card p-5 shadow-sm"><h3 className="font-semibold">Earlier</h3>{past.slice(0, 20).map(item)}</section>}
+      <section className="grid grid-cols-1 gap-2 rounded-3xl bg-card p-5 shadow-sm"><h3 className="font-semibold">Coming up</h3>{coming.length ? coming.map(item) : <p className="text-sm text-muted-foreground">Nothing booked.</p>}</section>
+      {past.length > 0 && <section className="grid grid-cols-1 gap-2 rounded-3xl bg-card p-5 shadow-sm"><h3 className="font-semibold">Earlier</h3>{past.slice(0, 20).map(item)}</section>}
     </div>
   )
 }
@@ -349,9 +349,9 @@ function BookingsTab({ slug, session }: { slug: string; session: PortalSession }
 function Shell({ info, wide, right, children }: { info?: PortalInfo; wide?: boolean; right?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="light-scope min-h-svh bg-muted px-4 py-6 text-foreground print:bg-card print:p-0">
-      <div className={cn("mx-auto grid gap-4", wide ? "max-w-2xl" : "max-w-md")}>
+      <div className={cn("mx-auto grid grid-cols-1 gap-4", wide ? "max-w-2xl" : "max-w-md")}>
         {info && (
-          <header className="grid gap-1 rounded-3xl bg-card p-5 shadow-sm print:shadow-none">
+          <header className="grid grid-cols-1 gap-1 rounded-3xl bg-card p-5 shadow-sm print:shadow-none">
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {info.business.logoUrl ? <img src={info.business.logoUrl} alt="" className="size-12 rounded-xl object-cover" /> : <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-success-solid text-lg font-bold text-primary-foreground">{info.business.name.slice(0, 1)}</span>}
@@ -362,17 +362,17 @@ function Shell({ info, wide, right, children }: { info?: PortalInfo; wide?: bool
             {info.business.phone && <a href={`tel:${info.business.phone}`} className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-success print:hidden"><Phone className="size-4" /> {info.business.phone}</a>}
           </header>
         )}
-        <main className="grid gap-4">{children}</main>
+        <main className="grid grid-cols-1 gap-4">{children}</main>
         <p className="text-center text-xs text-muted-foreground print:hidden">Customer portal by AHEAD</p>
       </div>
     </div>
   )
 }
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="grid gap-3 rounded-3xl bg-card p-5 shadow-sm"><h2 className="text-lg font-semibold">{title}</h2>{children}</section>
+  return <section className="grid grid-cols-1 gap-3 rounded-3xl bg-card p-5 shadow-sm"><h2 className="text-lg font-semibold">{title}</h2>{children}</section>
 }
 function Stat({ icon: I, label, value, hint }: { icon: React.ElementType; label: string; value: string; hint: string }) {
-  return <div className="grid gap-0.5 rounded-3xl bg-card p-4 shadow-sm"><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><I className="size-3.5" />{label}</span><span className="text-lg font-bold tabular-nums">{value}</span><span className="text-xs text-muted-foreground">{hint}</span></div>
+  return <div className="grid grid-cols-1 gap-0.5 rounded-3xl bg-card p-4 shadow-sm"><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><I className="size-3.5" />{label}</span><span className="text-lg font-bold tabular-nums">{value}</span><span className="text-xs text-muted-foreground">{hint}</span></div>
 }
 function Row({ icon: I, title, text, onClick }: { icon: React.ElementType; title: string; text: string; onClick: () => void }) {
   return <button type="button" onClick={onClick} className="flex items-center gap-3 rounded-2xl border p-3 text-left hover:border-success-border"><I className="size-5 shrink-0 text-success" /><span className="min-w-0 flex-1"><span className="block font-medium">{title}</span><span className="text-xs text-muted-foreground">{text}</span></span><ChevronRight className="size-4 text-muted-foreground" /></button>

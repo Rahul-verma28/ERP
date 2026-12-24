@@ -152,7 +152,7 @@ export function AppointmentDialog({ appt, defaults, onClose, onSaved }: {
             {kind === "appointment" && f.itemId && (
               <div className="grid gap-2 sm:col-span-2">
                 <p className="text-xs font-medium text-muted-foreground">Free on {formatDate(day)}{f.staffId ? ` with ${people.find((p) => p.id === f.staffId)?.name ?? ""}` : ""}</p>
-                {!slots.data ? <Spinner /> : slots.data.slots.length ? (
+                {slots.error && !slots.data ? <p className="text-sm text-destructive">{slots.error.message} <button type="button" className="font-medium underline" onClick={() => void slots.reload()}>Try again</button></p> : !slots.data ? <Spinner /> : slots.data.slots.length ? (
                   <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
                     {slots.data.slots.map((s) => { const on = f.start === toLocal(s.startAt); return <button key={s.startAt} type="button" onClick={() => { set("start", toLocal(s.startAt)); if (!f.staffId && s.staff.length === 1) set("staffId", s.staff[0].id) }} title={s.staff.map((x) => x.name).join(", ")} className={cn("rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums", on ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary hover:text-primary")}>{s.time}</button> })}
                   </div>

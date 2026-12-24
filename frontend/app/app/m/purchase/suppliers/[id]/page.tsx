@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation"
 import { AlarmClock, BookOpen, FilePlus2, FileText, IndianRupee, MessageCircle, Pencil, Phone, ShoppingCart, Undo2, Wallet } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { PageHeader } from "@/components/app-shell"
 import { EmptyState, StatusBadge } from "@/components/common"
 import { DataList, localList, periodFilter, type Column } from "@/components/data-list"
 import { ActionMenu, BackLink, DetailHeader, DetailList, Pill, Section, Tabs } from "@/components/page-parts"
@@ -15,12 +14,12 @@ import { SupplierDialog } from "@/components/supplier-dialog"
 import { methodLabel } from "@/components/pay-supplier"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
-import { api, errorMessage } from "@/lib/api"
+import { api } from "@/lib/api"
 import { formatDate, formatPaise } from "@/lib/format"
 import { stateName } from "@contracts/validation"
 import { invoiceStatus, returnStatus, type Supplier } from "@/lib/purchase"
 import { cn } from "@/lib/utils"
-import { PageLoading } from "@/components/page-states"
+import { PageError, PageLoading } from "@/components/page-states"
 import { AboutCard, RecordHistory, useTabParam } from "@/components/record-kit"
 import { AttachmentsField } from "@/components/file-field"
 
@@ -61,7 +60,7 @@ function SupplierPage() {
   const [dates, setDates] = React.useState(() => range("this_fy", fyStart))
   const qs = new URLSearchParams(Object.entries(dates).filter(([, v]) => v)).toString()
   const res = useApi<Overview>(`/suppliers/${id}/overview${qs ? `?${qs}` : ""}`)
-  if (res.error && !res.data) return <PageHeader title="Not found" description={errorMessage(res.error)} />
+  if (res.error && !res.data) return <PageError error={res.error} onRetry={() => void res.reload()} />
   const ov = res.data
   if (!ov) return <PageLoading />
   const s = ov.supplier
@@ -167,7 +166,7 @@ function SupplierPage() {
           id="supplier-bills"
           load={localList(async () => ov.bills, docMatch)}
           params={{ q: qs }}
-          header={{ title: "Purchase Invoices", description: "Their invoices to you in this period, newest first." }}
+          header={{ inPage: true, title: "Purchase Invoices", description: "Their invoices to you in this period, newest first." }}
           columns={billCols}
           searchPlaceholder="Search number, their no. or item"
           rowHref={(r) => `/app/m/purchase/${r.id}`}
@@ -180,7 +179,7 @@ function SupplierPage() {
           id="supplier-returns"
           load={localList(async () => ov.returns, docMatch)}
           params={{ q: qs }}
-          header={{ title: "Purchase Returns", description: "Goods sent back to this supplier in this period." }}
+          header={{ inPage: true, title: "Purchase Returns", description: "Goods sent back to this supplier in this period." }}
           columns={returnCols}
           searchPlaceholder="Search number, invoice or item"
           rowHref={(r) => `/app/m/purchase/${r.id}`}
@@ -193,7 +192,7 @@ function SupplierPage() {
           id="supplier-payments"
           load={localList(async () => ov.payments, (r, q) => `${r.number} ${r.reference ?? ""} ${r.bills.join(" ")}`.toLowerCase().includes(q))}
           params={{ q: qs }}
-          header={{ title: "Payments", description: "What you paid this supplier in this period, and which invoices it went on." }}
+          header={{ inPage: true, title: "Payments", description: "What you paid this supplier in this period, and which invoices it went on." }}
           columns={payCols}
           searchPlaceholder="Search payment, reference or invoice"
           rowHref={() => `/app/m/purchase/payments`}
@@ -237,7 +236,7 @@ function Ledger({ id, dates, onPayment, onDoc }: { id: string; dates: { from: st
         const start = Number(cursor ?? 0)
         return { ...r, data: all.slice(start, start + limit), nextCursor: start + limit < all.length ? String(start + limit) : null, total: all.length }
       }}
-      header={{ title: "Ledger", description: "Every invoice, payment and return in this period, and the running balance." }}
+      header={{ inPage: true, title: "Ledger", description: "Every invoice, payment and return in this period, and the running balance." }}
       summary={(r) => <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground"><span>Opening <strong className="text-foreground tabular-nums">{fmt(Number(r.openingPaise ?? 0))}</strong></span><span>Closing <strong className="text-foreground tabular-nums">{fmt(Number(r.closingPaise ?? 0))}</strong></span></span>}
       columns={[
         { key: "date", header: "Date", hideable: false, csv: (r) => r.date.slice(0, 10), cell: (r) => formatDate(r.date) },

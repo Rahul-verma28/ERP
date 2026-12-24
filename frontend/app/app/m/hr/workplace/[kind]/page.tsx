@@ -14,7 +14,7 @@ import { countBy, DataList, localList, type Column, type ViewPreset } from "@/co
 import { RecordView } from "@/components/record-view"
 import { MonthCalendar } from "@/components/hr/month-calendar"
 import { Field, FormError, NativeSelect } from "@/components/form"
-import { PageLoading, NoAccessPage } from "@/components/page-states"
+import { ErrorState, PageLoading, NoAccessPage } from "@/components/page-states"
 import { ActionMenu, Pill } from "@/components/page-parts"
 import { ListSelect } from "@/components/hr/pickers"
 import { todayInIndia } from "@contracts/validation"
@@ -114,12 +114,12 @@ const EVENT_COLORS = ["blue", "emerald", "violet", "orange", "rose", "amber"]
 const BLANK_EVENT = { id: "", kind: "event", title: "", category: null, body: null, startsOn: null, endsOn: null, startsAt: null, endsAt: null, location: null, priority: "normal", departmentIds: [], departments: [], url: null, needsAck: false, status: "pending", color: null, createdByName: null, approvedByName: null, approvedAt: null, acks: 0, employees: 0, ackedByMe: null, createdAt: "" } as unknown as Post
 
 function AcksDialog({ post, onClose }: { post: Post; onClose: () => void }) {
-  const { data } = useApi<{ data: { id: string; name: string; code: string; ackedAt: string | null }[] }>(`/hr/posts/${post.id}/acks`)
+  const { data, error, reload } = useApi<{ data: { id: string; name: string; code: string; ackedAt: string | null }[] }>(`/hr/posts/${post.id}/acks`)
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>Who has read it</DialogTitle><DialogDescription>{post.title}</DialogDescription></DialogHeader>
-        {!data ? <PageLoading /> : (
+        {error && !data ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <PageLoading /> : (
           <ul className="max-h-96 divide-y overflow-y-auto rounded-xl border">{data.data.map((e) => <li key={e.id} className="flex items-center justify-between px-3 py-2 text-sm"><span>{e.name} <span className="font-mono text-xs text-muted-foreground">{e.code}</span></span>{e.ackedAt ? <Pill color="emerald" dot>{formatDate(e.ackedAt)}</Pill> : <Pill color="amber">Not yet</Pill>}</li>)}</ul>
         )}
       </DialogContent>
@@ -205,7 +205,7 @@ function Workplace() {
         <div><h1 className="text-3xl leading-tight font-bold tracking-tight">{k.title}</h1><p className="mt-0.5 text-sm text-muted-foreground">Approved events are solid, waiting ones are faded. Click one to see it.</p></div>
         <div className="flex flex-wrap gap-2">{toggle}{add}</div>
       </div>
-      {!cal.data ? <PageLoading /> : (
+      {cal.error && !cal.data ? <ErrorState error={cal.error} onRetry={() => void cal.reload()} /> : !cal.data ? <PageLoading /> : (
         <MonthCalendar month={month} onMonth={setMonth} onPick={(id) => setViewing(cal.data!.data.find((x) => x.id === id) ?? null)}
           onDay={can("hr.workplace.create") ? (d) => setEditing({ ...BLANK_EVENT, startsOn: d }) : undefined}
           items={cal.data.data.filter((x) => x.startsOn && x.status !== "rejected").map((x) => ({ id: x.id, title: `${x.startsAt ? `${x.startsAt} ` : ""}${x.title}`, from: x.startsOn!, to: x.endsOn, color: EVENT_COLORS[(x.category ?? "").length % EVENT_COLORS.length], striped: x.status !== "approved", sub: x.location }))} />

@@ -153,14 +153,15 @@ router.post('/ai/test', requirePermission('ai.settings.edit'), async (req: Reque
 /** Whether Ask AHEAD can be used now by this person: drives the ✦ button and the panel's notices */
 router.get('/ai/status', requirePermission('ai.assistant.view'), tx(async (req, res) => {
   const ctx = req.ctx!;
-  const [settings, plan] = await Promise.all([readSettings(ctx.tenantId), planAi(ctx.tenantId)]);
+  const [settings, plan, cfg] = await Promise.all([readSettings(ctx.tenantId), planAi(ctx.tenantId), routing()]);
+  const quality = effectiveQuality(settings.quality, plan.qualities);
   const inPlan = plan.features.includes('assistant');
   const on = settings.enabled && featureOn(settings, 'assistant');
   const wallet = await walletSummary(ctx.tenantId, ctx.userId, ctx.roleId, currentPeriod(plan.anchorDay), plan.creditsPerMonth, settings.personCapPct, plan.extraCredits);
   const usable = (f: 'capture' | 'search' | 'voice' | 'insights' | 'drafting') => settings.enabled && plan.features.includes(f) && featureOn(settings, f);
   // Voice: "server" when a model that hears audio is open at this AI level, else the browser's own speech
-  const voice = !usable('voice') ? null : (await serverVoice(effectiveQuality(settings.quality, plan.qualities), settings)) ? 'server' : 'browser';
-  res.json({ voice, summary: usable('insights'), writing: usable('drafting'),  available: inPlan && on, inPlan, enabled: settings.enabled, featureOn: featureOn(settings, 'assistant'), capture: usable('capture'), search: usable('search'), left: Math.min(wallet.left, Math.max(0, wallet.mine.cap - wallet.mine.used)), businessLeft: wallet.left });
+  const voice = !usable('voice') ? null : (await serverVoice(quality, settings)) ? 'server' : 'browser';
+  res.json({ typical: { question: typicalAt(cfg, quality, 'question')?.credits ?? null, bill: typicalAt(cfg, quality, 'bill')?.credits ?? null }, voice, summary: usable('insights'), writing: usable('drafting'),  available: inPlan && on, inPlan, enabled: settings.enabled, featureOn: featureOn(settings, 'assistant'), capture: usable('capture'), search: usable('search'), left: Math.min(wallet.left, Math.max(0, wallet.mine.cap - wallet.mine.used)), businessLeft: wallet.left });
 }));
 
 /**

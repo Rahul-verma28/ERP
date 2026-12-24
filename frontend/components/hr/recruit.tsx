@@ -86,7 +86,7 @@ export function JobDialog({ job, onClose, onSaved }: { job: Job | null; onClose:
           <Field label="Salary up to (a month)" error={errors.maxSalaryPaise}><MoneyInput value={f.maxSalaryPaise} onChange={(v) => set("maxSalaryPaise", v)} aria-label="Salary up to" /></Field>
           <Field label="Skills" className="sm:col-span-2" hint="Type one and press Enter">
             <div className="grid gap-2">
-              <Input value={f.skill} maxLength={40} onChange={(e) => set("skill", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill() } }} placeholder="e.g. Tally, Hindi, Two-wheeler" />
+              <Input value={f.skill} aria-label="Skills" maxLength={40} onChange={(e) => set("skill", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill() } }} placeholder="e.g. Tally, Hindi, Two-wheeler" />
               {f.skills.length > 0 && <div className="flex flex-wrap gap-1.5">{f.skills.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">{s}<button type="button" aria-label={`Remove ${s}`} onClick={() => set("skills", f.skills.filter((x) => x !== s))}><X className="size-3" /></button></span>)}</div>}
             </div>
           </Field>

@@ -114,7 +114,7 @@ function Checklists() {
         id="hr-checklists"
         load={localList(async () => (await api.get<{ data: Row[] }>("/hr/records/checklist")).data, (r, q) => r.data.name.toLowerCase().includes(q))}
         params={{ v: String(version) }}
-        header={{ title: "Onboarding checklists", description: "Pick one when starting a new joiner's onboarding. The default is chosen for you.", primary: add }}
+        header={{ inPage: true, title: "Onboarding checklists", description: "Pick one when starting a new joiner's onboarding. The default is chosen for you.", primary: add }}
         columns={columns}
         searchPlaceholder="Search checklist"
         rowClick={(r) => edit && setEditing(r)}

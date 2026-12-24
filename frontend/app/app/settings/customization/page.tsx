@@ -15,6 +15,7 @@ import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { InlineSave } from "@/components/save-bar"
+import { ErrorState, NoAccess, PageLoading } from "@/components/page-states"
 
 interface FieldDef {
   id: string
@@ -71,7 +72,7 @@ function Terminology({ editable }: { editable: boolean }) {
   // The words being edited; null = as saved
   const [draft, setDraft] = React.useState<Record<string, string> | null>(null)
   const [busy, setBusy] = React.useState(false)
-  if (!res.data) return null
+  if (!res.data) return res.error ? <ErrorState error={res.error} onRetry={() => void res.reload()} /> : <PageLoading />
   const data = { terms: draft ?? res.data.terms }
   const setData = (next: { terms: Record<string, string> }) => setDraft(next.terms)
   const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(res.data.terms)
@@ -115,18 +116,27 @@ function Terminology({ editable }: { editable: boolean }) {
 
 function CustomFields({ editable }: { editable: boolean }) {
   const [entity, setEntity] = React.useState<string>("contact")
-  const { data, reload } = useApi<{ data: FieldDef[] }>(`/config/fields?entity=${entity}`)
+  const { data, error: loadError, reload } = useApi<{ data: FieldDef[] }>(`/config/fields?entity=${entity}`)
   const [open, setOpen] = React.useState(false)
   const [form, setForm] = React.useState({ label: "", key: "", type: "text", required: false, options: "" })
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [error, setError] = React.useState<string | null>(null)
+  const [busy, setBusy] = React.useState(false)
 
   const toKey = (label: string) => label.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/^(\d)/, "f_$1").slice(0, 40)
 
   async function create(e: React.FormEvent) {
     e.preventDefault()
+    if (busy) return
     setError(null)
-    setErrors({})
+    const needsOptions = ["dropdown", "multi_select"].includes(form.type)
+    const missing = {
+      ...(form.label.trim() ? {} : { label: "Enter the field name" }),
+      ...(needsOptions && !form.options.split(",").some((s) => s.trim()) ? { options: "Enter at least one option" } : {}),
+    }
+    setErrors(missing)
+    if (Object.keys(missing).length) return
+    setBusy(true)
     try {
       await api.post("/config/fields", {
         entity,
@@ -134,7 +144,7 @@ function CustomFields({ editable }: { editable: boolean }) {
         key: form.key || toKey(form.label),
         type: form.type,
         required: form.required,
-        options: ["dropdown", "multi_select"].includes(form.type) ? form.options.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
+        options: needsOptions ? form.options.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
       })
       toast.success("Field added")
       setOpen(false)
@@ -143,6 +153,8 @@ function CustomFields({ editable }: { editable: boolean }) {
     } catch (err) {
       if (err instanceof ApiError) setErrors(err.fields)
       setError(errorMessage(err))
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -176,6 +188,7 @@ function CustomFields({ editable }: { editable: boolean }) {
             </Button>
           )}
         </div>
+        {loadError && !data && <ErrorState error={loadError} onRetry={() => void reload()} />}
         <ul className="grid gap-2">
           {data?.data.length === 0 && <li className="text-sm text-muted-foreground">No custom fields for this record type yet.</li>}
           {data?.data.map((f) => (
@@ -203,9 +216,9 @@ function CustomFields({ editable }: { editable: boolean }) {
             <DialogTitle>Add custom field</DialogTitle>
             <DialogDescription>Applies to {ENTITIES.find(([k]) => k === entity)?.[1].toLowerCase()}.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={create} className="grid gap-4">
-            <Field label="Label" error={errors.label}>
-              <Input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} required />
+          <form onSubmit={create} className="grid gap-4" noValidate>
+            <Field label="Label" error={errors.label} required>
+              <Input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} aria-invalid={!!errors.label} />
             </Field>
             <Field label="Key" error={errors.key} hint={`Used in imports and reports · ${form.key || toKey(form.label) || "auto"}`}>
               <Input value={form.key} placeholder={toKey(form.label)} onChange={(e) => setForm({ ...form, key: e.target.value })} />
@@ -220,8 +233,8 @@ function CustomFields({ editable }: { editable: boolean }) {
               </NativeSelect>
             </Field>
             {["dropdown", "multi_select"].includes(form.type) && (
-              <Field label="Options" error={errors.options} hint="Separate with commas">
-                <Input value={form.options} onChange={(e) => setForm({ ...form, options: e.target.value })} required />
+              <Field label="Options" error={errors.options} required hint="Separate with commas">
+                <Input value={form.options} onChange={(e) => setForm({ ...form, options: e.target.value })} aria-invalid={!!errors.options} />
               </Field>
             )}
             <div className="flex items-center gap-2">
@@ -230,7 +243,7 @@ function CustomFields({ editable }: { editable: boolean }) {
             </div>
             <FormError message={error} />
             <DialogFooter>
-              <Button type="submit">Add field</Button>
+              <Button type="submit" disabled={busy}>{busy ? "Adding…" : "Add field"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -242,6 +255,7 @@ function CustomFields({ editable }: { editable: boolean }) {
 export default function CustomizationPage() {
   const { can } = useAuth()
   const editable = can("tenant.config.edit")
+  if (!can("tenant.config.view")) return <NoAccess what="Customization" />
   return (
     <div className="grid gap-6">
       <Terminology editable={editable} />

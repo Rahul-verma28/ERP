@@ -144,7 +144,7 @@ export default function FilesPage() {
         }}
         // Re-read the list whenever the library itself reloads (after a delete, the new data)
         params={{ v: lib ? `${lib.usage.files}-${lib.usage.usedBytes}-${lib.data[0]?.id ?? ""}` : "loading" }}
-        header={{ title: "All files", description: "Open any file, see where it is used, and delete files nothing uses." }}
+        header={{ inPage: true, title: "All files", description: "Open any file, see where it is used, and delete files nothing uses." }}
         presetLabel="Show"
         presets={[
           { key: "all", label: "All", params: {}, countKey: "all" },

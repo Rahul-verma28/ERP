@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { toast } from "sonner"
 import { Eye, Pencil, Users } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/common"
@@ -9,7 +10,7 @@ import { DataList, localList, type Column, type ViewPreset } from "@/components/
 import { Avatar, Pill } from "@/components/page-parts"
 import { HrTabs, TABS } from "@/components/hr/pickers"
 import { SalaryDialog } from "@/components/hr/employee-dialogs"
-import { api } from "@/lib/api"
+import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { formatPaise } from "@/lib/format"
 import type { Employee } from "@/lib/hr"
@@ -25,7 +26,7 @@ export default function SalariesPage() {
   const [version, setVersion] = React.useState(0)
   const [editing, setEditing] = React.useState<Employee | null>(null)
   if (!can("hr.payroll.view")) return <NoAccessPage title="Salary structure" permission="hr.payroll.view" />
-  const open = async (r: Row) => setEditing(await api.get<Employee>(`/hr/employees/${r.id}`))
+  const open = (r: Row) => api.get<Employee>(`/hr/employees/${r.id}`).then(setEditing).catch((e) => toast.error(errorMessage(e)))
   const columns: Column<Row>[] = [
     { key: "name", header: "Employee", hideable: false, sort: (r) => r.name, csv: (r) => r.name, cell: (r) => <span className="flex items-center gap-2.5"><Avatar name={r.name} className="size-8" /><span><span className="block font-medium">{r.name}</span><span className="text-xs text-muted-foreground">{r.email ?? r.phone ?? "—"}</span></span></span> },
     { key: "code", header: "Employee ID", sort: (r) => r.code, csv: (r) => r.code, cell: (r) => <span className="inline-flex w-fit rounded-lg border px-2 py-0.5 font-mono text-xs font-medium text-primary">{r.code}</span> },

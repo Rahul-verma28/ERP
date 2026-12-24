@@ -123,12 +123,12 @@ function Categories({ kind }: { kind: "expense" | "income" }) {
 function ReceiptRule() {
   const { can, reload: reloadMe } = useAuth()
   // The rule lives in the business settings: only those who may see them load it
-  const { data, reload } = useSharedApi<{ preferences: { finance?: { receiptRequiredAbovePaise: number | null } } }>(can("tenant.settings.view") ? "/tenant/workspace" : null)
+  const { data, error, reload } = useSharedApi<{ preferences: { finance?: { receiptRequiredAbovePaise: number | null } } }>(can("tenant.settings.view") ? "/tenant/workspace" : null)
   const saved = data?.preferences.finance?.receiptRequiredAbovePaise ?? null
   const [on, setOn] = React.useState<boolean | null>(null)
   const [above, setAbove] = React.useState<number | null | undefined>(undefined)
   const [busy, setBusy] = React.useState(false)
-  if (!data) return null
+  if (!data) return error ? <ErrorState error={error} onRetry={() => void reload()} /> : null
   const edit = can("tenant.settings.edit")
   const isOn = on ?? saved != null
   const value = above === undefined ? saved : above
@@ -180,13 +180,13 @@ const dayBefore = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_
 /** Closed months stay as they were reported: nothing up to the chosen day can be added, changed or cancelled */
 function BooksLock() {
   const { can } = useAuth()
-  const { data, reload } = useSharedApi<{ preferences: { finance?: { lockedUpTo?: string | null } } }>(can("tenant.settings.view") ? "/tenant/workspace" : null)
+  const { data, error: loadError, reload } = useSharedApi<{ preferences: { finance?: { lockedUpTo?: string | null } } }>(can("tenant.settings.view") ? "/tenant/workspace" : null)
   const saved = data?.preferences.finance?.lockedUpTo ?? null
   const [on, setOn] = React.useState<boolean | null>(null)
   const [upTo, setUpTo] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
   const [opening, setOpening] = React.useState(false)
-  if (!data) return null
+  if (!data) return loadError ? <ErrorState error={loadError} onRetry={() => void reload()} /> : null
   const edit = can("tenant.settings.edit")
   const today = todayInIndia()
   const isOn = on ?? saved != null

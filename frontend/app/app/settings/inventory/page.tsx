@@ -10,6 +10,7 @@ import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { InlineSave } from "@/components/save-bar"
+import { ErrorState, NoAccess, PageLoading } from "@/components/page-states"
 
 // How stock behaves in this business.
 
@@ -22,7 +23,8 @@ export default function InventorySettingsPage() {
   const current = ws.data?.preferences.inventory
   const v = form ?? (current ? { blockNegative: current.blockNegative, adjustmentApprovalPaise: current.adjustmentApprovalPaise, backdateDays: String(current.backdateDays), valuation: current.valuation, nearExpiryDays: String(current.nearExpiryDays), purchaseOrders: current.purchaseOrders } : null)
   const dirty = !!form && !!current && JSON.stringify(form) !== JSON.stringify({ blockNegative: current.blockNegative, adjustmentApprovalPaise: current.adjustmentApprovalPaise, backdateDays: String(current.backdateDays), valuation: current.valuation, nearExpiryDays: String(current.nearExpiryDays), purchaseOrders: current.purchaseOrders })
-  if (!can("tenant.settings.view") || !v) return null
+  if (!can("tenant.settings.view")) return <NoAccess what="Inventory settings" />
+  if (!v) return ws.error ? <ErrorState error={ws.error} onRetry={() => void ws.reload()} /> : <PageLoading />
   const editable = can("tenant.settings.edit")
   async function save() {
     setBusy(true)
