@@ -87,7 +87,7 @@ export function InviteDialog({ branches, employee, onClose, onSaved }: { branche
 
   return (
     <Dialog open onOpenChange={(o) => !o && (link ? onSaved() : onClose())}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader><DialogTitle>{employee ? `App login for ${employee.name}` : "Invite a user"}</DialogTitle><DialogDescription>{employee ? "They get a link by email or SMS to set a password. Once they join, the login is linked to their employee record, so they can clock in, apply for leave and see payslips." : "They get a link by email or SMS to set their password and join. It works for 7 days."}</DialogDescription></DialogHeader>
         {link ? (
           <div className="grid gap-3">

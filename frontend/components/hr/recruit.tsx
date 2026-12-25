@@ -73,28 +73,30 @@ export function JobDialog({ job, onClose, onSaved }: { job: Job | null; onClose:
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>{job ? `Edit ${job.title}` : "Open a job"}</DialogTitle><DialogDescription>A role you are hiring for. Candidates are added against it.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Job title" required error={errors.title}><Input value={f.title} autoFocus maxLength={120} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Sales executive" /></Field>
-          <Field label="Type"><NativeSelect value={f.employmentType} aria-label="Type" onChange={(e) => set("employmentType", e.target.value as EmploymentType)}>{(Object.keys(EMPLOYMENT_LABEL) as EmploymentType[]).map((k) => <option key={k} value={k}>{EMPLOYMENT_LABEL[k]}</option>)}</NativeSelect></Field>
-          <Field label="Department"><DepartmentSelect value={f.departmentId} onChange={(v) => set("departmentId", v)} aria-label="Department" /></Field>
-          <Field label="Openings" error={errors.positions}><NumberStepper min={1} max={500} value={f.positions} onChange={(v) => set("positions", v)} aria-label="Openings" /></Field>
-          {(branches.data?.data.length ?? 0) > 1 && <Field label="Branch"><SearchSelect value={f.branchId} onChange={(v) => set("branchId", v)} options={[{ value: "", label: "Any branch" }, ...activeOr(branches.data?.data ?? [], f.branchId).map((b) => ({ value: b.id, label: b.name }))]} aria-label="Branch" /></Field>}
-          <Field label="Location"><ListSelect list="jobLocations" value={f.location} onChange={(v) => set("location", v)} aria-label="Location" /></Field>
-          <Field label="Experience from (years)"><NumberStepper max={50} value={f.minExp} onChange={(v) => set("minExp", v)} placeholder="Any" aria-label="Minimum experience" /></Field>
-          <Field label="Experience up to (years)" error={errors.maxExp}><NumberStepper max={50} value={f.maxExp} onChange={(v) => set("maxExp", v)} placeholder="Any" aria-label="Maximum experience" /></Field>
-          <Field label="Salary from (a month)"><MoneyInput value={f.minSalaryPaise} onChange={(v) => set("minSalaryPaise", v)} aria-label="Salary from" /></Field>
-          <Field label="Salary up to (a month)" error={errors.maxSalaryPaise}><MoneyInput value={f.maxSalaryPaise} onChange={(v) => set("maxSalaryPaise", v)} aria-label="Salary up to" /></Field>
-          <Field label="Skills" className="sm:col-span-2" hint="Type one and press Enter">
-            <div className="grid gap-2">
-              <Input value={f.skill} aria-label="Skills" maxLength={40} onChange={(e) => set("skill", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill() } }} onBlur={addSkill} placeholder="e.g. Tally, Hindi, Two-wheeler" />
-              {f.skills.length > 0 && <div className="flex flex-wrap gap-1.5">{f.skills.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">{s}<button type="button" aria-label={`Remove ${s}`} onClick={() => set("skills", f.skills.filter((x) => x !== s))}><X className="size-3" /></button></span>)}</div>}
-            </div>
-          </Field>
-          <Field label="Last date to apply"><Input type="date" value={f.closesOn} min={todayInIndia()} onChange={(e) => set("closesOn", e.target.value)} /></Field>
-          <Field label="Status"><NativeSelect value={f.status} aria-label="Status" onChange={(e) => set("status", e.target.value as Job["status"])}>{Object.entries(JOB_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</NativeSelect></Field>
-          <Field label="About the job" className="sm:col-span-2"><Textarea rows={3} maxLength={5000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="What they will do, timings, what you offer" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!job && unchanged)}>{busy ? "Saving…" : job ? "Save job" : "Open job"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Job title" required error={errors.title}><Input value={f.title} autoFocus maxLength={120} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Sales executive" /></Field>
+            <Field label="Type"><NativeSelect value={f.employmentType} aria-label="Type" onChange={(e) => set("employmentType", e.target.value as EmploymentType)}>{(Object.keys(EMPLOYMENT_LABEL) as EmploymentType[]).map((k) => <option key={k} value={k}>{EMPLOYMENT_LABEL[k]}</option>)}</NativeSelect></Field>
+            <Field label="Department"><DepartmentSelect value={f.departmentId} onChange={(v) => set("departmentId", v)} aria-label="Department" /></Field>
+            <Field label="Openings" error={errors.positions}><NumberStepper min={1} max={500} value={f.positions} onChange={(v) => set("positions", v)} aria-label="Openings" /></Field>
+            {(branches.data?.data.length ?? 0) > 1 && <Field label="Branch"><SearchSelect value={f.branchId} onChange={(v) => set("branchId", v)} options={[{ value: "", label: "Any branch" }, ...activeOr(branches.data?.data ?? [], f.branchId).map((b) => ({ value: b.id, label: b.name }))]} aria-label="Branch" /></Field>}
+            <Field label="Location"><ListSelect list="jobLocations" value={f.location} onChange={(v) => set("location", v)} aria-label="Location" /></Field>
+            <Field label="Experience from (years)"><NumberStepper max={50} value={f.minExp} onChange={(v) => set("minExp", v)} placeholder="Any" aria-label="Minimum experience" /></Field>
+            <Field label="Experience up to (years)" error={errors.maxExp}><NumberStepper max={50} value={f.maxExp} onChange={(v) => set("maxExp", v)} placeholder="Any" aria-label="Maximum experience" /></Field>
+            <Field label="Salary from (a month)"><MoneyInput value={f.minSalaryPaise} onChange={(v) => set("minSalaryPaise", v)} aria-label="Salary from" /></Field>
+            <Field label="Salary up to (a month)" error={errors.maxSalaryPaise}><MoneyInput value={f.maxSalaryPaise} onChange={(v) => set("maxSalaryPaise", v)} aria-label="Salary up to" /></Field>
+            <Field label="Skills" className="sm:col-span-2" hint="Type one and press Enter">
+              <div className="grid gap-2">
+                <Input value={f.skill} aria-label="Skills" maxLength={40} onChange={(e) => set("skill", e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill() } }} onBlur={addSkill} placeholder="e.g. Tally, Hindi, Two-wheeler" />
+                {f.skills.length > 0 && <div className="flex flex-wrap gap-1.5">{f.skills.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">{s}<button type="button" aria-label={`Remove ${s}`} onClick={() => set("skills", f.skills.filter((x) => x !== s))}><X className="size-3" /></button></span>)}</div>}
+              </div>
+            </Field>
+            <Field label="Last date to apply"><Input type="date" value={f.closesOn} min={todayInIndia()} onChange={(e) => set("closesOn", e.target.value)} /></Field>
+            <Field label="Status"><NativeSelect value={f.status} aria-label="Status" onChange={(e) => set("status", e.target.value as Job["status"])}>{Object.entries(JOB_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</NativeSelect></Field>
+            <Field label="About the job" className="sm:col-span-2"><Textarea rows={3} maxLength={5000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="What they will do, timings, what you offer" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!job && unchanged)}>{busy ? "Saving…" : job ? "Save job" : "Open job"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
@@ -140,20 +142,22 @@ export function CandidateDialog({ candidate, jobId, onClose, onSaved }: { candid
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader><DialogTitle>{candidate ? `Edit ${candidate.name}` : "Add candidate"}</DialogTitle><DialogDescription>Someone who applied or was referred.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="For the job" required error={errors.jobId} className="sm:col-span-2"><SearchSelect value={f.jobId} onChange={(v) => set("jobId", v)} searchable options={(jobs.data?.data ?? []).filter((j) => j.status !== "closed" || j.id === f.jobId).map((j) => ({ value: j.id, label: j.title, keywords: j.department ?? "" }))} placeholder="Choose the job" aria-label="Job" /></Field>
-          <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={120} onChange={(e) => set("name", e.target.value)} placeholder="Full name" /></Field>
-          <Field label="Mobile" required error={errors.phone}><Input value={f.phone} inputMode="numeric" maxLength={10} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} placeholder="10-digit mobile" /></Field>
-          <Field label="Email" error={errors.email}><Input type="email" value={f.email} maxLength={160} onChange={(e) => set("email", e.target.value)} placeholder="name@example.com" /></Field>
-          <Field label="Came through"><ListSelect list="candidateSources" value={f.source} onChange={(v) => set("source", v)} aria-label="Source" /></Field>
-          <Field label="Experience (years)"><NumberStepper decimals max={60} step={0.5} value={f.experience} onChange={(v) => set("experience", v)} placeholder="e.g. 2" aria-label="Experience" /></Field>
-          <Field label="Current salary (a month)"><MoneyInput value={f.currentCtcPaise} onChange={(v) => set("currentCtcPaise", v)} aria-label="Current salary" /></Field>
-          <Field label="Expects (a month)"><MoneyInput value={f.expectedCtcPaise} onChange={(v) => set("expectedCtcPaise", v)} aria-label="Expected salary" /></Field>
-          <Field label="Resume" required={!candidate} error={errors.resumeUrl} className="sm:col-span-2" hint="PDF or Word"><FileField value={f.resumeUrl} onChange={(v) => set("resumeUrl", v ?? "")} prompt="Upload the resume" /></Field>
-          <Field label="Your rating" className="sm:col-span-2"><span className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-label={`${n} of 5`} aria-pressed={f.rating === n} onClick={() => set("rating", f.rating === n ? 0 : n)} className={cn("size-8 rounded-lg border text-sm font-semibold", n <= f.rating && "border-warning-border bg-warning-subtle text-warning dark:bg-warning-solid/20 ")}>{n}</button>)}</span></Field>
-          <Field label="Notes" className="sm:col-span-2"><Textarea rows={2} maxLength={3000} value={f.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Anything from the call or CV" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!candidate && unchanged)}>{busy ? "Saving…" : candidate ? "Save" : "Add candidate"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="For the job" required error={errors.jobId} className="sm:col-span-2"><SearchSelect value={f.jobId} onChange={(v) => set("jobId", v)} searchable options={(jobs.data?.data ?? []).filter((j) => j.status !== "closed" || j.id === f.jobId).map((j) => ({ value: j.id, label: j.title, keywords: j.department ?? "" }))} placeholder="Choose the job" aria-label="Job" /></Field>
+            <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={120} onChange={(e) => set("name", e.target.value)} placeholder="Full name" /></Field>
+            <Field label="Mobile" required error={errors.phone}><Input value={f.phone} inputMode="numeric" maxLength={10} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} placeholder="10-digit mobile" /></Field>
+            <Field label="Email" error={errors.email}><Input type="email" value={f.email} maxLength={160} onChange={(e) => set("email", e.target.value)} placeholder="name@example.com" /></Field>
+            <Field label="Came through"><ListSelect list="candidateSources" value={f.source} onChange={(v) => set("source", v)} aria-label="Source" /></Field>
+            <Field label="Experience (years)"><NumberStepper decimals max={60} step={0.5} value={f.experience} onChange={(v) => set("experience", v)} placeholder="e.g. 2" aria-label="Experience" /></Field>
+            <Field label="Current salary (a month)"><MoneyInput value={f.currentCtcPaise} onChange={(v) => set("currentCtcPaise", v)} aria-label="Current salary" /></Field>
+            <Field label="Expects (a month)"><MoneyInput value={f.expectedCtcPaise} onChange={(v) => set("expectedCtcPaise", v)} aria-label="Expected salary" /></Field>
+            <Field label="Resume" required={!candidate} error={errors.resumeUrl} className="sm:col-span-2" hint="PDF or Word"><FileField value={f.resumeUrl} onChange={(v) => set("resumeUrl", v ?? "")} prompt="Upload the resume" /></Field>
+            <Field label="Your rating" className="sm:col-span-2"><span className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-label={`${n} of 5`} aria-pressed={f.rating === n} onClick={() => set("rating", f.rating === n ? 0 : n)} className={cn("size-8 rounded-lg border text-sm font-semibold", n <= f.rating && "border-warning-border bg-warning-subtle text-warning dark:bg-warning-solid/20 ")}>{n}</button>)}</span></Field>
+            <Field label="Notes" className="sm:col-span-2"><Textarea rows={2} maxLength={3000} value={f.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Anything from the call or CV" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!candidate && unchanged)}>{busy ? "Saving…" : candidate ? "Save" : "Add candidate"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
@@ -196,20 +200,22 @@ export function InterviewDialog({ interview, candidateId, onClose, onSaved }: { 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>{interview ? "Edit interview" : "Schedule interview"}</DialogTitle><DialogDescription>The candidate moves to the Interview stage.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Candidate" required error={errors.candidateId} className="sm:col-span-2"><SearchSelect value={f.candidateId} onChange={(v) => set("candidateId", v)} searchable options={(cands.data?.data ?? []).filter((c) => !["hired", "rejected"].includes(c.stage) || c.id === f.candidateId).map((c) => ({ value: c.id, label: `${c.name} · ${c.job}`, keywords: c.phone ?? "" }))} placeholder="Choose the candidate" aria-label="Candidate" /></Field>
-          <Field label="Round" required error={errors.round}><Input value={f.round} maxLength={60} onChange={(e) => set("round", e.target.value)} placeholder="e.g. HR round, Practical test" /></Field>
-          <Field label="How"><NativeSelect value={f.mode} aria-label="How" onChange={(e) => set("mode", e.target.value as Interview["mode"])}>{Object.entries(MODE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</NativeSelect></Field>
-          <Field label="Date" required error={errors.onDate}><Input type="date" value={f.onDate} onChange={(e) => set("onDate", e.target.value)} /></Field>
-          <Field label="Time"><Input type="time" value={f.atTime} onChange={(e) => set("atTime", e.target.value)} /></Field>
-          <Field label="Interviewers" className="sm:col-span-2">
-            <div className="grid gap-2">
-              <EmployeeSelect value={pick} onChange={(v) => { if (v && !f.interviewerIds.includes(v)) set("interviewerIds", [...f.interviewerIds, v]); setPick("") }} placeholder="Add an interviewer" aria-label="Add interviewer" />
-              {f.interviewerIds.length > 0 && <div className="flex flex-wrap gap-1.5">{f.interviewerIds.map((id) => { const n = emps.data?.data.find((e) => e.id === id)?.name ?? "—"; return <span key={id} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">{n}<button type="button" aria-label={`Remove ${n}`} onClick={() => set("interviewerIds", f.interviewerIds.filter((x) => x !== id))}><X className="size-3" /></button></span> })}</div>}
-            </div>
-          </Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!interview && unchanged)}>{busy ? "Saving…" : interview ? "Save" : "Schedule"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Candidate" required error={errors.candidateId} className="sm:col-span-2"><SearchSelect value={f.candidateId} onChange={(v) => set("candidateId", v)} searchable options={(cands.data?.data ?? []).filter((c) => !["hired", "rejected"].includes(c.stage) || c.id === f.candidateId).map((c) => ({ value: c.id, label: `${c.name} · ${c.job}`, keywords: c.phone ?? "" }))} placeholder="Choose the candidate" aria-label="Candidate" /></Field>
+            <Field label="Round" required error={errors.round}><Input value={f.round} maxLength={60} onChange={(e) => set("round", e.target.value)} placeholder="e.g. HR round, Practical test" /></Field>
+            <Field label="How"><NativeSelect value={f.mode} aria-label="How" onChange={(e) => set("mode", e.target.value as Interview["mode"])}>{Object.entries(MODE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</NativeSelect></Field>
+            <Field label="Date" required error={errors.onDate}><Input type="date" value={f.onDate} onChange={(e) => set("onDate", e.target.value)} /></Field>
+            <Field label="Time"><Input type="time" value={f.atTime} onChange={(e) => set("atTime", e.target.value)} /></Field>
+            <Field label="Interviewers" className="sm:col-span-2">
+              <div className="grid gap-2">
+                <EmployeeSelect value={pick} onChange={(v) => { if (v && !f.interviewerIds.includes(v)) set("interviewerIds", [...f.interviewerIds, v]); setPick("") }} placeholder="Add an interviewer" aria-label="Add interviewer" />
+                {f.interviewerIds.length > 0 && <div className="flex flex-wrap gap-1.5">{f.interviewerIds.map((id) => { const n = emps.data?.data.find((e) => e.id === id)?.name ?? "—"; return <span key={id} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">{n}<button type="button" aria-label={`Remove ${n}`} onClick={() => set("interviewerIds", f.interviewerIds.filter((x) => x !== id))}><X className="size-3" /></button></span> })}</div>}
+              </div>
+            </Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!interview && unchanged)}>{busy ? "Saving…" : interview ? "Save" : "Schedule"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -240,7 +240,7 @@ export function ReceiveDialog({ initial, bill, onClose, onSaved }: {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className={cn("max-h-[92vh] overflow-y-auto", walkIn ? "sm:max-w-lg" : "sm:max-w-3xl")}>
+      <DialogContent className={walkIn ? "sm:max-w-lg" : "sm:max-w-3xl"}>
         <DialogHeader>
           <DialogTitle>Receive payment</DialogTitle>
           <DialogDescription>{walkIn ? `Due on ${bill!.number}: ${formatPaise(bill!.duePaise)}` : "Money from a customer. Put it on their bills; anything left stays as an advance."}</DialogDescription>
@@ -327,7 +327,7 @@ export function ReceiveDialog({ initial, bill, onClose, onSaved }: {
           )}
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save payment"}</Button>
           </DialogFooter>
         </form>

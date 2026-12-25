@@ -72,28 +72,30 @@ export function LeaveDialog({ leave, employeeId: fixed, onClose, onSaved }: { le
           <DialogTitle>{leave ? "Change leave request" : own ? "Apply for leave" : "Add leave"}</DialogTitle>
           <DialogDescription>Weekly offs and holidays inside the dates are not counted.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          {!own && !fixed && !leave && <Field label="Employee" required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={(v) => set("employeeId", v)} aria-label="Employee" /></Field>}
-          <Field label="Leave type" required error={errors.leaveTypeId} className="sm:col-span-2">
-            <div className="grid gap-2 sm:grid-cols-2">
-              {types.map((t) => {
-                const l = left(t.id)
-                return (
-                  <button key={t.id} type="button" onClick={() => set("leaveTypeId", t.id)} aria-pressed={f.leaveTypeId === t.id} className={cn("flex items-center justify-between rounded-xl border px-3 py-2 text-left text-sm transition-colors hover:bg-muted/50", f.leaveTypeId === t.id && "border-primary bg-primary/5 ring-1 ring-primary")}>
-                    <span><span className="block font-medium">{t.name}</span><span className="text-xs text-muted-foreground">{t.paid ? "Paid" : "Unpaid"}</span></span>
-                    <span className="text-right text-xs text-muted-foreground">{t.daysPerYear ? <><strong className="block text-base text-foreground tabular-nums">{l?.left ?? t.daysPerYear}</strong>left</> : "No limit"}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </Field>
-          <Field label="From" required error={errors.fromDate}><Input type="date" value={f.fromDate} onChange={(e) => set("fromDate", e.target.value)} /></Field>
-          <Field label="To" required error={errors.toDate}><Input type="date" value={f.toDate} min={f.fromDate} onChange={(e) => set("toDate", e.target.value)} /></Field>
-          {sameDay && <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span><span className="font-medium">Half day</span><span className="block text-xs text-muted-foreground">Counts as 0.5 day</span></span><Switch checked={f.halfDay} onCheckedChange={(v) => set("halfDay", v)} aria-label="Half day" /></label>}
-          <Field label="Reason" required error={errors.reason} className="sm:col-span-2"><Textarea rows={2} maxLength={500} value={f.reason} onChange={(e) => set("reason", e.target.value)} placeholder="e.g. Sister's wedding in Kanpur" /></Field>
-          <Field label="Proof" error={errors.attachmentUrl} className="sm:col-span-2" hint={proofAfter != null ? `Needed when this leave is longer than ${proofAfter} day${proofAfter === 1 ? "" : "s"}, e.g. a medical certificate` : "Optional: a medical certificate or other proof"}><FileField value={f.attachmentUrl} onChange={(v) => set("attachmentUrl", v ?? "")} prompt="Upload proof" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2">
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {!own && !fixed && !leave && <Field label="Employee" required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={(v) => set("employeeId", v)} aria-label="Employee" /></Field>}
+            <Field label="Leave type" required error={errors.leaveTypeId} className="sm:col-span-2">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {types.map((t) => {
+                  const l = left(t.id)
+                  return (
+                    <button key={t.id} type="button" onClick={() => set("leaveTypeId", t.id)} aria-pressed={f.leaveTypeId === t.id} className={cn("flex items-center justify-between rounded-xl border px-3 py-2 text-left text-sm transition-colors hover:bg-muted/50", f.leaveTypeId === t.id && "border-primary bg-primary/5 ring-1 ring-primary")}>
+                      <span><span className="block font-medium">{t.name}</span><span className="text-xs text-muted-foreground">{t.paid ? "Paid" : "Unpaid"}</span></span>
+                      <span className="text-right text-xs text-muted-foreground">{t.daysPerYear ? <><strong className="block text-base text-foreground tabular-nums">{l?.left ?? t.daysPerYear}</strong>left</> : "No limit"}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </Field>
+            <Field label="From" required error={errors.fromDate}><Input type="date" value={f.fromDate} onChange={(e) => set("fromDate", e.target.value)} /></Field>
+            <Field label="To" required error={errors.toDate}><Input type="date" value={f.toDate} min={f.fromDate} onChange={(e) => set("toDate", e.target.value)} /></Field>
+            {sameDay && <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span><span className="font-medium">Half day</span><span className="block text-xs text-muted-foreground">Counts as 0.5 day</span></span><Switch checked={f.halfDay} onCheckedChange={(v) => set("halfDay", v)} aria-label="Half day" /></label>}
+            <Field label="Reason" required error={errors.reason} className="sm:col-span-2"><Textarea rows={2} maxLength={500} value={f.reason} onChange={(e) => set("reason", e.target.value)} placeholder="e.g. Sister's wedding in Kanpur" /></Field>
+            <Field label="Proof" error={errors.attachmentUrl} className="sm:col-span-2" hint={proofAfter != null ? `Needed when this leave is longer than ${proofAfter} day${proofAfter === 1 ? "" : "s"}, e.g. a medical certificate` : "Optional: a medical certificate or other proof"}><FileField value={f.attachmentUrl} onChange={(v) => set("attachmentUrl", v ?? "")} prompt="Upload proof" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy || (!!leave && unchanged)}>{busy ? "Saving…" : leave ? "Save" : own ? "Request leave" : "Add leave"}</Button>
           </DialogFooter>

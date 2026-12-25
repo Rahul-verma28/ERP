@@ -149,7 +149,7 @@ export function AccountDialog({ account, initialName = "", onClose, onSaved }: {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{account ? `Edit ${account.name}` : "New account"}</DialogTitle>
           <DialogDescription>Where money sits: cash in the shop, a bank account, a UPI wallet or a credit card.</DialogDescription>
@@ -253,7 +253,7 @@ export function ExpenseDialog({ expense, copyOf, onClose, onSaved }: { expense?:
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{expense ? `Edit ${expense.number ?? "expense"}` : "New expense"}</DialogTitle>
           <DialogDescription>Money spent to run the business: rent, salary, electricity, travel. Stock you buy goes in Purchase instead.</DialogDescription>
@@ -341,17 +341,19 @@ export function IncomeDialog({ income, onClose, onSaved }: { income?: Income | n
           <DialogTitle>{income ? `Edit ${income.number}` : "Other income"}</DialogTitle>
           <DialogDescription>Money in that is not a customer payment: bank interest, commission, rent you receive, scrap sold.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Category" required error={errors.category}><CategorySelect kind="income" value={f.category} onChange={(v) => set("category", v)} aria-label="Category" /></Field>
-          <Field label="Amount received" required error={errors.amountPaise}><MoneyInput value={f.amountPaise} onChange={(v) => set("amountPaise", v)} aria-label="Amount received" autoFocus /></Field>
-          <Field label="Date" required error={errors.receivedOn}><Input type="date" value={f.receivedOn} max={today} onChange={(e) => set("receivedOn", e.target.value)} /></Field>
-          <Field label="Received in" required error={errors.accountId}><AccountSelect value={account} onChange={(v) => set("accountId", v)} aria-label="Received in" /></Field>
-          <Field label="Received from"><Input value={f.payer} maxLength={160} onChange={(e) => set("payer", e.target.value)} placeholder="e.g. HDFC Bank" /></Field>
-          <Field label="Reference"><Input value={f.reference} maxLength={60} onChange={(e) => set("reference", e.target.value)} placeholder="UTR or receipt no." /></Field>
-          <Field label="Notes" className="sm:col-span-2"><Input value={f.notes} maxLength={1000} onChange={(e) => set("notes", e.target.value)} placeholder="Optional" /></Field>
-          <Field label="Proof" className="sm:col-span-2" error={errors.attachmentUrl} hint="Optional: bank statement line, receipt"><FileField value={f.attachmentUrl} onChange={(v) => set("attachmentUrl", v ?? "")} prompt="Upload proof" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2">
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Category" required error={errors.category}><CategorySelect kind="income" value={f.category} onChange={(v) => set("category", v)} aria-label="Category" /></Field>
+            <Field label="Amount received" required error={errors.amountPaise}><MoneyInput value={f.amountPaise} onChange={(v) => set("amountPaise", v)} aria-label="Amount received" autoFocus /></Field>
+            <Field label="Date" required error={errors.receivedOn}><Input type="date" value={f.receivedOn} max={today} onChange={(e) => set("receivedOn", e.target.value)} /></Field>
+            <Field label="Received in" required error={errors.accountId}><AccountSelect value={account} onChange={(v) => set("accountId", v)} aria-label="Received in" /></Field>
+            <Field label="Received from"><Input value={f.payer} maxLength={160} onChange={(e) => set("payer", e.target.value)} placeholder="e.g. HDFC Bank" /></Field>
+            <Field label="Reference"><Input value={f.reference} maxLength={60} onChange={(e) => set("reference", e.target.value)} placeholder="UTR or receipt no." /></Field>
+            <Field label="Notes" className="sm:col-span-2"><Input value={f.notes} maxLength={1000} onChange={(e) => set("notes", e.target.value)} placeholder="Optional" /></Field>
+            <Field label="Proof" className="sm:col-span-2" error={errors.attachmentUrl} hint="Optional: bank statement line, receipt"><FileField value={f.attachmentUrl} onChange={(v) => set("attachmentUrl", v ?? "")} prompt="Upload proof" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy || (!!income && unchanged)}>{busy ? "Saving…" : income ? "Save income" : "Add income"}</Button>
           </DialogFooter>
@@ -407,16 +409,18 @@ export function TransferDialog({ from: initialFrom, onClose, onSaved }: { from?:
           <DialogTitle className="flex items-center gap-2"><ArrowRightLeft className="size-5 text-primary" /> Move money</DialogTitle>
           <DialogDescription>Between your own accounts: cash deposited in the bank, cash taken out, card bill paid. It is not income or an expense.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="From" required error={errors.fromAccountId} hint={from ? `Has ${formatPaise(from.balancePaise)}` : undefined}><AccountSelect value={f.fromAccountId} onChange={(v) => set("fromAccountId", v)} aria-label="From" /></Field>
-          <Field label="To" required error={errors.toAccountId} hint={to ? `Has ${formatPaise(to.balancePaise)}` : undefined}><AccountSelect value={f.toAccountId} exclude={f.fromAccountId} onChange={(v) => set("toAccountId", v)} aria-label="To" /></Field>
-          <Field label="Amount" required error={errors.amountPaise}><MoneyInput value={f.amountPaise} onChange={(v) => set("amountPaise", v)} aria-label="Amount" /></Field>
-          <Field label="Bank charges" hint="Taken from the From account"><MoneyInput value={f.chargesPaise} onChange={(v) => set("chargesPaise", v)} aria-label="Bank charges" /></Field>
-          <Field label="Date" required error={errors.transferOn}><Input type="date" value={f.transferOn} max={today} onChange={(e) => set("transferOn", e.target.value)} /></Field>
-          <Field label="Reference"><Input value={f.reference} maxLength={60} onChange={(e) => set("reference", e.target.value)} placeholder="Deposit slip or UTR" /></Field>
-          <Field label="Notes" className="sm:col-span-2"><Input value={f.notes} maxLength={500} onChange={(e) => set("notes", e.target.value)} placeholder="Optional" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2">
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="From" required error={errors.fromAccountId} hint={from ? `Has ${formatPaise(from.balancePaise)}` : undefined}><AccountSelect value={f.fromAccountId} onChange={(v) => set("fromAccountId", v)} aria-label="From" /></Field>
+            <Field label="To" required error={errors.toAccountId} hint={to ? `Has ${formatPaise(to.balancePaise)}` : undefined}><AccountSelect value={f.toAccountId} exclude={f.fromAccountId} onChange={(v) => set("toAccountId", v)} aria-label="To" /></Field>
+            <Field label="Amount" required error={errors.amountPaise}><MoneyInput value={f.amountPaise} onChange={(v) => set("amountPaise", v)} aria-label="Amount" /></Field>
+            <Field label="Bank charges" hint="Taken from the From account"><MoneyInput value={f.chargesPaise} onChange={(v) => set("chargesPaise", v)} aria-label="Bank charges" /></Field>
+            <Field label="Date" required error={errors.transferOn}><Input type="date" value={f.transferOn} max={today} onChange={(e) => set("transferOn", e.target.value)} /></Field>
+            <Field label="Reference"><Input value={f.reference} maxLength={60} onChange={(e) => set("reference", e.target.value)} placeholder="Deposit slip or UTR" /></Field>
+            <Field label="Notes" className="sm:col-span-2"><Input value={f.notes} maxLength={500} onChange={(e) => set("notes", e.target.value)} placeholder="Optional" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Move money"}</Button>
           </DialogFooter>

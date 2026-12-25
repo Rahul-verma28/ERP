@@ -65,17 +65,19 @@ function GoalDialog({ goal, onClose, onSaved }: { goal: Goal | null; onClose: ()
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>{goal ? "Edit goal" : "Set a goal"}</DialogTitle><DialogDescription>Something clear to reach by a date.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Employee" required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={(v) => set("employeeId", v)} aria-label="Employee" /></Field>
-          <Field label="Goal" required error={errors.title} className="sm:col-span-2"><Input value={f.title} autoFocus maxLength={160} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Sell ₹5 lakh of mobiles this quarter" /></Field>
-          <Field label="Type"><ListSelect list="goalTypes" value={f.goalType} onChange={(v) => set("goalType", v)} aria-label="Type" /></Field>
-          <Field label="Target"><Input value={f.target} maxLength={160} onChange={(e) => set("target", e.target.value)} placeholder="e.g. ₹5,00,000" /></Field>
-          <Field label="Start" required><Input type="date" value={f.startsOn} onChange={(e) => set("startsOn", e.target.value)} /></Field>
-          <Field label="Deadline" required error={errors.endsOn}><Input type="date" value={f.endsOn} min={f.startsOn} onChange={(e) => set("endsOn", e.target.value)} /></Field>
-          <Field label="Progress" className="sm:col-span-2"><NumberStepper max={100} step={10} suffix="%" value={f.progress} onChange={(v) => set("progress", v)} aria-label="Progress" /></Field>
-          <Field label="Details" className="sm:col-span-2"><Textarea rows={2} maxLength={2000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="Optional" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!goal && unchanged)}>{busy ? "Saving…" : goal ? "Save goal" : "Set goal"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Employee" required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={(v) => set("employeeId", v)} aria-label="Employee" /></Field>
+            <Field label="Goal" required error={errors.title} className="sm:col-span-2"><Input value={f.title} autoFocus maxLength={160} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Sell ₹5 lakh of mobiles this quarter" /></Field>
+            <Field label="Type"><ListSelect list="goalTypes" value={f.goalType} onChange={(v) => set("goalType", v)} aria-label="Type" /></Field>
+            <Field label="Target"><Input value={f.target} maxLength={160} onChange={(e) => set("target", e.target.value)} placeholder="e.g. ₹5,00,000" /></Field>
+            <Field label="Start" required><Input type="date" value={f.startsOn} onChange={(e) => set("startsOn", e.target.value)} /></Field>
+            <Field label="Deadline" required error={errors.endsOn}><Input type="date" value={f.endsOn} min={f.startsOn} onChange={(e) => set("endsOn", e.target.value)} /></Field>
+            <Field label="Progress" className="sm:col-span-2"><NumberStepper max={100} step={10} suffix="%" value={f.progress} onChange={(v) => set("progress", v)} aria-label="Progress" /></Field>
+            <Field label="Details" className="sm:col-span-2"><Textarea rows={2} maxLength={2000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="Optional" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!goal && unchanged)}>{busy ? "Saving…" : goal ? "Save goal" : "Set goal"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

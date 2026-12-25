@@ -66,16 +66,18 @@ function AssessmentDialog({ row, onClose, onSaved }: { row: Row | null; onClose:
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>{row ? "Edit assessment" : "Add assessment"}</DialogTitle><DialogDescription>A test or task the candidate does before an offer.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Candidate" required error={errors.candidateId} className="sm:col-span-2"><SearchSelect value={f.candidateId} onChange={(v) => set("candidateId", v)} searchable options={(cands.data?.data ?? []).filter((c) => !["hired", "rejected"].includes(c.stage) || c.id === f.candidateId).map((c) => ({ value: c.id, label: `${c.name} · ${c.job}`, keywords: c.phone ?? "" }))} placeholder="Choose the candidate" aria-label="Candidate" /></Field>
-          <Field label="Assessment" required error={errors.title}><ListSelect list="assessmentTypes" value={f.title} onChange={(v) => set("title", v)} aria-label="Assessment" /></Field>
-          <Field label="Date" required error={errors.onDate}><Input type="date" value={f.onDate} onChange={(e) => set("onDate", e.target.value)} /></Field>
-          <Field label="Score" error={errors.score}><NumberStepper decimals max={1000} value={f.score} onChange={(v) => set("score", v)} placeholder="e.g. 8" aria-label="Score" /></Field>
-          <Field label="Out of"><NumberStepper decimals min={1} max={1000} value={f.maxScore} onChange={(v) => set("maxScore", v)} aria-label="Maximum score" /></Field>
-          <Field label="Checked by" className="sm:col-span-2"><EmployeeSelect value={f.conductedById} onChange={(v) => set("conductedById", v)} placeholder="Who checked it (optional)" aria-label="Checked by" /></Field>
-          <Field label="Remarks" className="sm:col-span-2"><Textarea rows={2} maxLength={2000} value={f.remarks} onChange={(e) => set("remarks", e.target.value)} placeholder="e.g. Fast at billing, needs to learn returns" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!d && unchanged)}>{busy ? "Saving…" : "Save"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Candidate" required error={errors.candidateId} className="sm:col-span-2"><SearchSelect value={f.candidateId} onChange={(v) => set("candidateId", v)} searchable options={(cands.data?.data ?? []).filter((c) => !["hired", "rejected"].includes(c.stage) || c.id === f.candidateId).map((c) => ({ value: c.id, label: `${c.name} · ${c.job}`, keywords: c.phone ?? "" }))} placeholder="Choose the candidate" aria-label="Candidate" /></Field>
+            <Field label="Assessment" required error={errors.title}><ListSelect list="assessmentTypes" value={f.title} onChange={(v) => set("title", v)} aria-label="Assessment" /></Field>
+            <Field label="Date" required error={errors.onDate}><Input type="date" value={f.onDate} onChange={(e) => set("onDate", e.target.value)} /></Field>
+            <Field label="Score" error={errors.score}><NumberStepper decimals max={1000} value={f.score} onChange={(v) => set("score", v)} placeholder="e.g. 8" aria-label="Score" /></Field>
+            <Field label="Out of"><NumberStepper decimals min={1} max={1000} value={f.maxScore} onChange={(v) => set("maxScore", v)} aria-label="Maximum score" /></Field>
+            <Field label="Checked by" className="sm:col-span-2"><EmployeeSelect value={f.conductedById} onChange={(v) => set("conductedById", v)} placeholder="Who checked it (optional)" aria-label="Checked by" /></Field>
+            <Field label="Remarks" className="sm:col-span-2"><Textarea rows={2} maxLength={2000} value={f.remarks} onChange={(e) => set("remarks", e.target.value)} placeholder="e.g. Fast at billing, needs to learn returns" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!d && unchanged)}>{busy ? "Saving…" : "Save"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -78,18 +78,20 @@ function OfferDialog({ row, onClose, onSaved }: { row: Row | null; onClose: () =
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader><DialogTitle>{row ? "Edit offer" : "Make an offer"}</DialogTitle><DialogDescription>The offer letter uses the template in Recruitment → System Setup.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Candidate" required error={errors.candidateId} className="sm:col-span-2"><SearchSelect value={f.candidateId} onChange={pick} searchable disabled={!!row} options={(cands.data?.data ?? []).filter((c) => !["hired", "rejected"].includes(c.stage) || c.id === f.candidateId).map((c) => ({ value: c.id, label: `${c.name} · ${c.job}`, keywords: c.phone ?? "" }))} placeholder="Choose the candidate" aria-label="Candidate" /></Field>
-          <Field label="Position" required error={errors.position} className="sm:col-span-2"><Input value={f.position} maxLength={120} onChange={(e) => set("position", e.target.value)} placeholder="e.g. Sales executive" /></Field>
-          <Field label="Department"><DepartmentSelect value={f.departmentId} onChange={(v) => set("departmentId", v)} aria-label="Department" /></Field>
-          <Field label="Designation"><DesignationSelect value={f.designationId} departmentId={f.departmentId} onChange={(v) => { set("designationId", v); const name = look.data?.designations.find((x) => x.id === v)?.name; if (name && !f.position) set("position", name) }} aria-label="Designation" /></Field>
-          <Field label="Monthly salary" required error={errors.salaryPaise} hint="Becomes their basic pay when they join"><MoneyInput value={f.salaryPaise} onChange={(v) => set("salaryPaise", v)} aria-label="Monthly salary" /></Field>
-          <Field label="Joining date" required error={errors.joiningOn}><Input type="date" value={f.joiningOn} onChange={(e) => set("joiningOn", e.target.value)} /></Field>
-          <Field label="Reply by" error={errors.expiresOn}><Input type="date" value={f.expiresOn} max={f.joiningOn} onChange={(e) => set("expiresOn", e.target.value)} /></Field>
-          <Field label="Benefits" className="sm:col-span-2"><Textarea rows={2} maxLength={2000} value={f.benefits} onChange={(e) => set("benefits", e.target.value)} placeholder="e.g. PF, ESI, Diwali bonus, two-wheeler allowance" /></Field>
-          <Field label="Note to self" className="sm:col-span-2"><Input value={f.notes} maxLength={2000} onChange={(e) => set("notes", e.target.value)} placeholder="Not on the letter" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!d && unchanged)}>{busy ? "Saving…" : row ? "Save offer" : "Make offer"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Candidate" required error={errors.candidateId} className="sm:col-span-2"><SearchSelect value={f.candidateId} onChange={pick} searchable disabled={!!row} options={(cands.data?.data ?? []).filter((c) => !["hired", "rejected"].includes(c.stage) || c.id === f.candidateId).map((c) => ({ value: c.id, label: `${c.name} · ${c.job}`, keywords: c.phone ?? "" }))} placeholder="Choose the candidate" aria-label="Candidate" /></Field>
+            <Field label="Position" required error={errors.position} className="sm:col-span-2"><Input value={f.position} maxLength={120} onChange={(e) => set("position", e.target.value)} placeholder="e.g. Sales executive" /></Field>
+            <Field label="Department"><DepartmentSelect value={f.departmentId} onChange={(v) => set("departmentId", v)} aria-label="Department" /></Field>
+            <Field label="Designation"><DesignationSelect value={f.designationId} departmentId={f.departmentId} onChange={(v) => { set("designationId", v); const name = look.data?.designations.find((x) => x.id === v)?.name; if (name && !f.position) set("position", name) }} aria-label="Designation" /></Field>
+            <Field label="Monthly salary" required error={errors.salaryPaise} hint="Becomes their basic pay when they join"><MoneyInput value={f.salaryPaise} onChange={(v) => set("salaryPaise", v)} aria-label="Monthly salary" /></Field>
+            <Field label="Joining date" required error={errors.joiningOn}><Input type="date" value={f.joiningOn} onChange={(e) => set("joiningOn", e.target.value)} /></Field>
+            <Field label="Reply by" error={errors.expiresOn}><Input type="date" value={f.expiresOn} max={f.joiningOn} onChange={(e) => set("expiresOn", e.target.value)} /></Field>
+            <Field label="Benefits" className="sm:col-span-2"><Textarea rows={2} maxLength={2000} value={f.benefits} onChange={(e) => set("benefits", e.target.value)} placeholder="e.g. PF, ESI, Diwali bonus, two-wheeler allowance" /></Field>
+            <Field label="Note to self" className="sm:col-span-2"><Input value={f.notes} maxLength={2000} onChange={(e) => set("notes", e.target.value)} placeholder="Not on the letter" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!d && unchanged)}>{busy ? "Saving…" : row ? "Save offer" : "Make offer"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -80,31 +80,33 @@ function PostDialog({ kind, post, onClose, onSaved }: { kind: Kind; post: Post |
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader><DialogTitle>{post?.id ? `Edit ${k.one}` : `New ${k.one}`}</DialogTitle><DialogDescription>{k.description}</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Title" required error={errors.title} className="sm:col-span-2"><Input value={f.title} autoFocus maxLength={160} onChange={(e) => set("title", e.target.value)} placeholder={kind === "event" ? "e.g. Diwali celebration" : kind === "document" ? "e.g. Leave policy 2026" : "e.g. Shop closed on Sunday for stock-taking"} /></Field>
-          <Field label="Category"><ListSelect list={kind === "event" ? "eventTypes" : kind === "document" ? "documentCategories" : "announcementCategories"} value={f.category} onChange={(v) => set("category", v)} aria-label="Category" /></Field>
-          <Field label="Priority"><NativeSelect value={f.priority} aria-label="Priority" onChange={(e) => set("priority", e.target.value as Post["priority"])}><option value="low">Low</option><option value="normal">Normal</option><option value="high">Important</option></NativeSelect></Field>
-          {kind !== "document" ? <>
-            <Field label={kind === "event" ? "Date" : "Show from"} required={kind === "event"} error={errors.startsOn}><Input type="date" value={f.startsOn} onChange={(e) => set("startsOn", e.target.value)} /></Field>
-            <Field label={kind === "event" ? "Till (for more days)" : "Show till"} error={errors.endsOn}><Input type="date" value={f.endsOn} min={f.startsOn} onChange={(e) => set("endsOn", e.target.value)} /></Field>
-          </> : <Field label="Effective from"><Input type="date" value={f.startsOn} onChange={(e) => set("startsOn", e.target.value)} /></Field>}
-          {kind === "event" && <>
-            <Field label="Starts at"><Input type="time" value={f.startsAt} onChange={(e) => set("startsAt", e.target.value)} /></Field>
-            <Field label="Ends at"><Input type="time" value={f.endsAt} onChange={(e) => set("endsAt", e.target.value)} /></Field>
-            <Field label="Where" className="sm:col-span-2"><Input value={f.location} maxLength={160} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Main shop, first floor" /></Field>
-          </>}
-          {kind === "announcement" && <Field label="Status"><NativeSelect value={f.status} aria-label="Status" onChange={(e) => set("status", e.target.value as Post["status"])}><option value="active">Active</option><option value="draft">Draft</option><option value="inactive">Inactive</option></NativeSelect></Field>}
-          {kind === "document" && <Field label="Document" error={errors.url} className="sm:col-span-2" hint="The policy or handbook file"><FileField value={f.url} onChange={(v) => set("url", v ?? "")} prompt="Upload the document" /></Field>}
-          <Field label={kind === "announcement" ? "Announcement" : kind === "event" ? "Details" : "Or the text"} required={kind === "announcement"} error={errors.body} className="sm:col-span-2"><Textarea rows={4} maxLength={5000} value={f.body} onChange={(e) => set("body", e.target.value)} placeholder={kind === "announcement" ? "Write what everyone should know" : "Optional"} /></Field>
-          {depts.length > 0 && kind !== "document" && (
-            <Field label="Who sees it" className="sm:col-span-2" hint="None chosen = everyone">
-              <div className="flex flex-wrap gap-1.5">{depts.map((d) => { const on = f.departmentIds.includes(d.id); return <button key={d.id} type="button" aria-pressed={on} onClick={() => set("departmentIds", on ? f.departmentIds.filter((x) => x !== d.id) : [...f.departmentIds, d.id])} className={cn("rounded-full border px-3 py-1 text-xs font-medium", on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}>{d.name}</button> })}</div>
-            </Field>
-          )}
-          {kind === "document" && <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span><span className="font-medium">Staff must confirm they have read it</span><span className="block text-xs text-muted-foreground">You see who has and who hasn&apos;t</span></span><Switch checked={f.needsAck} onCheckedChange={(v) => set("needsAck", v)} aria-label="Needs confirmation" /></label>}
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          {kind !== "announcement" && !post?.id && <p className="rounded-xl bg-muted/60 px-3 py-2 text-xs text-muted-foreground sm:col-span-2">It goes in as <strong>Pending</strong>. Staff see it once someone approves it from the list.</p>}
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!post && unchanged)}>{busy ? "Saving…" : post?.id ? "Save" : `Add ${k.one}`}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Title" required error={errors.title} className="sm:col-span-2"><Input value={f.title} autoFocus maxLength={160} onChange={(e) => set("title", e.target.value)} placeholder={kind === "event" ? "e.g. Diwali celebration" : kind === "document" ? "e.g. Leave policy 2026" : "e.g. Shop closed on Sunday for stock-taking"} /></Field>
+            <Field label="Category"><ListSelect list={kind === "event" ? "eventTypes" : kind === "document" ? "documentCategories" : "announcementCategories"} value={f.category} onChange={(v) => set("category", v)} aria-label="Category" /></Field>
+            <Field label="Priority"><NativeSelect value={f.priority} aria-label="Priority" onChange={(e) => set("priority", e.target.value as Post["priority"])}><option value="low">Low</option><option value="normal">Normal</option><option value="high">Important</option></NativeSelect></Field>
+            {kind !== "document" ? <>
+              <Field label={kind === "event" ? "Date" : "Show from"} required={kind === "event"} error={errors.startsOn}><Input type="date" value={f.startsOn} onChange={(e) => set("startsOn", e.target.value)} /></Field>
+              <Field label={kind === "event" ? "Till (for more days)" : "Show till"} error={errors.endsOn}><Input type="date" value={f.endsOn} min={f.startsOn} onChange={(e) => set("endsOn", e.target.value)} /></Field>
+            </> : <Field label="Effective from"><Input type="date" value={f.startsOn} onChange={(e) => set("startsOn", e.target.value)} /></Field>}
+            {kind === "event" && <>
+              <Field label="Starts at"><Input type="time" value={f.startsAt} onChange={(e) => set("startsAt", e.target.value)} /></Field>
+              <Field label="Ends at"><Input type="time" value={f.endsAt} onChange={(e) => set("endsAt", e.target.value)} /></Field>
+              <Field label="Where" className="sm:col-span-2"><Input value={f.location} maxLength={160} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Main shop, first floor" /></Field>
+            </>}
+            {kind === "announcement" && <Field label="Status"><NativeSelect value={f.status} aria-label="Status" onChange={(e) => set("status", e.target.value as Post["status"])}><option value="active">Active</option><option value="draft">Draft</option><option value="inactive">Inactive</option></NativeSelect></Field>}
+            {kind === "document" && <Field label="Document" error={errors.url} className="sm:col-span-2" hint="The policy or handbook file"><FileField value={f.url} onChange={(v) => set("url", v ?? "")} prompt="Upload the document" /></Field>}
+            <Field label={kind === "announcement" ? "Announcement" : kind === "event" ? "Details" : "Or the text"} required={kind === "announcement"} error={errors.body} className="sm:col-span-2"><Textarea rows={4} maxLength={5000} value={f.body} onChange={(e) => set("body", e.target.value)} placeholder={kind === "announcement" ? "Write what everyone should know" : "Optional"} /></Field>
+            {depts.length > 0 && kind !== "document" && (
+              <Field label="Who sees it" className="sm:col-span-2" hint="None chosen = everyone">
+                <div className="flex flex-wrap gap-1.5">{depts.map((d) => { const on = f.departmentIds.includes(d.id); return <button key={d.id} type="button" aria-pressed={on} onClick={() => set("departmentIds", on ? f.departmentIds.filter((x) => x !== d.id) : [...f.departmentIds, d.id])} className={cn("rounded-full border px-3 py-1 text-xs font-medium", on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}>{d.name}</button> })}</div>
+              </Field>
+            )}
+            {kind === "document" && <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span><span className="font-medium">Staff must confirm they have read it</span><span className="block text-xs text-muted-foreground">You see who has and who hasn&apos;t</span></span><Switch checked={f.needsAck} onCheckedChange={(v) => set("needsAck", v)} aria-label="Needs confirmation" /></label>}
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+            {kind !== "announcement" && !post?.id && <p className="rounded-xl bg-muted/60 px-3 py-2 text-xs text-muted-foreground sm:col-span-2">It goes in as <strong>Pending</strong>. Staff see it once someone approves it from the list.</p>}
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!post && unchanged)}>{busy ? "Saving…" : post?.id ? "Save" : `Add ${k.one}`}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

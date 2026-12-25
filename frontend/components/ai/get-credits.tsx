@@ -166,7 +166,7 @@ export function GetCreditsDialog({ info, each, onClose, onDone }: { info: ExtraC
           )}
         </form>
         <DialogFooter>
-          <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
           <Button type="submit" form="get-credits" disabled={busy || !valid || (!partner && !quote)}>
             {busy ? <Loader2 className="animate-spin" /> : partner ? <Send /> : null}
             {partner ? (busy ? "Sending…" : `Ask ${partner}`) : busy ? "Opening payment…" : quote ? `Pay ${formatPaise(quote.totalPaise)}` : "Pay"}

@@ -27,7 +27,7 @@ export function RecordView({ title, icon: Icon, status, fields, footer, onClose,
   const list = fields.filter(Boolean) as ViewField[]
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className={cn("max-h-[90vh] overflow-y-auto", wide ? "sm:max-w-3xl" : "sm:max-w-2xl")}>
+      <DialogContent className={wide ? "sm:max-w-3xl" : "sm:max-w-2xl"}>
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-center gap-2 pr-6">
             {Icon && <span className="grid size-8 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>}

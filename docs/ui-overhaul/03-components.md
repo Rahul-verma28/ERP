@@ -82,6 +82,8 @@ Rule: a status is always text plus colour. Never colour alone (WCAG 1.4.1).
 
 ## Dialogs and panels
 
+`DialogContent` scrolls by itself (never add `max-h` or `overflow` to it). `DialogTitle` and `DialogFooter` stay in view, so the footer must be a direct child of the form: put a two-column layout in a `<div className="grid gap-4 sm:grid-cols-2">` inside the form, not on it. Cancel is `variant="outline"`.
+
 | Component | Use it for |
 |---|---|
 | `ConfirmDialog` (`common.tsx`) | every destructive confirm. Names the object, for example "Delete invoice INV-0042?". Optional reason field. |

@@ -109,7 +109,7 @@ function ImportCard() {
       )}
       <p className="text-xs text-muted-foreground">Same flow as setup: template → upload → map columns → preview → import.</p>
       <Dialog open={!!kind} onOpenChange={(o) => !o && setKind(null)}>
-        <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-4xl">
+        <DialogContent className="sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>Import {kind === "items" ? items.toLowerCase() : customers.toLowerCase()}</DialogTitle>
             <DialogDescription>CSV up to 5 MB. Rows with problems are listed so you can fix them; duplicates can be skipped or updated.</DialogDescription>

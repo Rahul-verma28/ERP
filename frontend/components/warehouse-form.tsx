@@ -80,7 +80,7 @@ export function WarehouseFormDialog({ warehouse, initialName = "", onClose, onSa
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{warehouse ? "Edit warehouse" : "New warehouse"}</DialogTitle>
           <DialogDescription>A shop, godown or store where you keep stock. Sales and purchases pick it to move stock in or out.</DialogDescription>

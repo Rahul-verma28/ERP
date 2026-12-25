@@ -64,17 +64,19 @@ function ShiftDialog({ shift, onClose, onSaved }: { shift: Shift | null; onClose
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>{shift ? `Edit ${shift.name}` : "Add shift"}</DialogTitle><DialogDescription>Coming in after start + grace counts as late; working past the shift counts as overtime.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={60} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Morning, Evening, Night" /></Field>
-          <Field label="Starts" required error={errors.startsAt}><Input type="time" value={f.startsAt} onChange={(e) => set("startsAt", e.target.value)} /></Field>
-          <Field label="Ends" required error={errors.endsAt}><Input type="time" value={f.endsAt} onChange={(e) => set("endsAt", e.target.value)} /></Field>
-          <Field label="Break" error={errors.breakMinutes}><NumberStepper max={240} step={15} suffix="min" value={f.breakMinutes} onChange={(v) => set("breakMinutes", v)} aria-label="Break minutes" /></Field>
-          <Field label="Grace time" hint="Minutes allowed before late"><NumberStepper max={120} step={5} suffix="min" value={f.graceMinutes} onChange={(v) => set("graceMinutes", v)} aria-label="Grace minutes" /></Field>
-          <label className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm"><span><span className="font-medium">Night shift</span><span className="block text-xs text-muted-foreground">Runs past midnight</span></span><Switch checked={f.isNight} onCheckedChange={(v) => set("isNight", v)} aria-label="Night shift" /></label>
-          <label className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm"><span><span className="font-medium">Default</span><span className="block text-xs text-muted-foreground">For new employees</span></span><Switch checked={f.isDefault} onCheckedChange={(v) => set("isDefault", v)} aria-label="Default shift" /></label>
-          <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm sm:col-span-2">Working time: <strong>{hm(work)}</strong> a day</p>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!shift && unchanged)}>{busy ? "Saving…" : shift ? "Save shift" : "Add shift"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={60} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Morning, Evening, Night" /></Field>
+            <Field label="Starts" required error={errors.startsAt}><Input type="time" value={f.startsAt} onChange={(e) => set("startsAt", e.target.value)} /></Field>
+            <Field label="Ends" required error={errors.endsAt}><Input type="time" value={f.endsAt} onChange={(e) => set("endsAt", e.target.value)} /></Field>
+            <Field label="Break" error={errors.breakMinutes}><NumberStepper max={240} step={15} suffix="min" value={f.breakMinutes} onChange={(v) => set("breakMinutes", v)} aria-label="Break minutes" /></Field>
+            <Field label="Grace time" hint="Minutes allowed before late"><NumberStepper max={120} step={5} suffix="min" value={f.graceMinutes} onChange={(v) => set("graceMinutes", v)} aria-label="Grace minutes" /></Field>
+            <label className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm"><span><span className="font-medium">Night shift</span><span className="block text-xs text-muted-foreground">Runs past midnight</span></span><Switch checked={f.isNight} onCheckedChange={(v) => set("isNight", v)} aria-label="Night shift" /></label>
+            <label className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm"><span><span className="font-medium">Default</span><span className="block text-xs text-muted-foreground">For new employees</span></span><Switch checked={f.isDefault} onCheckedChange={(v) => set("isDefault", v)} aria-label="Default shift" /></label>
+            <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm sm:col-span-2">Working time: <strong>{hm(work)}</strong> a day</p>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!shift && unchanged)}>{busy ? "Saving…" : shift ? "Save shift" : "Add shift"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

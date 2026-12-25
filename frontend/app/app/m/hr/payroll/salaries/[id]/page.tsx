@@ -70,17 +70,19 @@ function ItemDialog({ e, kind, index, onClose, onSaved }: { e: Employee; kind: K
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{index === null ? `Add ${label(kind)}` : `Edit ${cur?.name}`}</DialogTitle><DialogDescription>{kind === "allowance" ? "Paid every month on top of basic pay." : "Taken from pay every month, besides PF, ESI and PT."}</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label={kind === "allowance" ? "Allowance" : "Deduction"} required error={errors.name} className="sm:col-span-2" hint={`Add names in System Setup → ${kind === "allowance" ? "Allowance" : "Deduction"} Types`}>
-            <ListSelect list={kind === "allowance" ? "allowanceTypes" : "deductionTypes"} value={f.name} onChange={(v) => set("name", v)} placeholder={kind === "allowance" ? "e.g. HRA" : "e.g. Canteen"} aria-label="Name" />
-          </Field>
-          <Field label="Worked out as"><NativeSelect value={f.calc} aria-label="Worked out as" onChange={(ev) => setF((x) => ({ ...x, calc: ev.target.value as "fixed" | "percent", amount: null }))}><option value="fixed">Fixed amount</option><option value="percent">% of basic</option></NativeSelect></Field>
-          <Field label={f.calc === "fixed" ? "Amount a month" : "Percent of basic"} required error={errors.amount}>
-            {f.calc === "fixed" ? <MoneyInput value={f.amount} onChange={(v) => set("amount", v)} aria-label="Amount" /> : <NumberStepper decimals max={100} suffix="%" value={f.amount === null ? "" : String(f.amount / 100)} onChange={(v) => set("amount", v === "" ? null : Math.round(Number(v) * 100))} aria-label="Percent of basic" />}
-          </Field>
-          {f.calc === "percent" && <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm sm:col-span-2">Comes to <strong className="tabular-nums">{formatPaise(value)}</strong> on today&apos;s basic of {formatPaise(e.basicPaise)}</p>}
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!cur && unchanged)}>{busy ? "Saving…" : "Save"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={kind === "allowance" ? "Allowance" : "Deduction"} required error={errors.name} className="sm:col-span-2" hint={`Add names in System Setup → ${kind === "allowance" ? "Allowance" : "Deduction"} Types`}>
+              <ListSelect list={kind === "allowance" ? "allowanceTypes" : "deductionTypes"} value={f.name} onChange={(v) => set("name", v)} placeholder={kind === "allowance" ? "e.g. HRA" : "e.g. Canteen"} aria-label="Name" />
+            </Field>
+            <Field label="Worked out as"><NativeSelect value={f.calc} aria-label="Worked out as" onChange={(ev) => setF((x) => ({ ...x, calc: ev.target.value as "fixed" | "percent", amount: null }))}><option value="fixed">Fixed amount</option><option value="percent">% of basic</option></NativeSelect></Field>
+            <Field label={f.calc === "fixed" ? "Amount a month" : "Percent of basic"} required error={errors.amount}>
+              {f.calc === "fixed" ? <MoneyInput value={f.amount} onChange={(v) => set("amount", v)} aria-label="Amount" /> : <NumberStepper decimals max={100} suffix="%" value={f.amount === null ? "" : String(f.amount / 100)} onChange={(v) => set("amount", v === "" ? null : Math.round(Number(v) * 100))} aria-label="Percent of basic" />}
+            </Field>
+            {f.calc === "percent" && <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm sm:col-span-2">Comes to <strong className="tabular-nums">{formatPaise(value)}</strong> on today&apos;s basic of {formatPaise(e.basicPaise)}</p>}
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!cur && unchanged)}>{busy ? "Saving…" : "Save"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

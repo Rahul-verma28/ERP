@@ -56,7 +56,7 @@ export function PayDialog({ payable, customer, allowCredit, upiId, business, bus
 
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent className="max-h-[94vh] overflow-y-auto sm:max-w-xl" onKeyDown={(e) => { if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); submit() } }}>
+      <DialogContent className="sm:max-w-xl" onKeyDown={(e) => { if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); submit() } }}>
         <DialogHeader>
           <DialogTitle>Take payment</DialogTitle>
           <DialogDescription>{customer?.name ?? "Walk-in customer"} · Press Enter to finish</DialogDescription>
@@ -427,7 +427,7 @@ export function ReturnDialog({ shiftId, onDone, onClose }: { shiftId: string; on
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[94vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Return</DialogTitle>
           <DialogDescription>Goods come back into stock and the money goes back from this shift. What the bill still owed is cleared first.</DialogDescription>

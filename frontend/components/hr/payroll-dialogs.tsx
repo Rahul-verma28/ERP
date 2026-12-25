@@ -72,22 +72,24 @@ export function LoanDialog({ loan, employeeId, onClose, onSaved }: { loan?: Loan
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>{loan ? `Edit ${loan.title}` : "Loan or advance"}</DialogTitle><DialogDescription>{loan ? `${loan.employee} · ${formatPaise(loan.amountPaise)} given, ${formatPaise(loan.leftPaise)} left. A new instalment applies from the next payroll.` : "Payroll takes back one instalment a month until it is repaid."}</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          {!employeeId && !loan && <Field label="Employee" required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={(v) => set("employeeId", v)} aria-label="Employee" /></Field>}
-          <Field label="What" required error={errors.title}><Input value={f.title} maxLength={80} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Salary advance" /></Field>
-          <Field label="Loan type" hint="Add types in System Setup → Loan Types"><ListSelect list="loanTypes" value={f.kind} onChange={(v) => set("kind", v)} aria-label="Loan type" /></Field>
-          {!loan && <Field label="Amount" required error={errors.amountPaise}><MoneyInput value={f.amountPaise} onChange={(v) => set("amountPaise", v)} aria-label="Amount" /></Field>}
-          <Field label="Monthly instalment" required error={errors.emiPaise} hint={months ? `${months} month${months === 1 ? "" : "s"} to repay` : undefined}><MoneyInput value={f.emiPaise} onChange={(v) => set("emiPaise", v)} aria-label="Monthly instalment" /></Field>
-          {!loan && <Field label="Given on" required error={errors.givenOn}><Input type="date" value={f.givenOn} max={todayInIndia()} onChange={(e) => set("givenOn", e.target.value)} /></Field>}
-          <Field label="Take back from" required error={errors.startsMonth}><Input type="month" value={f.startsMonth} onChange={(e) => set("startsMonth", e.target.value)} /></Field>
-          {books && <>
-            <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span><span className="font-medium">Money handed over now</span><span className="block text-xs text-muted-foreground">Takes it out of an account and records it in the books</span></span><Switch checked={f.paidOut} onCheckedChange={(v) => set("paidOut", v)} aria-label="Money handed over now" /></label>
-            {f.paidOut && <Field label="Paid from" className="sm:col-span-2"><AccountSelect value={account} onChange={(v) => set("accountId", v)} aria-label="Paid from" /></Field>}
-          </>}
-          <Field label="Reason" className="sm:col-span-2"><Textarea rows={2} maxLength={500} value={f.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Optional, e.g. Medical emergency" /></Field>
-          <Field label="Signed agreement" className="sm:col-span-2" hint="Optional"><FileField value={f.documentUrl} onChange={(v) => set("documentUrl", v ?? "")} prompt="Upload the agreement" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!loan && unchanged)}>{busy ? "Saving…" : loan ? "Save changes" : "Record"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {!employeeId && !loan && <Field label="Employee" required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={(v) => set("employeeId", v)} aria-label="Employee" /></Field>}
+            <Field label="What" required error={errors.title}><Input value={f.title} maxLength={80} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Salary advance" /></Field>
+            <Field label="Loan type" hint="Add types in System Setup → Loan Types"><ListSelect list="loanTypes" value={f.kind} onChange={(v) => set("kind", v)} aria-label="Loan type" /></Field>
+            {!loan && <Field label="Amount" required error={errors.amountPaise}><MoneyInput value={f.amountPaise} onChange={(v) => set("amountPaise", v)} aria-label="Amount" /></Field>}
+            <Field label="Monthly instalment" required error={errors.emiPaise} hint={months ? `${months} month${months === 1 ? "" : "s"} to repay` : undefined}><MoneyInput value={f.emiPaise} onChange={(v) => set("emiPaise", v)} aria-label="Monthly instalment" /></Field>
+            {!loan && <Field label="Given on" required error={errors.givenOn}><Input type="date" value={f.givenOn} max={todayInIndia()} onChange={(e) => set("givenOn", e.target.value)} /></Field>}
+            <Field label="Take back from" required error={errors.startsMonth}><Input type="month" value={f.startsMonth} onChange={(e) => set("startsMonth", e.target.value)} /></Field>
+            {books && <>
+              <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span><span className="font-medium">Money handed over now</span><span className="block text-xs text-muted-foreground">Takes it out of an account and records it in the books</span></span><Switch checked={f.paidOut} onCheckedChange={(v) => set("paidOut", v)} aria-label="Money handed over now" /></label>
+              {f.paidOut && <Field label="Paid from" className="sm:col-span-2"><AccountSelect value={account} onChange={(v) => set("accountId", v)} aria-label="Paid from" /></Field>}
+            </>}
+            <Field label="Reason" className="sm:col-span-2"><Textarea rows={2} maxLength={500} value={f.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Optional, e.g. Medical emergency" /></Field>
+            <Field label="Signed agreement" className="sm:col-span-2" hint="Optional"><FileField value={f.documentUrl} onChange={(v) => set("documentUrl", v ?? "")} prompt="Upload the agreement" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!loan && unchanged)}>{busy ? "Saving…" : loan ? "Save changes" : "Record"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
@@ -141,15 +143,17 @@ export function OvertimeDialog({ ot, employeeId, onClose, onSaved }: { ot: OT | 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{ot ? "Edit overtime" : "Add overtime"}</DialogTitle><DialogDescription>Paid in that month&apos;s payroll.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          {!employeeId && <Field label="Employee" required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={pickEmployee} aria-label="Employee" /></Field>}
-          <Field label="Date" required error={errors.workOn}><Input type="date" value={f.workOn} max={todayInIndia()} onChange={(e) => set("workOn", e.target.value)} /></Field>
-          <Field label="Hours" required error={errors.hours}><NumberStepper decimals step={0.5} max={24} suffix="h" value={f.hours} onChange={(v) => set("hours", v)} aria-label="Hours" /></Field>
-          <Field label="Rate per hour" required error={errors.ratePaise} hint="Suggested: 2× the ordinary hourly rate" className="sm:col-span-2"><MoneyInput value={rate} onChange={(v) => set("ratePaise", v)} aria-label="Rate per hour" /></Field>
-          <Field label="Note" className="sm:col-span-2"><Input value={f.notes} maxLength={300} onChange={(e) => set("notes", e.target.value)} placeholder="e.g. Stock-taking" /></Field>
-          <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm sm:col-span-2">Overtime pay: <strong className="tabular-nums">{formatPaise(amount)}</strong></p>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!ot && unchanged)}>{busy ? "Saving…" : "Save overtime"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {!employeeId && <Field label="Employee" required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={pickEmployee} aria-label="Employee" /></Field>}
+            <Field label="Date" required error={errors.workOn}><Input type="date" value={f.workOn} max={todayInIndia()} onChange={(e) => set("workOn", e.target.value)} /></Field>
+            <Field label="Hours" required error={errors.hours}><NumberStepper decimals step={0.5} max={24} suffix="h" value={f.hours} onChange={(v) => set("hours", v)} aria-label="Hours" /></Field>
+            <Field label="Rate per hour" required error={errors.ratePaise} hint="Suggested: 2× the ordinary hourly rate" className="sm:col-span-2"><MoneyInput value={rate} onChange={(v) => set("ratePaise", v)} aria-label="Rate per hour" /></Field>
+            <Field label="Note" className="sm:col-span-2"><Input value={f.notes} maxLength={300} onChange={(e) => set("notes", e.target.value)} placeholder="e.g. Stock-taking" /></Field>
+            <p className="rounded-xl bg-muted/60 px-3 py-2 text-sm sm:col-span-2">Overtime pay: <strong className="tabular-nums">{formatPaise(amount)}</strong></p>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!ot && unchanged)}>{busy ? "Saving…" : "Save overtime"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

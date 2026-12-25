@@ -100,7 +100,7 @@ function ReadBillDialog({ each, onClose }: { each: number | null; onClose: () =>
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={(e) => { choose(e.target.files?.[0]); e.target.value = "" }} />
         {problem && <p className="text-sm text-destructive">{problem}</p>}
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
           <Button onClick={() => void read()} disabled={!file || busy}>{busy && <Loader2 className="animate-spin" />} Read the bill</Button>
         </DialogFooter>
       </DialogContent>

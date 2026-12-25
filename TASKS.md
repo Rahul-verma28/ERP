@@ -59,6 +59,10 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - [x] One set of page blocks (`components/ui/blocks.tsx`): title, tabs, number cards, card heading, progress bar and view switch; every page draws them, and `/ui-showcase` shows them.
 - [x] Same card corners and shadow, same header row on hand-made tables, plain list titles, and no second way back beside the breadcrumb.
 - [x] The menu follows the business's own word for customers, as the page already did.
+- [x] POS: Pay stays in view on a laptop, and the counter fits a phone with a "View bill" button; the close-shift form scrolls into view.
+- [x] Popups: the title and the Save row stay in view while a long form scrolls; Cancel looks the same in each of them.
+- [x] Phone: record pages, breadcrumb and step bars fit 375 px. Grey text and dark buttons are readable in all 9 themes.
+- [x] Every menu page opened as Cashier, Manager and Employee: none failed.
 
 **Form check (24 Dec, existing forms filled with real data: save, reopen, change, delete)**
 - Fixed, could not be saved or changed: offers, assessments, onboarding, checklists and employee documents; a ticket edited from its own page.

@@ -177,7 +177,7 @@ function LeadForm({ contact, initialName, onClose, onSaved }: Props) {
 
   return (
     <Dialog open onOpenChange={(o) => !o && close()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{contact ? `Edit ${contact.name}` : `New ${label.toLowerCase()}`}</DialogTitle>
           <DialogDescription>Someone who may buy. A name and a phone or email is enough; convert them to a customer when they buy.</DialogDescription>
@@ -328,7 +328,7 @@ function CustomerForm({ contact, initialName, onClose, onSaved }: Props) {
 
   return (
     <Dialog open onOpenChange={(o) => !o && close()}>
-      <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{contact ? `Edit ${contact.companyName || contact.name}` : `New ${label.toLowerCase()}`}</DialogTitle>
           <DialogDescription>Fields marked * are needed to bill this customer. The mobile and email are checked for duplicates.</DialogDescription>
@@ -439,7 +439,7 @@ function CustomerForm({ contact, initialName, onClose, onSaved }: Props) {
           <CustomFieldsForm fields={fields} value={v.custom} onChange={(c) => form.set("custom", c)} errors={customErrors} />
           <Field label="Notes" error={form.errors.notes} hint="Only your team sees this"><Textarea {...form.field("notes")} rows={2} /></Field>
           <FormError message={form.formError} />
-          <DialogFooter className="sticky bottom-0 gap-2 border-t bg-popover pt-3">
+          <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={close}>Cancel</Button>
             <Button type="submit" disabled={form.submitting || (!!contact && !form.dirty) || (!!duplicate && !contact && !allowDuplicate)}>{form.submitting ? "Saving…" : contact ? "Save changes" : `Add ${label.toLowerCase()}`}</Button>
           </DialogFooter>

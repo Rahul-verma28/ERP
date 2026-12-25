@@ -191,7 +191,7 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Pay supplier</DialogTitle>
           <DialogDescription>Money you paid a supplier. Put it on their invoices, oldest first unless you change it.</DialogDescription>
@@ -272,7 +272,7 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
           </dl>
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save payment"}</Button>
           </DialogFooter>
         </form>
@@ -338,7 +338,7 @@ export function SupplierRefundDialog({ billId, supplier, owedPaise, onClose, onS
           </div>
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save refund"}</Button>
           </DialogFooter>
         </form>

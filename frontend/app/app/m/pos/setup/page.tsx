@@ -115,7 +115,7 @@ function CounterDialog({ setup, counter, onClose, onSaved }: { setup: Setup; cou
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[94vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{counter ? `Edit ${counter.name}` : "Add counter"}</DialogTitle>
           <DialogDescription>Bills from this counter use these settings. Changes apply to the next bill.</DialogDescription>

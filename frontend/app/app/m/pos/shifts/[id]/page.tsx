@@ -164,6 +164,9 @@ function CloseForm({ shift, financeOn, onCancel, onClosed }: { shift: ShiftSumma
   const fromNotes = NOTES.reduce((a, n) => a + n * 100 * Number(counts[n] || 0), 0)
   const counted = byNotes ? fromNotes : typed ?? 0
   const difference = counted - shift.cash.expectedPaise
+  // The form opens below the totals: bring it into view, or "Close shift" looks like it did nothing
+  const form = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => { form.current?.scrollIntoView({ behavior: "smooth", block: "start" }) }, [])
   async function close() {
     const errs: Record<string, string> = {}
     if (!byNotes && typed === null) errs.countedCashPaise = "Enter the cash counted"
@@ -187,6 +190,7 @@ function CloseForm({ shift, financeOn, onCancel, onClosed }: { shift: ShiftSumma
     }
   }
   return (
+    <div ref={form} className="scroll-mt-20">
     <Section title="Close shift" description="Count the cash in the drawer. Bills on hold stay at the counter for the next shift.">
       <div className="grid gap-5 p-4 lg:grid-cols-[1fr_320px]">
         <div className="grid gap-3">
@@ -228,6 +232,7 @@ function CloseForm({ shift, financeOn, onCancel, onClosed }: { shift: ShiftSumma
         </div>
       </div>
     </Section>
+    </div>
   )
 }
 

@@ -90,7 +90,7 @@ function SupplierForm({ onOpenChange, supplier, onSaved, initialName = "" }: Pro
   }
 
   return (
-    <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+    <DialogContent className="sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle>{supplier ? `Edit ${supplier.name}` : "New supplier"}</DialogTitle>
         <DialogDescription>Who you buy from. Their GSTIN decides whether you can claim GST back on their invoices.</DialogDescription>

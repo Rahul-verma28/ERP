@@ -333,7 +333,7 @@ function BuyDialog({ plan, cycle: startCycle, extraUserPaise, currentExtra, onCl
           </dl>
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={paying}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={paying}>Cancel</Button>
           <Button onClick={() => void pay()} disabled={!quote || loading || paying}>
             {paying ? <Loader2 className="animate-spin" /> : null} {paying ? "Opening payment…" : quote ? `Pay ${formatPaise(quote.totalPaise)}` : "Pay"}
           </Button>

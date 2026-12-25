@@ -32,8 +32,26 @@ function mix(a: string, b: string, amount: number) {
   return `#${out.join("")}`
 }
 
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contrast(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)]
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+/** The colour, moved towards `end` just enough to read as text on `on` (WCAG AA, 4.5). */
+function readable(color: string, on: string, end: string) {
+  let out = color
+  for (let i = 1; i <= 20 && contrast(out, on) < 4.5; i++) out = mix(color, end, i * 0.05)
+  return out
+}
+
 function lightVars({ scale: s, primary }: ThemePreset) {
   const white = "#FFFFFF"
+  const muted = mix(s[5], white, 0.25)
   return {
     "--background": mix(s[5], white, 0.55),
     "--foreground": s[0],
@@ -45,8 +63,8 @@ function lightVars({ scale: s, primary }: ThemePreset) {
     "--primary-foreground": white,
     "--secondary": mix(s[5], white, 0.25),
     "--secondary-foreground": s[0],
-    "--muted": mix(s[5], white, 0.25),
-    "--muted-foreground": mix(s[0], "#8A8F98", 0.65),
+    "--muted": muted,
+    "--muted-foreground": readable(mix(s[0], "#8A8F98", 0.65), muted, s[0]),
     "--accent": mix(s[5], white, 0.3),
     "--accent-foreground": mix(primary, s[0], 0.4),
     "--border": mix(s[4], white, 0.55),
@@ -64,8 +82,10 @@ function lightVars({ scale: s, primary }: ThemePreset) {
   }
 }
 
-function darkVars({ scale: s, primaryDark }: ThemePreset) {
+function darkVars({ scale: s, primaryDark: brand }: ThemePreset) {
   const text = mix(s[5], "#FFFFFF", 0.5)
+  const accent = mix(s[0], brand, 0.24)
+  const primaryDark = readable(brand, accent, "#FFFFFF")
   return {
     "--background": s[0],
     "--foreground": text,
@@ -79,7 +99,7 @@ function darkVars({ scale: s, primaryDark }: ThemePreset) {
     "--secondary-foreground": text,
     "--muted": mix(s[0], s[4], 0.14),
     "--muted-foreground": mix(s[4], "#FFFFFF", 0.2),
-    "--accent": mix(s[0], primaryDark, 0.24),
+    "--accent": accent,
     "--accent-foreground": text,
     "--border": mix(s[0], s[4], 0.22),
     "--input": mix(s[0], s[4], 0.3),

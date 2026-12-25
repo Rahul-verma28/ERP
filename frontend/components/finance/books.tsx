@@ -279,22 +279,24 @@ export function RecurringDialog({ recurring, onClose, onSaved }: { recurring: Re
           <DialogTitle>{recurring ? `Edit ${recurring.name}` : "Repeating expense"}</DialogTitle>
           <DialogDescription>Rent, salary, internet… When it falls due it shows on Expenses; one click records it.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={80} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Shop rent" /></Field>
-          <Field label="Category" required error={errors.category}><CategorySelect kind="expense" value={f.category} onChange={(v) => set("category", v)} aria-label="Category" /></Field>
-          <Field label="Usual amount" required error={errors.amountPaise} hint="You can change it each time"><MoneyInput value={f.amountPaise} onChange={(v) => set("amountPaise", v)} aria-label="Usual amount" /></Field>
-          <Field label="How often" required>
-            <NativeSelect value={f.every} aria-label="How often" onChange={(e) => set("every", e.target.value as Recurring["every"])}>
-              {(Object.keys(EVERY_LABEL) as Recurring["every"][]).map((k) => <option key={k} value={k}>{EVERY_LABEL[k]}</option>)}
-            </NativeSelect>
-          </Field>
-          <Field label="Next due on" required error={errors.nextOn}><Input type="date" value={f.nextOn} onChange={(e) => set("nextOn", e.target.value)} /></Field>
-          <Field label="Paid from" required error={errors.accountId}><AccountSelect value={account} onChange={(v) => set("accountId", v)} aria-label="Paid from" /></Field>
-          <Field label="Ends on" error={errors.endsOn} hint="Leave empty to keep going"><Input type="date" value={f.endsOn} min={f.nextOn} onChange={(e) => set("endsOn", e.target.value)} /></Field>
-          <Field label="Paid to" className="sm:col-span-2"><Input value={f.payee} maxLength={160} onChange={(e) => set("payee", e.target.value)} placeholder="e.g. Mr. Sharma (landlord)" /></Field>
-          <Field label="Notes" className="sm:col-span-2" hint="A GST bill's number changes each time: add it on the expense after recording"><Textarea value={f.notes} rows={2} maxLength={1000} onChange={(e) => set("notes", e.target.value)} placeholder="e.g. Shop 12, Sector 18" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2">
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={80} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Shop rent" /></Field>
+            <Field label="Category" required error={errors.category}><CategorySelect kind="expense" value={f.category} onChange={(v) => set("category", v)} aria-label="Category" /></Field>
+            <Field label="Usual amount" required error={errors.amountPaise} hint="You can change it each time"><MoneyInput value={f.amountPaise} onChange={(v) => set("amountPaise", v)} aria-label="Usual amount" /></Field>
+            <Field label="How often" required>
+              <NativeSelect value={f.every} aria-label="How often" onChange={(e) => set("every", e.target.value as Recurring["every"])}>
+                {(Object.keys(EVERY_LABEL) as Recurring["every"][]).map((k) => <option key={k} value={k}>{EVERY_LABEL[k]}</option>)}
+              </NativeSelect>
+            </Field>
+            <Field label="Next due on" required error={errors.nextOn}><Input type="date" value={f.nextOn} onChange={(e) => set("nextOn", e.target.value)} /></Field>
+            <Field label="Paid from" required error={errors.accountId}><AccountSelect value={account} onChange={(v) => set("accountId", v)} aria-label="Paid from" /></Field>
+            <Field label="Ends on" error={errors.endsOn} hint="Leave empty to keep going"><Input type="date" value={f.endsOn} min={f.nextOn} onChange={(e) => set("endsOn", e.target.value)} /></Field>
+            <Field label="Paid to" className="sm:col-span-2"><Input value={f.payee} maxLength={160} onChange={(e) => set("payee", e.target.value)} placeholder="e.g. Mr. Sharma (landlord)" /></Field>
+            <Field label="Notes" className="sm:col-span-2" hint="A GST bill's number changes each time: add it on the expense after recording"><Textarea value={f.notes} rows={2} maxLength={1000} onChange={(e) => set("notes", e.target.value)} placeholder="e.g. Shop 12, Sector 18" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy || (!!recurring && unchanged)}>{busy ? "Saving…" : recurring ? "Save" : "Add repeating expense"}</Button>
           </DialogFooter>

@@ -69,13 +69,15 @@ function DocDialog({ employeeId, missing, onClose, onSaved }: { employeeId: stri
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>Add document</DialogTitle><DialogDescription>Upload a scan or a clear photo. It stays with the employee&apos;s record.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Document" required error={errors.documentType} className="sm:col-span-2"><SearchSelect value={f.documentType} onChange={(v) => set("documentType", v)} searchable options={types.map((t) => ({ value: t.name, label: `${t.name}${t.required ? " (required)" : ""}` }))} onCreate={(t) => t.trim() && set("documentType", t.trim())} createLabel="Use what I typed" placeholder="Choose the document" aria-label="Document" /></Field>
-          <Field label="Number" hint="e.g. PAN or licence number"><Input value={f.number} maxLength={40} onChange={(e) => set("number", e.target.value.toUpperCase())} placeholder="Optional" /></Field>
-          <Field label="Valid till" error={errors.expiresOn}><Input type="date" value={f.expiresOn} onChange={(e) => set("expiresOn", e.target.value)} /></Field>
-          <Field label="Scan or photo" required error={errors.url} className="sm:col-span-2"><FileField value={f.url} onChange={(v) => set("url", v ?? "")} prompt="Upload the document" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Add document"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Document" required error={errors.documentType} className="sm:col-span-2"><SearchSelect value={f.documentType} onChange={(v) => set("documentType", v)} searchable options={types.map((t) => ({ value: t.name, label: `${t.name}${t.required ? " (required)" : ""}` }))} onCreate={(t) => t.trim() && set("documentType", t.trim())} createLabel="Use what I typed" placeholder="Choose the document" aria-label="Document" /></Field>
+            <Field label="Number" hint="e.g. PAN or licence number"><Input value={f.number} maxLength={40} onChange={(e) => set("number", e.target.value.toUpperCase())} placeholder="Optional" /></Field>
+            <Field label="Valid till" error={errors.expiresOn}><Input type="date" value={f.expiresOn} onChange={(e) => set("expiresOn", e.target.value)} /></Field>
+            <Field label="Scan or photo" required error={errors.url} className="sm:col-span-2"><FileField value={f.url} onChange={(v) => set("url", v ?? "")} prompt="Upload the document" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Add document"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

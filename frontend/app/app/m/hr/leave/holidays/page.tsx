@@ -62,15 +62,17 @@ function HolidayDialog({ holiday, onClose, onSaved }: { holiday: Holiday | null;
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{holiday ? "Edit holiday" : "Add holiday"}</DialogTitle><DialogDescription>Leave over this day is not counted, and attendance shows it.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={80} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Diwali" /></Field>
-          <Field label="Date" required error={errors.fromDate}><Input type="date" value={f.fromDate} onChange={(e) => set("fromDate", e.target.value)} /></Field>
-          <Field label="Till (for more days)" error={errors.toDate}><Input type="date" value={f.toDate} min={f.fromDate} onChange={(e) => set("toDate", e.target.value)} /></Field>
-          <Field label="Holiday type" className="sm:col-span-2" hint="Add types in System Setup → Holiday Types"><ListSelect list="holidayTypes" value={f.kind} onChange={(v) => set("kind", v)} aria-label="Holiday type" /></Field>
-          <label className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm"><span className="font-medium">Paid</span><Switch checked={f.paid} onCheckedChange={(v) => set("paid", v)} aria-label="Paid" /></label>
-          <label className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm"><span><span className="font-medium">Optional</span><span className="block text-xs text-muted-foreground">Staff choose to take it</span></span><Switch checked={f.optional} onCheckedChange={(v) => set("optional", v)} aria-label="Optional" /></label>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!holiday && unchanged)}>{busy ? "Saving…" : holiday ? "Save" : "Add holiday"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={80} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Diwali" /></Field>
+            <Field label="Date" required error={errors.fromDate}><Input type="date" value={f.fromDate} onChange={(e) => set("fromDate", e.target.value)} /></Field>
+            <Field label="Till (for more days)" error={errors.toDate}><Input type="date" value={f.toDate} min={f.fromDate} onChange={(e) => set("toDate", e.target.value)} /></Field>
+            <Field label="Holiday type" className="sm:col-span-2" hint="Add types in System Setup → Holiday Types"><ListSelect list="holidayTypes" value={f.kind} onChange={(v) => set("kind", v)} aria-label="Holiday type" /></Field>
+            <label className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm"><span className="font-medium">Paid</span><Switch checked={f.paid} onCheckedChange={(v) => set("paid", v)} aria-label="Paid" /></label>
+            <label className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm"><span><span className="font-medium">Optional</span><span className="block text-xs text-muted-foreground">Staff choose to take it</span></span><Switch checked={f.optional} onCheckedChange={(v) => set("optional", v)} aria-label="Optional" /></label>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!holiday && unchanged)}>{busy ? "Saving…" : holiday ? "Save" : "Add holiday"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

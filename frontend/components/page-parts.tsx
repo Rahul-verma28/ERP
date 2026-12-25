@@ -73,12 +73,12 @@ export function Steps({ steps, onStep, end, label = "Progress" }: { steps: Step[
   return (
     <ol className="flex w-full overflow-x-auto [scrollbar-width:none] ui-surface ui-surface-sm p-1 text-sm" aria-label={label}>
       {steps.map((s) => (
-        <li key={s.key} className="min-w-28 flex-1">
+        <li key={s.key} className="min-w-fit flex-1">
           <button
             type="button"
             disabled={!onStep || s.state === "current"}
             onClick={() => onStep?.(s.key)}
-            className={cn("flex h-11 w-full flex-col items-center justify-center rounded-xl px-3 leading-tight font-medium whitespace-nowrap transition-colors disabled:cursor-default",
+            className={cn("flex h-11 w-full min-w-28 flex-col items-center justify-center rounded-xl px-3 leading-tight font-medium whitespace-nowrap transition-colors disabled:cursor-default",
               s.state === "current" ? cn(tone(s.color ?? "blue").pill, "font-semibold") : s.state === "done" ? "text-foreground" : "text-muted-foreground",
               onStep && s.state !== "current" && "hover:bg-muted")}
           >
@@ -86,7 +86,7 @@ export function Steps({ steps, onStep, end, label = "Progress" }: { steps: Step[
               {s.state === "done" ? <Check className="size-3.5 text-success" aria-hidden /> : <span className={cn("size-2 rounded-full", s.state === "current" ? tone(s.color ?? "blue").dot : "bg-muted-foreground/30")} />}
               {s.label}
             </span>
-            {s.sub && <span className="text-xs font-normal opacity-70">{s.sub}</span>}
+            {s.sub && <span className="text-xs font-normal opacity-85">{s.sub}</span>}
           </button>
         </li>
       ))}

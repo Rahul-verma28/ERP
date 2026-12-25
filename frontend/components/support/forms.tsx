@@ -84,7 +84,7 @@ export function TicketDialog({ ticket, defaults, onClose, onSaved }: { ticket?: 
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>{edit ? `Edit ${ticket!.number}` : "New ticket"}</DialogTitle><DialogDescription>A complaint, repair or question from a customer. It gets a number and a reply-by time from your SLA.</DialogDescription></DialogHeader>
         <form onSubmit={save} className="grid gap-4" noValidate>
           {!edit && (
@@ -201,7 +201,7 @@ export function ArticleDialog({ article, kind, onClose, onSaved }: { article?: A
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>{article ? `Edit ${article.title}` : reply ? "New saved reply" : "New article"}</DialogTitle><DialogDescription>{reply ? "A ready answer your team puts into a reply in one click. Use {name} for the customer's name." : "A help page: how to use a product, warranty terms, return policy. Published ones show on your request form."}</DialogDescription></DialogHeader>
         <form onSubmit={save} className="grid gap-4" noValidate>
           <FormSection title="Content" className="sm:grid-cols-1">

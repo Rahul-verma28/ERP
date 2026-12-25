@@ -366,3 +366,65 @@ html[data-density="compact"] {
 .compact-fields [data-field]:has(> [data-field-msg]:empty) {
   margin-bottom: 0;
 }
+
+/* Popups: the fields scroll, the heading and the buttons stay in view. The form is a column (not a grid) because
+   a sticky item cannot leave its own grid row. */
+[data-slot="dialog-content"] {
+  scroll-padding-bottom: 6rem;
+}
+[data-slot="dialog-content"] > *,
+[data-slot="dialog-content"] > form:has(> [data-slot="dialog-footer"]) > * {
+  flex-shrink: 0;
+}
+[data-slot="dialog-content"] > form:has(> [data-slot="dialog-footer"]) {
+  display: flex;
+  flex-direction: column;
+}
+[data-slot="dialog-content"] > [data-slot="dialog-footer"]:nth-last-child(-n + 2),
+[data-slot="dialog-content"] > form:nth-last-child(-n + 2) > [data-slot="dialog-footer"]:last-child {
+  position: sticky;
+  bottom: calc(var(--spacing) * -6); /* sticky offsets start inside the popup's padding */
+  z-index: 10;
+  margin: 0 calc(var(--spacing) * -6) calc(var(--spacing) * -6);
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+  border-top: 1px solid var(--border);
+  background: var(--popover);
+}
+[data-slot="dialog-content"] > [data-slot="dialog-header"]:first-child {
+  position: sticky;
+  top: calc(var(--spacing) * -6);
+  z-index: 10;
+  margin: calc(var(--spacing) * -6) calc(var(--spacing) * -6) calc(var(--spacing) * -3);
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+  background: var(--popover);
+}
+/* A very short screen (a phone on its side) needs the room for the fields */
+@media (max-height: 30rem) {
+  [data-slot="dialog-content"] > [data-slot="dialog-header"]:first-child {
+    position: static;
+  }
+}
+
+/* Thin scrollbars in the theme's own colour, instead of the wide grey ones Windows draws */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted-foreground) 40%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 65%, transparent) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
+  }
+}

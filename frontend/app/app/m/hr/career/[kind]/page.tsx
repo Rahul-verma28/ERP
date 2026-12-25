@@ -94,23 +94,25 @@ function ActionDialog({ kind, record, onClose, onSaved }: { kind: ActionKind; re
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader><DialogTitle>{record ? `Edit ${k.one}` : `New ${k.one}`}</DialogTitle><DialogDescription>{k.description}</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label={kind === "complaint" ? "Raised by" : "Employee"} required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={(v) => set("employeeId", v)} aria-label="Employee" /></Field>
-          {k.against && <Field label="Against" error={errors.againstId} className="sm:col-span-2" hint="Leave empty if it is not about a person"><EmployeeSelect value={f.againstId} exclude={f.employeeId} onChange={(v) => set("againstId", v)} placeholder="Who it is about (optional)" aria-label="Against" /></Field>}
-          {k.move && <>
-            <Field label="New department" error={errors["to.departmentId"]}><DepartmentSelect value={f.departmentId} onChange={(v) => set("departmentId", v)} aria-label="New department" /></Field>
-            <Field label="New designation" required={kind === "promotion"} error={errors["to.designationId"]}><DesignationSelect value={f.designationId} departmentId={f.departmentId} onChange={(v) => set("designationId", v)} aria-label="New designation" /></Field>
-            {(branches.data?.data.length ?? 0) > 1 && <Field label="New branch" className="sm:col-span-2"><SearchSelect value={f.branchId} onChange={(v) => set("branchId", v)} options={[{ value: "", label: "Same branch" }, ...activeOr(branches.data?.data ?? [], f.branchId).map((b) => ({ value: b.id, label: b.name }))]} aria-label="New branch" /></Field>}
-          </>}
-          {k.list && <Field label={k.typeLabel!} required error={errors.typeName}><ListSelect list={k.list} value={f.typeName} onChange={(v) => set("typeName", v)} aria-label={k.typeLabel} /></Field>}
-          {k.severity && <Field label="Severity"><NativeSelect value={f.severity} aria-label="Severity" onChange={(e) => set("severity", e.target.value)}><option value="low">Minor</option><option value="medium">Moderate</option><option value="high">Major</option></NativeSelect></Field>}
-          <Field label={k.dateLabel} required error={errors.onDate}><Input type="date" value={f.onDate} onChange={(e) => set("onDate", e.target.value)} /></Field>
-          {k.effLabel && <Field label={k.effLabel} required error={errors.effectiveOn}><Input type="date" value={f.effectiveOn} min={f.onDate} onChange={(e) => set("effectiveOn", e.target.value)} /></Field>}
-          {k.subject && <Field label="Subject" required error={errors.subject} className="sm:col-span-2"><Input value={f.subject} maxLength={160} onChange={(e) => set("subject", e.target.value)} placeholder={kind === "warning" ? "e.g. Late on 4 days in October" : "e.g. Rude behaviour at the counter"} /></Field>}
-          <Field label={k.reasonRequired ? "Reason" : "Details"} required={k.reasonRequired} error={errors.description} className="sm:col-span-2"><Textarea rows={3} maxLength={2000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder={kind === "award" ? "What they did, e.g. Highest sales in Diwali week" : "What happened, briefly"} /></Field>
-          <Field label="Letter or document" error={errors.documentUrl} className="sm:col-span-2" hint="Optional: the signed letter"><FileField value={f.documentUrl} onChange={(v) => set("documentUrl", v ?? "")} prompt="Upload the letter" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!record && unchanged)}>{busy ? "Saving…" : record ? "Save" : `Record ${k.one}`}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={kind === "complaint" ? "Raised by" : "Employee"} required error={errors.employeeId} className="sm:col-span-2"><EmployeeSelect value={f.employeeId} onChange={(v) => set("employeeId", v)} aria-label="Employee" /></Field>
+            {k.against && <Field label="Against" error={errors.againstId} className="sm:col-span-2" hint="Leave empty if it is not about a person"><EmployeeSelect value={f.againstId} exclude={f.employeeId} onChange={(v) => set("againstId", v)} placeholder="Who it is about (optional)" aria-label="Against" /></Field>}
+            {k.move && <>
+              <Field label="New department" error={errors["to.departmentId"]}><DepartmentSelect value={f.departmentId} onChange={(v) => set("departmentId", v)} aria-label="New department" /></Field>
+              <Field label="New designation" required={kind === "promotion"} error={errors["to.designationId"]}><DesignationSelect value={f.designationId} departmentId={f.departmentId} onChange={(v) => set("designationId", v)} aria-label="New designation" /></Field>
+              {(branches.data?.data.length ?? 0) > 1 && <Field label="New branch" className="sm:col-span-2"><SearchSelect value={f.branchId} onChange={(v) => set("branchId", v)} options={[{ value: "", label: "Same branch" }, ...activeOr(branches.data?.data ?? [], f.branchId).map((b) => ({ value: b.id, label: b.name }))]} aria-label="New branch" /></Field>}
+            </>}
+            {k.list && <Field label={k.typeLabel!} required error={errors.typeName}><ListSelect list={k.list} value={f.typeName} onChange={(v) => set("typeName", v)} aria-label={k.typeLabel} /></Field>}
+            {k.severity && <Field label="Severity"><NativeSelect value={f.severity} aria-label="Severity" onChange={(e) => set("severity", e.target.value)}><option value="low">Minor</option><option value="medium">Moderate</option><option value="high">Major</option></NativeSelect></Field>}
+            <Field label={k.dateLabel} required error={errors.onDate}><Input type="date" value={f.onDate} onChange={(e) => set("onDate", e.target.value)} /></Field>
+            {k.effLabel && <Field label={k.effLabel} required error={errors.effectiveOn}><Input type="date" value={f.effectiveOn} min={f.onDate} onChange={(e) => set("effectiveOn", e.target.value)} /></Field>}
+            {k.subject && <Field label="Subject" required error={errors.subject} className="sm:col-span-2"><Input value={f.subject} maxLength={160} onChange={(e) => set("subject", e.target.value)} placeholder={kind === "warning" ? "e.g. Late on 4 days in October" : "e.g. Rude behaviour at the counter"} /></Field>}
+            <Field label={k.reasonRequired ? "Reason" : "Details"} required={k.reasonRequired} error={errors.description} className="sm:col-span-2"><Textarea rows={3} maxLength={2000} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder={kind === "award" ? "What they did, e.g. Highest sales in Diwali week" : "What happened, briefly"} /></Field>
+            <Field label="Letter or document" error={errors.documentUrl} className="sm:col-span-2" hint="Optional: the signed letter"><FileField value={f.documentUrl} onChange={(v) => set("documentUrl", v ?? "")} prompt="Upload the letter" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!record && unchanged)}>{busy ? "Saving…" : record ? "Save" : `Record ${k.one}`}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

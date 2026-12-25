@@ -50,7 +50,7 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay />
-      {/* A dialog taller than the screen scrolls here, so its buttons can always be reached */}
+      {/* A long dialog scrolls inside, with its buttons and the close button always in view (globals.css) */}
       <DialogPrimitive.Viewport
         data-slot="dialog-viewport"
         className="fixed inset-0 z-50 grid grid-cols-1 place-items-center overflow-y-auto overscroll-contain p-4"
@@ -58,7 +58,7 @@ function DialogContent({
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           className={cn(
-            "relative grid w-full grid-cols-1 gap-5 rounded-3xl border border-border bg-popover p-6 text-sm text-popover-foreground shadow-xl duration-100 outline-none sm:max-w-md dark:ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "relative flex max-h-[calc(100svh-2rem)] w-full flex-col gap-5 overflow-y-auto overscroll-contain rounded-3xl border border-border bg-popover p-6 text-sm text-popover-foreground shadow-xl duration-100 outline-none sm:max-w-md dark:ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
           {...props}
@@ -70,7 +70,7 @@ function DialogContent({
               render={
                 <Button
                   variant="ghost"
-                  className="absolute top-4 right-4 bg-secondary"
+                  className="sticky -top-2 z-20 order-first -mt-2 -mr-2 -mb-11 self-end bg-secondary"
                   size="icon-sm"
                 />
               }
@@ -108,7 +108,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-wrap gap-2 max-sm:*:flex-1 sm:justify-end",
         className
       )}
       {...props}

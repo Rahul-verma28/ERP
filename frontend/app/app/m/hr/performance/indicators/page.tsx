@@ -39,14 +39,16 @@ function IndicatorDialog({ row, all, onClose, onSaved }: { row: Indicator | null
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{row ? `Edit ${row.name}` : "Add indicator"}</DialogTitle><DialogDescription>Reviews rate each active indicator out of 5.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Name" required className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={60} onChange={(e) => { setF({ ...f, name: e.target.value }); setError(null) }} placeholder="e.g. Billing accuracy" /></Field>
-          <Field label="Category"><ListSelect list="indicatorCategories" value={f.category} onChange={(v) => setF({ ...f, category: v })} aria-label="Category" /></Field>
-          <Field label="Measured as"><NativeSelect value={f.unit} aria-label="Measured as" onChange={(e) => setF({ ...f, unit: e.target.value as Indicator["unit"] })}>{Object.entries(UNIT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</NativeSelect></Field>
-          <Field label="Target" className="sm:col-span-2"><Input value={f.target} maxLength={40} onChange={(e) => setF({ ...f, target: e.target.value })} placeholder="e.g. 4 out of 5, 98%, ₹5 lakh" /></Field>
-          <Field label="What it means" className="sm:col-span-2"><Textarea rows={2} maxLength={300} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Optional: how to judge it" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!row && unchanged)}>{busy ? "Saving…" : "Save"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" required className="sm:col-span-2"><Input value={f.name} autoFocus maxLength={60} onChange={(e) => { setF({ ...f, name: e.target.value }); setError(null) }} placeholder="e.g. Billing accuracy" /></Field>
+            <Field label="Category"><ListSelect list="indicatorCategories" value={f.category} onChange={(v) => setF({ ...f, category: v })} aria-label="Category" /></Field>
+            <Field label="Measured as"><NativeSelect value={f.unit} aria-label="Measured as" onChange={(e) => setF({ ...f, unit: e.target.value as Indicator["unit"] })}>{Object.entries(UNIT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</NativeSelect></Field>
+            <Field label="Target" className="sm:col-span-2"><Input value={f.target} maxLength={40} onChange={(e) => setF({ ...f, target: e.target.value })} placeholder="e.g. 4 out of 5, 98%, ₹5 lakh" /></Field>
+            <Field label="What it means" className="sm:col-span-2"><Textarea rows={2} maxLength={300} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Optional: how to judge it" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!row && unchanged)}>{busy ? "Saving…" : "Save"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

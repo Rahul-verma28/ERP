@@ -116,7 +116,7 @@ export function AppointmentDialog({ appt, defaults, onClose, onSaved }: {
   const outside = errors.start === "Outside working hours"
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>{edit ? "Change appointment" : kind === "appointment" ? `New ${term("entity.appointment.singular", "appointment").toLowerCase()}` : "New event"}</DialogTitle><DialogDescription>Nobody and no room is ever booked twice. Free times show once the service is chosen.</DialogDescription></DialogHeader>
         <form onSubmit={save} className="grid gap-4" noValidate>
           {!edit && can("bookings.appointment.create") && can("bookings.event.create") && (
@@ -287,7 +287,7 @@ export function ServiceDialog({ service: s, onClose, onSaved }: { service: Servi
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader><DialogTitle>{s.name}</DialogTitle><DialogDescription>How this service is booked. The price and length are saved on the item too.</DialogDescription></DialogHeader>
         <form onSubmit={save} className="grid gap-4" noValidate>
           <FormSection title="Time and price">
@@ -343,15 +343,17 @@ export function ResourceDialog({ resource: r, onClose, onSaved }: { resource?: R
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{r ? `Edit ${r.name}` : "New room or resource"}</DialogTitle><DialogDescription>A room, chair or machine is never booked twice at once.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} maxLength={60} autoFocus onChange={(e) => set("name", e.target.value)} placeholder="e.g. Room 1, Chair 2, Laser machine" /></Field>
-          <Field label="Kind"><NativeSelect value={f.kind} onChange={(e) => set("kind", e.target.value as Resource["kind"])}>{Object.entries(RESOURCE_KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</NativeSelect></Field>
-          <Field label="People at once" error={errors.capacity}><Input inputMode="numeric" value={f.capacity} onChange={(e) => set("capacity", e.target.value.replace(/\D/g, "").slice(0, 3))} /></Field>
-          <Field label="Colour" className="sm:col-span-2"><div className="flex gap-1.5 pt-1">{COLORS.map((c) => <button key={c} type="button" aria-label={c} onClick={() => set("color", c)} className={cn("size-7 rounded-full border-2", DOT[c], f.color === c ? "border-foreground" : "border-transparent")} />)}</div></Field>
-          <Field label="Notes" className="sm:col-span-2"><Textarea rows={2} maxLength={500} value={f.notes} onChange={(e) => set("notes", e.target.value)} /></Field>
-          <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span className="font-medium">Open for booking</span><Switch checked={f.isActive} onCheckedChange={(v) => set("isActive", v)} aria-label="Open for booking" /></label>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!r && unchanged)}>{busy ? "Saving…" : "Save"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} maxLength={60} autoFocus onChange={(e) => set("name", e.target.value)} placeholder="e.g. Room 1, Chair 2, Laser machine" /></Field>
+            <Field label="Kind"><NativeSelect value={f.kind} onChange={(e) => set("kind", e.target.value as Resource["kind"])}>{Object.entries(RESOURCE_KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</NativeSelect></Field>
+            <Field label="People at once" error={errors.capacity}><Input inputMode="numeric" value={f.capacity} onChange={(e) => set("capacity", e.target.value.replace(/\D/g, "").slice(0, 3))} /></Field>
+            <Field label="Colour" className="sm:col-span-2"><div className="flex gap-1.5 pt-1">{COLORS.map((c) => <button key={c} type="button" aria-label={c} onClick={() => set("color", c)} className={cn("size-7 rounded-full border-2", DOT[c], f.color === c ? "border-foreground" : "border-transparent")} />)}</div></Field>
+            <Field label="Notes" className="sm:col-span-2"><Textarea rows={2} maxLength={500} value={f.notes} onChange={(e) => set("notes", e.target.value)} /></Field>
+            <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span className="font-medium">Open for booking</span><Switch checked={f.isActive} onCheckedChange={(v) => set("isActive", v)} aria-label="Open for booking" /></label>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || (!!r && unchanged)}>{busy ? "Saving…" : "Save"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
@@ -374,7 +376,7 @@ export function HoursDialog({ person, onClose, onSaved }: { person: StaffRow; on
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader><DialogTitle>{person.name}: working hours</DialogTitle><DialogDescription>Appointments and online booking use these. Add a second stretch for a split shift; leave a day empty for a day off.</DialogDescription></DialogHeader>
         <div className="grid gap-2">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => (
@@ -422,18 +424,20 @@ export function TimeOffDialog({ personId, onClose, onSaved }: { personId?: strin
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>Time off</DialogTitle><DialogDescription>Nobody can be booked with this person then, online or at the counter.</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          {!personId && <Field label="Who" required error={errors.userId} className="sm:col-span-2"><SearchSelect value={f.userId} onChange={(v) => set("userId", v)} options={people.map((p) => ({ value: p.id, label: p.name }))} placeholder="Choose a person" aria-label="Who" /></Field>}
-          <Field label="From" required error={errors.fromDate}><Input type="date" value={f.fromDate} onChange={(e) => set("fromDate", e.target.value)} /></Field>
-          <Field label="To" required error={errors.toDate}><Input type="date" min={f.fromDate} value={f.toDate} onChange={(e) => set("toDate", e.target.value)} /></Field>
-          <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span className="font-medium">Whole days</span><Switch checked={f.fullDay} onCheckedChange={(v) => set("fullDay", v)} aria-label="Whole days" /></label>
-          {!f.fullDay && <>
-            <Field label="From time"><Input type="time" value={f.fromTime} onChange={(e) => set("fromTime", e.target.value)} /></Field>
-            <Field label="To time" error={errors.toTime}><Input type="time" value={f.toTime} onChange={(e) => set("toTime", e.target.value)} /></Field>
-          </>}
-          <Field label="Reason" className="sm:col-span-2"><Input value={f.reason} maxLength={200} onChange={(e) => set("reason", e.target.value)} placeholder="e.g. Leave, Training, Doctor visit" /></Field>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Add time off"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {!personId && <Field label="Who" required error={errors.userId} className="sm:col-span-2"><SearchSelect value={f.userId} onChange={(v) => set("userId", v)} options={people.map((p) => ({ value: p.id, label: p.name }))} placeholder="Choose a person" aria-label="Who" /></Field>}
+            <Field label="From" required error={errors.fromDate}><Input type="date" value={f.fromDate} onChange={(e) => set("fromDate", e.target.value)} /></Field>
+            <Field label="To" required error={errors.toDate}><Input type="date" min={f.fromDate} value={f.toDate} onChange={(e) => set("toDate", e.target.value)} /></Field>
+            <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span className="font-medium">Whole days</span><Switch checked={f.fullDay} onCheckedChange={(v) => set("fullDay", v)} aria-label="Whole days" /></label>
+            {!f.fullDay && <>
+              <Field label="From time"><Input type="time" value={f.fromTime} onChange={(e) => set("fromTime", e.target.value)} /></Field>
+              <Field label="To time" error={errors.toTime}><Input type="time" value={f.toTime} onChange={(e) => set("toTime", e.target.value)} /></Field>
+            </>}
+            <Field label="Reason" className="sm:col-span-2"><Input value={f.reason} maxLength={200} onChange={(e) => set("reason", e.target.value)} placeholder="e.g. Leave, Training, Doctor visit" /></Field>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Add time off"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

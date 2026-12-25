@@ -68,7 +68,7 @@ export function PriceListDialog({ list, onClose, onSaved }: { list: Pick<PriceLi
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{list ? `Edit ${list.name}` : "New price list"}</DialogTitle>
           <DialogDescription>The discount applies to every item. An exact price below wins over it.</DialogDescription>

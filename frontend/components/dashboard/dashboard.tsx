@@ -359,7 +359,7 @@ function CustomizeDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{tabLabel} widgets</DialogTitle>
           <DialogDescription>Drag or use the arrows to reorder. Untick to hide. Only for you.</DialogDescription>

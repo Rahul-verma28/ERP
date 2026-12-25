@@ -173,7 +173,7 @@ export function TaskDialog({ task, parentId, defaults, labels = [], onClose, onS
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>{edit ? "Edit task" : parentId ? "New subtask" : "New task"}</DialogTitle><DialogDescription>Who does what, by when. Add steps to tick off, and link it to a project or customer.</DialogDescription></DialogHeader>
         <form onSubmit={save} className="grid gap-4" noValidate>
           <FormSection title="Details">
@@ -246,7 +246,7 @@ export function ProjectDialog({ project, initialName = "", onClose, onSaved }: {
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>{edit ? "Edit project" : "New project"}</DialogTitle><DialogDescription>A piece of work with its own tasks, team and dates, e.g. a shop fit-out or a festive campaign.</DialogDescription></DialogHeader>
         <form onSubmit={save} className="grid gap-4" noValidate>
           <FormSection title="Project">
@@ -309,17 +309,19 @@ export function TimeDialog({ task, projectId, onClose, onSaved }: { task?: { id:
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>Log time</DialogTitle><DialogDescription>{task ? `On: ${task.title}` : "Time spent on a project."}</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
-          {can("tasks.task.edit") && <Field label="Who" className="sm:col-span-2"><PersonSelect value={f.userId} onChange={(v) => set("userId", v)} aria-label="Who" /></Field>}
-          {!task && <Field label="Project" required error={errors.projectId} className="sm:col-span-2"><ProjectSelect value={f.projectId} onChange={(v) => set("projectId", v)} aria-label="Project" /></Field>}
-          <Field label="Day" required error={errors.workDate}><Input type="date" value={f.workDate} max={todayInIndia()} onChange={(e) => set("workDate", e.target.value)} /></Field>
-          <Field label="Time spent" required error={errors.hours} hint={minutes ? fmtMin(minutes) : "Hours and minutes"}>
-            <div className="flex items-center gap-2"><Input inputMode="numeric" value={f.hours} onChange={(e) => set("hours", e.target.value.replace(/\D/g, "").slice(0, 2))} placeholder="h" aria-label="Hours" /><Input inputMode="numeric" value={f.mins} onChange={(e) => set("mins", e.target.value.replace(/\D/g, "").slice(0, 2))} placeholder="min" aria-label="Minutes" /></div>
-          </Field>
-          <Field label="What was done" className="sm:col-span-2"><Textarea rows={2} maxLength={500} value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="Optional" /></Field>
-          <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span className="font-medium">Billable to the customer</span><Switch checked={f.billable} onCheckedChange={(v) => set("billable", v)} aria-label="Billable" /></label>
-          <div className="sm:col-span-2"><FormError message={error} /></div>
-          <DialogFooter className="sm:col-span-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Log time"}</Button></DialogFooter>
+        <form onSubmit={save} className="grid gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {can("tasks.task.edit") && <Field label="Who" className="sm:col-span-2"><PersonSelect value={f.userId} onChange={(v) => set("userId", v)} aria-label="Who" /></Field>}
+            {!task && <Field label="Project" required error={errors.projectId} className="sm:col-span-2"><ProjectSelect value={f.projectId} onChange={(v) => set("projectId", v)} aria-label="Project" /></Field>}
+            <Field label="Day" required error={errors.workDate}><Input type="date" value={f.workDate} max={todayInIndia()} onChange={(e) => set("workDate", e.target.value)} /></Field>
+            <Field label="Time spent" required error={errors.hours} hint={minutes ? fmtMin(minutes) : "Hours and minutes"}>
+              <div className="flex items-center gap-2"><Input inputMode="numeric" value={f.hours} onChange={(e) => set("hours", e.target.value.replace(/\D/g, "").slice(0, 2))} placeholder="h" aria-label="Hours" /><Input inputMode="numeric" value={f.mins} onChange={(e) => set("mins", e.target.value.replace(/\D/g, "").slice(0, 2))} placeholder="min" aria-label="Minutes" /></div>
+            </Field>
+            <Field label="What was done" className="sm:col-span-2"><Textarea rows={2} maxLength={500} value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="Optional" /></Field>
+            <label className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm sm:col-span-2"><span className="font-medium">Billable to the customer</span><Switch checked={f.billable} onCheckedChange={(v) => set("billable", v)} aria-label="Billable" /></label>
+            <div className="sm:col-span-2"><FormError message={error} /></div>
+          </div>
+          <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Log time"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
@@ -353,7 +355,7 @@ export function ApprovalDialog({ task, projectId, onClose, onSaved }: { task?: {
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader><DialogTitle>Ask for approval</DialogTitle><DialogDescription>The person you choose is told, and decides with a note.</DialogDescription></DialogHeader>
         <form onSubmit={save} className="grid gap-4" noValidate>
           <FormSection title="Request">

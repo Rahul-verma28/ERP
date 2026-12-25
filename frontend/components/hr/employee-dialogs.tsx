@@ -138,49 +138,51 @@ export function SalaryDialog({ employee, onClose, onSaved }: { employee: Employe
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Salary · {employee.name}</DialogTitle>
           <DialogDescription>Monthly pay before leave or absences. Payroll pays the days worked; loss-of-pay days come off.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={save} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]" noValidate>
-          <div className="grid gap-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Paid" required><NativeSelect value={payType} aria-label="Paid" onChange={(e) => setPayType(e.target.value as "monthly" | "daily")}><option value="monthly">Monthly salary</option><option value="daily">Daily wage</option></NativeSelect></Field>
-              <Field label={payType === "daily" ? "Wage a day" : "Basic pay a month"} required error={errors.basicPaise} hint={payType === "daily" ? "Paid for days present, paid leave and paid holidays" : "PF is worked out on basic"}><MoneyInput value={basic} autoFocus onChange={(v) => { setBasic(v); setErrors({}) }} aria-label="Basic pay" /></Field>
+        <form onSubmit={save} className="grid gap-5" noValidate>
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+            <div className="grid gap-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Paid" required><NativeSelect value={payType} aria-label="Paid" onChange={(e) => setPayType(e.target.value as "monthly" | "daily")}><option value="monthly">Monthly salary</option><option value="daily">Daily wage</option></NativeSelect></Field>
+                <Field label={payType === "daily" ? "Wage a day" : "Basic pay a month"} required error={errors.basicPaise} hint={payType === "daily" ? "Paid for days present, paid leave and paid holidays" : "PF is worked out on basic"}><MoneyInput value={basic} autoFocus onChange={(v) => { setBasic(v); setErrors({}) }} aria-label="Basic pay" /></Field>
+              </div>
+              {list("allowance")}
+              {list("deduction")}
+              <div className="grid gap-3 rounded-2xl border p-4">
+                <p className="text-sm font-semibold">Statutory deductions</p>
+                {([
+                  ["pf", "Provident Fund (PF)", cfg?.pf.enabled ? `${(cfg.pf.employeeBp / 100)}% of basic${cfg.pf.capped ? ` up to ${formatPaise(cfg.pf.wageCapPaise)}` : ""}, and the same from you` : "Turned off in HR setup"],
+                  ["esi", "ESI", cfg?.esi.enabled ? (esiOk ? `${cfg.esi.employeeBp / 100}% of gross, and ${cfg.esi.employerBp / 100}% from you` : `Only for gross up to ${formatPaise(cfg.esi.grossLimitPaise)} a month`) : "Turned off in HR setup"],
+                  ["pt", "Professional tax", cfg?.pt.enabled ? `By your state's slab${cfg.pt.state ? ` (${cfg.pt.state})` : ""}` : "Turned off in HR setup"],
+                ] as const).map(([k, label, hint]) => (
+                  <label key={k} className="flex items-center justify-between gap-3 text-sm">
+                    <span><span className="font-medium">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span>
+                    <Switch checked={flags[k]} onCheckedChange={(v) => setFlags((x) => ({ ...x, [k]: v }))} aria-label={label} />
+                  </label>
+                ))}
+              </div>
+              <FormError message={error} />
             </div>
-            {list("allowance")}
-            {list("deduction")}
-            <div className="grid gap-3 rounded-2xl border p-4">
-              <p className="text-sm font-semibold">Statutory deductions</p>
-              {([
-                ["pf", "Provident Fund (PF)", cfg?.pf.enabled ? `${(cfg.pf.employeeBp / 100)}% of basic${cfg.pf.capped ? ` up to ${formatPaise(cfg.pf.wageCapPaise)}` : ""}, and the same from you` : "Turned off in HR setup"],
-                ["esi", "ESI", cfg?.esi.enabled ? (esiOk ? `${cfg.esi.employeeBp / 100}% of gross, and ${cfg.esi.employerBp / 100}% from you` : `Only for gross up to ${formatPaise(cfg.esi.grossLimitPaise)} a month`) : "Turned off in HR setup"],
-                ["pt", "Professional tax", cfg?.pt.enabled ? `By your state's slab${cfg.pt.state ? ` (${cfg.pt.state})` : ""}` : "Turned off in HR setup"],
-              ] as const).map(([k, label, hint]) => (
-                <label key={k} className="flex items-center justify-between gap-3 text-sm">
-                  <span><span className="font-medium">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span>
-                  <Switch checked={flags[k]} onCheckedChange={(v) => setFlags((x) => ({ ...x, [k]: v }))} aria-label={label} />
-                </label>
-              ))}
-            </div>
-            <FormError message={error} />
+            <aside className="grid h-fit gap-2 rounded-2xl bg-muted/50 p-4 text-sm">
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{payType === "daily" ? "For one day" : "A full month"}</p>
+              <p className="flex justify-between"><span>Basic</span><span className="tabular-nums">{formatPaise(basic ?? 0)}</span></p>
+              <p className="flex justify-between"><span>Allowances</span><span className="tabular-nums">{formatPaise(allowances)}</span></p>
+              <p className="flex justify-between border-t pt-2 font-semibold"><span>Gross</span><span className="tabular-nums">{formatPaise(gross)}</span></p>
+              {payType === "monthly" && <>
+                {!!pf && <p className="flex justify-between text-muted-foreground"><span>PF</span><span className="tabular-nums">− {formatPaise(pf)}</span></p>}
+                {!!esi && <p className="flex justify-between text-muted-foreground"><span>ESI</span><span className="tabular-nums">− {formatPaise(esi)}</span></p>}
+                {!!pt && <p className="flex justify-between text-muted-foreground"><span>Professional tax</span><span className="tabular-nums">− {formatPaise(pt)}</span></p>}
+                {!!deductions && <p className="flex justify-between text-muted-foreground"><span>Other deductions</span><span className="tabular-nums">− {formatPaise(deductions)}</span></p>}
+                <p className="flex justify-between border-t pt-2 text-base font-bold"><span>Take home</span><span className="tabular-nums">{formatPaise(net)}</span></p>
+                <p className="text-xs text-muted-foreground">Before loss of pay, overtime and loan instalments.</p>
+              </>}
+            </aside>
           </div>
-          <aside className="grid h-fit gap-2 rounded-2xl bg-muted/50 p-4 text-sm">
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{payType === "daily" ? "For one day" : "A full month"}</p>
-            <p className="flex justify-between"><span>Basic</span><span className="tabular-nums">{formatPaise(basic ?? 0)}</span></p>
-            <p className="flex justify-between"><span>Allowances</span><span className="tabular-nums">{formatPaise(allowances)}</span></p>
-            <p className="flex justify-between border-t pt-2 font-semibold"><span>Gross</span><span className="tabular-nums">{formatPaise(gross)}</span></p>
-            {payType === "monthly" && <>
-              {!!pf && <p className="flex justify-between text-muted-foreground"><span>PF</span><span className="tabular-nums">− {formatPaise(pf)}</span></p>}
-              {!!esi && <p className="flex justify-between text-muted-foreground"><span>ESI</span><span className="tabular-nums">− {formatPaise(esi)}</span></p>}
-              {!!pt && <p className="flex justify-between text-muted-foreground"><span>Professional tax</span><span className="tabular-nums">− {formatPaise(pt)}</span></p>}
-              {!!deductions && <p className="flex justify-between text-muted-foreground"><span>Other deductions</span><span className="tabular-nums">− {formatPaise(deductions)}</span></p>}
-              <p className="flex justify-between border-t pt-2 text-base font-bold"><span>Take home</span><span className="tabular-nums">{formatPaise(net)}</span></p>
-              <p className="text-xs text-muted-foreground">Before loss of pay, overtime and loan instalments.</p>
-            </>}
-          </aside>
-          <DialogFooter className="lg:col-span-2">
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy || unchanged}>{busy ? "Saving…" : "Save salary"}</Button>
           </DialogFooter>

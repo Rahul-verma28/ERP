@@ -27,7 +27,7 @@ Things found in the ERP UI and not changed in this pass. Each item says why it w
 
 6. **Switch audit.** Rule: a switch changes the form only, and Save saves it. 28 files use `Switch`; not checked one by one. Example to check first: `app/app/m/automation/page.tsx` (a switch in the rule list).
 
-7. **Modal footers drift.** 66 files use `DialogContent` with their own footers. A shared footer is not built.
+7. **Modal footers: done 25 Dec 2026.** `DialogFooter` stays in view in every popup, and Cancel is an outline button in all of them.
 
 8. **Full-screen sheets on phones** for modals are not built (the rule in 04 says full screen).
 

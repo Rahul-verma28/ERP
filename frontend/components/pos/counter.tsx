@@ -122,6 +122,8 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
   const [full, setFull] = React.useState(false)
   const search = React.useRef<HTMLInputElement>(null)
   const box = React.useRef<HTMLDivElement>(null)
+  const till = React.useRef<HTMLDivElement>(null)
+  const bill = React.useRef<HTMLElement>(null)
 
   const all = React.useMemo(() => items.data?.data ?? [], [items.data])
   const categories = React.useMemo(() => [...new Set(all.map((i) => i.category).filter(Boolean))] as string[], [all])
@@ -232,10 +234,19 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
       setPaying(false)
     }
   }
+  // The till fills what is left of the screen below the banners, so Pay is always in view
+  React.useEffect(() => {
+    const place = () => till.current?.style.setProperty("--till-top", `${Math.round(till.current.getBoundingClientRect().top + window.scrollY)}px`)
+    place()
+    const watch = new ResizeObserver(place)
+    watch.observe(document.body)
+    return () => watch.disconnect()
+  }, [full])
+
   const printReceipt = (id: string) => window.open(`/print/pos/${id}?auto=1`, "pos-receipt", "width=420,height=720")
 
   return (
-    <div ref={box} className={cn("grid gap-3 bg-background", full && "h-svh overflow-hidden p-3")}>
+    <div ref={box} className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 bg-background", full && "h-svh overflow-y-auto p-3 lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden")}>
       {/* Shift bar */}
       <div className="flex flex-wrap items-center gap-2 ui-surface ui-surface-sm px-3 py-2">
         <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><Store className="size-4" /></span>
@@ -250,7 +261,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
         <Button variant="ghost" size="icon-sm" onClick={toggleFull} title={full ? "Leave full screen" : "Full screen"} aria-label={full ? "Leave full screen" : "Full screen"}>{full ? <Shrink /> : <Expand />}</Button>
       </div>
 
-      <div className={cn("grid gap-3 lg:grid-cols-[minmax(0,1fr)_420px]", full ? "min-h-0 flex-1" : "lg:h-[calc(100svh-11rem)]")}>
+      <div ref={till} className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_420px]", full ? "lg:min-h-0" : "lg:h-[max(28rem,calc(100svh-var(--till-top,18rem)-1.5rem))]")}>
         {/* Items */}
         <section className="flex min-h-0 flex-col gap-3 ui-surface p-3">
           <div className="relative">
@@ -273,7 +284,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
                   const out = it.trackStock && it.stock <= 0
                   return (
                     <button key={it.id} type="button" onClick={() => add(it)} className="group flex flex-col overflow-hidden rounded-xl border text-left transition-colors hover:border-primary">
-                      <span className="relative grid aspect-[4/3] place-items-center bg-muted/50">
+                      <span className="relative grid aspect-[2/1] place-items-center bg-muted/50 sm:aspect-[4/3]">
                         <FileImg value={it.imageUrl} className="size-full object-cover" fallback={<Package className="size-7 text-muted-foreground/60" />} />
                         {it.trackStock && <span className={cn("absolute top-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold", out ? "bg-danger-subtle text-danger dark:bg-danger-solid/20 " : it.stock < 5 ? "bg-warning-subtle text-warning dark:bg-warning-solid/20 " : "bg-card/90 text-foreground")}>{out ? "Out" : `${Number(it.stock.toFixed(2))} ${it.unit}`}</span>}
                       </span>
@@ -287,10 +298,16 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
               </div>
             )}
           </div>
+          {/* Phone: the bill is below the items, so its total stays in reach */}
+          {cart.lines.length > 0 && (
+            <Button className="sticky bottom-3 h-12 justify-between px-4 text-base shadow-lg lg:hidden" onClick={() => bill.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              <span>{plural(cart.lines.length, "item")} · {formatPaise(t.payable)}</span><span>View bill</span>
+            </Button>
+          )}
         </section>
 
         {/* Bill */}
-        <section className="flex min-h-0 flex-col ui-surface overflow-hidden">
+        <section ref={bill} className="flex min-h-0 scroll-mt-20 flex-col ui-surface overflow-hidden">
           <button type="button" onClick={() => setDialog("customer")} className="flex items-center gap-3 border-b px-4 py-3 text-left hover:bg-muted/40">
             <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><User className="size-4" /></span>
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{cart.customer?.name ?? "Walk-in customer"}</span><span className="text-xs text-muted-foreground">{cart.customer?.phone ?? (shift.counter.needCustomer ? "Name and phone needed (F4)" : "Tap to add a customer (F4)")}</span></span>
@@ -332,7 +349,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
               </ul>
             )}
           </div>
-          <div className="grid gap-2 border-t p-4">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-2 border-t p-4">
             <div className="grid gap-1 text-sm">
               <p className="flex justify-between text-muted-foreground"><span>{t.items ? `${Number(t.items.toFixed(3))} item${t.items === 1 ? "" : "s"}` : "Items"}</span><span className="tabular-nums">{formatPaise(t.sumNet)}</span></p>
               <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Bill discount</span><MoneyInput className="w-32" value={cart.billDiscountPaise} onChange={(v) => setCart((c) => ({ ...c, billDiscountPaise: Math.max(0, v ?? 0) }))} aria-label="Bill discount" /></div>
@@ -342,10 +359,10 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
             </div>
             <p className="flex items-baseline justify-between"><span className="font-semibold">To pay</span><span className="text-3xl font-bold tabular-nums">{formatPaise(t.payable)}</span></p>
             {overLimit && <p className="text-xs text-destructive">More than this counter&apos;s {limit}% discount. A manager has to finish this bill.</p>}
-            <div className="grid grid-cols-[auto_auto_1fr] gap-2">
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-[auto_auto_1fr]">
               <Button variant="outline" onClick={() => void hold()} disabled={!cart.lines.length} title="Hold (F8)"><PauseCircle /> Hold</Button>
               <Button variant="outline" onClick={clear} disabled={!cart.lines.length && !cart.customer} title="Clear the bill"><X /> Clear</Button>
-              <Button className="h-11 text-base" onClick={pay} disabled={!cart.lines.length || overLimit || t.payable < 0}><ArrowLeftRight /> Pay {formatPaise(t.payable)} (F9)</Button>
+              <Button className="h-11 text-base max-lg:order-first max-lg:col-span-2" onClick={pay} disabled={!cart.lines.length || overLimit || t.payable < 0}><ArrowLeftRight /> Pay {formatPaise(t.payable)} <span className="max-lg:hidden">(F9)</span></Button>
             </div>
           </div>
         </section>

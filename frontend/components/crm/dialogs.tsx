@@ -213,7 +213,7 @@ export function LeadDialog({ lead, onClose, onSaved, initialStageId }: { lead?: 
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{lead ? `Edit ${lead.name}` : "New lead"}</DialogTitle>
           <DialogDescription>Someone who may buy. Only the name, a way to reach them and what they want are needed.</DialogDescription>
@@ -481,7 +481,7 @@ export function DealDialog({ deal, fromLead, initialContact, initialStageId, onC
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{deal ? `Edit ${deal.title}` : fromLead ? `Convert ${fromLead.name} to a deal` : "New deal"}</DialogTitle>
           <DialogDescription>{fromLead ? "The lead's notes, calls and tasks stay with it and show on the deal." : "A sale you are working on: what, how much, and when you expect to close."}</DialogDescription>

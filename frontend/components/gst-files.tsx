@@ -136,7 +136,7 @@ export function EwayBillDialog({ ids, label, doc, hasChallan, onClose, onSaved }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>E-way bill {ids.length > 1 ? `for ${plural(ids.length, "bill")}` : doc?.number ?? ""}</DialogTitle>
           <DialogDescription>Download the file, upload it on ewaybillgst.gov.in › E-waybill › Generate Bulk, then type the number you get here.</DialogDescription>
