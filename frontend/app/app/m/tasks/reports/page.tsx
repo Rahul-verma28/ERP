@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth"
 import { formatPaise, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
+import { TabBar } from "@/components/ui/blocks"
 
 // Time & tasks report: hours logged by project, person, task or day, the billable share and what
 // it is worth at the project's rate; on the person view, tasks done, on time, open and late.
@@ -41,9 +42,7 @@ function Report() {
               { label: "Billable", value: hours(s.billableMinutes ?? 0), hint: `${s.billablePct ?? 0}% of the time`, color: "emerald", icon: Clock },
               { label: "Billable value", value: formatPaise(s.valuePaise ?? 0), hint: "At each project's hourly rate", color: "violet", icon: IndianRupee },
             ]} />
-            <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border p-1 text-sm" role="tablist" aria-label="Group by">
-              {BY.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={by === k} onClick={() => setBy(k)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", by === k && "bg-primary text-primary-foreground")}>{l}</button>)}
-            </div>
+            <TabBar label="Group by" tabs={BY.map(([key, label]) => ({ key, label }))} value={by} onChange={setBy} />
           </div>
         )
       }}

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRightLeft, Plus, Receipt, TrendingUp } from "lucide-react"
+import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, Banknote, HandCoins, Landmark, Plus, Receipt, TrendingDown, TrendingUp } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { PageHeader } from "@/components/app-shell"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
@@ -53,16 +53,16 @@ export default function FinanceOverviewPage() {
         </div>}
       />
       <StatGrid items={[
-        { label: "Cash in hand", value: formatPaise(data.cashPaise), accent: data.cashPaise < 0 ? "text-destructive" : undefined },
-        { label: "In bank and UPI", value: formatPaise(data.bankPaise), accent: data.bankPaise < 0 ? "text-destructive" : undefined },
-        { label: "Money in this month", value: formatPaise(data.month.inPaise), accent: "text-success ", href: "/app/m/finance/reports?tab=cash" },
-        { label: "Money out this month", value: formatPaise(data.month.outPaise), accent: "text-danger ", href: "/app/m/finance/reports?tab=cash" },
+        { label: "Cash in hand", icon: Banknote, color: "slate", value: formatPaise(data.cashPaise), accent: data.cashPaise < 0 ? "text-destructive" : undefined },
+        { label: "In bank and UPI", icon: Landmark, color: "blue", value: formatPaise(data.bankPaise), accent: data.bankPaise < 0 ? "text-destructive" : undefined },
+        { label: "Money in this month", icon: ArrowDownLeft, color: "emerald", value: formatPaise(data.month.inPaise), accent: "text-success ", href: "/app/m/finance/reports?tab=cash" },
+        { label: "Money out this month", icon: ArrowUpRight, color: "rose", value: formatPaise(data.month.outPaise), accent: "text-danger ", href: "/app/m/finance/reports?tab=cash" },
       ]} />
       <StatGrid items={[
-        { label: data.month.profitPaise < 0 ? "Loss this month" : "Profit this month", value: formatPaise(Math.abs(data.month.profitPaise)), hint: "Sales − purchases − expenses", accent: data.month.profitPaise < 0 ? "text-destructive" : "text-success ", href: "/app/m/finance/reports" },
-        { label: "Expenses this month", value: formatPaise(data.month.expensesPaise), hint: "Before GST you claim back", href: "/app/m/finance/expenses" },
-        { label: "Customers owe you", value: formatPaise(data.receivablePaise), href: "/app/m/sales/reports" },
-        { label: "You owe suppliers", value: formatPaise(data.payablePaise), href: "/app/m/purchase/reports" },
+        { label: data.month.profitPaise < 0 ? "Loss this month" : "Profit this month", icon: data.month.profitPaise < 0 ? TrendingDown : TrendingUp, color: data.month.profitPaise < 0 ? "rose" : "emerald", value: formatPaise(Math.abs(data.month.profitPaise)), hint: "Sales − purchases − expenses", accent: data.month.profitPaise < 0 ? "text-destructive" : "text-success ", href: "/app/m/finance/reports" },
+        { label: "Expenses this month", icon: ArrowUpRight, color: "rose", value: formatPaise(data.month.expensesPaise), hint: "Before GST you claim back", href: "/app/m/finance/expenses" },
+        { label: "Customers owe you", icon: HandCoins, color: "amber", value: formatPaise(data.receivablePaise), href: "/app/m/sales/reports" },
+        { label: "You owe suppliers", icon: ArrowUpRight, color: "rose", value: formatPaise(data.payablePaise), href: "/app/m/purchase/reports" },
       ]} />
 
       <Section title="Cash and bank" description="Open one for its passbook" action={write && <Button size="sm" variant="outline" onClick={() => setOpen("account")}><Plus /> Add account</Button>} flush>
@@ -70,7 +70,7 @@ export default function FinanceOverviewPage() {
           {data.accounts.filter((a) => a.isActive).map((a) => {
             const Icon = KIND_ICON[a.kind]
             return (
-              <Link key={a.id} href={`/app/m/finance/accounts/${a.id}`} className="grid gap-3 rounded-2xl border bg-card p-4 transition-shadow hover:shadow-md">
+              <Link key={a.id} href={`/app/m/finance/accounts/${a.id}`} className="grid gap-3 ui-surface ui-lift p-4">
                 <div className="flex items-start justify-between gap-2">
                   <span className="flex items-center gap-2.5"><span className={cn("grid size-9 place-items-center rounded-xl", tone(KIND_TONE[a.kind]).pill)}><Icon className="size-4" /></span><span><span className="block font-semibold">{a.name}</span><span className="text-xs text-muted-foreground">{[a.bankName, masked(a.accountNo)].filter(Boolean).join(" ") || KIND_LABEL[a.kind]}</span></span></span>
                   {a.isDefault && <Pill color="blue">Default</Pill>}

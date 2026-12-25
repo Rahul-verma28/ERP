@@ -58,7 +58,7 @@ export default function ReorderPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2 pr-3" /><th className="py-2 pr-3">Item</th><th className="py-2 pr-3 text-right">Available</th><th className="py-2 pr-3 text-right">Low level</th><th className="py-2 pr-3 text-right">On order</th><th className="py-2 pr-3">Order qty</th><th className="py-2 pr-3">Supplier</th><th className="py-2 text-right">Last price</th></tr></thead>
+                <thead className="ui-thead"><tr><th className="py-2 pr-3" /><th className="py-2 pr-3">Item</th><th className="py-2 pr-3 text-right">Available</th><th className="py-2 pr-3 text-right">Low level</th><th className="py-2 pr-3 text-right">On order</th><th className="py-2 pr-3">Order qty</th><th className="py-2 pr-3">Supplier</th><th className="py-2 text-right">Last price</th></tr></thead>
                 <tbody>
                   {list.data.data.map((r) => {
                     const p = pickOf(r)

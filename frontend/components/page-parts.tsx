@@ -1,13 +1,13 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Check, MoreHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { tone } from "@/lib/tones"
 import { cn } from "@/lib/utils"
+import { CardHead, PageTitle, TabBar } from "@/components/ui/blocks"
 import { usePageCrumb } from "@/components/breadcrumbs"
 
 // The building blocks of every record page and list row in the ERP, taken from the CRM design:
@@ -47,65 +47,31 @@ export function DetailHeader({ title, pills, subtitle, extra, actions, icon: Ico
   // The record's name ends the breadcrumb ("Customers › Deepak Chauhan")
   usePageCrumb(typeof title === "string" ? title : null)
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-3">
-        {(imageUrl || Icon || initials) && (
-          <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary/10 text-lg font-bold text-primary">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {imageUrl ? <img src={imageUrl} alt="" className="size-full object-cover" /> : Icon ? <Icon className="size-6" aria-hidden /> : initialsOf(initials!)}
-          </span>
-        )}
-        <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight">{title} {pills}</h1>
-          {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
-          {extra && <div className="mt-1">{extra}</div>}
-        </div>
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </header>
+    <PageTitle
+      title={title}
+      pills={pills}
+      description={subtitle}
+      extra={extra}
+      actions={actions}
+      lead={(imageUrl || Icon || initials) && (
+        <span className="grid size-13 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary/10 text-lg font-bold text-primary">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {imageUrl ? <img src={imageUrl} alt="" className="size-full object-cover" /> : Icon ? <Icon className="size-6" aria-hidden /> : initialsOf(initials!)}
+        </span>
+      )}
+    />
   )
 }
 
-export interface Stat { label: string; value: React.ReactNode; hint?: React.ReactNode; accent?: string; href?: string; color?: string; icon?: React.ElementType }
-
-// The same tinted cards the lists show (components/summary-cards), so a record page and its list
-// look alike. Without a colour, cards take blue, emerald, violet, amber in turn.
-const STAT_TINT: Record<string, string> = {
-  blue: "from-info-subtle to-info-subtle/60 border-info-border text-info dark:from-info-solid/10 dark:to-info-solid/5 dark:border-info-border/25 ",
-  emerald: "from-success-subtle to-success-subtle/60 border-success-border text-success dark:from-success-solid/10 dark:to-success-solid/5 dark:border-success-border/25 ",
-  violet: "from-highlight-subtle to-highlight-subtle/60 border-highlight-border text-highlight dark:from-highlight-solid/10 dark:to-highlight-solid/5 dark:border-highlight-border/25 ",
-  amber: "from-warning-subtle to-warning-subtle/60 border-warning-border text-warning dark:from-warning-solid/10 dark:to-warning-solid/5 dark:border-warning-border/25 ",
-  rose: "from-danger-subtle to-danger-subtle/60 border-danger-border text-danger dark:from-danger-solid/10 dark:to-danger-solid/5 dark:border-danger-border/25 ",
-  slate: "from-muted to-muted/60 border-border text-foreground",
-}
-const STAT_ORDER = ["blue", "emerald", "violet", "amber"]
-
-export function StatGrid({ items, className }: { items: (Stat | false | null | undefined)[]; className?: string }) {
-  const list = items.filter(Boolean) as Stat[]
-  return (
-    <div className={cn("grid grid-cols-2 gap-3", list.length >= 4 ? "lg:grid-cols-4" : list.length === 3 ? "lg:grid-cols-3" : "", className)}>
-      {list.map((s, i) => {
-        const Icon = s.icon
-        const body = (
-          <>
-            <div className="flex items-start justify-between gap-2"><p className="text-xs font-medium">{s.label}</p>{Icon && <Icon className="size-4 opacity-80" aria-hidden />}</div>
-            <p className={cn("text-xl font-bold tabular-nums text-foreground", s.accent)}>{s.value}</p>
-            {s.hint && <p className="text-xs opacity-80">{s.hint}</p>}
-          </>
-        )
-        const cls = cn("grid gap-1 rounded-2xl border bg-gradient-to-br p-4 transition-shadow", STAT_TINT[s.color ?? STAT_ORDER[i % STAT_ORDER.length]] ?? STAT_TINT.slate, s.href && "hover:shadow-md")
-        return s.href ? <Link key={s.label} href={s.href} className={cls}>{body}</Link> : <div key={s.label} className={cls}>{body}</div>
-      })}
-    </div>
-  )
-}
+/** Number cards of a record page: the same ones the lists show */
+export { StatCards as StatGrid, type StatItem as Stat } from "@/components/ui/blocks"
 
 export interface Step { key: string; label: string; sub?: string; state: "done" | "current" | "todo"; color?: string }
 
 /** A row of steps (stages, or Draft → Posted → Paid). Clickable when `onStep` is given. */
 export function Steps({ steps, onStep, end, label = "Progress" }: { steps: Step[]; onStep?: (key: string) => void; end?: React.ReactNode; label?: string }) {
   return (
-    <ol className="flex w-full overflow-x-auto rounded-2xl border bg-card p-1 text-sm" aria-label={label}>
+    <ol className="flex w-full overflow-x-auto [scrollbar-width:none] ui-surface ui-surface-sm p-1 text-sm" aria-label={label}>
       {steps.map((s) => (
         <li key={s.key} className="min-w-28 flex-1">
           <button
@@ -131,29 +97,18 @@ export function Steps({ steps, onStep, end, label = "Progress" }: { steps: Step[
 
 export interface TabDef<K extends string> { key: K; label: string; count?: number | null; hidden?: boolean }
 
-export function Tabs<K extends string>({ tabs, value, onChange }: { tabs: TabDef<K>[]; value: K; onChange: (k: K) => void }) {
-  return (
-    <div className="flex flex-wrap gap-1 border-b" role="tablist">
-      {tabs.filter((t) => !t.hidden).map((t) => (
-        <button key={t.key} role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)} className={cn("-mb-px flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap", value === t.key ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
-          {t.label}{t.count ? <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">{t.count}</span> : null}
-        </button>
-      ))}
-    </div>
-  )
+/** Tabs of a record page */
+export function Tabs<K extends string>({ tabs, value, onChange, label }: { tabs: TabDef<K>[]; value: K; onChange: (k: K) => void; label?: string }) {
+  return <TabBar label={label ?? "Sections"} tabs={tabs.map((t) => ({ ...t, count: t.count || null }))} value={value} onChange={onChange} />
 }
 
 /** A card with a title row */
-export function Section({ title, description, action, children, className, flush }: { title?: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean }) {
+export function Section({ icon, title, description, action, children, className, flush }: { icon?: React.ElementType; title?: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean }) {
+  const head = Boolean(title || action)
   return (
     <section className={cn("ui-surface overflow-hidden", className)}>
-      {(title || action) && (
-        <div className="flex flex-wrap items-start justify-between gap-2 border-b px-5 py-3.5">
-          <div>{title && <h2 className="font-semibold">{title}</h2>}{description && <p className="text-xs text-muted-foreground">{description}</p>}</div>
-          {action}
-        </div>
-      )}
-      <div className={flush ? undefined : "p-5"}>{children}</div>
+      {head && <CardHead icon={icon} title={title} description={description} right={action} className={cn("px-5 pt-4", flush ? "border-b pb-3.5" : "pb-3")} />}
+      <div className={flush ? undefined : head ? "px-5 pb-5" : "p-5"}>{children}</div>
     </section>
   )
 }
@@ -204,7 +159,7 @@ export function ActionMenu({ items, label = "More actions", align = "end", trigg
   }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={trigger ?? <Button variant="ghost" size="icon-sm" aria-label={label} title={label} onClick={(e) => e.stopPropagation()} />}>{!trigger && <MoreHorizontal />}</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={trigger ?? <Button data-more variant="ghost" size="icon-sm" aria-label={label} title={label} onClick={(e) => e.stopPropagation()} />}>{!trigger && <MoreHorizontal />}</DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-56" onClick={(e) => e.stopPropagation()}>{clean.map(render)}</DropdownMenuContent>
     </DropdownMenu>
   )

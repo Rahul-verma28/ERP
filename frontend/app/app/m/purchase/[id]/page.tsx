@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { Ban, Building2, Check, FileText, IndianRupee, MapPin, Package, Pencil, Printer, Trash2, Undo2 } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, Ban, Building2, CalendarDays, Check, FileText, HandCoins, IndianRupee, MapPin, Package, Pencil, Printer, ReceiptText, Trash2, Undo2, Warehouse } from "lucide-react"
 import { todayInIndia } from "@contracts/validation"
 import { ActionMenu, BackLink, DetailHeader, Pill, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -55,7 +55,7 @@ export default function PurchaseDocPage() {
   }
   const cancelPerm = { purchase_order: "inventory.purchase_order.delete", goods_receipt: "inventory.receipt.create", purchase_bill: "inventory.supplier_bill.approve", purchase_return: "inventory.supplier_bill.approve" }[doc.kind]
   const tax = doc.cgstPaise + doc.sgstPaise + doc.igstPaise
-  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-4 font-semibold"
+  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-3.5 text-base font-semibold"
 
   const today = todayInIndia()
   const late = isBill && live && doc.balancePaise > 0 && !!doc.dueDate && doc.dueDate.slice(0, 10) < today
@@ -105,15 +105,15 @@ export default function PurchaseDocPage() {
       />
       {stepList && <Steps steps={stepList} label="Status" end={doc.status === "cancelled" ? <span className="flex h-11 items-center justify-center rounded-xl bg-muted px-3 font-semibold text-muted-foreground line-through">Cancelled</span> : undefined} />}
       <StatGrid items={isBill ? [
-        { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
-        { label: "Paid", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-success " : undefined, hint: doc.returnedPaise ? `${formatPaise(doc.returnedPaise)} returned` : undefined },
-        live && doc.balancePaise < 0 ? { label: "Supplier owes you", value: formatPaise(-doc.balancePaise), accent: "text-warning" } : { label: "You owe", value: draft || doc.status === "cancelled" ? "—" : formatPaise(Math.max(0, doc.balancePaise)), accent: late ? "text-destructive" : doc.balancePaise > 0 && live ? "text-warning " : undefined },
-        { label: "Due date", value: doc.dueDate ? formatDate(doc.dueDate) : "—", accent: late ? "text-destructive" : undefined, hint: late ? "Overdue" : undefined },
+        { label: "Total", icon: IndianRupee, color: "blue", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
+        { label: "Paid", icon: ArrowDownLeft, color: "emerald", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-success " : undefined, hint: doc.returnedPaise ? `${formatPaise(doc.returnedPaise)} returned` : undefined },
+        live && doc.balancePaise < 0 ? { label: "Supplier owes you", icon: HandCoins, color: "amber", value: formatPaise(-doc.balancePaise), accent: "text-warning" } : { label: "You owe", icon: ArrowUpRight, color: "rose", value: draft || doc.status === "cancelled" ? "—" : formatPaise(Math.max(0, doc.balancePaise)), accent: late ? "text-destructive" : doc.balancePaise > 0 && live ? "text-warning " : undefined },
+        { label: "Due date", icon: CalendarDays, color: "slate", value: doc.dueDate ? formatDate(doc.dueDate) : "—", accent: late ? "text-destructive" : undefined, hint: late ? "Overdue" : undefined },
       ] : [
-        { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
-        { label: "GST", value: formatPaise(tax) },
-        { label: "Date", value: formatDate(doc.issueDate) },
-        { label: "Warehouse", value: doc.location?.name ?? "—" },
+        { label: "Total", icon: IndianRupee, color: "blue", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
+        { label: "GST", icon: ReceiptText, color: "violet", value: formatPaise(tax) },
+        { label: "Date", icon: CalendarDays, color: "slate", value: formatDate(doc.issueDate) },
+        { label: "Warehouse", icon: Warehouse, color: "slate", value: doc.location?.name ?? "—" },
       ]} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-5">
@@ -178,7 +178,7 @@ export default function PurchaseDocPage() {
         <aside className="grid gap-5 xl:sticky xl:top-20">
           <section className="ui-surface grid gap-2 p-5 text-sm">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-semibold">Summary</h2>
+              <h2 className="text-base font-semibold">Summary</h2>
               <span className="flex gap-1"><StatusBadge status={doc.status} label={label(doc.kind, doc.status)} />{doc.overdue && <StatusBadge status="overdue" />}</span>
             </div>
             <p className="flex justify-between"><span className="text-muted-foreground">Items</span><span className="tabular-nums">{formatPaise(doc.taxablePaise - doc.chargesPaise)}</span></p>
@@ -199,7 +199,7 @@ export default function PurchaseDocPage() {
           </section>
 
           <section className="ui-surface grid gap-1.5 p-5 text-sm">
-            <h2 className="mb-1 font-semibold">Details</h2>
+            <h2 className="mb-1 text-base font-semibold">Details</h2>
             <p className="flex justify-between gap-3"><span className="text-muted-foreground">Date</span><span>{formatDate(doc.issueDate)}</span></p>
             {doc.supplierRef && <p className="flex justify-between gap-3"><span className="text-muted-foreground">{isBill ? "Supplier invoice" : "Challan"}</span><span>{doc.supplierRef}</span></p>}
             {doc.dueDate && <p className="flex justify-between gap-3"><span className="text-muted-foreground">{isOrder ? "Expected" : "Due date"}</span><span className={doc.overdue ? "text-destructive" : ""}>{formatDate(doc.dueDate)}</span></p>}
@@ -212,7 +212,7 @@ export default function PurchaseDocPage() {
 
           {!!doc.children?.length && (
             <section className="ui-surface grid gap-2 p-5 text-sm">
-              <h2 className="font-semibold">Made from this</h2>
+              <h2 className="text-base font-semibold">Made from this</h2>
               {doc.children.map((c) => (
                 <Link key={c.id} href={`/app/m/purchase/${c.id}`} className="flex items-center justify-between gap-2 hover:underline">
                   <span><span className="font-mono">{c.number}</span><span className="block text-xs text-muted-foreground">{KIND_LABEL[c.kind]} · {formatDate(c.issueDate)}</span></span>
@@ -223,7 +223,7 @@ export default function PurchaseDocPage() {
           )}
           {isBill && !!doc.payments?.length && (
             <section className="ui-surface grid gap-2 p-5 text-sm">
-              <h2 className="font-semibold">Payments</h2>
+              <h2 className="text-base font-semibold">Payments</h2>
               {doc.payments.map((p) => (
                 <div key={p.id} className="flex items-center justify-between gap-2">
                   <span className={p.reversed || p.reversesId ? "text-muted-foreground" : ""}>

@@ -23,6 +23,7 @@ import { formatPaise, plural } from "@/lib/format"
 import { tone, useCrmSetup, type CrmProduct, type Deal, type Lead, type Stage } from "@/lib/crm"
 import { cn } from "@/lib/utils"
 import { useChanged } from "@/lib/use-dirty"
+import { Progress } from "@/components/ui/blocks"
 
 // CRM forms and small pieces, shared by the lead and deal lists, boards and pages.
 
@@ -51,7 +52,7 @@ export function TaskBar({ tasks }: { tasks: { done: number; total: number } }) {
   return (
     <span className="grid w-24 gap-1">
       <span className="flex justify-between text-xs tabular-nums"><span>{tasks.done}/{tasks.total}</span><span className="text-muted-foreground">{pct}%</span></span>
-      <span className="h-1.5 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", pct === 100 ? "bg-success-solid" : "bg-primary")} style={{ width: `${pct}%` }} /></span>
+      <Progress value={pct} color={pct === 100 ? "emerald" : "primary"} className="h-1.5" />
     </span>
   )
 }
@@ -605,7 +606,7 @@ export function ProductsEditor({ path, initial, onSaved }: { path: string; initi
       ) : (
         <div className="overflow-x-auto rounded-2xl border">
           <table className="w-full min-w-[520px] text-sm">
-            <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="px-4 py-2 font-medium">Item</th><th className="w-36 px-2 py-2 font-medium">Qty</th><th className="w-36 px-2 py-2 font-medium">Price</th><th className="px-2 py-2 text-right font-medium">Amount</th><th className="w-10" /></tr></thead>
+            <thead className="ui-thead ui-thead-bar"><tr className="border-b"><th className="px-4 py-2">Item</th><th className="w-36 px-2 py-2">Qty</th><th className="w-36 px-2 py-2">Price</th><th className="px-2 py-2 text-right">Amount</th><th className="w-10" /></tr></thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.itemId} className="border-b border-border/60 last:border-0">

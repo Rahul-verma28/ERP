@@ -82,7 +82,7 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
           ) : (
             <>
               <section className="ui-surface grid gap-2 p-5">
-                <h2 className="font-semibold">Checks</h2>
+                <h2 className="text-base font-semibold">Checks</h2>
                 {c.checks.length === 0 && <p className="text-sm text-muted-foreground">Nothing to check.</p>}
                 {c.checks.map((k: CaptureCheck) => {
                   const Icon = ICON[k.level]
@@ -98,7 +98,7 @@ export default function CapturePage({ params }: { params: Promise<{ id: string }
               {d && (
                 <section className="ui-surface grid gap-3 p-5 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-semibold">Supplier</h2>
+                    <h2 className="text-base font-semibold">Supplier</h2>
                     {d.contactId ? <span className="rounded-full border border-success-border/50 px-2 py-0.5 text-xs font-medium text-success ">Matched in your suppliers</span> : <span className="rounded-full border border-warning-border/60 px-2 py-0.5 text-xs font-medium text-warning ">New supplier</span>}
                   </div>
                   {d.contactId ? (

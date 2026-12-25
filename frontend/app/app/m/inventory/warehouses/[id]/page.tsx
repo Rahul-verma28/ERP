@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { toast } from "sonner"
-import { Archive, ArchiveRestore, ArrowLeftRight, Boxes, ClipboardList, Pencil, Phone, Plus, Star, Warehouse } from "lucide-react"
+import { Archive, ArchiveRestore, ArrowLeftRight, Boxes, ClipboardList, MapPin, Pencil, Phone, Plus, Star, Users, Wallet, Warehouse } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/common"
 import { DataList, type Column } from "@/components/data-list"
@@ -101,10 +101,10 @@ function WarehousePage() {
         </>}
       />
       <StatGrid items={[
-        { label: "Items in stock", value: w.itemsInStock },
-        showValue && { label: "Stock value", value: formatPaise(w.valuePaise) },
-        { label: "In-charge", value: w.contactPerson || "—", hint: w.phone ?? undefined },
-        { label: "State", value: w.stateCode ? stateName(w.stateCode) : "Not set", accent: w.stateCode ? undefined : "text-destructive" },
+        { label: "Items in stock", icon: Boxes, color: "blue", value: w.itemsInStock },
+        showValue && { label: "Stock value", icon: Wallet, color: "emerald", value: formatPaise(w.valuePaise) },
+        { label: "In-charge", icon: Users, color: "blue", value: w.contactPerson || "—", hint: w.phone ?? undefined },
+        { label: "State", icon: MapPin, color: "slate", value: w.stateCode ? stateName(w.stateCode) : "Not set", accent: w.stateCode ? undefined : "text-destructive" },
       ]} />
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[{ key: "stock", label: "Stock here", count: w.itemsInStock }, { key: "entries", label: "Entries" }, { key: "details", label: "Details" }, { key: "history", label: "History" }]} />
       {tab === "history" && (

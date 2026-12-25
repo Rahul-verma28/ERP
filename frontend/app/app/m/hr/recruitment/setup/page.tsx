@@ -69,7 +69,7 @@ function ChecklistDialog({ row, onClose, onSaved }: { row: Row | null; onClose: 
           </div>
           <div className="overflow-x-auto rounded-2xl border">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-muted/40 text-xs text-muted-foreground"><tr><th className="px-3 py-2 text-left font-medium">Task</th><th className="w-44 px-3 py-2 text-left font-medium">Category</th><th className="w-32 px-3 py-2 text-left font-medium">Day</th><th className="w-20 px-3 py-2 text-left font-medium">Must do</th><th className="w-10" /></tr></thead>
+              <thead className="ui-thead ui-thead-bar"><tr><th className="px-3 py-2">Task</th><th className="w-44 px-3 py-2">Category</th><th className="w-32 px-3 py-2">Day</th><th className="w-20 px-3 py-2">Must do</th><th className="w-10" /></tr></thead>
               <tbody className="divide-y">
                 {items.map((it, i) => (
                   <tr key={i} className="align-top">

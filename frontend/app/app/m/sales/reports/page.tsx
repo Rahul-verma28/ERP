@@ -14,6 +14,7 @@ import { useReportTab } from "@/components/reports/kit"
 import { ProfitByItem } from "@/components/reports/profit-stock"
 import { todayInIndia } from "@contracts/validation"
 import { NoAccessPage } from "@/components/page-states"
+import { TabBar } from "@/components/ui/blocks"
 
 // Sales reports, the same five a shop owner and their CA ask for, each on the shared table:
 // who owes and how late, the sales register, sales by customer and by item, and money collected.
@@ -165,9 +166,7 @@ function SalesReportsPageInner() {
   if (!can("reports.report.view")) return <NoAccessPage title="Sales reports" permission="reports.report.view" />
   return (
     <div className="grid gap-4">
-      <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border p-1 text-sm" role="tablist" aria-label="Reports">
-        {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", tab === k && "bg-primary text-primary-foreground")}>{l}</button>)}
-      </div>
+      <TabBar label="Reports" tabs={TABS.map(([key, label]) => ({ key, label }))} value={tab} onChange={setTab} />
       {tab === "receivables" && <Receivables />}
       {tab === "register" && <Register />}
       {tab === "customer" && <SalesBy by="customer" />}

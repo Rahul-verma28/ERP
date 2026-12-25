@@ -27,6 +27,7 @@ import { ThemeSwitch } from "@/components/workspace-branding"
 import type { ModuleKey } from "@/lib/types"
 import { formatDateTime, initials } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { PageTitle } from "@/components/ui/blocks"
 import { useApi } from "@/lib/use-api"
 import { BreadcrumbProvider, Breadcrumbs } from "@/components/breadcrumbs"
 import { WorkspaceGate } from "@/components/workspace-gate"
@@ -74,9 +75,10 @@ const subLinkClass = (active: boolean) => cn("rounded-lg px-2.5 py-1.5 text-sm t
 /** A folder inside a menu (Attendance → Attendances, Shifts): open while you are inside it */
 /** A link in a module menu, with the view-only eye when its module is view only on the plan */
 function SubLink({ s, activeHref, onNavigate, viewOnly }: { s: SubNav; activeHref: string | null; onNavigate?: () => void; viewOnly?: boolean }) {
+  const { term } = useAuth()
   return (
     <Link href={s.href} onClick={onNavigate} aria-current={s.href === activeHref ? "page" : undefined} className={cn(subLinkClass(s.href === activeHref), "flex items-center gap-2")}>
-      <span className="flex-1 truncate">{s.label}</span>
+      <span className="flex-1 truncate">{s.termKey ? term(s.termKey, s.label) : s.label}</span>
       {viewOnly && <ViewOnlyTag variant="icon" />}
     </Link>
   )
@@ -526,15 +528,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 export function PageHeader({ title, description, actions }: { title: React.ReactNode; description?: string; actions?: React.ReactNode }) {
-  return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-3xl leading-tight font-bold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-    </div>
-  )
+  return <PageTitle title={title} description={description} actions={actions} className="mb-5 [.flex-col>&]:mb-0 [.grid>&]:mb-0" />
 }
 
 /** Banner on a module that became read-only after the trial (wireframe 0.4). */

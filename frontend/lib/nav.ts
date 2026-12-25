@@ -50,6 +50,8 @@ export const MODULE_NAV: ModuleNav[] = [
 
 export interface SubNav {
   label: string
+  /** The business's own word for it, when it has one (Customers → Clients) */
+  termKey?: string
   href: string
   /** Hidden without this permission */
   permission?: string
@@ -128,7 +130,7 @@ export const SALES_NAV = {
   label: "Sales",
   icon: FileText,
   subs: [
-    { label: "Customers", href: "/app/m/sales/customers", permission: "crm.contact.view" },
+    { label: "Customers", termKey: "entity.contact.plural", href: "/app/m/sales/customers", permission: "crm.contact.view" },
     { label: "Quotations", href: "/app/m/sales", permission: "sales.quotation.view" },
     { label: "Sales Invoices", href: "/app/m/billing", permission: "billing.invoice.view" },
     { label: "Sales Returns", href: "/app/m/billing/credit-notes", permission: "billing.credit_note.view" },

@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BookOpen, ChevronLeft, ChevronRight, Printer, Scale } from "lucide-react"
+import { AlarmClock, ArrowDownLeft, ArrowUpRight, Banknote, BookCheck, BookOpen, ChevronLeft, ChevronRight, IndianRupee, Printer, ReceiptText, Scale, TrendingDown, TrendingUp, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { EmptyState } from "@/components/common"
@@ -17,6 +17,7 @@ import { formatDate, formatPaise } from "@/lib/format"
 import { GROUP_LABEL, GROUP_TONE, ledgerHref, type LedgerGroup } from "@/lib/finance"
 import { cn } from "@/lib/utils"
 import { todayInIndia } from "@contracts/validation"
+import { Progress } from "@/components/ui/blocks"
 
 // The finance statements, shared by Reports (for the owner) and Accountant (for the CA):
 // profit & loss, cash flow, GST summary, budget, day book, balance sheet and trial balance.
@@ -96,10 +97,10 @@ export function ProfitLoss({ fy }: { fy: number }) {
       <Bar note={<>{formatDate(range.from)} – {formatDate(range.to)} · amounts before GST</>} picker={picker} />
       {error ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <PageLoading /> : <>
         <StatGrid items={[
-          { label: "Net sales", value: formatPaise(data.sales.netPaise) },
-          { label: data.grossProfitPaise < 0 ? "Gross loss" : "Gross profit", value: formatPaise(Math.abs(data.grossProfitPaise)), hint: data.sales.netPaise ? `${Math.round((data.grossProfitPaise / data.sales.netPaise) * 100)}% of sales` : undefined },
-          { label: "Expenses", value: formatPaise(data.expenses.totalPaise), href: "/app/m/finance/expenses" },
-          { label: loss ? "Net loss" : "Net profit", value: formatPaise(Math.abs(data.netProfitPaise)), accent: loss ? "text-destructive" : "text-success " },
+          { label: "Net sales", icon: IndianRupee, color: "blue", value: formatPaise(data.sales.netPaise) },
+          { label: data.grossProfitPaise < 0 ? "Gross loss" : "Gross profit", icon: data.grossProfitPaise < 0 ? TrendingDown : TrendingUp, color: data.grossProfitPaise < 0 ? "rose" : "emerald", value: formatPaise(Math.abs(data.grossProfitPaise)), hint: data.sales.netPaise ? `${Math.round((data.grossProfitPaise / data.sales.netPaise) * 100)}% of sales` : undefined },
+          { label: "Expenses", icon: ArrowUpRight, color: "rose", value: formatPaise(data.expenses.totalPaise), href: "/app/m/finance/expenses" },
+          { label: loss ? "Net loss" : "Net profit", icon: loss ? TrendingDown : TrendingUp, color: loss ? "rose" : "emerald", value: formatPaise(Math.abs(data.netProfitPaise)), accent: loss ? "text-destructive" : "text-success " },
         ]} />
         <Section title="Profit & loss statement" description="From posted invoices, bills, expenses and journal entries. Stock is valued at cost from the stock ledger." flush>
           <div className="divide-y">
@@ -147,10 +148,10 @@ export function BalanceSheet() {
       />
       {error ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <PageLoading /> : <>
         <StatGrid items={[
-          { label: "What you own", value: formatPaise(data.assetsPaise) },
-          { label: "What you owe", value: formatPaise(data.liabilitiesPaise) },
-          { label: "Owner's worth", value: formatPaise(data.equityPaise), accent: data.equityPaise < 0 ? "text-destructive" : "text-success dark:text-success" },
-          { label: "Books", value: diff === 0 ? "Balanced" : `Off by ${formatPaise(Math.abs(diff))}`, accent: diff === 0 ? "text-success " : "text-destructive" },
+          { label: "What you own", icon: Wallet, color: "emerald", value: formatPaise(data.assetsPaise) },
+          { label: "What you owe", icon: ArrowUpRight, color: "rose", value: formatPaise(data.liabilitiesPaise) },
+          { label: "Owner's worth", icon: Scale, color: "violet", value: formatPaise(data.equityPaise), accent: data.equityPaise < 0 ? "text-destructive" : "text-success dark:text-success" },
+          { label: "Books", icon: BookCheck, color: "emerald", value: diff === 0 ? "Balanced" : `Off by ${formatPaise(Math.abs(diff))}`, accent: diff === 0 ? "text-success " : "text-destructive" },
         ]} />
         <div className="grid gap-4 lg:grid-cols-2">
           {side("Assets", data.assets, data.assetsPaise)}
@@ -213,7 +214,7 @@ export function GstSummary({ fy }: { fy: number }) {
       {[t.taxablePaise, t.cgstPaise, t.sgstPaise, t.igstPaise, total(t)].map((v, i) => <td key={i} className={cn("px-5 py-2.5 text-right tabular-nums", v < 0 && "text-destructive")}>{v ? formatPaise(v) : "—"}</td>)}
     </tr>
   )
-  const head = <thead className="text-xs text-muted-foreground"><tr className="border-b"><th className="px-5 py-2.5 text-left font-medium" /><th className="px-5 py-2.5 text-right font-medium">Taxable</th><th className="px-5 py-2.5 text-right font-medium">CGST</th><th className="px-5 py-2.5 text-right font-medium">SGST</th><th className="px-5 py-2.5 text-right font-medium">IGST</th><th className="px-5 py-2.5 text-right font-medium">Total GST</th></tr></thead>
+  const head = <thead className="ui-thead ui-thead-bar"><tr className="border-b"><th className="px-5 py-2.5" /><th className="px-5 py-2.5 text-right">Taxable</th><th className="px-5 py-2.5 text-right">CGST</th><th className="px-5 py-2.5 text-right">SGST</th><th className="px-5 py-2.5 text-right">IGST</th><th className="px-5 py-2.5 text-right">Total GST</th></tr></thead>
   return (
     <div className="grid gap-4">
       <Bar note={<>{formatDate(range.from)} – {formatDate(range.to)} · what GSTR-3B asks for. GSTR-3B is due on the 20th of the next month.</>} picker={picker} />
@@ -221,10 +222,10 @@ export function GstSummary({ fy }: { fy: number }) {
         {!data.registered && <p className="rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">Your business has no GSTIN in settings, so no input credit is counted: GST on bills is part of the cost.</p>}
         {data.composition && <p className="rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">Composition scheme: no input credit (Section 10(4)). You pay the composition rate on turnover in CMP-08.</p>}
         <StatGrid items={[
-          { label: "GST on sales", value: formatPaise(total(data.outputTotal) + total(data.rcm)), hint: total(data.rcm) ? `Includes ${formatPaise(total(data.rcm))} reverse charge` : undefined },
-          { label: "Input credit", value: formatPaise(total(data.inputTotal)), accent: "text-success " },
-          { label: data.netPaise >= 0 ? "GST to pay" : "Credit to carry forward", value: formatPaise(Math.abs(data.netPaise)), accent: data.netPaise > 0 ? "text-danger " : undefined },
-          { label: "Paid or set off", value: formatPaise(data.paidPaise), hint: data.leftPaise > 0 ? `${formatPaise(data.leftPaise)} still to pay` : "Nothing left to pay", href: "/app/m/finance/journals" },
+          { label: "GST on sales", icon: ReceiptText, color: "violet", value: formatPaise(total(data.outputTotal) + total(data.rcm)), hint: total(data.rcm) ? `Includes ${formatPaise(total(data.rcm))} reverse charge` : undefined },
+          { label: "Input credit", icon: ReceiptText, color: "violet", value: formatPaise(total(data.inputTotal)), accent: "text-success " },
+          { label: data.netPaise >= 0 ? "GST to pay" : "Credit to carry forward", icon: ReceiptText, color: "violet", value: formatPaise(Math.abs(data.netPaise)), accent: data.netPaise > 0 ? "text-danger " : undefined },
+          { label: "Paid or set off", icon: ArrowDownLeft, color: "emerald", value: formatPaise(data.paidPaise), hint: data.leftPaise > 0 ? `${formatPaise(data.leftPaise)} still to pay` : "Nothing left to pay", href: "/app/m/finance/journals" },
         ]} />
         <Section title="Tax on sales (outward supplies)" flush>
           <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">{head}<tbody className="divide-y">
@@ -257,10 +258,10 @@ export function BudgetReport() {
       <Bar note="Each expense category against its monthly budget, before GST you claim back." picker={<div className="flex items-center gap-2 print:hidden"><Input type="month" aria-label="Month" className="w-44" value={month} max={todayInIndia().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} /><Link href="/app/m/finance/settings" className="text-sm text-primary hover:underline">Set budgets</Link></div>} />
       {error ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <PageLoading /> : <>
         <StatGrid items={[
-          { label: "Budget", value: formatPaise(data.budgetPaise) },
-          { label: "Spent in budgeted heads", value: formatPaise(data.spentInBudgetPaise), accent: data.spentInBudgetPaise > data.budgetPaise && data.budgetPaise > 0 ? "text-destructive" : undefined },
-          { label: "All expenses", value: formatPaise(data.spentPaise), href: "/app/m/finance/expenses" },
-          { label: "Over budget", value: String(data.over), hint: data.over ? "categories" : "None", accent: data.over ? "text-destructive" : "text-success " },
+          { label: "Budget", icon: IndianRupee, color: "blue", value: formatPaise(data.budgetPaise) },
+          { label: "Spent in budgeted heads", icon: ArrowUpRight, color: "rose", value: formatPaise(data.spentInBudgetPaise), accent: data.spentInBudgetPaise > data.budgetPaise && data.budgetPaise > 0 ? "text-destructive" : undefined },
+          { label: "All expenses", icon: ArrowUpRight, color: "rose", value: formatPaise(data.spentPaise), href: "/app/m/finance/expenses" },
+          { label: "Over budget", icon: AlarmClock, color: "rose", value: String(data.over), hint: data.over ? "categories" : "None", accent: data.over ? "text-destructive" : "text-success " },
         ]} />
         <Section title="By category" flush>
           {data.data.length === 0 ? <div className="p-6"><EmptyState icon={Scale} title="No budgets yet" description="Set a monthly budget for rent, salaries or any expense head in Finance setup." action={<Link href="/app/m/finance/settings" className="text-sm text-primary hover:underline">Set budgets</Link>} /></div> : (
@@ -270,7 +271,7 @@ export function BudgetReport() {
                 return (
                   <li key={r.id} className="grid gap-1.5 px-5 py-3 text-sm">
                     <span className="flex items-center justify-between gap-3"><Link href={ledgerHref(`exp:${r.name}`)} className="font-medium hover:underline">{r.name}</Link><span className="tabular-nums">{formatPaise(r.spentPaise)}{r.budgetPaise ? <span className="text-muted-foreground"> of {formatPaise(r.budgetPaise)}</span> : <span className="text-muted-foreground"> · no budget</span>}</span></span>
-                    {pct !== null && <span className="flex items-center gap-2"><span className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", pct > 100 ? "bg-destructive" : pct > 80 ? "bg-warning-solid" : "bg-success-solid")} style={{ width: `${Math.min(pct, 100)}%` }} /></span><span className={cn("w-12 text-right text-xs tabular-nums", pct > 100 && "font-semibold text-destructive")}>{pct}%</span></span>}
+                    {pct !== null && <span className="flex items-center gap-2"><Progress value={pct} color={pct > 100 ? "rose" : pct > 80 ? "amber" : "emerald"} className="flex-1" /><span className={cn("w-12 text-right text-xs tabular-nums", pct > 100 && "font-semibold text-destructive")}>{pct}%</span></span>}
                   </li>
                 )
               })}
@@ -292,10 +293,10 @@ export function CashFlow({ fy }: { fy: number }) {
       <Bar note={<>{formatDate(range.from)} – {formatDate(range.to)} · all cash, bank and UPI together; transfers between them left out</>} picker={picker} />
       {error ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <PageLoading /> : <>
         <StatGrid items={[
-          { label: "Opening balance", value: formatPaise(data.openingPaise) },
-          { label: "Money in", value: formatPaise(data.inPaise), accent: "text-success " },
-          { label: "Money out", value: formatPaise(data.outPaise), accent: "text-danger " },
-          { label: "Closing balance", value: formatPaise(data.closingPaise), accent: data.closingPaise < 0 ? "text-destructive" : undefined, href: "/app/m/finance/accounts" },
+          { label: "Opening balance", icon: Banknote, color: "slate", value: formatPaise(data.openingPaise) },
+          { label: "Money in", icon: ArrowDownLeft, color: "emerald", value: formatPaise(data.inPaise), accent: "text-success " },
+          { label: "Money out", icon: ArrowUpRight, color: "rose", value: formatPaise(data.outPaise), accent: "text-danger " },
+          { label: "Closing balance", icon: Wallet, color: "emerald", value: formatPaise(data.closingPaise), accent: data.closingPaise < 0 ? "text-destructive" : undefined, href: "/app/m/finance/accounts" },
         ]} />
         <div className="grid gap-4 lg:grid-cols-2">
           <Section title="Where money came from" flush>
@@ -315,7 +316,7 @@ export function CashFlow({ fy }: { fy: number }) {
           <Section title="Month by month" flush>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-xs text-muted-foreground"><tr className="border-b"><th className="px-5 py-2.5 text-left font-medium">Month</th><th className="px-5 py-2.5 text-right font-medium">In</th><th className="px-5 py-2.5 text-right font-medium">Out</th><th className="px-5 py-2.5 text-right font-medium">Net</th></tr></thead>
+                <thead className="ui-thead ui-thead-bar"><tr className="border-b"><th className="px-5 py-2.5">Month</th><th className="px-5 py-2.5 text-right">In</th><th className="px-5 py-2.5 text-right">Out</th><th className="px-5 py-2.5 text-right">Net</th></tr></thead>
                 <tbody className="divide-y">
                   {data.byMonth.map((m) => (
                     <tr key={m.month}>

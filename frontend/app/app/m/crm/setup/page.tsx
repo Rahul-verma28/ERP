@@ -16,6 +16,7 @@ import { STAGE_COLORS, tone, useCrmSetup, type CrmOption, type Pipeline, type St
 import { cn } from "@/lib/utils"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
 import { useChanged } from "@/lib/use-dirty"
+import { TabBar } from "@/components/ui/blocks"
 
 // CRM setup on one page: pipelines and their lead and deal stages, sources, labels, lost reasons.
 
@@ -219,9 +220,7 @@ export default function CrmSetupPage() {
   return (
     <div className="grid gap-5">
       <PageHeader title="CRM setup" description="Your pipelines and their stages, and the lists used on leads and deals." />
-      <div className="flex w-fit gap-1 rounded-xl border p-1 text-sm" role="tablist">
-        {([["pipelines", "Pipelines and stages"], ["lists", "Sources, labels, lost reasons"]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", tab === k && "bg-primary text-primary-foreground")}>{l}</button>)}
-      </div>
+      <TabBar label="Setup" tabs={[{ key: "pipelines", label: "Pipelines and stages" }, { key: "lists", label: "Sources, labels, lost reasons" }]} value={tab} onChange={setTab} />
       {tab === "pipelines" ? (
         <>
           <div className="flex flex-wrap items-center gap-2">

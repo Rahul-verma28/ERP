@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { BadgeIndianRupee, Eye, IndianRupee, Lock, Plus, RefreshCw, SlidersHorizontal, Trash2, Undo2, Unlock } from "lucide-react"
+import { ArrowUpRight, BadgeIndianRupee, Eye, IndianRupee, Lock, Plus, RefreshCw, SlidersHorizontal, Trash2, Undo2, Unlock, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -197,10 +197,10 @@ export default function PayrollRunPage() {
         { key: "paid", label: "Paid", sub: run.status === "paid" ? "All salaries paid" : `${slips.length - unpaid.length} of ${slips.length} paid`, state: run.status === "paid" ? "done" : "todo" },
       ]} />
       <StatGrid items={[
-        { label: "Employees", value: run.employees },
-        { label: "Gross pay", value: formatPaise(run.grossPaise), accent: "text-success " },
-        { label: "Deductions", value: formatPaise(run.deductionsPaise), accent: "text-danger ", hint: run.employerPaise ? `+ ${formatPaise(run.employerPaise)} your PF/ESI share` : undefined },
-        { label: "Net pay", value: formatPaise(run.netPaise), accent: "text-info ", hint: run.paidPaise ? `${formatPaise(run.paidPaise)} paid` : "Nothing paid yet" },
+        { label: "Employees", icon: Users, color: "blue", value: run.employees },
+        { label: "Gross pay", icon: IndianRupee, color: "blue", value: formatPaise(run.grossPaise), accent: "text-success " },
+        { label: "Deductions", icon: ArrowUpRight, color: "rose", value: formatPaise(run.deductionsPaise), accent: "text-danger ", hint: run.employerPaise ? `+ ${formatPaise(run.employerPaise)} your PF/ESI share` : undefined },
+        { label: "Net pay", icon: IndianRupee, color: "blue", value: formatPaise(run.netPaise), accent: "text-info ", hint: run.paidPaise ? `${formatPaise(run.paidPaise)} paid` : "Nothing paid yet" },
       ]} />
       {draft && <p className="rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">Changed attendance, leave or a salary after running? Press <strong>Recalculate</strong>. Bonuses added here stay.</p>}
       <DataList<Payslip>

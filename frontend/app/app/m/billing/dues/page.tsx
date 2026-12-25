@@ -115,7 +115,6 @@ export default function DuesPage() {
       id="dues"
       path="/dues"
       header={{
-        breadcrumb: "Billing › Dues",
         title: "Dues",
         description: "Customers who owe money after advances and credit. Reminders open WhatsApp, SMS or email with the message ready.",
         actions: <HeaderLink href="/app/m/billing">Invoices</HeaderLink>,

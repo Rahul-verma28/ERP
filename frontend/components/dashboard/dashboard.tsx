@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils"
 import { TAB_WIDGETS, type WidgetCtx } from "./tabs"
 import { FinishSetupCard } from "./finish-setup"
 import { ViewOnlyTag } from "@/components/page-states"
+import { TabBar } from "@/components/ui/blocks"
 
 // Dashboard v2 (wireframes 5.1–5.8): one range for every tab, a tab per module the person
 // can see, per-person widget layout.
@@ -118,7 +119,7 @@ function DashboardView({ config }: { config: DashboardConfig }) {
     update({ lastTab: key })
     const sp = new URLSearchParams(params)
     sp.set("tab", key)
-    router.replace(`${pathname}?${sp}`, { scroll: false })
+    window.history.replaceState(null, "", `${pathname}?${sp}`)
   }
 
   const firstName = me?.user.name.split(" ")[0] ?? ""
@@ -130,10 +131,10 @@ function DashboardView({ config }: { config: DashboardConfig }) {
       <FinishSetupCard />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-3xl leading-tight font-bold tracking-tight">
+          <h1 className="text-2xl leading-tight font-bold tracking-tight">
             {greeting()}, {firstName}
           </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{sub}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="ui-surface inline-flex rounded-xl p-1" role="radiogroup" aria-label="Date range">
@@ -169,21 +170,12 @@ function DashboardView({ config }: { config: DashboardConfig }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-      <div className="ui-surface flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl p-1 [scrollbar-width:none]" role="tablist" aria-label="Dashboard">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={active === t.key}
-            onClick={() => openTab(t.key)}
-            className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", active === t.key && "bg-primary text-primary-foreground hover:text-primary-foreground")}
-          >
-            {t.label}
-            {t.readOnly && <ViewOnlyTag variant="icon" className={active === t.key ? "bg-card/20 text-current " : undefined} />}
-          </button>
-        ))}
-      </div>
+        <TabBar
+          label="Dashboard"
+          tabs={tabs.map((t) => ({ key: t.key, label: t.label, end: t.readOnly && <ViewOnlyTag variant="icon" className={active === t.key ? "bg-card/20 text-current " : undefined} /> }))}
+          value={active}
+          onChange={openTab}
+        />
         <button type="button" onClick={() => setCustomizing(true)} className="ui-surface ml-auto h-10 shrink-0 rounded-xl px-3.5 text-sm font-medium hover:bg-muted">
           Customize
         </button>

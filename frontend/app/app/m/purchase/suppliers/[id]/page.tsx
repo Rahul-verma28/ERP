@@ -140,7 +140,7 @@ function SupplierPage() {
 
       {canSee && (
         <>
-          <div className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-3">
+          <div className="flex flex-wrap items-end gap-3 ui-surface p-4">
             <div className="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
               {PERIODS.map(([k, label]) => (
                 <button key={k} type="button" onClick={() => pick(k)} className={cn("rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors", period === k && "bg-background text-foreground shadow-sm")}>{label}</button>

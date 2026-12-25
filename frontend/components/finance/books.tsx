@@ -192,8 +192,8 @@ export function JournalDialog({ journal, copyOf, preset, onClose, onSaved }: { j
 
           <div className="overflow-x-auto rounded-2xl border">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-muted/40 text-xs text-muted-foreground">
-                <tr><th className="px-3 py-2 text-left font-medium">Ledger</th><th className="w-36 px-3 py-2 text-right font-medium">Debit (Dr)</th><th className="w-36 px-3 py-2 text-right font-medium">Credit (Cr)</th><th className="px-3 py-2 text-left font-medium">Line note</th><th className="w-10" /></tr>
+              <thead className="ui-thead ui-thead-bar">
+                <tr><th className="px-3 py-2">Ledger</th><th className="w-36 px-3 py-2 text-right">Debit (Dr)</th><th className="w-36 px-3 py-2 text-right">Credit (Cr)</th><th className="px-3 py-2">Line note</th><th className="w-10" /></tr>
               </thead>
               <tbody className="divide-y">
                 {lines.map((l, i) => (

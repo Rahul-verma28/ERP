@@ -23,6 +23,7 @@ import { useAuth } from "@/lib/auth"
 import { formatDate, formatPaise } from "@/lib/format"
 import { useFinAccounts } from "@/lib/finance"
 import { monthLabel, RUN_STATUS, type PayrollRun } from "@/lib/hr"
+import { Progress } from "@/components/ui/blocks"
 
 // Payroll runs, one per month: Draft (check and adjust) → Processed (locked) → Paid.
 
@@ -99,7 +100,7 @@ function Payroll() {
     { key: "net", header: "Net pay", align: "right", sort: (r) => r.netPaise, csv: (r) => r.netPaise / 100, cell: (r) => <span className="font-semibold tabular-nums">{formatPaise(r.netPaise)}{r.status !== "draft" && r.paidPaise < r.netPaise && <span className="block text-xs font-normal text-muted-foreground">{formatPaise(r.netPaise - r.paidPaise)} to pay</span>}</span> },
     { key: "employer", header: "Employer PF/ESI", align: "right", defaultHidden: true, csv: (r) => r.employerPaise / 100, cell: (r) => <span className="tabular-nums">{formatPaise(r.employerPaise)}</span> },
     { key: "status", header: "Status", csv: (r) => RUN_STATUS[r.status]?.label, cell: (r) => <Pill color={RUN_STATUS[r.status]?.color} dot>{RUN_STATUS[r.status]?.label}</Pill> },
-    { key: "paystate", header: "Payment status", csv: (r) => payState(r) ?? "", cell: (r) => { const st = payState(r); if (!st) return <span className="text-xs text-muted-foreground">After processing</span>; const pct = r.netPaise ? Math.round((r.paidPaise / r.netPaise) * 100) : 0; return <span className="grid w-32 gap-1"><Pill color={st === "paid" ? "emerald" : st === "partly" ? "amber" : "rose"} className="w-fit">{st === "paid" ? "Paid" : st === "partly" ? "Partly paid" : "Unpaid"}</Pill>{st === "partly" && <span className="h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full bg-warning-solid" style={{ width: `${pct}%` }} /></span>}</span> } },
+    { key: "paystate", header: "Payment status", csv: (r) => payState(r) ?? "", cell: (r) => { const st = payState(r); if (!st) return <span className="text-xs text-muted-foreground">After processing</span>; const pct = r.netPaise ? Math.round((r.paidPaise / r.netPaise) * 100) : 0; return <span className="grid w-32 gap-1"><Pill color={st === "paid" ? "emerald" : st === "partly" ? "amber" : "rose"} className="w-fit">{st === "paid" ? "Paid" : st === "partly" ? "Partly paid" : "Unpaid"}</Pill>{st === "partly" && <Progress value={pct} color="amber" className="h-1.5" />}</span> } },
     {
       key: "actions", header: "Actions", hideable: false,
       cell: (r) => (

@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils"
 import { useChanged } from "@/lib/use-dirty"
 import { openFile } from "@/lib/files"
 import { FileField } from "@/components/file-field"
+import { PageTitle } from "@/components/ui/blocks"
 
 // Workplace: announcements, events, and documents and policies staff confirm they have read.
 
@@ -201,10 +202,7 @@ function Workplace() {
   ) : undefined
   const calendar = mode === "calendar" && kind === "event" && (
     <section className="ui-surface grid gap-4 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h1 className="text-3xl leading-tight font-bold tracking-tight">{k.title}</h1><p className="mt-0.5 text-sm text-muted-foreground">Approved events are solid, waiting ones are faded. Click one to see it.</p></div>
-        <div className="flex flex-wrap gap-2">{toggle}{add}</div>
-      </div>
+      <PageTitle title={k.title} description="Approved events are solid, waiting ones are faded. Click one to see it." actions={<>{toggle}{add}</>} />
       {cal.error && !cal.data ? <ErrorState error={cal.error} onRetry={() => void cal.reload()} /> : !cal.data ? <PageLoading /> : (
         <MonthCalendar month={month} onMonth={setMonth} onPick={(id) => setViewing(cal.data!.data.find((x) => x.id === id) ?? null)}
           onDay={can("hr.workplace.create") ? (d) => setEditing({ ...BLANK_EVENT, startsOn: d }) : undefined}

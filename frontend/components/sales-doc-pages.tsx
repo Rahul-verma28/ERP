@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
-import { AlarmClock, ArrowLeft, Ban, CalendarDays, Check, Copy, Eye, FileMinus, FileOutput, FileText, IndianRupee, Mail, MessageCircle, Pencil, Plus, Printer, Send, Trash2, Truck, Undo2, Wallet, X } from "lucide-react"
+import { AlarmClock, ArrowDownLeft, Ban, CalendarDays, Check, Copy, Eye, FileMinus, FileOutput, FileText, HandCoins, IndianRupee, Mail, MessageCircle, Pencil, Plus, Printer, Send, Trash2, Truck, Undo2, Users, Wallet, X } from "lucide-react"
 import { SummaryCards, type SummaryCard } from "@/components/summary-cards"
 import { ActionMenu, BackLink, DetailHeader, Pill, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { UseAdvanceDialog, type AdvanceList } from "@/components/advances"
@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils"
 import { docApi, docLabel, docPath, type DocKind, type SalesDoc } from "@/lib/sales"
 import { NoAccessPage, PageError, PageLoading } from "@/components/page-states"
 import { AboutCard, RecordHistory } from "@/components/record-kit"
+import { Progress } from "@/components/ui/blocks"
 
 type Kind = DocKind
 const perm = (kind: Kind) => ({ invoice: "billing.invoice", quotation: "sales.quotation", sales_order: "sales.order", delivery_challan: "sales.delivery" })[kind]
@@ -279,7 +280,7 @@ export function SalesDocList({ kind }: { kind: Kind }) {
               return (
                 <span className="grid min-w-24 justify-items-end gap-1">
                   <span className={cn("font-medium tabular-nums", r.status === "paid" ? "text-success " : due(r) > 0 && "text-warning ")}>{r.status === "draft" ? "—" : formatPaise(due(r))}</span>
-                  {!["draft", "cancelled"].includes(r.status) && <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" title={`${pct}% received`}><span className="block h-full rounded-full bg-success-solid" style={{ width: `${pct}%` }} /></span>}
+                  {!["draft", "cancelled"].includes(r.status) && <span title={`${pct}% received`}><Progress value={pct} color="emerald" className="h-1.5 w-20" /></span>}
                 </span>
               )
             },
@@ -413,7 +414,6 @@ function NewDoc({ kind }: { kind: Kind }) {
   if (contactId && contact.loading) return <PageLoading />
   return (
     <>
-      <Link href={`/app/m/${docPath(kind)}`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {LIST_NAME[kind]}</Link>
       <PageHeader title={cash ? "New cash bill" : `New ${docLabel(kind).toLowerCase()}`} />
       <SalesDocEditor kind={kind} initialContact={contact.data} cash={cash} />
     </>
@@ -441,7 +441,6 @@ export function SalesDocEdit({ kind, id }: { kind: Kind; id: string }) {
   if (!data) return <PageLoading />
   return (
     <>
-      <Link href={`/app/m/${docPath(kind)}/${id}`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Back</Link>
       <PageHeader title={`Edit ${data.number ?? `draft ${docLabel(kind).toLowerCase()}`}`} />
       <SalesDocEditor kind={kind} doc={data} />
     </>
@@ -620,15 +619,15 @@ export function SalesDocDetail({ kind, id }: { kind: Kind; id: string }) {
       <Steps steps={steps} end={end} label="Status" />
       <StatGrid items={
         kind === "invoice" ? [
-          { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
-          { label: "Received", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-success " : undefined },
-          { label: "Balance due", value: doc.status === "draft" || cancelled ? "—" : formatPaise(Math.max(0, balance)), accent: late ? "text-destructive" : balance > 0 && open ? "text-warning " : undefined, hint: late ? "Overdue" : undefined },
-          { label: "Due date", value: doc.dueDate ? formatDate(doc.dueDate) : "On receipt", accent: late ? "text-destructive" : undefined },
+          { label: "Total", icon: IndianRupee, color: "blue", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
+          { label: "Received", icon: ArrowDownLeft, color: "emerald", value: formatPaise(doc.paidPaise), accent: doc.paidPaise ? "text-success " : undefined },
+          { label: "Balance due", icon: HandCoins, color: "amber", value: doc.status === "draft" || cancelled ? "—" : formatPaise(Math.max(0, balance)), accent: late ? "text-destructive" : balance > 0 && open ? "text-warning " : undefined, hint: late ? "Overdue" : undefined },
+          { label: "Due date", icon: CalendarDays, color: "slate", value: doc.dueDate ? formatDate(doc.dueDate) : "On receipt", accent: late ? "text-destructive" : undefined },
         ] : [
-          { label: "Total", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
-          { label: kind === "quotation" ? "Valid until" : "Deliver by", value: doc.dueDate ? formatDate(doc.dueDate) : "—", accent: kind === "quotation" && doc.dueDate && doc.dueDate.slice(0, 10) < today && quoteOpen ? "text-destructive" : undefined },
-          { label: "Customer", value: doc.buyer.name, hint: doc.buyer.gstin ?? doc.buyer.phone ?? undefined },
-          { label: kind === "quotation" ? "Made on" : "Date", value: formatDate(doc.issueDate) },
+          { label: "Total", icon: IndianRupee, color: "blue", value: formatPaise(doc.totalPaise), hint: `${doc.lines.length} item${doc.lines.length === 1 ? "" : "s"}` },
+          { label: kind === "quotation" ? "Valid until" : "Deliver by", icon: CalendarDays, color: "slate", value: doc.dueDate ? formatDate(doc.dueDate) : "—", accent: kind === "quotation" && doc.dueDate && doc.dueDate.slice(0, 10) < today && quoteOpen ? "text-destructive" : undefined },
+          { label: "Customer", icon: Users, color: "blue", value: doc.buyer.name, hint: doc.buyer.gstin ?? doc.buyer.phone ?? undefined },
+          { label: kind === "quotation" ? "Made on" : "Date", icon: CalendarDays, color: "slate", value: formatDate(doc.issueDate) },
         ]
       } />
 

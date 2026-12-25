@@ -17,6 +17,7 @@ import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { useUnsavedChanges } from "@/lib/use-unsaved"
 import { cn } from "@/lib/utils"
+import { TabBar } from "@/components/ui/blocks"
 
 // Settings › Notifications (wireframe X5): messages to customers (templates per event),
 // alerts to the team, and quiet hours & limits. SMS and WhatsApp need a provider first.
@@ -47,13 +48,7 @@ export default function NotificationsPage() {
   ] as const
   return (
     <SettingsPage title="Notifications" description="What customers and your team are told, and how. Each message can be edited." className="max-w-none">
-      <div className="flex w-fit max-w-full gap-1 overflow-x-auto ui-surface rounded-2xl p-1" role="tablist">
-        {tabs.map(([key, label]) => (
-          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={cn("shrink-0 rounded-xl px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", tab === key && "bg-primary text-primary-foreground hover:text-primary-foreground")}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <TabBar label="Notifications" tabs={tabs.map(([key, label]) => ({ key, label }))} value={tab} onChange={setTab} />
       {!data ? (
         <Skeleton className="h-96 rounded-xl" />
       ) : (
@@ -104,11 +99,11 @@ function Editor({ data, tab, event, setEvent, onSaved }: { data: Data; tab: "cus
     return (
       <section className="ui-surface px-4 py-3">
         <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-left text-xs text-muted-foreground">
-              <th className="py-2 font-semibold">When</th>
-              <th className="w-24 py-2 text-center font-semibold">In-app</th>
-              <th className="w-24 py-2 text-center font-semibold">Email</th>
+          <thead className="ui-thead">
+            <tr className="border-b">
+              <th className="py-2">When</th>
+              <th className="w-24 py-2 text-center">In-app</th>
+              <th className="w-24 py-2 text-center">Email</th>
             </tr>
           </thead>
           <tbody>
@@ -141,7 +136,7 @@ function Editor({ data, tab, event, setEvent, onSaved }: { data: Data; tab: "cus
       <section className="grid gap-4 ui-surface px-5 py-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold">Quiet hours</h2>
+            <h2 className="text-base font-semibold">Quiet hours</h2>
             <p className="text-xs text-muted-foreground">No SMS or WhatsApp to customers in these hours (India time). Email isn&apos;t held back.</p>
           </div>
           <Switch aria-label="Quiet hours" checked={s.quietHours.enabled} disabled={!editable} onCheckedChange={(on) => setS({ ...s, quietHours: { ...s.quietHours, enabled: on } })} />
@@ -196,18 +191,18 @@ function Editor({ data, tab, event, setEvent, onSaved }: { data: Data; tab: "cus
       <section className="min-w-0 flex-1 ui-surface px-4 py-3">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[440px] text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs text-muted-foreground">
-                <th className="py-2 font-semibold">When</th>
-                <th className="py-2 text-center font-semibold">Email</th>
+            <thead className="ui-thead">
+              <tr className="border-b">
+                <th className="py-2">When</th>
+                <th className="py-2 text-center">Email</th>
                 {(["SMS", "WhatsApp"] as const).map((c) => (
-                  <th key={c} className="py-2 text-center font-semibold">
+                  <th key={c} className="py-2 text-center">
                     {c}
                     <br />
-                    <span className="mt-0.5 inline-block rounded-full bg-warning-subtle px-1.5 py-0.5 text-xs font-bold text-warning ">Needs provider</span>
+                    <span className="mt-0.5 inline-block rounded-full bg-warning-subtle px-1.5 py-0.5 font-bold text-warning">Needs provider</span>
                   </th>
                 ))}
-                <th />
+                <th/>
               </tr>
             </thead>
             <tbody>
@@ -290,7 +285,7 @@ function TemplateEditor({ event, value, saved, defaults, editable, saving, onCha
 
   return (
     <section className="flex w-full shrink-0 flex-col gap-2.5 ui-surface px-4 py-3.5 xl:w-[380px]" aria-label={`${def.label} email template`}>
-      <h2 className="text-base font-bold">{def.label} · Email</h2>
+      <h2 className="text-base font-semibold">{def.label} · Email</h2>
       <Field label="Subject" error={!subject.trim() ? "Add a subject" : null}>
         <Input value={subject} onChange={(e) => onChange({ subject: e.target.value })} disabled={!editable} maxLength={150} />
       </Field>

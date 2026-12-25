@@ -19,6 +19,7 @@ import { cartTotals, emptyCart, type Cart, type CartLine, type PosItem, type Reg
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
 import { FileImg } from "@/components/file-field"
+import { PageTitle } from "@/components/ui/blocks"
 
 // The POS counter: scan or tap items, set the customer, take payment and print. A barcode scanner
 // types into the search box and presses Enter, so a scan adds the item at once. Keys: F2 search,
@@ -74,10 +75,7 @@ function OpenShift({ reg, onOpened }: { reg: Register; onOpened: () => void }) {
   }
   return (
     <div className="mx-auto grid max-w-3xl gap-5 py-4">
-      <div>
-        <h1 className="text-3xl leading-tight font-bold tracking-tight">Open a shift</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Choose your counter and count the cash in the drawer. Every bill, refund and cash move is kept on this shift until you close it.</p>
-      </div>
+      <PageTitle title="Open a shift" description="Choose your counter and count the cash in the drawer. Every bill, refund and cash move is kept on this shift until you close it." />
       <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Counter">
         {reg.counters.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={counterId === c.id} disabled={!!c.busyBy} onClick={() => { setCounterId(c.id); setCash(Number(c.floatPaise)) }}
@@ -87,7 +85,7 @@ function OpenShift({ reg, onOpened }: { reg: Register; onOpened: () => void }) {
           </button>
         ))}
       </div>
-      <div className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div className="grid gap-4 ui-surface p-5 sm:grid-cols-[1fr_auto] sm:items-end">
         <Field label="Cash in the drawer now" hint="Count the notes and coins before you start."><MoneyInput value={cash} onChange={setCash} /></Field>
         <Button className="h-10 px-6" onClick={() => void open()} disabled={busy || !counterId}>{busy && <Loader2 className="animate-spin" />} Open shift</Button>
       </div>
@@ -239,7 +237,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
   return (
     <div ref={box} className={cn("grid gap-3 bg-background", full && "h-svh overflow-hidden p-3")}>
       {/* Shift bar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 ui-surface ui-surface-sm px-3 py-2">
         <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><Store className="size-4" /></span>
         <span className="mr-auto min-w-0">
           <span className="block font-semibold leading-tight">{shift.counter.name}</span>
@@ -254,7 +252,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
 
       <div className={cn("grid gap-3 lg:grid-cols-[minmax(0,1fr)_420px]", full ? "min-h-0 flex-1" : "lg:h-[calc(100svh-11rem)]")}>
         {/* Items */}
-        <section className="flex min-h-0 flex-col gap-3 rounded-2xl border bg-card p-3">
+        <section className="flex min-h-0 flex-col gap-3 ui-surface p-3">
           <div className="relative">
             <ScanBarcode className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
             <Input ref={search} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onSearchKey} placeholder="Scan a barcode, or type a name or code (F2)" className="h-11 pr-20 pl-10 text-base" aria-label="Scan or search items" />
@@ -292,7 +290,7 @@ function Till({ reg, shift, onShift }: { reg: Register; shift: ShiftSummary; onS
         </section>
 
         {/* Bill */}
-        <section className="flex min-h-0 flex-col rounded-2xl border bg-card">
+        <section className="flex min-h-0 flex-col ui-surface overflow-hidden">
           <button type="button" onClick={() => setDialog("customer")} className="flex items-center gap-3 border-b px-4 py-3 text-left hover:bg-muted/40">
             <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><User className="size-4" /></span>
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{cart.customer?.name ?? "Walk-in customer"}</span><span className="text-xs text-muted-foreground">{cart.customer?.phone ?? (shift.counter.needCustomer ? "Name and phone needed (F4)" : "Tap to add a customer (F4)")}</span></span>

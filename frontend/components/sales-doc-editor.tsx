@@ -210,7 +210,7 @@ export function SalesDocEditor({ kind, doc, initialContact, cash = false }: { ki
     }
   }
 
-  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-4 font-semibold"
+  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-3.5 text-base font-semibold"
   const billing = contact?.address ? [contact.address.line1, contact.address.line2, contact.address.city, contact.address.pincode].filter(Boolean).join(", ") : ""
   const shipAddr = contact?.shippingAddress ? [contact.shippingAddress.name, contact.shippingAddress.line1, contact.shippingAddress.city, contact.shippingAddress.pincode].filter(Boolean).join(", ") : ""
   const stateLabel = (code: string | null | undefined) => GST_STATES.find(([c]) => c === code)?.[1] ?? code ?? ""
@@ -299,14 +299,14 @@ export function SalesDocEditor({ kind, doc, initialContact, cash = false }: { ki
           {lines.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">
-                <thead className="bg-muted/50 text-left text-sm">
+                <thead className="ui-thead ui-thead-bar">
                   <tr>
-                    <th className="py-3 pr-3 pl-5 font-semibold">Item</th>
-                    <th className="w-28 px-2 font-semibold">Qty</th>
-                    <th className="w-32 px-2 font-semibold">Rate</th>
-                    <th className="w-28 px-2 font-semibold">Disc %</th>
-                    <th className="w-24 px-2 font-semibold">GST</th>
-                    <th className="w-28 px-2 text-right font-semibold">Amount</th>
+                    <th className="py-3 pr-3 pl-5">Item</th>
+                    <th className="w-28 px-2">Qty</th>
+                    <th className="w-32 px-2">Rate</th>
+                    <th className="w-28 px-2">Disc %</th>
+                    <th className="w-24 px-2">GST</th>
+                    <th className="w-28 px-2 text-right">Amount</th>
                     <th className="w-12 pr-3" />
                   </tr>
                 </thead>
@@ -385,7 +385,7 @@ export function SalesDocEditor({ kind, doc, initialContact, cash = false }: { ki
 
       <aside className="grid gap-5 xl:sticky xl:top-20">
         <section className="ui-surface grid gap-2 p-5 text-sm">
-          <h2 className="mb-1 font-semibold">Summary</h2>
+          <h2 className="mb-1 text-base font-semibold">Summary</h2>
           <p className="flex justify-between"><span className="text-muted-foreground">Items</span><span className="tabular-nums">{lines.length}</span></p>
           <p className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{formatPaise(totals.subtotal)}</span></p>
           {totals.discount > 0 && <p className="flex justify-between"><span className="text-muted-foreground">Discount</span><span className="text-destructive tabular-nums">−{formatPaise(totals.discount)}</span></p>}

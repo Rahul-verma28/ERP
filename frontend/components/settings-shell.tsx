@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
 import { Breadcrumbs } from "@/components/breadcrumbs"
+import { PageTitle } from "@/components/ui/blocks"
 
 // Settings home (wireframe X1): grouped side menu, search across every setting, deep links
 // (/app/settings/payments#upi-id) that scroll to and highlight the setting, and a dot on
@@ -184,7 +185,7 @@ export function SettingsMenu({ variant = "side" }: { variant?: "side" | "list" }
 
   return (
     <nav aria-label="Settings" className={cn("flex flex-col gap-0.5", variant === "side" && "w-[260px] shrink-0 border-r bg-card px-3 py-3.5")}>
-      {variant === "list" && <h1 className="mb-3 text-2xl font-bold">Settings</h1>}
+      {variant === "list" && <h1 className="mb-3 text-2xl leading-tight font-bold tracking-tight">Settings</h1>}
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -327,13 +328,7 @@ export function SettingsFrame({ children }: { children: React.ReactNode }) {
 export function SettingsPage({ title, description, actions, children, className }: { title: string; description?: React.ReactNode; /** No longer used: every page has the breadcrumb above it */ crumb?: boolean; actions?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex w-full flex-col gap-4", className)}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
-        </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </div>
+      <PageTitle title={title} description={description} actions={actions} />
       {children}
     </div>
   )

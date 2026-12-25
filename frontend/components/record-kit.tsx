@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { Check, Copy, History as HistoryIcon } from "lucide-react"
 import { Spinner } from "@/components/common"
 import { Avatar, Section } from "@/components/page-parts"
@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils"
 
 /** The open tab, kept in ?tab= so a reload, the back button or a shared link opens the same one */
 export function useTabParam<K extends string>(keys: readonly K[], fallback: K) {
-  const router = useRouter()
   const params = useSearchParams()
   const asked = params.get("tab") as K | null
   const tab = asked && keys.includes(asked) ? asked : fallback
@@ -24,8 +23,9 @@ export function useTabParam<K extends string>(keys: readonly K[], fallback: K) {
     if (k === fallback) q.delete("tab")
     else q.set("tab", k)
     const s = q.toString()
-    router.replace(s ? `?${s}` : "?", { scroll: false })
-  }, [params, router, fallback])
+    // The data is already here, so the address changes without a trip to the server
+    window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname)
+  }, [params, fallback])
   return [tab, setTab] as const
 }
 

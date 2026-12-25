@@ -21,6 +21,7 @@ import { downloadApiFile } from "@/lib/download"
 import { GST_STATES, formatDate, formatPaise } from "@/lib/format"
 import { useApi } from "@/lib/use-api"
 import { cn } from "@/lib/utils"
+import { TabBar } from "@/components/ui/blocks"
 
 // Sales summary & GST (reached from the Report Centre): sales by day, month, customer and item, money collected, and the GST sheet.
 
@@ -265,11 +266,7 @@ function ReportsPageInner() {
         <Field label="From"><Input type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} /></Field>
         <Field label="To"><Input type="date" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} /></Field>
       </div>
-      <div className="mb-5 flex gap-1 overflow-x-auto ui-surface w-fit max-w-full rounded-2xl p-1" role="tablist">
-        {TABS.map((t) => (
-          <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={cn("shrink-0 rounded-xl px-3.5 py-2 text-sm font-medium capitalize text-muted-foreground transition-colors hover:text-foreground", tab === t.key && "bg-primary text-primary-foreground hover:text-primary-foreground")}>{t.label}</button>
-        ))}
-      </div>
+      <TabBar className="mb-5" label="Reports" tabs={TABS.map((t) => ({ key: t.key, label: <span className="capitalize">{t.label}</span> }))} value={tab} onChange={setTab} />
       {(tab === "day" || tab === "month" || tab === "customer") && <SalesReport key={tab} by={tab} query={query} />}
       {tab === "item" && <ItemReport query={query} />}
       {tab === "collection" && <CollectionReport query={query} />}

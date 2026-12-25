@@ -55,7 +55,7 @@ export default function WarehousesPage() {
           ]} />
         }}
         params={{ v: String(version) }}
-        header={{ title: "Manage Warehouses", description: "Where you keep stock. Sales take stock from the default warehouse.", primary: can("inventory.warehouse.create") ? <Button onClick={() => setEditing("new")}><Plus /> Create warehouse</Button> : undefined }}
+        header={{ title: "Warehouses", description: "Where you keep stock. Sales take stock from the default warehouse.", primary: can("inventory.warehouse.create") ? <Button onClick={() => setEditing("new")}><Plus /> Create warehouse</Button> : undefined }}
         columns={[
           {
             key: "name", header: "Name", hideable: false, sort: (g) => g.name,

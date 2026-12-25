@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { api } from "@/lib/api"
 import { formatPaise } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { FilterDef, ListLoader } from "@/components/data-list"
 import { todayInIndia } from "@contracts/validation"
+import { TabBar } from "@/components/ui/blocks"
 
 // Pieces every report page shares: a loader for reports the API returns whole (searched and paged
 // here, the full response kept for totals and cards), the tab bar kept in the address, money cells
@@ -49,21 +50,16 @@ export const ist = (s: string) => new Date(`${s.slice(0, 10)}T00:00:00Z`).toLoca
 
 /** Report tabs kept in the address (?tab=), so a link or reload opens the same one */
 export function useReportTab<K extends string>(tabs: readonly (readonly [K, string])[], fallback?: K) {
-  const router = useRouter()
   const params = useSearchParams()
   const tab = (tabs.find(([k]) => k === params.get("tab"))?.[0] ?? fallback ?? tabs[0][0]) as K
   const set = (k: K) => {
     const q = new URLSearchParams(params.toString())
     q.set("tab", k)
-    router.replace(`?${q.toString()}`, { scroll: false })
+    window.history.replaceState(null, "", `?${q.toString()}`)
   }
   return [tab, set] as const
 }
 
 export function ReportTabs<K extends string>({ tabs, value, onChange }: { tabs: readonly (readonly [K, string])[]; value: K; onChange: (k: K) => void }) {
-  return (
-    <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border p-1 text-sm print:hidden" role="tablist" aria-label="Reports">
-      {tabs.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={value === k} onClick={() => onChange(k)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", value === k && "bg-primary text-primary-foreground")}>{l}</button>)}
-    </div>
-  )
+  return <TabBar label="Reports" tabs={tabs.map(([key, label]) => ({ key, label }))} value={value} onChange={onChange} />
 }

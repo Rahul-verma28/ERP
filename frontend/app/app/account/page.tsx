@@ -177,7 +177,7 @@ function Hero({ account, role, onEdit, onPhoto }: { account: AccountOverview; ro
     ...(count ? [{ label: count === 1 ? "Business" : "Businesses", value: String(count) }] : []),
   ]
   return (
-    <section className="overflow-hidden rounded-2xl border bg-card">
+    <section className="ui-surface overflow-hidden">
       <div className="h-24 bg-gradient-to-r from-primary via-primary/80 to-primary/45 sm:h-28" aria-hidden />
       <div className="px-5 pb-5 sm:px-7">
         <div className="-mt-10 flex flex-wrap items-end justify-between gap-3">

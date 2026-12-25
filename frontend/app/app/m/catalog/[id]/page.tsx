@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { Archive, ArchiveRestore, ArrowLeftRight, Copy, Package, Pencil, Plus, SlidersHorizontal, Trash2, Wrench } from "lucide-react"
+import { Archive, ArchiveRestore, ArrowLeftRight, Boxes, Copy, IndianRupee, Package, Pencil, Plus, ReceiptText, SlidersHorizontal, Tag, Trash2, TrendingUp, Wallet, Wrench } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ConfirmDialog, EmptyState, Spinner } from "@/components/common"
@@ -143,10 +143,10 @@ function ItemPage() {
       />
 
       <StatGrid items={[
-        { label: "Sale price", value: formatPaise(item.pricePaise), hint: `${formatPaise(withGst)} with GST`, accent: "text-success " },
-        showCost && { label: "Purchase price", value: item.costPricePaise != null ? formatPaise(item.costPricePaise) : "Not set", hint: margin != null ? `${margin}% margin` : "Set it to see the margin", accent: margin != null && margin < 0 ? "text-destructive" : undefined },
-        product && item.trackStock && showStock ? { label: "In stock", value: `${qty(inStock)} ${item.unit}`, hint: item.reservedQty ? `${qty(item.reservedQty)} held for orders` : item.reorderLevel != null ? `Low at ${qty(item.reorderLevel)}` : "No low-stock level", accent: inStock < 0 ? "text-destructive" : low ? "text-warning " : undefined } : product ? { label: "Stock", value: "Not tracked", hint: "Turn on stock tracking in Edit" } : null,
-        { label: "Sold, all time", value: history.data ? `${qty(history.data.totals.sold.quantity)} ${item.unit}` : "…", hint: history.data ? formatPaise(history.data.totals.sold.valuePaise) : undefined },
+        { label: "Sale price", icon: IndianRupee, color: "blue", value: formatPaise(item.pricePaise), hint: `${formatPaise(withGst)} with GST`, accent: "text-success " },
+        showCost && { label: "Purchase price", icon: Tag, color: "slate", value: item.costPricePaise != null ? formatPaise(item.costPricePaise) : "Not set", hint: margin != null ? `${margin}% margin` : "Set it to see the margin", accent: margin != null && margin < 0 ? "text-destructive" : undefined },
+        product && item.trackStock && showStock ? { label: "In stock", icon: Boxes, color: "blue", value: `${qty(inStock)} ${item.unit}`, hint: item.reservedQty ? `${qty(item.reservedQty)} held for orders` : item.reorderLevel != null ? `Low at ${qty(item.reorderLevel)}` : "No low-stock level", accent: inStock < 0 ? "text-destructive" : low ? "text-warning " : undefined } : product ? { label: "Stock", icon: Boxes, color: "blue", value: "Not tracked", hint: "Turn on stock tracking in Edit" } : null,
+        { label: "Sold, all time", icon: TrendingUp, color: "emerald", value: history.data ? `${qty(history.data.totals.sold.quantity)} ${item.unit}` : "…", hint: history.data ? formatPaise(history.data.totals.sold.valuePaise) : undefined },
       ]} />
 
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
@@ -198,9 +198,9 @@ function ItemPage() {
           {ledger.data && (
             <>
               <StatGrid items={[
-                { label: "In stock", value: `${qty(ledger.data.quantity)} ${item.unit}`, accent: ledger.data.quantity < 0 ? "text-destructive" : undefined },
-                showValue && { label: "Stock value", value: formatPaise(ledger.data.valuePaise) },
-                showValue && { label: "Average cost", value: ledger.data.quantity > 0 ? formatPaise(ledger.data.averagePaise) : "—" },
+                { label: "In stock", icon: Boxes, color: "blue", value: `${qty(ledger.data.quantity)} ${item.unit}`, accent: ledger.data.quantity < 0 ? "text-destructive" : undefined },
+                showValue && { label: "Stock value", icon: Wallet, color: "emerald", value: formatPaise(ledger.data.valuePaise) },
+                showValue && { label: "Average cost", icon: ReceiptText, color: "violet", value: ledger.data.quantity > 0 ? formatPaise(ledger.data.averagePaise) : "—" },
               ]} />
               <Section title="By warehouse" flush>
                 {ledger.data.byLocation.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">No stock anywhere.</p> : (

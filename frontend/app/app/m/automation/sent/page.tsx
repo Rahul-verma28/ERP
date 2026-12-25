@@ -72,7 +72,7 @@ export default function RemindersSentPage() {
         { key: "not_sent", label: "Not sent", params: { result: "not_sent" } },
       ]}
       defaultPreset="all"
-      header={{ breadcrumb: "Auto reminders › What was sent", title: "What was sent", description: "Every reminder AHEAD sent or could not send, newest first. Kept for 90 days." }}
+      header={{ title: "What was sent", description: "Every reminder AHEAD sent or could not send, newest first. Kept for 90 days." }}
       columns={columns}
       filters={[{ key: "key", label: "Reminder", options: REMINDERS.map((r) => ({ value: r.key, label: r.title })) }]}
       exportName="reminders-sent"

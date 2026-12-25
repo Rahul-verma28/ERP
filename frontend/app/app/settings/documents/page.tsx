@@ -363,12 +363,12 @@ function SeriesCard({ fy, rows, onSaved }: { fy: string; rows: Series[]; onSaved
       <SectionHead icon={Hash} title={`Number series · FY ${fy}`} description="How every document is numbered. Numbers restart each financial year and never repeat." />
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-sm">
-          <thead>
-            <tr className="border-b text-left text-xs text-muted-foreground">
-              <th className="px-2.5 py-2 font-semibold">Document</th>
-              <th className="px-2.5 py-2 font-semibold">Prefix</th>
-              <th className="px-2.5 py-2 font-semibold">Next number</th>
-              <th className="px-2.5 py-2 font-semibold">Last issued</th>
+          <thead className="ui-thead">
+            <tr className="border-b">
+              <th className="px-2.5 py-2">Document</th>
+              <th className="px-2.5 py-2">Prefix</th>
+              <th className="px-2.5 py-2">Next number</th>
+              <th className="px-2.5 py-2">Last issued</th>
               <th className="px-2.5 py-2" />
             </tr>
           </thead>

@@ -3,7 +3,8 @@
 // Living reference for the ERP design system (docs/ui-overhaul). Every shared piece is shown in its
 // variants and states. Mounted only at /ui-showcase, which is a 404 in production (app/ui-showcase/page.tsx).
 import * as React from "react"
-import { Inbox, Plus, Trash2 } from "lucide-react"
+import { AlarmClock, IndianRupee, Inbox, LayoutGrid, List, Plus, Receipt, Trash2, Users } from "lucide-react"
+import { CardHead, PageTitle, Progress, StatCards, TabBar, ViewSwitch } from "@/components/ui/blocks"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -48,6 +49,26 @@ function Section({ title, children, note }: { title: string; children: React.Rea
   )
 }
 
+function PageBlocks() {
+  const [tab, setTab] = React.useState<"all" | "due" | "paid">("all")
+  const [view, setView] = React.useState<"table" | "cards">("table")
+  return (
+    <div className="grid w-full gap-4">
+      <PageTitle as="h2" title="Customers" description="Everyone you sell to, with what they owe." actions={<><ViewSwitch label="View" value={view} onChange={setView} options={[{ key: "table", label: "Table", icon: List }, { key: "cards", label: "Cards", icon: LayoutGrid }]} /><Button><Plus /> Add customer</Button></>} />
+      <StatCards items={[
+        { label: "Customers", value: "128", icon: Users },
+        { label: "To collect", value: "₹51,500.00", icon: IndianRupee, color: "amber", hint: "14 bills" },
+        { label: "Overdue", value: "₹38,700.00", icon: AlarmClock, color: "rose" },
+      ]} />
+      <TabBar label="Bills" value={tab} onChange={setTab} tabs={[{ key: "all", label: "All", count: 24 }, { key: "due", label: "To pay", count: 6 }, { key: "paid", label: "Paid" }]} />
+      <div className="ui-surface grid gap-3 p-5">
+        <CardHead icon={Receipt} title="Collected this month" description="Against the target" />
+        <Progress value={64} color="emerald" label="Collected this month" />
+      </div>
+    </div>
+  )
+}
+
 export function UiShowcase() {
   const [on, setOn] = React.useState(true)
   const [agree, setAgree] = React.useState(false)
@@ -88,6 +109,10 @@ export function UiShowcase() {
           ))}
         </div>
         <p className="text-sm text-muted-foreground">Overlay order: {Z.join(" < ")}.</p>
+      </Section>
+
+      <Section title="Page blocks" note="Every page is built from these: title, number cards, tabs, view switch, card heading and progress bar.">
+        <PageBlocks />
       </Section>
 
       <Section title="Buttons">

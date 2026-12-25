@@ -18,6 +18,7 @@ import { useApi } from "@/lib/use-api"
 import { formatDate, formatDateTime, formatPaise } from "@/lib/format"
 import { APPROVAL_STATUS, PRIORITY, REPEAT_LABEL, STATUS, fmtMin, type TaskDetail, type TaskEvent, type TaskStatus } from "@/lib/tasks"
 import { cn } from "@/lib/utils"
+import { Progress } from "@/components/ui/blocks"
 
 // One task: what it is, its steps and subtasks, the conversation and history, the time spent and
 // any approval asked. Everything is done from here or from the list row.
@@ -171,7 +172,7 @@ export default function TaskPage() {
             <div className="grid gap-2 px-5 pt-4 pb-3">
               <p className="flex items-baseline justify-between text-sm"><span className="text-muted-foreground">Logged</span><span className="text-xl font-bold tabular-nums">{fmtMin(t.loggedMin)}</span></p>
               {t.estimateMin != null && <>
-                <span className="h-2 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", (estimate ?? 0) > 100 ? "bg-danger-solid" : "bg-success-solid")} style={{ width: `${Math.min(100, estimate ?? 0)}%` }} /></span>
+                <Progress value={estimate ?? 0} color={(estimate ?? 0) > 100 ? "rose" : "emerald"} />
                 <p className="text-xs text-muted-foreground">{estimate}% of the {fmtMin(t.estimateMin)} estimate</p>
               </>}
             </div>

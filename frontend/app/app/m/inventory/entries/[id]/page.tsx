@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import { Ban, ClipboardList, PackageCheck } from "lucide-react"
+import { Ban, Boxes, ClipboardList, Info, PackageCheck, Truck, Wallet, Warehouse } from "lucide-react"
 import { CancelTransferDialog } from "@/components/inventory/cancel-transfer"
 import { BackLink, DetailHeader, Pill, Section, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { Button } from "@/components/ui/button"
@@ -60,10 +60,10 @@ export default function StockEntryPage({ params }: { params: Promise<{ id: strin
       <CancelTransferDialog entry={cancelling ? e : null} onClose={() => setCancelling(false)} onDone={(saved) => { setCancelling(false); setData(saved) }} />
       {steps && <Steps steps={steps} label="Transfer" />}
       <StatGrid items={[
-        { label: "Items", value: e.lines.length },
-        showValue && { label: "Value", value: formatPaise(e.valuePaise) },
-        e.reason ? { label: "Reason", value: REASONS.find((r) => r.value === e.reason)?.label ?? e.reason } : e.party ? { label: "Supplier", value: e.party, hint: e.reference ?? undefined } : null,
-        { label: "Warehouse", value: e.toLocation ? `${e.location} → ${e.toLocation}` : e.location },
+        { label: "Items", icon: Boxes, color: "blue", value: e.lines.length },
+        showValue && { label: "Value", icon: Wallet, color: "emerald", value: formatPaise(e.valuePaise) },
+        e.reason ? { label: "Reason", icon: Info, color: "slate", value: REASONS.find((r) => r.value === e.reason)?.label ?? e.reason } : e.party ? { label: "Supplier", icon: Truck, color: "slate", value: e.party, hint: e.reference ?? undefined } : null,
+        { label: "Warehouse", icon: Warehouse, color: "slate", value: e.toLocation ? `${e.location} → ${e.toLocation}` : e.location },
       ]} />
       {e.note && <Section title="Note"><p className="text-sm whitespace-pre-wrap">{e.note}</p></Section>}
       {e.attachmentUrl && <Section title={e.kind === "adjustment" ? "Photo proof" : "Challan or bill"}><FileChip value={e.attachmentUrl} className="max-w-md" /></Section>}

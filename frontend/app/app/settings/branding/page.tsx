@@ -46,7 +46,7 @@ function LogoCard({ tenant, refresh, readOnly }: { tenant: SetupTenant; refresh:
           <ImageIcon className="size-4" aria-hidden />
         </span>
         <div>
-          <h2 className="text-base font-bold">Logo</h2>
+          <h2 className="text-base font-semibold">Logo</h2>
           <p className="text-xs text-muted-foreground">
             Printed on invoices and shown in the menu. PNG, JPG or WebP; it&apos;s resized for you.{" "}
             <Link href="/app/settings/documents" className="font-semibold text-primary hover:underline">

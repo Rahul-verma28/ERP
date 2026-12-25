@@ -21,6 +21,7 @@ import { formatDateTime } from "@/lib/format"
 import { CHANNEL, PRIORITY, STATUS, categoryOf, duration, useAgents, useSupportSettings, waLink, type TicketRow, type TicketStatus } from "@/lib/support"
 import { cn } from "@/lib/utils"
 import { ErrorState, NoAccessPage } from "@/components/page-states"
+import { ViewSwitch } from "@/components/ui/blocks"
 
 // Tickets: every complaint and request, the ones running late on their SLA first. Take one, reply,
 // put it on hold or resolve it from the row; open it for the conversation and the warranty.
@@ -111,11 +112,7 @@ function TicketsPage() {
   ]
   const add = can("support.ticket.create") ? <Button className="h-10 rounded-xl px-4 font-semibold" onClick={() => setCreating(true)}><Plus /> New ticket</Button> : undefined
   const toggle = (
-    <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
-      {([["list", List, "List"], ["board", KanbanSquare, "Board"]] as const).map(([k, I, label]) => (
-        <button key={k} type="button" role="radio" aria-checked={view === k} title={label} onClick={() => switchView(k)} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === k && "bg-primary text-primary-foreground")}><I /></button>
-      ))}
-    </div>
+    <ViewSwitch label="View" value={view} onChange={switchView} options={[{ key: "list", label: "List", icon: List }, { key: "board", label: "Board", icon: KanbanSquare }]} />
   )
   const more = [{ label: "Knowledge base", href: "/app/m/support/knowledge" }, { label: "Report", href: "/app/m/support/reports" }, ...(can("support.sla.edit") ? [{ label: "Setup", href: "/app/m/support/setup" }] : [])]
 
@@ -165,7 +162,7 @@ function TicketsPage() {
               onMove={async (t, s) => { if (s === "resolved") setResolving({ t, to: "resolved" }); else await patch(t, { status: s }, `${t.number}: ${STATUS[s as TicketStatus].label}`) }}
               empty="Nothing here"
               card={(t) => (
-                <Link href={`/app/m/support/${t.id}`} className={cn("grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-sm hover:border-primary/40", t.overdue && "border-danger-border dark:border-danger-border/40")}>
+                <Link href={`/app/m/support/${t.id}`} className={cn("grid gap-2 ui-surface ui-surface-sm ui-lift p-3.5 text-sm", t.overdue && "border border-danger-border dark:border-danger-border/40")}>
                   <span className="flex items-start justify-between gap-2"><span className="font-mono text-xs font-semibold text-primary">{t.number}</span><Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill></span>
                   <span className="font-medium">{t.subject}</span>
                   <span className="text-xs text-muted-foreground">{t.customer} · {categoryOf(settings?.categories, t.category).label}</span>

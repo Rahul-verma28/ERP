@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowRightLeft, BookOpen, CheckCheck, Pencil, Plus, TrendingUp } from "lucide-react"
+import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, Banknote, BookOpen, CheckCheck, Pencil, Plus, TrendingUp, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EmptyState, MoneyInput } from "@/components/common"
 import { DataList, periodFilter } from "@/components/data-list"
@@ -73,16 +73,16 @@ export default function AccountPage() {
         </>}
       />
       <StatGrid items={[
-        { label: "Balance today", value: formatPaise(a.balancePaise), accent: a.balancePaise < 0 ? "text-destructive" : undefined },
-        { label: "In this month", value: formatPaise(a.inThisMonthPaise), accent: "text-success " },
-        { label: "Out this month", value: formatPaise(a.outThisMonthPaise), accent: "text-danger " },
-        { label: "Opening balance", value: formatPaise(a.openingPaise), hint: a.openingDate ? `As on ${formatDate(a.openingDate)}` : "Not set" },
+        { label: "Balance today", icon: Wallet, color: "emerald", value: formatPaise(a.balancePaise), accent: a.balancePaise < 0 ? "text-destructive" : undefined },
+        { label: "In this month", icon: ArrowDownLeft, color: "emerald", value: formatPaise(a.inThisMonthPaise), accent: "text-success " },
+        { label: "Out this month", icon: ArrowUpRight, color: "rose", value: formatPaise(a.outThisMonthPaise), accent: "text-danger " },
+        { label: "Opening balance", icon: Banknote, color: "slate", value: formatPaise(a.openingPaise), hint: a.openingDate ? `As on ${formatDate(a.openingDate)}` : "Not set" },
       ]} />
       {a.takesUnassigned && <p className="rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">UPI, card and bank payments recorded without an account land here.</p>}
       {reconciles && can("finance.expense.edit") && (
         <section className="ui-surface grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
           <div>
-            <h2 className="flex items-center gap-2 font-semibold"><CheckCheck className="size-4" /> Match with the bank statement</h2>
+            <h2 className="flex items-center gap-2 text-base font-semibold"><CheckCheck className="size-4" /> Match with the bank statement</h2>
             <p className="text-xs text-muted-foreground">Tick the entries you see on the statement (select rows, then “Mark cleared”). Cleared balance should equal the bank&apos;s balance.</p>
           </div>
           <label className="grid gap-1 text-xs text-muted-foreground">Balance as per bank<MoneyInput value={bank} onChange={setBank} aria-label="Balance as per bank statement" /></label>

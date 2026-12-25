@@ -260,7 +260,7 @@ function StatementTab({ slug, session }: { slug: string; session: PortalSession 
       {!s ? <Loading /> : s.error ? <p className="rounded-xl bg-danger-subtle px-3 py-2 text-sm text-danger">{s.error}</p> : s.data && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-sm">
-            <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Date</th><th>Entry</th><th className="text-right">Billed</th><th className="text-right">Paid</th><th className="text-right">Balance</th></tr></thead>
+            <thead className="ui-thead"><tr className="border-b"><th className="py-2">Date</th><th>Entry</th><th className="text-right">Billed</th><th className="text-right">Paid</th><th className="text-right">Balance</th></tr></thead>
             <tbody>
               <tr className="border-b border-border text-muted-foreground"><td className="py-2" colSpan={4}>Brought forward</td><td className="text-right tabular-nums">{formatPaise(s.data.broughtForwardPaise)}</td></tr>
               {s.data.rows.map((r) => <tr key={r.id} className="border-b border-border"><td className="py-2 whitespace-nowrap">{day(r.date)}</td><td><span className="block">{ENTRY[r.type] ?? r.type} {r.number && <span className="font-mono text-xs">{r.number}</span>}</span>{r.against && <span className="text-xs text-muted-foreground">for {r.against}</span>}</td><td className="text-right tabular-nums">{r.debitPaise ? formatPaise(r.debitPaise) : ""}</td><td className="text-right tabular-nums text-success">{r.creditPaise ? formatPaise(r.creditPaise) : ""}</td><td className="text-right font-medium tabular-nums">{formatPaise(r.balancePaise)}</td></tr>)}

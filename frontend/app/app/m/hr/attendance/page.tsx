@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import { CalendarCheck, CheckCheck, ChevronLeft, ChevronRight, Search } from "lucide-react"
+import { CalendarCheck, CalendarDays, CalendarOff, CheckCheck, ChevronLeft, ChevronRight, Search, UserCheck, UserX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PageHeader } from "@/components/app-shell"
@@ -89,10 +89,10 @@ export default function AttendancePage() {
         />
         {error ? <PageError error={error} onRetry={() => void reload()} /> : !data ? <PageLoading /> : <>
           <StatGrid items={[
-            { label: `${DAY_NAMES[new Date(`${date}T00:00:00Z`).getUTCDay()]}, ${formatDate(date)}`, value: data.holiday ? data.holiday : data.weekOff ? "Weekly off" : `${data.counts.total} working`, hint: data.holiday ? "Holiday" : undefined },
-            { label: "Present", value: data.counts.present + data.counts.half_day, hint: data.counts.half_day ? `${data.counts.half_day} half day` : data.counts.late ? `${data.counts.late} late` : undefined, accent: "text-success " },
-            { label: "Absent", value: data.counts.absent, accent: data.counts.absent ? "text-destructive" : undefined },
-            { label: "On leave · not marked", value: `${data.counts.leave} · ${data.counts.unmarked}` },
+            { label: `${DAY_NAMES[new Date(`${date}T00:00:00Z`).getUTCDay()]}, ${formatDate(date)}`, icon: CalendarDays, color: "slate", value: data.holiday ? data.holiday : data.weekOff ? "Weekly off" : `${data.counts.total} working`, hint: data.holiday ? "Holiday" : undefined },
+            { label: "Present", icon: UserCheck, color: "emerald", value: data.counts.present + data.counts.half_day, hint: data.counts.half_day ? `${data.counts.half_day} half day` : data.counts.late ? `${data.counts.late} late` : undefined, accent: "text-success " },
+            { label: "Absent", icon: UserX, color: "rose", value: data.counts.absent, accent: data.counts.absent ? "text-destructive" : undefined },
+            { label: "On leave · not marked", icon: CalendarOff, color: "amber", value: `${data.counts.leave} · ${data.counts.unmarked}` },
           ]} />
           <section className="ui-surface overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
@@ -105,7 +105,7 @@ export default function AttendancePage() {
             {data.data.length === 0 ? <EmptyState icon={CalendarCheck} title="Nobody working on this day" description="Add employees first, with their joining date." action={<Link href="/app/m/hr/employees/new" className="text-sm text-primary hover:underline">Add employee</Link>} /> : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-sm">
-                  <thead className="bg-muted/40 text-xs text-muted-foreground"><tr><th className="px-4 py-2.5 text-left font-medium">Employee</th><th className="px-4 py-2.5 text-left font-medium">Mark</th><th className="px-4 py-2.5 text-left font-medium">In</th><th className="px-4 py-2.5 text-left font-medium">Out</th><th className="px-4 py-2.5 text-left font-medium">Note</th></tr></thead>
+                  <thead className="ui-thead ui-thead-bar"><tr><th className="px-4 py-2.5">Employee</th><th className="px-4 py-2.5">Mark</th><th className="px-4 py-2.5">In</th><th className="px-4 py-2.5">Out</th><th className="px-4 py-2.5">Note</th></tr></thead>
                   <tbody className="divide-y">
                     {rows.map((r) => {
                       const e = current(r)

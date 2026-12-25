@@ -161,7 +161,7 @@ function TwoStepPolicy({ data, roles, editable, propose }: { data: SecurityData;
   return (
     <section id="two-step" className={card}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold">Two-step verification</h2>
+        <h2 className="text-base font-semibold">Two-step verification</h2>
         {data.withoutMfa.length > 0 && (
           <span className={cn(pill, "bg-warning-subtle text-warning ")} title={data.withoutMfa.map((w) => w.name).join(", ")}>
             {data.withoutMfa.length} {p.mfa.policy === "off" ? "admin" : "person"}
@@ -259,7 +259,7 @@ function PasswordPolicy({ policy, editable, propose }: { policy: SecurityPolicy;
   return (
     <section id="passwords" className={cn(card, "gap-2")}>
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold">Passwords</h2>
+        <h2 className="text-base font-semibold">Passwords</h2>
         {editable && (
           <Button variant="outline" size="sm" onClick={() => (setD(p), setOpen(true))}>
             Edit
@@ -365,7 +365,7 @@ function SessionPolicy({ policy, editable, propose }: { policy: SecurityPolicy; 
   return (
     <section id="sessions" className={cn(card, "gap-2")}>
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold">Sessions</h2>
+        <h2 className="text-base font-semibold">Sessions</h2>
         {editable && (
           <Button variant="outline" size="sm" onClick={() => (setD(s), setOpen(true))}>
             Edit
@@ -443,7 +443,7 @@ function NetworksPolicy({ data, editable, propose }: { data: SecurityData; edita
   return (
     <section id="networks" className={cn(card, "gap-2")}>
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold">Allowed networks</h2>
+        <h2 className="text-base font-semibold">Allowed networks</h2>
         {editable && (
           <Button variant="outline" size="sm" onClick={() => (setText(list.join("\n")), setAck(false), setOpen(true))}>
             Edit
@@ -509,7 +509,7 @@ function TeamSessions() {
   return (
     <section id="active-sessions" className={cn(card, "gap-1.5")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-bold">Active sessions{rows ? ` · ${rows.length}` : ""}</h2>
+        <h2 className="text-base font-semibold">Active sessions{rows ? ` · ${rows.length}` : ""}</h2>
         {can("tenant.member.edit") && (
           <Button variant="outline" size="sm" className="text-destructive" disabled={busy || !rows || rows.length < 2} onClick={() => run(() => api.post("/tenant/sessions/sign-out-others"), "Everyone else was signed out")}>
             Sign out everyone except me
@@ -521,13 +521,13 @@ function TeamSessions() {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-xs">
-            <thead>
-              <tr className="border-b text-left text-muted-foreground">
-                <th className="px-2 py-1.5 font-semibold">Person</th>
-                <th className="px-2 py-1.5 font-semibold">Device</th>
-                <th className="px-2 py-1.5 font-semibold">Where</th>
-                <th className="px-2 py-1.5 font-semibold">Last active</th>
-                <th />
+            <thead className="ui-thead">
+              <tr className="border-b">
+                <th className="px-2 py-1.5">Person</th>
+                <th className="px-2 py-1.5">Device</th>
+                <th className="px-2 py-1.5">Where</th>
+                <th className="px-2 py-1.5">Last active</th>
+                <th aria-label="Actions" />
               </tr>
             </thead>
             <tbody>
@@ -587,7 +587,7 @@ function SignInHistory() {
   return (
     <section id="sign-ins" className={cn(card, "gap-1.5")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-bold">Sign-in history</h2>
+        <h2 className="text-base font-semibold">Sign-in history</h2>
         <div className="flex gap-1.5">
           <Button variant={failed ? "default" : "outline"} size="sm" aria-pressed={failed} onClick={() => setFailed((f) => !f)}>
             Failed only

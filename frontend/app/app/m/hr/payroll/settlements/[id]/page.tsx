@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { BadgeIndianRupee, IndianRupee, Lock, Plus, Printer, Trash2, Undo2, Unlock, UserRound } from "lucide-react"
+import { ArrowUpRight, BadgeIndianRupee, CalendarDays, HandCoins, IndianRupee, Lock, Plus, Printer, Trash2, Undo2, Unlock, UserRound } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -191,10 +191,10 @@ function SettlementView({ s, reload }: { s: Settlement; reload: () => void }) {
       {draft && early && <p className="rounded-2xl bg-muted px-4 py-2.5 text-sm text-muted-foreground">Still working till {formatDate(s.exitOn)}. The numbers follow attendance and leave until then; you can finalise on the last day.</p>}
       {draft && d.alerts.map((a) => <p key={a.text} className="rounded-2xl bg-warning-subtle px-4 py-2.5 text-sm text-warning dark:bg-warning-solid/10">{a.text} <Link href={a.href} className="font-semibold underline underline-offset-2">Open payroll</Link></p>)}
       <StatGrid items={[
-        { label: "To pay", value: formatPaise(toPay) },
-        { label: "To take back", value: formatPaise(toTake) },
-        net < 0 ? { label: "Employee owes you", value: formatPaise(-net), color: "rose" } : { label: "Net to employee", value: formatPaise(net) },
-        s.status === "paid" ? { label: "Paid on", value: formatDate(s.paidOn!), hint: s.account ?? undefined } : { label: "Pay by", value: formatDate(d.payBy), hint: "2 working days after the last day" },
+        { label: "To pay", icon: IndianRupee, color: "blue", value: formatPaise(toPay) },
+        { label: "To take back", icon: ArrowUpRight, color: "rose", value: formatPaise(toTake) },
+        net < 0 ? { label: "Employee owes you", icon: HandCoins, value: formatPaise(-net), color: "rose" } : { label: "Net to employee", icon: IndianRupee, color: "blue", value: formatPaise(net) },
+        s.status === "paid" ? { label: "Paid on", icon: CalendarDays, color: "slate", value: formatDate(s.paidOn!), hint: s.account ?? undefined } : { label: "Pay by", icon: CalendarDays, color: "slate", value: formatDate(d.payBy), hint: "2 working days after the last day" },
       ]} />
 
       <div className="grid items-start gap-5 lg:grid-cols-2">

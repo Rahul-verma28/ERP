@@ -233,13 +233,13 @@ export function PaySupplierDialog({ initial, bill, onClose, onSaved }: {
               ) : (
                 <div className="overflow-x-auto rounded-2xl border">
                   <table className="w-full min-w-[560px] text-sm">
-                    <thead>
-                      <tr className="border-b text-left text-xs text-muted-foreground">
-                        <th className="px-4 py-2 font-medium">Their invoice</th>
-                        <th className="px-3 py-2 font-medium">Date</th>
-                        <th className="px-3 py-2 font-medium">Due date</th>
-                        <th className="px-3 py-2 text-right font-medium">Due</th>
-                        <th className="px-4 py-2 text-right font-medium">Payment</th>
+                    <thead className="ui-thead ui-thead-bar">
+                      <tr className="border-b">
+                        <th className="px-4 py-2">Their invoice</th>
+                        <th className="px-3 py-2">Date</th>
+                        <th className="px-3 py-2">Due date</th>
+                        <th className="px-3 py-2 text-right">Due</th>
+                        <th className="px-4 py-2 text-right">Payment</th>
                       </tr>
                     </thead>
                     <tbody>

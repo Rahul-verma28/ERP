@@ -105,7 +105,7 @@ export default function SuppliersPage() {
         path="/suppliers"
         params={{ v: String(version) }}
         header={{
-          title: "Manage Suppliers",
+          title: "Suppliers",
           description: "Everyone you buy from: what you bought, paid and still owe each of them.",
           primary: can("inventory.supplier.create") ? <Button onClick={() => setAdding(true)}><Plus /> New supplier</Button> : undefined,
         }}

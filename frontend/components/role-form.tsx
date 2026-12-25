@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeft, Check, Copy, ShieldCheck } from "lucide-react"
+import { Check, Copy, ShieldCheck } from "lucide-react"
 import { SENSITIVE_FIELDS, rolePermissionProblem } from "@contracts/account"
 import { changeReason } from "@contracts/validation"
 import { Badge } from "@/components/ui/badge"
@@ -20,6 +20,7 @@ import { MODULE_NAV } from "@/lib/nav"
 import { useApi } from "@/lib/use-api"
 import type { Role, Scope } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { PageTitle, TabBar } from "@/components/ui/blocks"
 
 // Create / edit a role on one page: a tab per module, and under it one card per feature with
 // what this role can do. Predefined roles open read-only; clone one to change it.
@@ -190,26 +191,19 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
 
   return (
     <div className="flex flex-col gap-4 pb-20">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight">{heading}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{editable ? "Name the role and choose what it can do in each module." : "This is a ready-made role, so it can't be changed. Clone it to make your own."}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/app/users/roles" className={buttonVariants({ variant: "outline" })}>
-            <ArrowLeft /> Back
+      <PageTitle
+        title={heading}
+        description={editable ? "Name the role and choose what it can do in each module." : "This is a ready-made role, so it can't be changed. Clone it to make your own."}
+        actions={isEdit && !editable && data!.key !== "owner" && can("tenant.role.create") && (
+          <Link href={`/app/users/roles/new?from=${roleId}`} className={buttonVariants()}>
+            <Copy /> Clone role
           </Link>
-          {isEdit && !editable && data!.key !== "owner" && can("tenant.role.create") && (
-            <Link href={`/app/users/roles/new?from=${roleId}`} className={buttonVariants()}>
-              <Copy /> Clone role
-            </Link>
-          )}
-        </div>
-      </div>
+        )}
+      />
 
       <section className="ui-surface grid gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-semibold">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
             <ShieldCheck className="size-4 text-primary" /> Role details
           </h2>
           <Badge variant="secondary">
@@ -229,32 +223,25 @@ export function RoleForm({ roleId, fromId }: { roleId?: string; fromId?: string 
       <section className="ui-surface grid gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold">Module permissions</h2>
+            <h2 className="text-base font-semibold">Module permissions</h2>
             <p className="text-sm text-muted-foreground">Pick a module, then tick what this role is allowed to do.</p>
           </div>
           <SearchInput value={search} onChange={setSearch} placeholder="Search features…" className="w-full sm:w-64" />
         </div>
 
         {!q && (
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Modules">
-            {modules.map((m) => {
-              const n = countIn(m)
-              return (
-                <button key={m} type="button" role="tab" aria-selected={tab === m} onClick={() => setTab(m)} className={cn("flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted", tab === m && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
-                  {MODULE_LABEL[m] ?? title(m)}
-                  {n > 0 && <span className={cn("rounded-full bg-primary/15 px-1.5 text-xs font-semibold text-primary tabular-nums", tab === m && "bg-card/25 text-primary-foreground")}>{n}</span>}
-                </button>
-              )
-            })}
-            <button type="button" role="tab" aria-selected={tab === SENSITIVE_TAB} onClick={() => setTab(SENSITIVE_TAB)} className={cn("rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted", tab === SENSITIVE_TAB && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
-              Sensitive fields
-            </button>
-            {isEdit && (
-              <button type="button" role="tab" aria-selected={tab === PEOPLE_TAB} onClick={() => setTab(PEOPLE_TAB)} className={cn("rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted", tab === PEOPLE_TAB && "border-primary bg-primary text-primary-foreground hover:bg-primary")}>
-                Users ({people})
-              </button>
-            )}
-          </div>
+          <TabBar
+            flat
+            label="Modules"
+            className="flex-wrap"
+            tabs={[
+              ...modules.map((m) => ({ key: m as string, label: MODULE_LABEL[m] ?? title(m), count: countIn(m) || null })),
+              { key: SENSITIVE_TAB as string, label: "Sensitive fields" },
+              { key: PEOPLE_TAB as string, label: "Users", count: people, hidden: !isEdit },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
         )}
 
         {!q && modules.includes(tab) && editable && (

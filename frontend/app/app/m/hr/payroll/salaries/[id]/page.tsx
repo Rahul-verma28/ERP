@@ -87,7 +87,7 @@ function ItemDialog({ e, kind, index, onClose, onSaved }: { e: Employee; kind: K
   )
 }
 
-const th = "px-4 py-2.5 text-left text-xs font-medium text-muted-foreground"
+const th = "px-4 py-2.5"
 const td = "px-4 py-2.5"
 
 export default function SetSalaryPage() {
@@ -139,7 +139,7 @@ export default function SetSalaryPage() {
     >
       {rows.length === 0 ? <EmptyState icon={kind === "allowance" ? PlusCircle : MinusCircle} title={kind === "allowance" ? "No allowances" : "No deductions"} description={e.basicPaise ? (kind === "allowance" ? "Add HRA, conveyance and the rest." : "Add canteen, uniform or other monthly cuts.") : "Set the basic salary first."} /> : (
         <div className="overflow-x-auto"><table className="w-full text-sm">
-          <thead><tr className="border-b"><th className={th}>Name</th><th className={th}>Type</th><th className={`${th} text-right`}>Amount</th>{live && <th className={`${th} text-right`}>Actions</th>}</tr></thead>
+          <thead className="ui-thead ui-thead-bar"><tr><th className={th}>Name</th><th className={th}>Type</th><th className={`${th} text-right`}>Amount</th>{live && <th className={`${th} text-right`}>Actions</th>}</tr></thead>
           <tbody className="divide-y">
             {rows.map(({ i, k }) => (
               <tr key={k}>
@@ -179,7 +179,7 @@ export default function SetSalaryPage() {
         <Section title="Loans & advances" description={emiNow ? `${formatPaise(emiNow)} taken back in the next payroll` : "Nothing being taken back"} action={live ? <Button size="sm" variant="outline" onClick={() => setOpen({ t: "loan" })}><HandCoins /> Add</Button> : undefined} flush>
           {loans.error ? <PageError error={loans.error} onRetry={() => void loans.reload()} /> : !loans.data ? <PageLoading /> : loanRows.length === 0 ? <EmptyState icon={HandCoins} title="No loans or advances" /> : (
             <div className="overflow-x-auto"><table className="w-full text-sm">
-              <thead><tr className="border-b"><th className={th}>Title</th><th className={th}>Type</th><th className={`${th} text-right`}>Amount</th><th className={`${th} text-right`}>Instalment</th><th className={`${th} text-right`}>Left</th><th className={th}>Status</th>{live && <th className={th} />}</tr></thead>
+              <thead className="ui-thead ui-thead-bar"><tr><th className={th}>Title</th><th className={th}>Type</th><th className={`${th} text-right`}>Amount</th><th className={`${th} text-right`}>Instalment</th><th className={`${th} text-right`}>Left</th><th className={th}>Status</th>{live && <th className={th} />}</tr></thead>
               <tbody className="divide-y">
                 {loanRows.map((l) => (
                   <tr key={l.id}>
@@ -206,7 +206,7 @@ export default function SetSalaryPage() {
         <Section title="Overtime" description={otOpen ? `${formatPaise(otOpen)} paid in the next payroll` : "Nothing waiting for payroll"} action={live ? <Button size="sm" variant="outline" onClick={() => setOpen({ t: "ot", ot: null })}><Clock /> Add</Button> : undefined} flush>
           {ots.error ? <PageError error={ots.error} onRetry={() => void ots.reload()} /> : !ots.data ? <PageLoading /> : otRows.length === 0 ? <EmptyState icon={Clock} title="No overtime" /> : (
             <div className="overflow-x-auto"><table className="w-full text-sm">
-              <thead><tr className="border-b"><th className={th}>Date</th><th className={`${th} text-right`}>Hours</th><th className={`${th} text-right`}>Rate</th><th className={`${th} text-right`}>Amount</th><th className={th}>Status</th>{live && <th className={th} />}</tr></thead>
+              <thead className="ui-thead ui-thead-bar"><tr><th className={th}>Date</th><th className={`${th} text-right`}>Hours</th><th className={`${th} text-right`}>Rate</th><th className={`${th} text-right`}>Amount</th><th className={th}>Status</th>{live && <th className={th} />}</tr></thead>
               <tbody className="divide-y">
                 {otRows.slice(0, 20).map((o) => (
                   <tr key={o.id}>

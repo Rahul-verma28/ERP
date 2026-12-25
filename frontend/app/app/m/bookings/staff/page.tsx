@@ -16,6 +16,7 @@ import { formatDateTime } from "@/lib/format"
 import { WEEKDAYS, type StaffRow } from "@/lib/bookings"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
+import { Progress } from "@/components/ui/blocks"
 
 // Staff & Hours: each person's working week, time off, and how booked they are this week.
 // Appointments and the online booking page only offer times inside these hours.
@@ -41,7 +42,7 @@ export default function StaffPage() {
         </span>
       ),
     },
-    { key: "booked", header: "Booked this week", align: "right", sort: (p) => p.bookedPct, csv: (p) => p.bookedThisWeek, cell: (p) => <span className="grid min-w-28 justify-items-end gap-1"><span className="text-sm tabular-nums">{p.bookedThisWeek} · {p.bookedPct}%</span><span className="h-1.5 w-24 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", p.bookedPct > 85 ? "bg-danger-solid" : p.bookedPct > 60 ? "bg-warning-solid" : "bg-success-solid")} style={{ width: `${Math.min(100, p.bookedPct)}%` }} /></span></span> },
+    { key: "booked", header: "Booked this week", align: "right", sort: (p) => p.bookedPct, csv: (p) => p.bookedThisWeek, cell: (p) => <span className="grid min-w-28 justify-items-end gap-1"><span className="text-sm tabular-nums">{p.bookedThisWeek} · {p.bookedPct}%</span><Progress value={p.bookedPct} color={p.bookedPct > 85 ? "rose" : p.bookedPct > 60 ? "amber" : "emerald"} className="h-1.5 w-24" /></span> },
     { key: "off", header: "Time off ahead", csv: (p) => p.timeOff.map((o) => `${o.fromAt} ${o.reason ?? ""}`).join("; "), cell: (p) => { const ahead = p.timeOff.filter((o) => new Date(o.toAt) > new Date()); return ahead.length ? <span className="grid gap-1">{ahead.slice(0, 2).map((o) => <span key={o.id} className="flex items-center gap-1.5 text-xs"><Plane className="size-3 text-muted-foreground" />{formatDateTime(o.fromAt)}{o.reason ? ` · ${o.reason}` : ""}{canEdit && <button type="button" className="text-muted-foreground hover:text-destructive" aria-label="Remove time off" onClick={(e) => { e.stopPropagation(); setRemoving({ id: o.id, who: p.name }) }}><Trash2 className="size-3" /></button>}</span>)}{ahead.length > 2 && <span className="text-xs text-muted-foreground">+{ahead.length - 2} more</span>}</span> : <span className="text-muted-foreground">—</span> } },
     {
       key: "actions", header: "Actions", hideable: false,

@@ -20,6 +20,7 @@ import { formatNumber } from "@/lib/format"
 import { useApi } from "@/lib/use-api"
 import { useDebounced } from "@/lib/use-list"
 import { cn } from "@/lib/utils"
+import { PageTitle, TabBar, ViewSwitch } from "@/components/ui/blocks"
 
 // The one table of the product: search, icons for table or cards and columns, a Filters panel,
 // CSV export under the menu, numbered pages with rows per page, cards on phones, and distinct
@@ -145,7 +146,6 @@ export interface ListHeader {
   /** The list sits inside a page that has its own title */
   inPage?: boolean
   /** e.g. "Sales › Invoices" */
-  breadcrumb?: string
   title: string
   description?: string
   /** Buttons left of the main action */
@@ -469,17 +469,14 @@ export function DataList<T extends { id: string }>({
   const cardsView = prefs.view === "cards"
   const hasPanel = (presets.length > 1 && !tabs) || filters.length > 0
   const hideable = columns.filter((c) => c.hideable !== false)
-  const viewButton = (on: boolean) => cn("grid size-8 place-items-center rounded-xl text-muted-foreground transition-colors [&_svg]:size-4", on && "bg-primary text-primary-foreground")
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          {header.breadcrumb && <p className="text-xs text-muted-foreground">{header.breadcrumb}</p>}
-          {header.inPage ? <h2 className="text-xl leading-tight font-bold tracking-tight">{header.title}</h2> : <h1 className="text-3xl leading-tight font-bold tracking-tight">{header.title}</h1>}
-          {header.description && <p className="mt-0.5 text-sm text-muted-foreground">{header.description}</p>}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      <PageTitle
+        as={header.inPage ? "h2" : "h1"}
+        title={header.title}
+        description={header.description}
+        actions={<>
           {header.actions}
           {header.primary}
           {(exportName || header.more?.length) && (
@@ -497,26 +494,21 @@ export function DataList<T extends { id: string }>({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-        </div>
-      </div>
+        </>}
+      />
 
       {top && state.key !== null && top(state.raw)}
 
       <div className="ui-surface ui-rise min-w-0 overflow-hidden">
         {tabs && presets.length > 1 && (
-          <div className="flex gap-1 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] px-3 pt-2" role="tablist" aria-label={presetLabel}>
-            {presets.map((p) => {
-              const n = p.countKey && countData ? countData[p.countKey] ?? 0 : undefined
-              const on = p.key === preset
-              return (
-                <button key={p.key} type="button" role="tab" aria-selected={on} onClick={() => { setPreset(p.key); setDraft((d) => ({ ...d, preset: p.key })) }}
-                  className={cn("-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors", on ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
-                  {p.label}
-                  {n !== undefined && <span className={cn("rounded-full px-1.5 py-px text-xs tabular-nums", on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{formatNumber(n)}</span>}
-                </button>
-              )
-            })}
-          </div>
+          <TabBar
+            flat
+            className="mx-4 mt-4 max-w-[calc(100%-2rem)]"
+            label={presetLabel}
+            tabs={presets.map((p) => ({ key: p.key, label: p.label, count: p.countKey && countData ? countData[p.countKey] ?? 0 : undefined }))}
+            value={preset}
+            onChange={(k) => { setPreset(k); setDraft((d) => ({ ...d, preset: k })) }}
+          />
         )}
         <div className="flex flex-wrap items-center gap-2 p-4">
           {!noSearch && (scan ? (
@@ -527,10 +519,12 @@ export function DataList<T extends { id: string }>({
           ) : <SearchInput value={search} onChange={setSearch} placeholder={searchPlaceholder} className="w-full sm:w-80" />)}
           {summary?.(state.raw)}
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <div className="hidden rounded-xl border p-0.5 md:flex" role="radiogroup" aria-label="Show as">
-              <button type="button" role="radio" aria-checked={!cardsView} aria-label="Table" title="Table" onClick={() => setPrefs({ ...prefs, view: "table" })} className={viewButton(!cardsView)}><List /></button>
-              <button type="button" role="radio" aria-checked={cardsView} aria-label="Cards" title="Cards" onClick={() => setPrefs({ ...prefs, view: "cards" })} className={viewButton(cardsView)}><LayoutGrid /></button>
-            </div>
+            <ViewSwitch
+              className="hidden md:flex"
+              value={cardsView ? "cards" : "table"}
+              onChange={(view) => setPrefs({ ...prefs, view })}
+              options={[{ key: "table", label: "Table", icon: List }, { key: "cards", label: "Cards", icon: LayoutGrid }]}
+            />
             {hideable.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger render={<Button variant="outline" size="icon" aria-label="Columns" title="Columns" />}>
@@ -714,7 +708,7 @@ export function DataList<T extends { id: string }>({
 /** Link-styled header action (Import, New …) that keeps the button look. */
 export function HeaderLink({ href, children, primary }: { href: string; children: React.ReactNode; primary?: boolean }) {
   return (
-    <Link href={href} className={cn("inline-flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold [&_svg]:size-4", primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "border-transparent bg-card shadow-[var(--shadow-card)] hover:bg-muted")}>
+    <Link href={href} className={cn("inline-flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold [&_svg]:size-4", primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "border-input bg-card hover:bg-muted")}>
       {children}
     </Link>
   )

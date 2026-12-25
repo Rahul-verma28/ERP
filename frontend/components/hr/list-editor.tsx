@@ -83,7 +83,7 @@ export function ListEditor({ list, title, description }: { list: ListKey; title?
     <Section title={label} description={description} action={edit ? <Button size="sm" onClick={() => setEditing("new")}><Plus /> Add</Button> : undefined} flush>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-xs text-muted-foreground"><tr><th className="px-5 py-2.5 text-left font-medium">Name</th><th className="px-5 py-2.5 text-left font-medium">Description</th><th className="w-24 px-5 py-2.5 text-right font-medium">Actions</th></tr></thead>
+          <thead className="ui-thead ui-thead-bar"><tr><th className="px-5 py-2.5">Name</th><th className="px-5 py-2.5">Description</th><th className="w-24 px-5 py-2.5 text-right">Actions</th></tr></thead>
           <tbody className="divide-y">
             {items.map((v) => (
               <tr key={v} className="hover:bg-muted/30">

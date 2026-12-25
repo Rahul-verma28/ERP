@@ -5,7 +5,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ArchiveRestore, BookOpen, Copy, FilePlus2, FileText, Globe, Handshake, IndianRupee, MessageCircle, MessageSquare, Pencil, Phone, Printer, Trash2 } from "lucide-react"
+import { AlarmClock, ArchiveRestore, Banknote, BookOpen, CalendarDays, Copy, FilePlus2, FileText, Globe, HandCoins, Handshake, IndianRupee, MessageCircle, MessageSquare, Pencil, Phone, Printer, Trash2 } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ActionMenu, BackLink, DetailHeader, DetailList, Pill, Section, StatGrid, Tabs } from "@/components/page-parts"
@@ -195,10 +195,10 @@ function CustomerPage() {
       <div>
         {ready && c && dues && (
           <StatGrid items={[
-            { label: balance < 0 ? "Their advance with you" : "They owe you", value: formatPaise(Math.abs(balance)), accent: balance < 0 ? "text-success " : balance > 0 ? "text-warning " : undefined },
-            { label: "Overdue", value: overdue ? formatPaise(overdue) : "Nothing late", accent: overdue ? "text-destructive" : undefined },
-            { label: "Credit limit", value: limit ? formatPaise(limit) : "No limit", hint: limit ? ((used ?? 0) > 100 ? "Over the limit" : `${used}% used`) : undefined, accent: (used ?? 0) > 100 ? "text-destructive" : undefined },
-            { label: "Payment terms", value: termsLabel(c.paymentDays), hint: priceList ? `Price list: ${priceList}` : undefined },
+            { label: balance < 0 ? "Their advance with you" : "They owe you", icon: HandCoins, color: "amber", value: formatPaise(Math.abs(balance)), accent: balance < 0 ? "text-success " : balance > 0 ? "text-warning " : undefined },
+            { label: "Overdue", icon: AlarmClock, color: "rose", value: overdue ? formatPaise(overdue) : "Nothing late", accent: overdue ? "text-destructive" : undefined },
+            { label: "Credit limit", icon: Banknote, color: "slate", value: limit ? formatPaise(limit) : "No limit", hint: limit ? ((used ?? 0) > 100 ? "Over the limit" : `${used}% used`) : undefined, accent: (used ?? 0) > 100 ? "text-destructive" : undefined },
+            { label: "Payment terms", icon: CalendarDays, color: "slate", value: termsLabel(c.paymentDays), hint: priceList ? `Price list: ${priceList}` : undefined },
           ]} />
         )}
       </div>

@@ -1,10 +1,11 @@
 "use client"
 
 import * as React from "react"
+import { activeOr } from "@/lib/active"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeft, Briefcase, ChevronLeft, ChevronRight, IdCard, IndianRupee, Landmark, UserRound } from "lucide-react"
+import { Briefcase, ChevronLeft, ChevronRight, IdCard, IndianRupee, Landmark, UserRound } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -24,7 +25,6 @@ import { useSharedApi } from "@/lib/use-api"
 import { formatDate, formatPaise } from "@/lib/format"
 import { EMPLOYMENT_LABEL, useHrLookups, type Employee, type EmploymentType } from "@/lib/hr"
 import { useChanged } from "@/lib/use-dirty"
-import { activeOr } from "@/lib/active"
 import { AvatarField } from "@/components/file-field"
 
 // Add or edit an employee in four short steps, with a live card on the side.
@@ -146,7 +146,7 @@ export function EmployeeForm({ employee }: { employee?: Employee | null }) {
 
   return (
     <>
-      <PageHeader title={employee ? `Edit ${employee.name}` : "Add employee"} description="Personal details, job, bank and pay. Only the name and joining date are needed to start." actions={<Link href={employee ? `/app/m/hr/employees/${employee.id}` : "/app/m/hr/employees"} className={buttonVariants({ variant: "outline" })}><ArrowLeft /> Back</Link>} />
+      <PageHeader title={employee ? `Edit ${employee.name}` : "Add employee"} description="Personal details, job, bank and pay. Only the name and joining date are needed to start." actions={<Link href={employee ? `/app/m/hr/employees/${employee.id}` : "/app/m/hr/employees"} className={buttonVariants({ variant: "outline" })}>Cancel</Link>} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section className="ui-surface grid gap-5 p-5 sm:p-6">
           <Stepper steps={STEPS} at={at} open={(i) => !!employee || i <= at} onPick={setStep} />

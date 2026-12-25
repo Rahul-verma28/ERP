@@ -55,6 +55,11 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - [x] One server with Docker Compose and Caddy (HTTPS).
 - [x] Database backup on every deploy (last 7 kept).
 
+**One look for every page (25 Dec, no new page)**
+- [x] One set of page blocks (`components/ui/blocks.tsx`): title, tabs, number cards, card heading, progress bar and view switch; every page draws them, and `/ui-showcase` shows them.
+- [x] Same card corners and shadow, same header row on hand-made tables, plain list titles, and no second way back beside the breadcrumb.
+- [x] The menu follows the business's own word for customers, as the page already did.
+
 **Form check (24 Dec, existing forms filled with real data: save, reopen, change, delete)**
 - Fixed, could not be saved or changed: offers, assessments, onboarding, checklists and employee documents; a ticket edited from its own page.
 - Fixed, lost what was typed: message text in Settings > Notifications when a switch was saved with it; stock typed for one kind of entry going out with another; a checklist step or skill not yet added.

@@ -187,14 +187,14 @@ function ImportStock() {
               <p className="text-sm"><span className="font-medium">{good.length}</span> ready · <span className={bad.length ? "font-medium text-destructive" : ""}>{bad.length} left out</span></p>
               <div className="max-h-96 overflow-auto rounded-2xl border">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-card">
-                    <tr className="border-b text-left text-xs text-muted-foreground">
-                      <th className="px-3 py-2 font-medium">Row</th>
-                      <th className="px-3 py-2 font-medium">Item</th>
-                      <th className="px-3 py-2 text-right font-medium">{kind === "count" ? "Counted" : "Quantity"}</th>
-                      {kind === "opening" && <th className="px-3 py-2 text-right font-medium">Cost</th>}
-                      <th className="px-3 py-2 font-medium">Batch / serials</th>
-                      <th className="px-3 py-2 font-medium">Check</th>
+                  <thead className="ui-thead ui-thead-bar sticky top-0 bg-card">
+                    <tr className="border-b">
+                      <th className="px-3 py-2">Row</th>
+                      <th className="px-3 py-2">Item</th>
+                      <th className="px-3 py-2 text-right">{kind === "count" ? "Counted" : "Quantity"}</th>
+                      {kind === "opening" && <th className="px-3 py-2 text-right">Cost</th>}
+                      <th className="px-3 py-2">Batch / serials</th>
+                      <th className="px-3 py-2">Check</th>
                     </tr>
                   </thead>
                   <tbody>

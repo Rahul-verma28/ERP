@@ -18,6 +18,7 @@ import { formatDate, formatPaise } from "@/lib/format"
 import { PROJECT_STATUS, fmtMin, type Project } from "@/lib/tasks"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
+import { Progress } from "@/components/ui/blocks"
 
 // Projects: pieces of work with their own tasks, team, dates and budget. One request brings the
 // projects with their progress and hours, the tab counts and the cards.
@@ -53,7 +54,7 @@ export default function ProjectsPage() {
     { key: "team", header: "Team", csv: (p) => p.members.map((m) => m.name).join(", "), cell: (p) => <span className="flex -space-x-1.5" title={p.members.map((m) => m.name).join(", ")}>{p.members.slice(0, 5).map((m) => <Avatar key={m.id} name={m.name} className="size-7 border-2 border-background text-xs" />)}{p.members.length > 5 && <span className="grid size-7 place-items-center rounded-full border-2 border-background bg-muted text-xs">+{p.members.length - 5}</span>}</span> },
     {
       key: "progress", header: "Progress", sort: (p) => p.progress, csv: (p) => `${p.taskDone}/${p.taskTotal}`,
-      cell: (p) => <span className="grid min-w-32 gap-1"><span className="flex justify-between text-xs"><span>{p.taskDone}/{p.taskTotal} tasks</span><span className="font-medium">{p.progress}%</span></span><span className="h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-success-solid" style={{ width: `${p.progress}%` }} /></span>{!!p.taskLate && <span className="text-xs font-medium text-destructive">{p.taskLate} late</span>}</span>,
+      cell: (p) => <span className="grid min-w-32 gap-1"><span className="flex justify-between text-xs"><span>{p.taskDone}/{p.taskTotal} tasks</span><span className="font-medium">{p.progress}%</span></span><Progress value={p.progress} color="emerald" className="h-1.5" />{!!p.taskLate && <span className="text-xs font-medium text-destructive">{p.taskLate} late</span>}</span>,
     },
     { key: "dates", header: "Dates", sort: (p) => p.dueOn ?? "9999", csv: (p) => `${p.startOn?.slice(0, 10) ?? ""} - ${p.dueOn?.slice(0, 10) ?? ""}`, cell: (p) => <span className={cn("text-sm whitespace-nowrap", p.late && "text-destructive")}>{p.startOn ? formatDate(p.startOn) : "—"} → {p.dueOn ? formatDate(p.dueOn) : "Open"}{p.late && <span className="block text-xs font-medium">Past due</span>}</span> },
     { key: "hours", header: "Hours", align: "right", sort: (p) => p.loggedMin, csv: (p) => p.loggedMin / 60, cell: (p) => <span className="text-sm tabular-nums">{fmtMin(p.loggedMin)}{p.billable && <span className="block text-xs text-muted-foreground">{fmtMin(p.billableMin)} billable</span>}</span> },

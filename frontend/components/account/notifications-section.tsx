@@ -36,14 +36,14 @@ export function NotificationsSection({ data, reload }: { data: AccountOverview; 
 
   return (
     <section className="ui-surface px-5 py-3.5">
-      <h2 className="text-base font-bold">Notifications</h2>
+      <h2 className="text-base font-semibold">Notifications</h2>
       <p className="mb-2 text-sm text-muted-foreground">Alerts sent to you. Your business decides which alerts exist; you can mute the ones you don&apos;t need.</p>
       <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b text-left text-xs text-muted-foreground">
-            <th className="py-2 font-semibold">Alert</th>
-            <th className="w-20 py-2 text-center font-semibold">In-app</th>
-            <th className="w-20 py-2 text-center font-semibold">Email</th>
+        <thead className="ui-thead">
+          <tr className="border-b">
+            <th className="py-2">Alert</th>
+            <th className="w-20 py-2 text-center">In-app</th>
+            <th className="w-20 py-2 text-center">Email</th>
           </tr>
         </thead>
         <tbody>

@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeft, CalendarDays, Package, Sparkles, Trash2 } from "lucide-react"
+import { CalendarDays, Package, Sparkles, Trash2 } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -241,11 +241,11 @@ function PurchaseForm({ kind, editId, fromId, supplierId, captureId }: { kind: F
   }
 
   const dateLabel = { purchase_order: "Order date", goods_receipt: "Received on", purchase_bill: "Invoice date" }[kind]
-  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-4 font-semibold"
+  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-3.5 text-base font-semibold"
   const title = editId ? `Edit ${source.data?.number}` : fromDoc ? `${KIND_LABEL[kind]} from ${fromDoc.number}` : `Create ${KIND_LABEL[kind]}`
   return (
     <>
-      <PageHeader title={title} description={HINT[kind]} actions={<Link href={backHref} className={buttonVariants({ variant: "outline" })}><ArrowLeft /> Back</Link>} />
+      <PageHeader title={title} description={HINT[kind]} />
       {capture.data?.draft && (
         <p className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 px-4 py-2.5 text-sm">
           <Sparkles className="size-4 text-primary" /> Filled by AI from the supplier&apos;s bill. Check every field before saving.
@@ -278,8 +278,8 @@ function PurchaseForm({ kind, editId, fromId, supplierId, captureId }: { kind: F
             {lines.length > 0 && (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-sm">
-                  <thead className="bg-muted/50 text-left text-sm">
-                    <tr><th className="py-3 pr-3 pl-5 font-semibold">Product</th><th className="w-28 px-2 font-semibold">Qty</th><th className="w-36 px-2 font-semibold">Unit price</th><th className="w-28 px-2 font-semibold">Discount %</th><th className="w-28 px-2 font-semibold">GST</th><th className="w-28 px-2 text-right font-semibold">Total</th><th className="w-12 pr-3" /></tr>
+                  <thead className="ui-thead ui-thead-bar">
+                    <tr><th className="py-3 pr-3 pl-5">Product</th><th className="w-28 px-2">Qty</th><th className="w-36 px-2">Unit price</th><th className="w-28 px-2">Discount %</th><th className="w-28 px-2">GST</th><th className="w-28 px-2 text-right">Total</th><th className="w-12 pr-3" /></tr>
                   </thead>
                   <tbody>
                     {lines.map((l, i) => {
@@ -349,7 +349,7 @@ function PurchaseForm({ kind, editId, fromId, supplierId, captureId }: { kind: F
 
         <aside className="grid gap-5 xl:sticky xl:top-20">
           <section className="ui-surface grid gap-2 p-5 text-sm">
-            <h2 className="mb-1 font-semibold">Summary</h2>
+            <h2 className="mb-1 text-base font-semibold">Summary</h2>
             <p className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{formatPaise(itemsValue)}</span></p>
             {discountValue > 0 && <p className="flex justify-between"><span className="text-muted-foreground">Discount</span><span className="text-destructive tabular-nums">−{formatPaise(discountValue)}</span></p>}
             {charges > 0 && <p className="flex justify-between"><span className="text-muted-foreground">Freight</span><span className="tabular-nums">{formatPaise(charges)}</span></p>}

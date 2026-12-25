@@ -89,7 +89,7 @@ function Candidates() {
                   <section key={s} className="grid min-w-64 content-start gap-2 rounded-2xl bg-muted/50 p-3">
                     <header className="flex items-center justify-between px-1"><Pill color={STAGE[s].color} dot>{STAGE[s].label}</Pill><span className="text-xs text-muted-foreground tabular-nums">{list.length}</span></header>
                     {list.map((c) => (
-                      <article key={c.id} className="grid gap-2 rounded-xl border bg-card p-3 text-sm shadow-sm">
+                      <article key={c.id} className="ui-surface ui-surface-sm ui-lift grid gap-2 p-3.5 text-sm">
                         <div className="flex items-start justify-between gap-2">
                           <button type="button" onClick={() => edit && setEditing(c)} className="min-w-0 text-left"><span className="block truncate font-semibold hover:underline">{c.name}</span><span className="block truncate text-xs text-muted-foreground">{c.job}</span></button>
                           <ActionMenu label={`More actions for ${c.name}`} items={menu(c)} />

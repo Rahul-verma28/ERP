@@ -444,7 +444,7 @@ export function ReturnDialog({ shiftId, onDone, onClose }: { shiftId: string; on
             </div>
             <div className="overflow-x-auto rounded-xl border">
               <table className="w-full text-sm">
-                <thead className="bg-muted/50 text-left text-xs text-muted-foreground"><tr><th className="px-3 py-2">Item</th><th className="px-3 py-2 text-right">Sold</th><th className="px-3 py-2 text-right">Can return</th><th className="px-3 py-2">Coming back</th></tr></thead>
+                <thead className="ui-thead ui-thead-bar"><tr><th className="px-3 py-2">Item</th><th className="px-3 py-2 text-right">Sold</th><th className="px-3 py-2 text-right">Can return</th><th className="px-3 py-2">Coming back</th></tr></thead>
                 <tbody>
                   {bill.lines.map((l) => (
                     <tr key={l.id} className="border-t">

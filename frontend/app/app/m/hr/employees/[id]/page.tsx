@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { HandCoins, CalendarDays, ChevronLeft, ChevronRight, Eye, IndianRupee, KeyRound, LogOut, Pencil, RotateCcw, Trash2 } from "lucide-react"
+import { AlarmClock, ArrowDownLeft, ArrowUpRight, CalendarDays, CalendarOff, ChevronLeft, ChevronRight, Eye, HandCoins, IndianRupee, KeyRound, LogOut, Pencil, RotateCcw, Tag, Trash2, UserCheck, UserX } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
 import { ConfirmDialog, EmptyState } from "@/components/common"
@@ -51,10 +51,10 @@ function AttendanceTab({ id }: { id: string }) {
             })}
           </div>
           <StatGrid items={[
-            { label: "Present", value: row.totals.present + row.totals.half_day / 2 },
-            { label: "Absent", value: row.totals.absent, accent: row.totals.absent ? "text-destructive" : undefined },
-            { label: "On leave", value: row.totals.leave },
-            { label: "Late days", value: row.totals.late, hint: row.totals.overtimeMinutes ? `${Math.round(row.totals.overtimeMinutes / 6) / 10} h overtime` : undefined },
+            { label: "Present", icon: UserCheck, color: "emerald", value: row.totals.present + row.totals.half_day / 2 },
+            { label: "Absent", icon: UserX, color: "rose", value: row.totals.absent, accent: row.totals.absent ? "text-destructive" : undefined },
+            { label: "On leave", icon: CalendarOff, color: "amber", value: row.totals.leave },
+            { label: "Late days", icon: AlarmClock, color: "rose", value: row.totals.late, hint: row.totals.overtimeMinutes ? `${Math.round(row.totals.overtimeMinutes / 6) / 10} h overtime` : undefined },
           ]} />
           <p className="text-xs text-muted-foreground">Days not marked count as worked for pay.</p>
         </div>
@@ -223,10 +223,10 @@ function EmployeeView() {
       {tab === "salary" && pay && (
         <div className="grid gap-5">
           <StatGrid items={[
-            { label: e.payType === "daily" ? "Wage a day" : "Basic a month", value: e.basicPaise ? formatPaise(e.basicPaise) : "Not set" },
-            { label: "Allowances", value: formatPaise(gross - e.basicPaise), hint: `${allowances.length} item${allowances.length === 1 ? "" : "s"}` },
-            e.payType === "monthly" && { label: "Gross a month", value: formatPaise(gross) },
-            { label: "Deducts", value: [e.pf && "PF", e.esi && "ESI", e.pt && "PT"].filter(Boolean).join(", ") || "Nothing statutory" },
+            { label: e.payType === "daily" ? "Wage a day" : "Basic a month", icon: Tag, color: "slate", value: e.basicPaise ? formatPaise(e.basicPaise) : "Not set" },
+            { label: "Allowances", icon: ArrowDownLeft, color: "emerald", value: formatPaise(gross - e.basicPaise), hint: `${allowances.length} item${allowances.length === 1 ? "" : "s"}` },
+            e.payType === "monthly" && { label: "Gross a month", icon: IndianRupee, color: "blue", value: formatPaise(gross) },
+            { label: "Deducts", icon: ArrowUpRight, color: "rose", value: [e.pf && "PF", e.esi && "ESI", e.pt && "PT"].filter(Boolean).join(", ") || "Nothing statutory" },
           ]} />
           <Section title="Salary structure" description="Before loss of pay, overtime and loan instalments" action={<span className="flex gap-1.5"><Link href={`/app/m/hr/payroll/salaries/${e.id}`} className={buttonVariants({ size: "sm", variant: "outline" })}><Eye /> Loans & overtime</Link>{can("hr.payroll.create") && e.status !== "exited" && <Button size="sm" onClick={() => setOpen("salary")}><Pencil /> Change</Button>}</span>} flush>
             <Table className="text-sm">

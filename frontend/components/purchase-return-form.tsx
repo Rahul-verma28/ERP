@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeft, CalendarDays, ReceiptText, ShoppingCart } from "lucide-react"
+import { CalendarDays, ReceiptText, ShoppingCart } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -104,14 +104,13 @@ export function PurchaseReturnForm({ fromId, editId }: { fromId: string | null; 
   }
 
   const options = (invoices.data?.data ?? []).filter((d) => ["unpaid", "part_paid", "paid"].includes(d.status)).map((d) => ({ value: d.id, label: `${d.supplierRef ? `${d.supplierRef} · ` : ""}${d.number} - ${d.supplier.name}`, keywords: d.supplierRef ?? undefined }))
-  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-4 font-semibold"
+  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-3.5 text-base font-semibold"
 
   return (
     <>
       <PageHeader
         title={draft ? `Edit ${draft.number}` : "Create Purchase Return"}
         description="Goods going back to a supplier from a posted invoice."
-        actions={<Link href={KIND_PATH.purchase_return} className={buttonVariants({ variant: "outline" })}><ArrowLeft /> Back</Link>}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-5">
@@ -130,7 +129,7 @@ export function PurchaseReturnForm({ fromId, editId }: { fromId: string | null; 
           {invoiceId && (
             <section className="ui-surface overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
-                <h2 className="flex items-center gap-2.5 font-semibold"><ReceiptText className="size-4 text-primary" aria-hidden /> Items on this invoice</h2>
+                <h2 className="flex items-center gap-2.5 text-base font-semibold"><ReceiptText className="size-4 text-primary" aria-hidden /> Items on this invoice</h2>
                 {lines.length > 0 && <Button variant="outline" size="sm" onClick={returnAll}>Return everything</Button>}
               </div>
               {!doc ? <div className="grid place-items-center py-10"><Spinner /></div> : !lines.length ? (
@@ -138,8 +137,8 @@ export function PurchaseReturnForm({ fromId, editId }: { fromId: string | null; 
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-muted/50 text-left text-sm">
-                      <tr><th className="py-3 pr-3 pl-5 font-semibold">Product</th><th className="px-3 font-semibold">Available</th><th className="px-3 font-semibold">Unit price</th><th className="px-3 font-semibold">GST</th><th className="w-44 px-3 font-semibold">Return qty</th><th className="pr-5 text-right font-semibold">Total</th></tr>
+                    <thead className="ui-thead ui-thead-bar">
+                      <tr><th className="py-3 pr-3 pl-5">Product</th><th className="px-3">Available</th><th className="px-3">Unit price</th><th className="px-3">GST</th><th className="w-44 px-3">Return qty</th><th className="pr-5 text-right">Total</th></tr>
                     </thead>
                     <tbody>
                       {lines.map((l) => {
@@ -179,7 +178,7 @@ export function PurchaseReturnForm({ fromId, editId }: { fromId: string | null; 
 
         <aside className="grid gap-5 xl:sticky xl:top-20">
           <section className="ui-surface grid gap-2 p-5 text-sm">
-            <h2 className="mb-1 font-semibold">Return Summary</h2>
+            <h2 className="mb-1 text-base font-semibold">Return Summary</h2>
             <p className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{formatPaise(taxable)}</span></p>
             <p className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="tabular-nums">{formatPaise(tax)}</span></p>
             <p className="flex justify-between border-t pt-2 font-semibold"><span>Total Amount</span><span className="text-lg text-primary tabular-nums">{formatPaise(taxable + tax)}</span></p>

@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { ConfirmDialog } from "@/components/common"
 import { Field, FormError } from "@/components/form"
-import { ActionMenu, Avatar, Pill } from "@/components/page-parts"
+import { ActionMenu, Avatar, Pill, Section } from "@/components/page-parts"
 import { SearchSelect } from "@/components/search-select"
 import { todayInIndia } from "@contracts/validation"
 import { api, ApiError, errorMessage } from "@/lib/api"
@@ -23,15 +23,6 @@ import { DocLink } from "@/components/record-view"
 
 // Employee overview, laid out like a profile: who they are, their job, how to reach them,
 // where their salary goes, their hours and rates, and the papers they have handed in.
-
-function Card({ title, icon: Icon, children, action, className }: { title: string; icon: React.ElementType; children: React.ReactNode; action?: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn("ui-surface overflow-hidden", className)}>
-      <header className="flex items-center justify-between gap-2 border-b px-5 py-3"><h2 className="flex items-center gap-2 text-sm font-semibold"><Icon className="size-4 text-muted-foreground" />{title}</h2>{action}</header>
-      <div className="p-5">{children}</div>
-    </section>
-  )
-}
 
 function Facts({ items, cols = 2 }: { items: (readonly [string, React.ReactNode] | false | null | undefined)[]; cols?: 2 | 3 | 4 }) {
   return (
@@ -103,7 +94,7 @@ function Documents({ e }: { e: Employee }) {
   const missing = (look.data?.config.documentTypes ?? []).filter((t) => t.required && !have.has(t.name.toLowerCase())).map((t) => t.name)
   async function status(d: HrRecord<Doc>, s: string) { try { await api.post(`/hr/records/emp_doc/${d.id}/status`, { status: s }); toast.success(s === "verified" ? "Marked verified" : "Marked rejected"); void reload() } catch (err) { toast.error(errorMessage(err)) } }
   return (
-    <Card title="Documents" icon={FileText} action={can("hr.employee.edit") ? <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus /> Add</Button> : undefined}>
+    <Section title="Documents" icon={FileText} action={can("hr.employee.edit") ? <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus /> Add</Button> : undefined}>
       {missing.length > 0 && <p className="mb-4 flex items-start gap-2 rounded-xl bg-warning-subtle px-3 py-2 text-sm text-warning dark:bg-warning-solid/10 "><AlertTriangle className="mt-0.5 size-4 shrink-0" /><span>Still to collect: <strong>{missing.join(", ")}</strong></span></p>}
       {docs.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No documents uploaded.</p> : (
         <ul className="divide-y rounded-xl border">
@@ -124,7 +115,7 @@ function Documents({ e }: { e: Employee }) {
       {adding && <DocDialog employeeId={e.id} missing={missing} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); void reload() }} />}
       <ConfirmDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)} destructive title={`Delete ${deleting?.data.documentType}?`} confirmLabel="Delete"
         onConfirm={async () => { try { await api.delete(`/hr/records/emp_doc/${deleting!.id}`); toast.success("Deleted"); void reload() } catch (err) { toast.error(errorMessage(err)) } }} />
-    </Card>
+    </Section>
   )
 }
 
@@ -149,7 +140,7 @@ export function EmployeeOverview({ e }: { e: Employee }) {
           <div className="flex flex-wrap justify-center gap-1.5"><Pill color={EMP_STATUS[e.status].color} dot>{EMP_STATUS[e.status].label}</Pill><Pill color="slate">{e.code}</Pill></div>
           {e.status === "on_notice" && e.exitOn && <p className="text-xs text-warning ">Last working day {formatDate(e.exitOn)}</p>}
         </section>
-        <Card title="Employment info" icon={Briefcase}>
+        <Section title="Employment info" icon={Briefcase}>
           <Facts cols={2} items={[
             ["Employee ID", <span key="c" className="font-mono">{e.code}</span>],
             ["Branch", e.branch ? <Pill key="b" color="orange">{e.branch}</Pill> : "—"],
@@ -164,10 +155,10 @@ export function EmployeeOverview({ e }: { e: Employee }) {
             ["Login", e.member ? `${e.member.name}` : "Not linked"],
             !!e.exitReason && ["Why leaving", e.exitReason],
           ]} />
-        </Card>
+        </Section>
       </div>
       <div className="grid gap-5">
-        <Card title="Personal & contact" icon={MapPin}>
+        <Section title="Personal & contact" icon={MapPin}>
           <Facts items={[
             ["Date of birth", e.dob ? formatDate(e.dob) : null], ["Gender", e.gender ? e.gender[0].toUpperCase() + e.gender.slice(1) : null],
             ["Mobile", e.phone], ["Email", e.email],
@@ -175,20 +166,20 @@ export function EmployeeOverview({ e }: { e: Employee }) {
             ["City", e.address?.city], ["State", e.address?.state],
             ["Country", e.address?.country || (e.address?.city ? "India" : null)], ["Postal code", e.address?.pincode],
           ]} />
-        </Card>
-        <Card title="Emergency contact" icon={Phone}>
+        </Section>
+        <Section title="Emergency contact" icon={Phone}>
           <Facts cols={3} items={[["Contact name", e.emergency?.name], ["Relationship", e.emergency?.relation], ["Contact number", e.emergency?.phone]]} />
-        </Card>
-        <Card title="Banking & tax" icon={Landmark}>
+        </Section>
+        <Section title="Banking & tax" icon={Landmark}>
           <Facts items={[
             ["Bank name", e.bank?.bankName], ["Account holder", e.bank?.holder],
             ["Account number", e.bank?.accountNo ? <span key="a" className="font-mono">{pay ? e.bank.accountNo : `•••• ${e.bank.accountNo.slice(-4)}`}</span> : null], ["IFSC", e.bank?.ifsc ? <span key="i" className="font-mono">{e.bank.ifsc}</span> : null],
             ["Bank branch", e.bank?.branch], ["PAN (tax ID)", e.pan ? <span key="p" className="font-mono">{e.pan}</span> : null],
             ["UAN (PF)", e.uan], ["ESI number", e.esiNo],
           ]} />
-        </Card>
+        </Section>
         {pay && (
-          <Card title="Hours & rates" icon={Clock}>
+          <Section title="Hours & rates" icon={Clock}>
             <Facts cols={4} items={[
               [e.payType === "daily" ? "Wage a day" : "Basic salary", e.basicPaise ? formatPaise(e.basicPaise) : "Not set"],
               ["Hours a day", hours.toFixed(1)],
@@ -196,10 +187,10 @@ export function EmployeeOverview({ e }: { e: Employee }) {
               ["Rate an hour", e.basicPaise ? formatPaise(Math.round(perHour)) : "—"],
             ]} />
             <p className="mt-3 text-xs text-muted-foreground">Hours come from the shift; the hourly rate is {e.payType === "daily" ? "the day's wage ÷ hours" : "monthly gross ÷ working days ÷ hours"}. Overtime suggests twice this rate.</p>
-          </Card>
+          </Section>
         )}
         <Documents e={e} />
-        {e.notes && <Card title="Notes" icon={UserRound}><p className="text-sm whitespace-pre-wrap">{e.notes}</p></Card>}
+        {e.notes && <Section title="Notes" icon={UserRound}><p className="text-sm whitespace-pre-wrap">{e.notes}</p></Section>}
       </div>
     </div>
   )

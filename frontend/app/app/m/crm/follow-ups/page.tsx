@@ -15,6 +15,7 @@ import { waLink } from "@/lib/crm"
 import { formatDateTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { ErrorState, NoAccessPage } from "@/components/page-states"
+import { TabBar } from "@/components/ui/blocks"
 
 // Tasks and follow-ups across all leads, customers and deals: what is late, what is due today,
 // what is coming. Tick to finish; call or WhatsApp from the row.
@@ -77,10 +78,7 @@ export default function TasksPage() {
           { label: "Done this week", value: data.counts.doneThisWeek ?? 0, hint: `${data.counts.done ?? 0} done in all`, color: "emerald", icon: CheckCheck },
         ]} />
       )}
-      <div className="flex w-fit gap-1 rounded-xl border p-1 text-sm" role="tablist">
-        <button role="tab" aria-selected={!done} onClick={() => setDone(false)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", !done && "bg-primary text-primary-foreground")}>Pending{data?.counts && <span className="ml-1.5 tabular-nums opacity-80">{data.counts.open}</span>}</button>
-        <button role="tab" aria-selected={done} onClick={() => setDone(true)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", done && "bg-primary text-primary-foreground")}>Done{data?.counts && <span className="ml-1.5 tabular-nums opacity-80">{data.counts.done}</span>}</button>
-      </div>
+      <TabBar label="Follow-ups" tabs={[{ key: "open", label: "Pending", count: data?.counts?.open }, { key: "done", label: "Done", count: data?.counts?.done }]} value={done ? "done" : "open"} onChange={(k) => setDone(k === "done")} />
       {error && !data ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <div className="grid place-items-center py-24"><Spinner /></div> : rows.length === 0 ? (
         <EmptyState icon={CalendarClock} title={done ? "Nothing finished yet" : "Nothing pending"} description="Add a task or follow-up from a lead or deal so the next step is never forgotten." />
       ) : (

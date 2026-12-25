@@ -3,30 +3,18 @@
 import * as React from "react"
 import type { LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { CardHead } from "@/components/ui/blocks"
 
 // Shared pieces of the Settings pages: a section card with an icon header, and a setting row
 // (what it is and what it does on the left, the control on the right).
 
-export function SectionHead({ icon: Icon, title, description, right }: { icon: LucideIcon; title: string; description?: React.ReactNode; right?: React.ReactNode }) {
-  return (
-    <div className="mb-3 flex items-start justify-between gap-3">
-      <div className="flex items-start gap-3">
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-          <Icon className="size-4" aria-hidden />
-        </span>
-        <div>
-          <h2 className="text-base font-bold">{title}</h2>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
-        </div>
-      </div>
-      {right}
-    </div>
-  )
+export function SectionHead({ icon, title, description, right }: { icon: LucideIcon; title: string; description?: React.ReactNode; right?: React.ReactNode }) {
+  return <CardHead icon={icon} title={title} description={description} right={right} className="mb-4" />
 }
 
 export function SettingsCard({ id, icon, title, description, right, children, className }: { id?: string; icon: LucideIcon; title: string; description?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 ui-surface px-5 py-4 text-sm", className)}>
+    <section id={id} className={cn("scroll-mt-20 ui-surface p-5 text-sm", className)}>
       <SectionHead icon={icon} title={title} description={description} right={right} />
       {children}
     </section>

@@ -75,7 +75,7 @@ export default function TransfersPage() {
         id="transfers"
         path="/stock/entries"
         params={{ kind: "transfer", v: String(version) }}
-        header={{ title: "Manage Transfers", description: "Stock moved between warehouses.", primary: create }}
+        header={{ title: "Transfers", description: "Stock moved between warehouses.", primary: create }}
         columns={columns}
         searchPlaceholder="Search item, warehouse, note or reference"
         presets={[

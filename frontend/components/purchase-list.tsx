@@ -18,6 +18,7 @@ import { KIND_PLURAL, invoiceStatus, returnStatus, type PurchaseDoc, type Purcha
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
 import { ReadBillButton } from "@/components/ai/read-bill"
+import { Progress } from "@/components/ui/blocks"
 
 // One list for invoices, returns, orders and goods receipts. One request brings the rows, the
 // counts on the tabs and the totals on the cards. What each row can do depends on its status.
@@ -159,7 +160,7 @@ function List({ kind }: { kind: PurchaseKind }) {
         return (
           <span className="grid min-w-24 justify-items-end gap-1">
             <span className={cn("font-medium tabular-nums", owed <= 0 ? "text-success " : "text-warning ")}>{formatPaise(owed)}</span>
-            {r.status !== "draft" && r.status !== "cancelled" && <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted" title={`${pct}% paid`}><span className="block h-full rounded-full bg-success-solid" style={{ width: `${pct}%` }} /></span>}
+            {r.status !== "draft" && r.status !== "cancelled" && <span title={`${pct}% paid`}><Progress value={pct} color="emerald" className="h-1.5 w-20" /></span>}
           </span>
         )
       },
@@ -204,7 +205,7 @@ function List({ kind }: { kind: PurchaseKind }) {
         id={`purchase-${kind}`}
         path="/purchases"
         params={{ kind, v: String(version) }}
-        header={{ title: `Manage ${KIND_PLURAL[kind]}`, primary: create, more, actions: kind === "purchase_bill" ? <ReadBillButton /> : undefined }}
+        header={{ title: KIND_PLURAL[kind], primary: create, more, actions: kind === "purchase_bill" ? <ReadBillButton /> : undefined }}
         columns={columns}
         searchPlaceholder={bill ? "Search invoice no., their no., supplier or GSTIN" : "Search number, supplier or invoice no."}
         presets={PRESETS[kind]}

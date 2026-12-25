@@ -19,7 +19,7 @@ export function Timeline({ items, onDelete }: { items: Activity[]; onDelete?: (a
         return (
           <li key={a.id} className="relative flex gap-3">
             <span className="z-10 grid size-9 shrink-0 place-items-center rounded-full border bg-card text-primary"><Icon className="size-4" aria-hidden /></span>
-            <div className="min-w-0 flex-1 rounded-2xl border bg-card px-4 py-3">
+            <div className="min-w-0 flex-1 ui-surface ui-surface-sm px-4 py-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="font-medium">{a.title ?? meta.label}</p>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">{formatDateTime(a.createdAt)}{onDelete && !/^(Moved to|Deal |Converted|Marked lost|Reopened)/.test(a.title ?? "") ? <button type="button" className="rounded p-1 hover:bg-muted hover:text-destructive" aria-label="Delete" onClick={() => onDelete(a)}><Trash2 className="size-3.5" /></button> : null}</span>
@@ -39,7 +39,7 @@ export function TaskList({ items, onToggle, emptyHint }: { items: Activity[]; on
   const tasks = items.filter((a) => a.type === "task" || a.type === "follow_up").sort((a, b) => Number(!!a.completedAt) - Number(!!b.completedAt) || (a.dueAt ?? "").localeCompare(b.dueAt ?? ""))
   if (!tasks.length) return <p className="px-2 py-8 text-center text-sm text-muted-foreground">{emptyHint}</p>
   return (
-    <ul className="divide-y rounded-2xl border bg-card">
+    <ul className="divide-y ui-surface">
       {tasks.map((t) => {
         const late = !t.completedAt && t.dueAt && new Date(t.dueAt).getTime() < now
         return (

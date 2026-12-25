@@ -4,6 +4,22 @@ The catalogue of what the ERP uses for each job, which file owns it, and the rul
 
 Counts are from `01-inventory.md` (uses in JSX outside their own file).
 
+## Page blocks (`components/ui/blocks.tsx`)
+
+Use these on every page; do not draw a title, tab bar, number card or progress bar by hand.
+
+| Component | Use it for | Notes |
+|---|---|---|
+| `PageTitle` | the title row of a page | title, pills, description, actions on the right. `PageHeader`, `DetailHeader` and the `DataList` header draw it. No small "back" link: the breadcrumb leads back. |
+| `TabBar` | tabs inside one page | `flat` when it already sits in a card. |
+| `LinkTabs` | tabs that are pages of their own (HR) | Sits above the title, because the title changes with the tab. |
+| `StatCard`, `StatCards` | number cards | Always give an `icon` and `color`; the colour is only on the icon. `SummaryCards` and `StatGrid` draw it. |
+| `CardHead` | the heading inside a card | `Section` draws it. |
+| `Progress` | any bar that fills up | |
+| `ViewSwitch` | table or board, list or calendar | |
+
+Boxes: `ui-surface` (20px corners) for a card, plus `ui-surface-sm` (16px) for a small one, plus `ui-lift` when the whole box is a link. Header row of a hand-made table: `ui-thead`, and `ui-thead-bar` when its edges are padded.
+
 ## Primitives (`components/ui/*`)
 
 | Component | Use it for | Notes |

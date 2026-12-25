@@ -24,6 +24,7 @@ import { useRecords, type HrRecord } from "@/lib/hr"
 import { cn } from "@/lib/utils"
 import { useChanged } from "@/lib/use-dirty"
 import { NoAccessPage } from "@/components/page-states"
+import { Progress } from "@/components/ui/blocks"
 
 // Candidate onboarding: a hired person's first days, run from a checklist, with a buddy.
 
@@ -137,7 +138,7 @@ export default function OnboardingPage() {
     { key: "checklist", header: "Checklist", csv: (r) => r.data.checklist ?? "", cell: (r) => r.data.checklist ?? "—" },
     { key: "start", header: "Started", sort: (r) => r.data.startOn, csv: (r) => r.data.startOn, cell: (r) => formatDate(r.data.startOn) },
     { key: "buddy", header: "Buddy", csv: (r) => r.names.buddy ?? "", cell: (r) => r.names.buddy ?? "—" },
-    { key: "progress", header: "Progress", csv: (r) => `${r.data.tasks.filter((t) => t.doneAt).length}/${r.data.tasks.length}`, cell: (r) => { const n = r.data.tasks.length; const d = r.data.tasks.filter((t) => t.doneAt).length; const late = r.data.tasks.filter((t) => !t.doneAt && t.dueOn < today).length; return <span className="grid w-40 gap-1"><span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-success-solid" style={{ width: `${n ? (d / n) * 100 : 0}%` }} /></span><span className="text-xs text-muted-foreground">{d} of {n} done{late ? <span className="text-destructive"> · {late} late</span> : null}</span></span> } },
+    { key: "progress", header: "Progress", csv: (r) => `${r.data.tasks.filter((t) => t.doneAt).length}/${r.data.tasks.length}`, cell: (r) => { const n = r.data.tasks.length; const d = r.data.tasks.filter((t) => t.doneAt).length; const late = r.data.tasks.filter((t) => !t.doneAt && t.dueOn < today).length; return <span className="grid w-40 gap-1"><Progress value={n ? (d / n) * 100 : 0} color="emerald" /><span className="text-xs text-muted-foreground">{d} of {n} done{late ? <span className="text-destructive"> · {late} late</span> : null}</span></span> } },
     { key: "status", header: "Status", csv: (r) => r.status, cell: (r) => <Pill color={r.status === "completed" ? "emerald" : "blue"} dot>{r.status === "completed" ? "Completed" : "In progress"}</Pill> },
     {
       key: "actions", header: "Actions", hideable: false,

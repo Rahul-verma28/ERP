@@ -450,7 +450,7 @@ export function SessionsCard({ rows, reload }: { rows: SessionRow[] | null; relo
   return (
     <section className={cn(card, "gap-1.5")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-bold">Where you&apos;re signed in</h2>
+        <h2 className="text-base font-semibold">Where you&apos;re signed in</h2>
         <Button variant="outline" size="sm" className="text-destructive" disabled={!others || busy !== null} onClick={() => act("all", () => api.post("/account/sessions/sign-out-others"), "Signed out of all other devices")}>
           Sign out all other devices
         </Button>
@@ -541,7 +541,7 @@ export function SignInsCard() {
   const { data } = useApi<{ events: { id: string; at: string; outcome: string; method: string | null; ip: string | null; device: string }[] }>("/account/sign-ins")
   return (
     <section className={cn(card, "gap-1.5")}>
-      <h2 className="text-base font-bold">Sign-in history · last 30 days</h2>
+      <h2 className="text-base font-semibold">Sign-in history · last 30 days</h2>
       {!data ? (
         <Skeleton className="h-24" />
       ) : !data.events.length ? (

@@ -22,6 +22,7 @@ import { formatDate, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { useChanged } from "@/lib/use-dirty"
 import { NoAccessPage } from "@/components/page-states"
+import { Progress } from "@/components/ui/blocks"
 
 // Goals: a target per person with a deadline and progress. Past the deadline unfinished = overdue.
 
@@ -101,7 +102,7 @@ export default function GoalsPage() {
     { key: "target", header: "Target", csv: (g) => g.target ?? "", cell: (g) => (g.target ? <span className="font-medium">{g.target}</span> : <span className="text-muted-foreground">—</span>) },
     { key: "progress", header: "Progress", sort: (g) => g.progress, csv: (g) => g.progress, cell: (g) => (
       <span className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        <span className="h-2 w-28 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", g.progress >= 100 ? "bg-success-solid" : g.status === "overdue" ? "bg-danger-solid" : "bg-primary")} style={{ width: `${g.progress}%` }} /></span>
+        <Progress value={g.progress} color={g.progress >= 100 ? "emerald" : g.status === "overdue" ? "rose" : "primary"} className="w-28" />
         <span className="w-9 text-xs tabular-nums">{g.progress}%</span>
         {edit && g.progress < 100 && <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => void progress(g, Math.min(100, g.progress + 25))}>+25%</Button>}
       </span>

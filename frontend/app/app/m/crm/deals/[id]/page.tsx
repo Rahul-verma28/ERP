@@ -93,7 +93,7 @@ function DealPage() {
       />
 
       {stages.length > 0 && (
-        <ol className="flex w-full overflow-x-auto rounded-2xl border bg-card p-1 text-sm" aria-label="Stages">
+        <ol className="flex w-full overflow-x-auto ui-surface ui-surface-sm p-1 text-sm" aria-label="Stages">
           {stages.map((s, i) => {
             const current = i === at
             return (
@@ -155,7 +155,7 @@ function DealPage() {
       )}
       {tab === "products" && (
         <section className="ui-surface p-5">
-          <h2 className="mb-1 font-semibold">Products in this deal</h2>
+          <h2 className="mb-1 text-base font-semibold">Products in this deal</h2>
           <p className="mb-4 text-sm text-muted-foreground">The deal value follows these. Use them when you make the quotation.</p>
           {open && can("crm.deal.edit") ? <ProductsEditor path={`/deals/${deal.id}/products`} initial={deal.products} onSaved={(p) => setData({ ...deal, products: p, valuePaise: p.reduce((s, x) => s + Math.round(x.quantity * x.pricePaise), 0) || deal.valuePaise })} /> : (
             <ul className="divide-y text-sm">{deal.products.map((p) => <li key={p.id} className="flex justify-between py-2"><span>{p.name} × {p.quantity} {p.unit}</span><span className="tabular-nums">{formatPaise(Math.round(p.quantity * p.pricePaise))}</span></li>)}</ul>
@@ -165,9 +165,9 @@ function DealPage() {
       {tab === "documents" && (
         <section className="grid gap-3">
           {deal.documents.length === 0 ? (
-            <p className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">{deal.contact?.type === "customer" ? "No quotation or invoice for this customer since the deal began." : "Add the lead to Customers to send a quotation or invoice."}</p>
+            <p className="ui-surface px-4 py-8 text-center text-sm text-muted-foreground">{deal.contact?.type === "customer" ? "No quotation or invoice for this customer since the deal began." : "Add the lead to Customers to send a quotation or invoice."}</p>
           ) : (
-            <ul className="divide-y rounded-2xl border bg-card">
+            <ul className="divide-y ui-surface">
               {deal.documents.map((d) => (
                 <li key={d.id}><Link href={docHref(d)} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40"><span><span className="font-mono text-xs text-primary">{d.number ?? "Draft"}</span><span className="block text-xs text-muted-foreground">{DOC_LABEL[d.kind] ?? d.kind} · {formatDate(d.issueDate)} · {d.status}</span></span><span className="font-semibold tabular-nums">{formatPaise(d.totalPaise)}</span></Link></li>
               ))}

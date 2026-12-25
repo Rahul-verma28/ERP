@@ -38,7 +38,7 @@ export default function DataPage() {
         <ExportCard />
         <SampleCard />
         <section className={cn(card, "gap-2")}>
-          <h2 className="text-base font-bold">Backups</h2>
+          <h2 className="text-base font-semibold">Backups</h2>
           <p className="text-sm leading-relaxed">
             AHEAD keeps automatic database backups so we can restore the service after a fault. They aren&apos;t a copy you can download — for that, use <strong>Export › Everything</strong> any time.
           </p>
@@ -72,7 +72,7 @@ function ImportCard() {
   return (
     <section id="import" className={card}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-bold">Import</h2>
+        <h2 className="text-base font-semibold">Import</h2>
         <div className="flex flex-wrap gap-1.5">
           <Button variant="outline" size="sm" disabled={!can("crm.contact.create")} onClick={() => setKind("customers")}>
             {customers}
@@ -157,14 +157,14 @@ function ExportCard() {
   if (!can("tenant.data.export")) {
     return (
       <section id="export" className={card}>
-        <h2 className="text-base font-bold">Export</h2>
+        <h2 className="text-base font-semibold">Export</h2>
         <p className="text-sm text-muted-foreground">Your role can&apos;t export business data. Ask the owner.</p>
       </section>
     )
   }
   return (
     <section id="export" className={card}>
-      <h2 className="text-base font-bold">Export</h2>
+      <h2 className="text-base font-semibold">Export</h2>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="What to export">
         {KINDS.map((k) => (
           <button key={k.key} type="button" aria-pressed={what.includes(k.key)} onClick={() => toggle(k.key)} className={cn(chip, what.includes(k.key) ? chipOn : "border-input bg-card")}>
@@ -217,7 +217,7 @@ function SampleCard() {
   const [busy, setBusy] = React.useState(false)
   return (
     <section id="sample" className={cn(card, "gap-2")}>
-      <h2 className="text-base font-bold">Sample data</h2>
+      <h2 className="text-base font-semibold">Sample data</h2>
       <p className="text-sm">{!data ? "Checking…" : data.contacts ? `${data.contacts} sample customers are in your workspace.` : "No sample data in your workspace."}</p>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         Only records tagged as sample are removed.
@@ -264,7 +264,7 @@ function CloseCard() {
   if (!t.isOwner) {
     return (
       <section className={cn(card, "border-danger-border ")}>
-        <h2 className="text-base font-bold text-destructive">Close {t.name}</h2>
+        <h2 className="text-base font-semibold text-destructive">Close {t.name}</h2>
         <p className="text-sm text-muted-foreground">Only the Owner can close the business.</p>
       </section>
     )
@@ -300,7 +300,7 @@ function CloseCard() {
   return (
     <section id="close" className="grid gap-6 rounded-xl border border-danger-border bg-card px-5 py-4 lg:grid-cols-[1fr_420px] ">
       <div className="flex flex-col gap-2">
-        <h2 className="text-base font-bold text-destructive">Close {t.name}</h2>
+        <h2 className="text-base font-semibold text-destructive">Close {t.name}</h2>
         <ul className="list-disc space-y-0.5 pl-4 text-sm leading-relaxed text-foreground/80">
           <li>Everyone loses access right away; the workspace becomes view only for you.</li>
           <li>
@@ -356,7 +356,7 @@ function ReopenCard() {
   if (!me?.tenant) return null
   return (
     <section id="close" className={cn(card, "border-warning-border ")}>
-      <h2 className="text-base font-bold">{me.tenant.name} is closed</h2>
+      <h2 className="text-base font-semibold">{me.tenant.name} is closed</h2>
       <p className="text-sm">It&apos;s read-only and nobody else can sign in. Reopen it to continue on the Free plan; data is deleted for good 30 days after closing.</p>
       {me.tenant.isOwner && (
         <div className="flex justify-end">

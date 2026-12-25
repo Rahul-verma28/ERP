@@ -23,6 +23,7 @@ import { formatDate, formatDateTime } from "@/lib/format"
 import { PRIORITY, STATUS, fmtMin, usePeople, type Project, type Task, type TaskStatus } from "@/lib/tasks"
 import { cn } from "@/lib/utils"
 import { ErrorState, NoAccessPage } from "@/components/page-states"
+import { ViewSwitch } from "@/components/ui/blocks"
 
 // Tasks: one list, a board by status and a calendar by due date. Everything from the row: start,
 // finish, edit, log time, ask for approval, copy, cancel. One request brings the rows, the tab
@@ -125,11 +126,7 @@ function TasksPage() {
   ]
   const add = can("tasks.task.create") ? <Button className="h-10 rounded-xl px-4 font-semibold" onClick={() => setEditing({})}><Plus /> New task</Button> : undefined
   const toggle = (
-    <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
-      {([["list", List, "List"], ["board", KanbanSquare, "Board"], ["calendar", CalendarDays, "Calendar"]] as const).map(([k, I, label]) => (
-        <button key={k} type="button" role="radio" aria-checked={view === k} title={label} onClick={() => switchView(k)} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === k && "bg-primary text-primary-foreground")}><I /></button>
-      ))}
-    </div>
+    <ViewSwitch label="View" value={view} onChange={switchView} options={[{ key: "list", label: "List", icon: List }, { key: "board", label: "Board", icon: KanbanSquare }, { key: "calendar", label: "Calendar", icon: CalendarDays }]} />
   )
   const more = [{ label: "Projects", href: "/app/m/tasks/projects" }, { label: "Timesheet", href: "/app/m/tasks/timesheet" }, ...(can("tasks.approval.view") ? [{ label: "Approvals", href: "/app/m/tasks/approvals" }] : [])]
   const live = (board.data?.data ?? []).filter((t) => t.status !== "cancelled")
@@ -179,7 +176,7 @@ function TasksPage() {
               onAdd={can("tasks.task.create") ? (s) => setEditing({ defaults: { status: s as TaskStatus } }) : undefined}
               empty="Nothing here"
               card={(t) => (
-                <Link href={`/app/m/tasks/${t.id}`} className="grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-sm hover:border-primary/40">
+                <Link href={`/app/m/tasks/${t.id}`} className="grid gap-2 ui-surface ui-surface-sm ui-lift p-3.5 text-sm">
                   <span className="flex items-start justify-between gap-2"><span className={cn("font-medium", t.status === "done" && "text-muted-foreground line-through")}>{t.title}</span><Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill></span>
                   {t.project && <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><ProjectDot color={t.project.color} />{t.project.name}</span>}
                   <span className="flex flex-wrap gap-1">{t.labels.map((l) => <span key={l} className="rounded-full bg-primary/10 px-1.5 text-xs text-primary">{l}</span>)}</span>

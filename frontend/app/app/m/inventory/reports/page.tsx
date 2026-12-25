@@ -12,10 +12,10 @@ import { StockAgeingReport } from "@/components/inventory/stock-ageing"
 import { formatPaise } from "@/lib/format"
 import { qty, type StockRow } from "@/lib/inventory"
 import { useApi } from "@/lib/use-api"
-import { cn } from "@/lib/utils"
 import { StockMovement } from "@/components/reports/profit-stock"
 import { useReportTab } from "@/components/reports/kit"
 import { todayInIndia } from "@contracts/validation"
+import { PageTitle, TabBar } from "@/components/ui/blocks"
 
 // The less frequent questions about stock, in one place.
 
@@ -50,7 +50,7 @@ function FindSerial() {
   const found = useApi<{ data: { itemId: string; item: string; status: string }[] }>(asked ? `/stock/serials/${encodeURIComponent(asked)}` : null)
   return (
     <section className="ui-surface grid gap-4 p-5">
-      <div><h1 className="text-3xl font-bold tracking-tight">Find Serial</h1><p className="text-sm text-muted-foreground">Where a serial or IMEI number is now.</p></div>
+      <PageTitle title="Find Serial" description="Where a serial or IMEI number is now." />
       <form className="flex max-w-md gap-2" onSubmit={(e) => { e.preventDefault(); setAsked(serial.trim()) }}>
         <Input value={serial} onChange={(e) => setSerial(e.target.value)} placeholder="Serial or IMEI number" aria-label="Serial number" />
         <Button type="submit"><Search /> Find</Button>
@@ -64,9 +64,7 @@ function StockReportsPageInner() {
   const [tab, setTab] = useReportTab(TABS)
   return (
     <div className="grid gap-4">
-      <div className="flex w-fit flex-wrap gap-1 rounded-xl border p-1 text-sm" role="tablist" aria-label="Reports">
-        {TABS.map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", tab === key && "bg-primary text-primary-foreground")}>{label}</button>)}
-      </div>
+      <TabBar label="Reports" tabs={TABS.map(([key, label]) => ({ key, label }))} value={tab} onChange={setTab} />
       {tab === "movement" && <StockMovement />}
       {tab === "expiry" && <NearExpiryReport />}
       {tab === "ageing" && <StockAgeingReport />}

@@ -36,7 +36,7 @@ export function LeaveWeek({ version, onOpen }: { version: number; onOpen?: (leav
           <Button variant="outline" size="icon-sm" aria-label="Previous week" onClick={() => setStart(shift(start, -7))}><ChevronLeft /></Button>
           <Button variant="outline" size="icon-sm" aria-label="Next week" onClick={() => setStart(shift(start, 7))}><ChevronRight /></Button>
         </div>
-        <h2 className="font-semibold">{label(start)} – {label(shift(start, 6))} {start.slice(0, 4)}</h2>
+        <h2 className="text-base font-semibold">{label(start)} – {label(shift(start, 6))} {start.slice(0, 4)}</h2>
         <Button variant="ghost" size="sm" onClick={() => setStart(monday(todayInIndia()))}>This week</Button>
         <span className="text-sm text-muted-foreground">{data ? `${data.employees.filter((e) => e.leaves.length).length} away this week` : ""}</span>
         <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" className="size-4 accent-[var(--primary)]" checked={onlyAway} onChange={(e) => setOnlyAway(e.target.checked)} /> Only people on leave</label>

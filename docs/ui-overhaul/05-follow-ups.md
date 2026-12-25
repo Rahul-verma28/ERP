@@ -4,7 +4,7 @@ Things found in the ERP UI and not changed in this pass. Each item says why it w
 
 ## Not finished in the sweep (Phase 5)
 
-1. **Hand-written tables: 31 files still use `<table>`** (the guard's `rawTableFiles`; it was 41 at the start of the pass). Ten read-only tables were moved to the shared `Table` primitive in `components/ui/table.tsx` in the last round: purchase detail items, inventory count entry lines, purchase capture lines, journal voucher, CRM reports by owner, catalog stock ledger and location list, employee salary structure, reports summary, leave balances and the attendance month grid. Those keep their own columns, so they are not `DataList`.
+1. **Hand-written tables: 30 files still use `<table>`; since 25 Dec 2026 their header rows share the `ui-thead` style** (the guard's `rawTableFiles`; it was 41 at the start of the pass). Ten read-only tables were moved to the shared `Table` primitive in `components/ui/table.tsx` in the last round: purchase detail items, inventory count entry lines, purchase capture lines, journal voucher, CRM reports by owner, catalog stock ledger and location list, employee salary structure, reports summary, leave balances and the attendance month grid. Those keep their own columns, so they are not `DataList`.
    Still hand-written, app pages and the customer portal (15):
    - HR: `/app/m/hr/attendance` (editable marks), `/app/m/hr/payroll/salaries/:id` (editable), `/app/m/hr/recruitment/setup`, `/app/m/hr/setup`
    - Inventory: `/app/m/inventory/import` (editable mapping)
@@ -17,7 +17,7 @@ Things found in the ERP UI and not changed in this pass. Each item says why it w
    Print pages (`app/print/*`) and `thermal-receipt.tsx` are out of scope by decision and are not counted.
    Why left: the editable ones contain inputs and selects per row, so each needs its own check of focus, validation and save; the components are used from several pages. Converting the markup alone is safe, but each file needs a visual check, which was not done for every file (see Phase 6 below).
 
-2. **Inline styles: 63 uses.** Biggest files: `components/dashboard/parts.tsx` (9), `app/app/m/hr/page.tsx` (6), `app/app/settings/documents/page.tsx` (6), `components/bookings/time-grid.tsx` (5), `components/brand-editor.tsx` (3). Most are computed widths (bars, the time-grid position) that need a CSS variable or a utility, not a token. Why left: each one needs a decision about dynamic values.
+2. **Inline styles: 49 uses.** Biggest files: `components/dashboard/parts.tsx` (9), `app/app/m/hr/page.tsx` (6), `app/app/settings/documents/page.tsx` (6), `components/bookings/time-grid.tsx` (5), `components/brand-editor.tsx` (3). Most are computed widths (bars, the time-grid position) that need a CSS variable or a utility, not a token. Why left: each one needs a decision about dynamic values.
 
 3. **Remaining hex in code: 12.** Brand defaults (`#2450D8` in `app/app/settings/page.tsx` and `documents/page.tsx`, `sales-doc-view.tsx`), chart tints in `components/dashboard/tabs.tsx`, the setup data step's preview colours, and two `bg-[#…]` in `components/setup/*`. Why left: brand defaults are data, not style; the chart tints need a categorical palette token.
 
@@ -36,7 +36,7 @@ Things found in the ERP UI and not changed in this pass. Each item says why it w
 10. **Duplicates to merge** (kept because pages use each of them):
     - Errors: `ErrorState` and `PageError` (`components/page-states.tsx`).
     - Steppers: `Stepper` (`components/stepper.tsx`), `Steps` (`components/page-parts.tsx`), and the setup wizard (`components/setup/wizard.tsx`).
-    - Tabs: `components/ui/tabs.tsx`, `Tabs` in `components/page-parts.tsx`, and the dashboard tab bar in `components/dashboard/tabs.tsx`.
+    - Tabs: merged on 25 Dec 2026 into `TabBar` and `LinkTabs` (`components/ui/blocks.tsx`).
     - Avatars: `components/ui/avatar.tsx` and `Avatar` in `components/page-parts.tsx`.
     - Selects: `components/ui/select.tsx`, `NativeSelect` (`components/form.tsx`, 149 uses), `SearchSelect` (`components/search-select.tsx`), and the creatable selects.
     - Badges: `components/ui/badge.tsx` (shadcn) beside `Pill`.

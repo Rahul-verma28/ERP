@@ -58,7 +58,7 @@ function LeaveTypeForm({ editing, onDone }: { editing: LeaveType | null; onDone:
   }
   return (
     <form onSubmit={save} className="ui-surface grid gap-4 p-5" noValidate>
-      <div><h2 className="font-semibold">{editing ? `Edit ${editing.name}` : "Add new leave type"}</h2><p className="text-xs text-muted-foreground">{editing ? "Changes apply to new requests." : "Fill in the details to create a new leave type."}</p></div>
+      <div><h2 className="text-base font-semibold">{editing ? `Edit ${editing.name}` : "Add new leave type"}</h2><p className="text-xs text-muted-foreground">{editing ? "Changes apply to new requests." : "Fill in the details to create a new leave type."}</p></div>
       <Field label="Leave type name" required error={errors.name}><Input value={f.name} maxLength={60} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Casual leave, Sick leave" /></Field>
       <Field label="Description"><Textarea rows={2} maxLength={300} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="Short description of the leave policy" /></Field>
       <div className="grid grid-cols-2 gap-3">

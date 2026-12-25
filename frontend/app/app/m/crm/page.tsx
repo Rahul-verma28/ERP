@@ -25,6 +25,7 @@ import { formatDate, formatPaise, plural } from "@/lib/format"
 import { useDebounced } from "@/lib/use-list"
 import { cn } from "@/lib/utils"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
+import { ViewSwitch } from "@/components/ui/blocks"
 
 // Leads: people who may buy, moving through the stages of a pipeline. A list with every action on
 // each row, or a board to drag them across stages. Won leads become deals or customers.
@@ -78,7 +79,7 @@ function LeadCard({ lead, actions, today }: { lead: Lead; actions: ReturnType<ty
   const router = useRouter()
   const due = dueLabel(lead.followUpOn, today)
   return (
-    <article onClick={() => router.push(`/app/m/crm/${lead.id}`)} className="group grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-[var(--shadow-card)] transition-shadow hover:shadow-md">
+    <article onClick={() => router.push(`/app/m/crm/${lead.id}`)} className="group grid gap-2 ui-surface ui-surface-sm ui-lift p-3.5 text-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Avatar name={lead.name} className="size-8 text-xs" />
@@ -227,10 +228,7 @@ export default function LeadsPage() {
       {setup.pipelines.length > 1 && (
         <div className="w-44"><NativeSelect value={pipeline.id} onChange={(e) => setPipelineId(e.target.value)} aria-label="Pipeline">{setup.pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect></div>
       )}
-      <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
-        <button type="button" role="radio" aria-checked={view === "list"} onClick={() => switchView("list")} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === "list" && "bg-primary text-primary-foreground")} title="List"><List /></button>
-        <button type="button" role="radio" aria-checked={view === "board"} onClick={() => switchView("board")} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === "board" && "bg-primary text-primary-foreground")} title="Board"><KanbanSquare /></button>
-      </div>
+      <ViewSwitch label="View" value={view} onChange={switchView} options={[{ key: "list", label: "List", icon: List }, { key: "board", label: "Board", icon: KanbanSquare }]} />
       {can("crm.lead.create") && <Button variant="outline" className="h-10 rounded-xl" onClick={() => setDialog({ kind: "import" })}><Upload /> Import</Button>}
     </>
   )

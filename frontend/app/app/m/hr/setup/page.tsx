@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { toast } from "sonner"
 import { Award, BadgeMinus, BadgePlus, Building2, CalendarClock, CalendarDays, Check, Clock, DoorOpen, FileText, FolderOpen, HandCoins, Landmark, Megaphone, MessageSquareWarning, Network, Pencil, Plus, ShieldAlert, Trash2, UserX, Users, X, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -305,7 +305,7 @@ function DocumentTypes() {
   return (
     <Section title="Document types" description="Papers each employee hands in. Required ones show as missing on the employee's profile until uploaded." action={edit ? <Button size="sm" onClick={() => open("new")}><Plus /> Add</Button> : undefined} flush>
       <table className="w-full text-sm">
-        <thead className="bg-muted/40 text-xs text-muted-foreground"><tr><th className="px-5 py-2.5 text-left font-medium">Name</th><th className="px-5 py-2.5 text-left font-medium">Description</th><th className="px-5 py-2.5 text-left font-medium">Required</th><th className="w-24 px-5 py-2.5 text-right font-medium">Actions</th></tr></thead>
+        <thead className="ui-thead ui-thead-bar"><tr><th className="px-5 py-2.5">Name</th><th className="px-5 py-2.5">Description</th><th className="px-5 py-2.5">Required</th><th className="w-24 px-5 py-2.5 text-right">Actions</th></tr></thead>
         <tbody className="divide-y">
           {all.map((d) => (
             <tr key={d.id} className="hover:bg-muted/30">
@@ -351,7 +351,6 @@ export default function HrSetupPage() {
 
 function Setup() {
   const search = useSearchParams()
-  const router = useRouter()
   const { can } = useAuth()
   const look = useHrLookups()
   const all = MENU.flatMap((g) => g.items)
@@ -359,7 +358,7 @@ function Setup() {
   const tab: Key = asked && all.some(([k]) => k === asked) ? asked : "branches"
   if (!can("hr.setup.view")) return <NoAccessPage title="HR setup" permission="hr.setup.view" />
   const label = all.find(([k]) => k === tab)?.[1] ?? ""
-  const go = (k: Key) => router.replace(`/app/m/hr/setup?tab=${k}`, { scroll: false })
+  const go = (k: Key) => window.history.replaceState(null, "", `/app/m/hr/setup?tab=${k}`)
   return (
     <div className="grid gap-5">
       <PageHeader title="System setup" description="Branches, departments, designations, document types, every HR list, working days and payroll rules." />

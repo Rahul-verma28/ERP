@@ -41,7 +41,7 @@ function StageStepper({ lead, onMove }: { lead: Detail; onMove: (stageId: string
   const closed = lead.leadStatus === "lost" || lead.leadStatus === "converted"
   if (!stages.length) return null
   return (
-    <ol className="flex w-full overflow-x-auto rounded-2xl border bg-card p-1 text-sm" aria-label="Stages">
+    <ol className="flex w-full overflow-x-auto ui-surface ui-surface-sm p-1 text-sm" aria-label="Stages">
       {stages.map((s, i) => {
         const done = i < at
         const current = i === at
@@ -183,7 +183,7 @@ function LeadPage() {
 
       {tab === "products" && (
         <section className="ui-surface p-5">
-          <h2 className="mb-1 font-semibold">Products they want</h2>
+          <h2 className="mb-1 text-base font-semibold">Products they want</h2>
           <p className="mb-4 text-sm text-muted-foreground">The expected value follows these. They carry over when the lead becomes a deal.</p>
           {isLead && !closed && can("crm.lead.edit") ? <ProductsEditor path={`/leads/${lead.id}/products`} initial={lead.products} onSaved={(p) => setData({ ...lead, products: p, valuePaise: p.reduce((s, x) => s + Math.round(x.quantity * x.pricePaise), 0) || lead.valuePaise })} /> : (
             <ul className="divide-y text-sm">{lead.products.map((p) => <li key={p.id} className="flex justify-between py-2"><span>{p.name} × {p.quantity} {p.unit}</span><span className="tabular-nums">{formatPaise(Math.round(p.quantity * p.pricePaise))}</span></li>)}</ul>
@@ -196,7 +196,7 @@ function LeadPage() {
           {lead.deals.length === 0 ? (
             <EmptyState icon={Handshake} title="No deals yet" description={isLead ? "When they are ready to buy, convert the lead to a deal." : "Start a deal to track a sale with this customer."} action={isLead && !closed && can("crm.deal.create") ? <Button onClick={() => actions.act("deal", lead)}><Handshake /> Convert to deal</Button> : !isLead && can("crm.deal.create") ? <Button onClick={() => setNewDeal(true)}><Plus /> New deal</Button> : undefined} />
           ) : (
-            <ul className="divide-y rounded-2xl border bg-card">
+            <ul className="divide-y ui-surface">
               {lead.deals.map((d) => (
                 <li key={d.id}>
                   <Link href={`/app/m/crm/deals/${d.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40">

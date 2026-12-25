@@ -48,7 +48,7 @@ export default function CountersPage() {
       {!d.counters.length ? <EmptyState icon={Store} title="No counter yet" description="Add your first billing counter to start selling at the POS." action={add} /> : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {d.counters.map((c) => (
-            <article key={c.id} className="grid gap-3 rounded-2xl border bg-card p-4">
+            <article key={c.id} className="grid gap-3 ui-surface p-4">
               <div className="flex items-start gap-3">
                 <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Store className="size-5" /></span>
                 <span className="min-w-0 flex-1">

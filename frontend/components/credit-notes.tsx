@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeft, Ban, CalendarDays, Eye, FileMinus, IndianRupee, ListChecks, Percent, Plus, Printer, Search, Undo2, Wallet } from "lucide-react"
+import { Ban, CalendarDays, Eye, FileMinus, IndianRupee, ListChecks, Percent, Plus, Printer, Search, Undo2, Wallet } from "lucide-react"
 import { SummaryCards } from "@/components/summary-cards"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -29,6 +29,7 @@ import { PAYMENT_METHODS } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import type { SalesDoc } from "@/lib/sales"
 import { PageError, PageLoading } from "@/components/page-states"
+import { PageTitle } from "@/components/ui/blocks"
 
 // Sales returns (credit notes) and debit notes. An issued invoice is never edited: goods come
 // back, the value is reduced, or the customer owes more. Each is made against one invoice.
@@ -432,7 +433,7 @@ export function CreditNoteNew({ invoiceId }: { invoiceId: string }) {
     }
   }
 
-  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-4 font-semibold"
+  const cardTitle = "flex items-center gap-2.5 border-b px-5 py-3.5 text-base font-semibold"
   const title = debit ? "New debit note" : kind === "return" ? "New sales return" : "New credit note"
   const KINDS: { value: NoteKind; label: string; hint: string }[] = [
     { value: "return", label: "Goods returned", hint: "Stock comes back; the bill goes down" },
@@ -442,7 +443,6 @@ export function CreditNoteNew({ invoiceId }: { invoiceId: string }) {
 
   return (
     <>
-      <Link href={`/app/m/billing/${invoiceId}`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {doc.number}</Link>
       <PageHeader title={title} description={`Against ${doc.number} · ${doc.buyer.name}`} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-5">
@@ -486,19 +486,19 @@ export function CreditNoteNew({ invoiceId }: { invoiceId: string }) {
 
           <section className="ui-surface overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
-              <h2 className="flex items-center gap-2.5 font-semibold"><ListChecks className="size-4 text-primary" aria-hidden /> Items</h2>
+              <h2 className="flex items-center gap-2.5 text-base font-semibold"><ListChecks className="size-4 text-primary" aria-hidden /> Items</h2>
               {kind === "return" && returnable && <Button variant="outline" size="sm" onClick={returnAll}>Return everything</Button>}
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="px-5 py-2 font-medium">Item</th>
-                    <th className="px-3 py-2 text-right font-medium">{kind === "return" ? "Sold" : "Billed (before GST)"}</th>
-                    {kind !== "debit" && <th className="px-3 py-2 text-right font-medium">{kind === "return" ? "Can return" : "Left to reduce"}</th>}
-                    <th className="px-3 py-2 text-right font-medium">{kind === "return" ? "Return qty" : debit ? "Add (before GST)" : "Reduce by (before GST)"}</th>
-                    <th className="px-3 py-2 text-right font-medium">GST</th>
-                    <th className="px-5 py-2 text-right font-medium">Amount</th>
+                <thead className="ui-thead ui-thead-bar">
+                  <tr className="border-b">
+                    <th className="px-5 py-2">Item</th>
+                    <th className="px-3 py-2 text-right">{kind === "return" ? "Sold" : "Billed (before GST)"}</th>
+                    {kind !== "debit" && <th className="px-3 py-2 text-right">{kind === "return" ? "Can return" : "Left to reduce"}</th>}
+                    <th className="px-3 py-2 text-right">{kind === "return" ? "Return qty" : debit ? "Add (before GST)" : "Reduce by (before GST)"}</th>
+                    <th className="px-3 py-2 text-right">GST</th>
+                    <th className="px-5 py-2 text-right">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -657,22 +657,21 @@ export function CreditNoteDetail({ id }: { id: string }) {
 
   return (
     <>
-      <Link href="/app/m/billing/credit-notes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Sales Returns</Link>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">{note.number} <StatusBadge status={note.status} /></h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <PageTitle
+        className="mb-5"
+        title={note.number}
+        pills={<StatusBadge status={note.status} />}
+        description={<>
             {note.buyer.name} · {formatPaise(note.totalPaise)} · {NOTE_TYPE[note.noteType ?? ""]}{note.noteReason ? ` (${reasonLabel(note.noteType, note.noteReason)})` : ""}{note.location ? ` · Back to ${note.location.name}` : ""} · Against <Link href={`/app/m/billing/${note.sourceId}`} className="underline underline-offset-2 hover:text-foreground">{note.sourceNumber}</Link>
             {note.cancelReason && ` · Cancelled: ${note.cancelReason}`}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+        </>}
+        actions={<>
           {left > 0 && can("billing.refund.create") && <Button onClick={() => setRefunding(true)}><IndianRupee /> Refund customer</Button>}
           <EInvoiceButton doc={note} onSaved={(d) => setData({ ...note, ...(d as Partial<SalesDoc>) })} />
           <a href={`/print/credit_note/${id}`} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline" })}><Printer /> Print / PDF</a>
           {live && can("billing.credit_note.approve") && <Button variant="ghost" onClick={() => setCancelling(true)}><Ban /> Cancel</Button>}
-        </div>
-      </div>
+        </>}
+      />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_18rem]">
         <div className="overflow-hidden rounded-4xl border shadow-sm">
@@ -824,22 +823,21 @@ export function DebitNoteDetail({ id }: { id: string }) {
   const due = note.status === "cancelled" ? 0 : note.totalPaise - note.paidPaise
   return (
     <>
-      <Link href="/app/m/billing/debit-notes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Debit notes</Link>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">{note.number} <StatusBadge status={note.status} /></h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <PageTitle
+        className="mb-5"
+        title={note.number}
+        pills={<StatusBadge status={note.status} />}
+        description={<>
             {note.buyer.name} · {formatPaise(note.totalPaise)}{note.noteReason ? ` · ${reasonLabel("debit", note.noteReason)}` : ""} · Against <Link href={`/app/m/billing/${note.sourceId}`} className="underline underline-offset-2 hover:text-foreground">{note.sourceNumber}</Link>
             {note.cancelReason && ` · Cancelled: ${note.cancelReason}`}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+        </>}
+        actions={<>
           {due > 0 && can("billing.payment.create") && <Button onClick={() => setPaying(true)}><IndianRupee /> Record payment</Button>}
           <EInvoiceButton doc={note} onSaved={(d) => setData({ ...note, ...(d as Partial<SalesDoc>) })} />
           <a href={`/print/debit_note/${id}`} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline" })}><Printer /> Print / PDF</a>
           {note.status !== "cancelled" && note.paidPaise === 0 && can("billing.credit_note.approve") && <Button variant="ghost" onClick={() => setCancelling(true)}><Ban /> Cancel</Button>}
-        </div>
-      </div>
+        </>}
+      />
       <div className="grid gap-6 xl:grid-cols-[1fr_18rem]">
         <div className="overflow-hidden rounded-4xl border shadow-sm">
           <SalesDocView doc={note} fallbackSeller={{ name: me?.tenant?.name ?? "", gstin: me?.tenant?.gstin, stateCode: me?.tenant?.billingStateCode }} />

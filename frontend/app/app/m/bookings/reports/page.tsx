@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth"
 import { formatPaise } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { NoAccessPage } from "@/components/page-states"
+import { TabBar } from "@/components/ui/blocks"
 
 // Bookings report: appointments by service, person, where they came from, day or customer, with
 // what they earned, how much of it is invoiced and how often people did not turn up.
@@ -43,9 +44,7 @@ function Report() {
               { label: "Not invoiced", value: formatPaise((s.earnedPaise ?? 0) - (s.invoicedPaise ?? 0)), hint: "Completed, no invoice yet", color: "amber", icon: Receipt },
               { label: "No-shows", value: `${s.noShowPct ?? 0}%`, hint: `${s.noShow ?? 0} did not come`, color: "rose", icon: UserX },
             ]} />
-            <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border p-1 text-sm" role="tablist" aria-label="Group by">
-              {BY.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={by === k} onClick={() => setBy(k)} className={cn("rounded-lg px-3 py-1.5 font-medium text-muted-foreground", by === k && "bg-primary text-primary-foreground")}>{l}</button>)}
-            </div>
+            <TabBar label="Group by" tabs={BY.map(([key, label]) => ({ key, label }))} value={by} onChange={setBy} />
           </div>
         )
       }}

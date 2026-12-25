@@ -83,7 +83,7 @@ export default function ShiftPage({ params }: { params: Promise<{ id: string }> 
         <Section title="How it was paid">
           {!methodRows.length ? <p className="p-4 text-sm text-muted-foreground">No payments yet.</p> : (
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground"><tr><th className="px-4 py-2">Method</th><th className="px-4 py-2 text-right">Payments</th><th className="px-4 py-2 text-right">In</th><th className="px-4 py-2 text-right">Refunds</th><th className="px-4 py-2 text-right">Net</th></tr></thead>
+              <thead className="ui-thead ui-thead-bar"><tr><th className="px-4 py-2">Method</th><th className="px-4 py-2 text-right">Payments</th><th className="px-4 py-2 text-right">In</th><th className="px-4 py-2 text-right">Refunds</th><th className="px-4 py-2 text-right">Net</th></tr></thead>
               <tbody>{methodRows.map(([m, v]) => <tr key={m} className="border-t"><td className="px-4 py-2 font-medium">{TENDER_LABEL[m] ?? m}</td><td className="px-4 py-2 text-right tabular-nums">{v.count}</td><td className="px-4 py-2 text-right tabular-nums">{formatPaise(v.inPaise)}</td><td className="px-4 py-2 text-right tabular-nums">{v.outPaise ? formatPaise(v.outPaise) : "—"}</td><td className="px-4 py-2 text-right font-semibold tabular-nums">{formatPaise(v.inPaise - v.outPaise)}</td></tr>)}</tbody>
             </table>
           )}
@@ -100,7 +100,7 @@ export default function ShiftPage({ params }: { params: Promise<{ id: string }> 
         {!s.sales.length ? <p className="p-4 text-sm text-muted-foreground">No bills yet.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground"><tr><th className="px-4 py-2">Bill no.</th><th className="px-4 py-2">Time</th><th className="px-4 py-2">Customer</th><th className="px-4 py-2 text-right">Lines</th><th className="px-4 py-2 text-right">Amount</th><th className="px-4 py-2 text-right">Due</th><th className="px-4 py-2" /></tr></thead>
+              <thead className="ui-thead ui-thead-bar"><tr><th className="px-4 py-2">Bill no.</th><th className="px-4 py-2">Time</th><th className="px-4 py-2">Customer</th><th className="px-4 py-2 text-right">Lines</th><th className="px-4 py-2 text-right">Amount</th><th className="px-4 py-2 text-right">Due</th><th className="px-4 py-2" /></tr></thead>
               <tbody>
                 {s.sales.map((d) => (
                   <tr key={d.id} className="border-t hover:bg-muted/40">

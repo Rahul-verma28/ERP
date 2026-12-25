@@ -1,13 +1,12 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { toast } from "sonner"
 import { SearchSelect } from "@/components/search-select"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
-import { cn } from "@/lib/utils"
 import { useCurrentEmployees, useHrLookups, type ListKey } from "@/lib/hr"
+import { LinkTabs } from "@/components/ui/blocks"
 
 // HR pickers: employee, department, designation, shift, and the short lists from HR setup.
 // Department and designation can be added from inside the list.
@@ -95,19 +94,7 @@ export function ListSelect({ list, value, onChange, placeholder = "Choose…", .
 
 /** Small segmented tabs at the top of the pages under one HR menu item */
 export function HrTabs<T extends string>({ tabs, active, badge }: { tabs: [T, string, string][]; active: T; badge?: Partial<Record<T, number>> }) {
-  return (
-    <nav className="mb-4 flex w-fit max-w-full flex-wrap gap-1 rounded-xl border p-1 text-sm print:hidden" aria-label="Pages">
-      {tabs.map(([k, label, href]) => {
-        const count = badge?.[k]
-        return (
-          <Link key={k} href={href} aria-current={k === active ? "page" : undefined} className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-muted-foreground hover:text-foreground", k === active && "bg-primary text-primary-foreground hover:text-primary-foreground")}>
-            {label}
-            {!!count && <span className={cn("rounded-full px-1.5 text-xs tabular-nums", k === active ? "bg-primary-foreground/20" : "bg-warning-subtle text-warning dark:bg-warning-solid/20 ")}>{count}</span>}
-          </Link>
-        )
-      })}
-    </nav>
-  )
+  return <LinkTabs className="mb-4" tabs={tabs.map(([k, label, href]) => ({ href, label, active: k === active, count: badge?.[k] }))} />
 }
 
 export const TABS = {

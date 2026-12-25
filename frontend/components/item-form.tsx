@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ArrowLeft, BadgeIndianRupee, Boxes, ChevronLeft, ChevronRight, ImageIcon, Info, Package, Plus, Tag } from "lucide-react"
+import { BadgeIndianRupee, Boxes, ChevronLeft, ChevronRight, ImageIcon, Info, Package, Plus, Tag } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -240,7 +240,7 @@ export function ItemForm({ editId, copyId }: { editId?: string | null; copyId?: 
           <>
             {item?.type === "product" && <a href={`/print/labels?ids=${item.id}`} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline" })}>Print labels</a>}
             {item?.type === "product" && can("catalog.item.create") && <Button variant="outline" onClick={() => setVariants(true)}>Make variants</Button>}
-            <Link href={item ? `/app/m/catalog/${item.id}` : "/app/m/catalog"} className={buttonVariants({ variant: "outline" })}><ArrowLeft /> Back</Link>
+            <Link href={item ? `/app/m/catalog/${item.id}` : "/app/m/catalog"} className={buttonVariants({ variant: "outline" })}>Cancel</Link>
           </>
         }
       />

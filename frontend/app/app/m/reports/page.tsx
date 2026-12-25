@@ -87,7 +87,7 @@ const parse = (raw: string) => { try { return new Set<string>(JSON.parse(raw) as
 function Card({ r, color, starred, onStar }: { r: Report; color: string; starred: boolean; onStar: () => void }) {
   const Icon = r.icon
   return (
-    <div className="group relative flex gap-3 rounded-2xl border bg-card p-4 transition hover:border-primary/40 hover:shadow-sm">
+    <div className="group relative flex gap-3 ui-surface ui-lift p-4">
       <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", TINT[color])}><Icon className="size-5" /></span>
       <Link href={r.href} className="min-w-0 flex-1 after:absolute after:inset-0 after:content-['']">
         <span className="block font-semibold leading-tight">{r.title}</span>

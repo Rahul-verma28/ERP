@@ -9,6 +9,8 @@ import { useApi } from "@/lib/use-api"
 import { tone, useCrmSetup } from "@/lib/crm"
 import { formatPaise, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { Handshake, Percent, Trophy, Users } from "lucide-react"
+import { SummaryCards } from "@/components/summary-cards"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
 
 // CRM reports: how many leads, where they come from, who works them, how many turn into sales,
@@ -26,7 +28,7 @@ function Bars({ title, hint, rows, money, label }: { title: string; hint?: strin
   const max = Math.max(1, ...rows.map((r) => (money ? r.valuePaise ?? 0 : r.value)))
   return (
     <section className="ui-surface p-5">
-      <h2 className="font-semibold">{title}</h2>
+      <h2 className="text-base font-semibold">{title}</h2>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       {rows.length === 0 || rows.every((r) => !r.value) ? <p className="py-8 text-center text-sm text-muted-foreground">Nothing yet</p> : (
         <ul className="mt-4 grid gap-2.5">
@@ -56,16 +58,15 @@ export default function CrmReportsPage() {
   if (!can("crm.lead.view")) return <NoAccessPage title="CRM reports" permission="crm.lead.view" />
   if (setupApi.error || error) return <PageError error={setupApi.error ?? error} onRetry={() => { void setupApi.reload(); void reload() }} />
   if (!data || !setup) return <PageLoading />
-  const kpi = (label: string, value: React.ReactNode, hint?: string, accent?: string) => <div className="ui-surface grid gap-1 p-4"><p className="text-xs text-muted-foreground">{label}</p><p className={cn("text-2xl font-bold tabular-nums", accent)}>{value}</p>{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>
   return (
     <div className="grid gap-5">
       <PageHeader title="CRM reports" description="Where leads come from, how many become sales, and what is in the pipeline." actions={setup.pipelines.length > 1 ? <div className="w-48"><NativeSelect value={pipeline!.id} onChange={(e) => setPipelineId(e.target.value)} aria-label="Pipeline">{setup.pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect></div> : undefined} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpi("Open leads", data.leads.open, `${data.leads.total} in all`)}
-        {kpi("Lead conversion", `${data.leads.conversionRate}%`, `${data.leads.converted} converted · ${data.leads.lost} lost`, "text-primary")}
-        {kpi("Open deals", formatPaise(data.deals.openValuePaise), `${plural(data.deals.open, "deal")} · likely ${formatPaise(data.deals.weightedPaise)}`)}
-        {kpi("Won", formatPaise(data.deals.wonValuePaise), `${data.deals.won} won · win rate ${data.deals.winRate}%`, "text-success ")}
-      </div>
+      <SummaryCards items={[
+        { label: "Open leads", value: data.leads.open, hint: `${data.leads.total} in all`, color: "blue", icon: Users },
+        { label: "Lead conversion", value: `${data.leads.conversionRate}%`, hint: `${data.leads.converted} converted · ${data.leads.lost} lost`, color: "violet", icon: Percent },
+        { label: "Open deals", value: formatPaise(data.deals.openValuePaise), hint: `${plural(data.deals.open, "deal")} · likely ${formatPaise(data.deals.weightedPaise)}`, color: "amber", icon: Handshake },
+        { label: "Won", value: formatPaise(data.deals.wonValuePaise), hint: `${data.deals.won} won · win rate ${data.deals.winRate}%`, color: "emerald", icon: Trophy },
+      ]} />
       <div className="grid gap-5 lg:grid-cols-2">
         <Bars title="Open leads by stage" hint={`${pipeline!.name} pipeline`} rows={data.leads.byStage} />
         <Bars title="Open deals by stage" hint="Value in each stage" rows={data.deals.byStage} money />
@@ -77,7 +78,7 @@ export default function CrmReportsPage() {
         <Bars title="Why deals are lost" rows={data.deals.lostReasons} />
       </div>
       <section className="ui-surface overflow-x-auto p-5">
-        <h2 className="mb-3 font-semibold">Deals by person</h2>
+        <h2 className="mb-3 text-base font-semibold">Deals by person</h2>
         {data.deals.byOwner.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No deals yet</p> : (
           <Table className="min-w-[420px] text-sm">
             <TableHeader>

@@ -93,7 +93,7 @@ function ProjectPage() {
           onAdd={can("tasks.task.create") ? (s) => setAdding(s as TaskStatus) : undefined}
           empty="Nothing here"
           card={(t) => (
-            <Link href={`/app/m/tasks/${t.id}`} className="grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-sm hover:border-primary/40">
+            <Link href={`/app/m/tasks/${t.id}`} className="grid gap-2 ui-surface ui-surface-sm ui-lift p-3.5 text-sm">
               <span className="flex items-start justify-between gap-2"><span className={cn("font-medium", t.status === "done" && "text-muted-foreground line-through")}>{t.title}</span><Pill color={PRIORITY[t.priority].color} dot>{PRIORITY[t.priority].label}</Pill></span>
               <span className="flex items-center justify-between gap-2 text-xs"><span className={cn("text-muted-foreground", t.overdue && "font-medium text-destructive")}>{t.dueAt ? formatDate(t.dueAt) : "No date"}</span><span className="flex items-center gap-2"><Progress t={t} />{t.assigneeName && <Avatar name={t.assigneeName} className="size-6 text-xs" />}</span></span>
             </Link>

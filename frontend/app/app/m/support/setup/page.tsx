@@ -103,7 +103,7 @@ export default function SupportSetupPage() {
           <FormSection title="How fast (SLA)" className="sm:grid-cols-1">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[420px] text-sm">
-                <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2 font-medium">Priority</th><th className="py-2 font-medium">First reply within</th><th className="py-2 font-medium">Fixed within</th></tr></thead>
+                <thead className="ui-thead"><tr className="border-b"><th className="py-2">Priority</th><th className="py-2">First reply within</th><th className="py-2">Fixed within</th></tr></thead>
                 <tbody>
                   {(["urgent", "high", "medium", "low"] as TicketPriority[]).map((p) => (
                     <tr key={p} className="border-b border-border/60 align-top">

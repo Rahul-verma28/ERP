@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ApiError } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/auth"
+import { PageTitle } from "@/components/ui/blocks"
 
 // Phase 0 page states: no results, loading, error, no access, module locked, read-only.
 // "First use" stays EmptyState in components/common.tsx.
@@ -64,10 +65,7 @@ export function NoAccess({ what = "this page" }: { what?: string }) {
 export function LockedPage({ title, description, icon, heading, children, action }: { title: string; description?: string; icon: React.ReactNode; heading: string; children?: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="grid gap-4">
-      <div>
-        <h1 className="text-3xl leading-tight font-bold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-      </div>
+      <PageTitle title={title} description={description} />
       <div className="ui-surface">
         <StateFrame icon={icon} tone="brand" title={heading} action={action}>
           {children}

@@ -18,6 +18,7 @@ import { useApi } from "@/lib/use-api"
 import { formatDate, formatPaise } from "@/lib/format"
 import { LEAVE_STATUS, monthLabel, RUN_STATUS } from "@/lib/hr"
 import { cn } from "@/lib/utils"
+import { Progress } from "@/components/ui/blocks"
 
 // HR home: who is in today, who is away, what waits for approval, and what is coming up.
 // Someone with a linked employee record also gets their own clock-in card here.
@@ -157,7 +158,7 @@ export default function HrDashboardPage() {
               <div className="grid gap-2">
                 <p className="text-2xl font-bold tabular-nums">{formatPaise(data.payroll.netPaise)}</p>
                 <p className="text-sm text-muted-foreground">{RUN_STATUS[data.payroll.status]?.label} · {data.payroll.employees} employees · {formatPaise(data.payroll.paidPaise)} paid</p>
-                <span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-success-solid" style={{ width: `${data.payroll.netPaise ? Math.min(100, (data.payroll.paidPaise / data.payroll.netPaise) * 100) : 0}%` }} /></span>
+                <Progress value={data.payroll.netPaise ? Math.min(100, (data.payroll.paidPaise / data.payroll.netPaise) * 100) : 0} color="emerald" />
               </div>
             ) : <p className="text-sm text-muted-foreground">Not run yet for this month.</p>}
           </Section>
@@ -208,7 +209,7 @@ export default function HrDashboardPage() {
           {data.departments.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No departments yet. Add them in HR setup or while adding an employee.</p> : (
             <ul className="grid gap-3">{data.departments.map((d) => {
               const max = Math.max(1, ...data.departments.map((x) => x.employees))
-              return <li key={d.id} className="grid gap-1 text-sm"><span className="flex justify-between"><Link href={`/app/m/hr/employees?departmentId=${d.id}`} className="font-medium hover:underline">{d.name}</Link><span className="tabular-nums text-muted-foreground">{d.employees}</span></span><span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${(d.employees / max) * 100}%` }} /></span></li>
+              return <li key={d.id} className="grid gap-1 text-sm"><span className="flex justify-between"><Link href={`/app/m/hr/employees?departmentId=${d.id}`} className="font-medium hover:underline">{d.name}</Link><span className="tabular-nums text-muted-foreground">{d.employees}</span></span><Progress value={(d.employees / max) * 100} /></li>
             })}</ul>
           )}
         </Section>

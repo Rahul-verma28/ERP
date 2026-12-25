@@ -63,7 +63,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
     // Every menu link with the group it sits under
     const links: { href: string; also: string[]; label: string; group: string }[] = []
     const add = (group: string, subs: SubNav[]) => {
-      for (const s of flat(subs)) links.push({ href: s.href.split("?")[0], also: s.also ?? [], label: s.label, group })
+      for (const s of flat(subs)) links.push({ href: s.href.split("?")[0], also: s.also ?? [], label: s.termKey ? term(s.termKey, s.label) : s.label, group })
     }
     add(SALES_NAV.label, SALES_NAV.subs)
     add(POS_NAV.label, POS_NAV.subs)

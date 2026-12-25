@@ -20,6 +20,7 @@ import { formatDate, formatPaise, plural } from "@/lib/format"
 import { useDebounced } from "@/lib/use-list"
 import { cn } from "@/lib/utils"
 import { PageError, PageLoading, NoAccessPage } from "@/components/page-states"
+import { ViewSwitch } from "@/components/ui/blocks"
 
 // Deals: sales being worked on, stage by stage, until won or lost. A list or a board per pipeline.
 
@@ -30,7 +31,7 @@ function DealCard({ deal, actions, today }: { deal: Deal; actions: ReturnType<ty
   const due = deal.expectedCloseOn ? dueLabel(deal.expectedCloseOn, today) : null
   const who = deal.contact?.companyName || deal.contact?.name || ""
   return (
-    <article onClick={() => router.push(`/app/m/crm/deals/${deal.id}`)} className="grid gap-2 rounded-2xl border bg-card p-3 text-sm shadow-[var(--shadow-card)] transition-shadow hover:shadow-md">
+    <article onClick={() => router.push(`/app/m/crm/deals/${deal.id}`)} className="grid gap-2 ui-surface ui-surface-sm ui-lift p-3.5 text-sm">
       <div className="flex items-start justify-between gap-2">
         <p className="line-clamp-2 font-semibold">{deal.title}</p>
         <DealMenu deal={deal} actions={actions} />
@@ -154,10 +155,7 @@ export default function DealsPage() {
   const toolbar = (
     <>
       {setup.pipelines.length > 1 && <div className="w-44"><NativeSelect value={pipeline.id} onChange={(e) => setPipelineId(e.target.value)} aria-label="Pipeline">{setup.pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect></div>}
-      <div className="flex rounded-xl border bg-card p-1" role="radiogroup" aria-label="View">
-        <button type="button" role="radio" aria-checked={view === "list"} onClick={() => switchView("list")} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === "list" && "bg-primary text-primary-foreground")} title="List"><List /></button>
-        <button type="button" role="radio" aria-checked={view === "board"} onClick={() => switchView("board")} className={cn("grid size-8 place-items-center rounded-xl text-muted-foreground [&_svg]:size-4", view === "board" && "bg-primary text-primary-foreground")} title="Board"><KanbanSquare /></button>
-      </div>
+      <ViewSwitch label="View" value={view} onChange={switchView} options={[{ key: "list", label: "List", icon: List }, { key: "board", label: "Board", icon: KanbanSquare }]} />
     </>
   )
 
