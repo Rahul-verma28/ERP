@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { toast } from "sonner"
-import { CheckCircle2, HandCoins, Plus, RotateCcw, Trash2 } from "lucide-react"
+import { CheckCircle2, ExternalLink, HandCoins, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react"
+import { openFile } from "@/lib/files"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog, EmptyState } from "@/components/common"
 import { DataList, localList, type Column, type ViewPreset } from "@/components/data-list"
@@ -26,6 +27,7 @@ export default function LoansPage() {
   const { can } = useAuth()
   const [version, setVersion] = React.useState(0)
   const [adding, setAdding] = React.useState(false)
+  const [editing, setEditing] = React.useState<Loan | null>(null)
   const [deleting, setDeleting] = React.useState<Loan | null>(null)
   if (!can("hr.payroll.view")) return <NoAccessPage title="Loans & advances" permission="hr.payroll.view" />
   const reload = () => setVersion((v) => v + 1)
@@ -42,6 +44,8 @@ export default function LoansPage() {
     { key: "left", header: "Left", align: "right", sort: (l) => l.leftPaise, csv: (l) => l.leftPaise / 100, cell: (l) => <span className="font-semibold tabular-nums">{formatPaise(l.leftPaise)}</span> },
     { key: "status", header: "Status", csv: (l) => l.status, cell: (l) => <Pill color={l.status === "active" ? "amber" : "emerald"} dot>{l.status === "active" ? "Being repaid" : l.leftPaise > 0 ? "Closed" : "Repaid"}</Pill> },
     { key: "actions", header: "Actions", hideable: false, cell: (l) => can("hr.payroll.create") ? <span onClick={(e) => e.stopPropagation()}><ActionMenu label={`More actions for ${l.title}`} items={[
+      { label: "Edit", icon: Pencil, onClick: () => setEditing(l) },
+      l.documentUrl && { label: "Open agreement", icon: ExternalLink, onClick: () => void openFile(l.documentUrl) },
       l.status === "active" ? { label: "Close (stop instalments)", icon: CheckCircle2, onClick: () => void status(l, "closed") } : l.leftPaise > 0 && { label: "Start instalments again", icon: RotateCcw, onClick: () => void status(l, "active") },
       "-",
       l.recoveredPaise === 0 && { label: "Delete", icon: Trash2, destructive: true, onClick: () => setDeleting(l) },
@@ -65,6 +69,7 @@ export default function LoansPage() {
         emptyState={<EmptyState icon={HandCoins} title="No loans or advances" description="Give a salary advance here; it comes back through payroll." action={add} />}
       />
       {adding && <LoanDialog onClose={() => setAdding(false)} onSaved={() => { setAdding(false); reload() }} />}
+      {editing && <LoanDialog loan={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload() }} />}
       <ConfirmDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)} destructive title={`Delete ${deleting?.title}?`} description="Its entry in the books is removed too." confirmLabel="Delete"
         onConfirm={async () => { try { await api.delete(`/hr/loans/${deleting!.id}`); toast.success("Deleted"); reload() } catch (e) { toast.error(errorMessage(e)) } }} />
     </>

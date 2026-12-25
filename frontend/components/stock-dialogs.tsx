@@ -77,6 +77,7 @@ export function StockDialog({ kind, item: given, onClose, onDone, locationId: fi
   const incoming = kind === "add" || (kind === "adjust" && mode === "in")
   const counting = kind === "adjust" && mode === "count"
   const batches = useApi<{ data: BatchRow[] }>(item && tracking === "batch" && !incoming && from ? `/stock/items/${item.id}/batches?locationId=${from}&expired=true` : null).data?.data ?? []
+  // A batch picked in another warehouse is not on this list, so it does not count as chosen
   const chosenBatch = batches.find((b) => b.id === batchId)
   const here = counting && chosenBatch ? chosenBatch.quantity : (item?.warehouses?.find((w) => w.id === from)?.quantity ?? 0)
   const serials = parseSerials(serialText)
@@ -91,7 +92,7 @@ export function StockDialog({ kind, item: given, onClose, onDone, locationId: fi
     if (tracking === "serial" && !counting && !serials.length) p.serials = "Enter at least one serial number"
     else if (counting ? quantity === "" || n < 0 : !(n > 0)) p.quantity = counting ? "Enter what you counted" : "Enter more than 0"
     if (tracking === "batch" && incoming && !batchNo.trim()) p.batchNo = "Enter the batch number"
-    if (tracking === "batch" && counting && !batchId) p.batchId = "Choose the batch you counted"
+    if (tracking === "batch" && counting && !chosenBatch) p.batchId = "Choose the batch you counted"
     setErrors(p)
     if (Object.keys(p).length) return
     setBusy(true)
@@ -101,15 +102,15 @@ export function StockDialog({ kind, item: given, onClose, onDone, locationId: fi
       itemId: item!.id,
       quantity: n,
       ...(tracking === "batch" && incoming ? { batchNo: batchNo.trim(), mfgDate: mfgDate || null, expiryDate: expiryDate || null } : {}),
-      ...(tracking === "batch" && !incoming && batchId ? { batchId } : {}),
+      ...(tracking === "batch" && !incoming && chosenBatch ? { batchId: chosenBatch.id } : {}),
       ...(tracking === "serial" ? { serials } : {}),
     }
     try {
       if (kind === "add") await api.post("/stock/entries", { kind: "stock_in", locationId: from, date, note: note || null, lines: [{ ...line, ratePaise: rate ?? 0 }] })
       else if (kind === "move") await api.post("/stock/entries", { kind: "transfer", locationId: from, toLocationId: to, date, receiveNow: true, note: note || null, lines: [line] })
-      else if (counting) await api.post("/stock/counts", { locationId: from, note: note || null, lines: [{ itemId: item!.id, batchId: batchId || null, counted: n }] })
+      else if (counting) await api.post("/stock/counts", { locationId: from, note: note || null, lines: [{ itemId: item!.id, batchId: chosenBatch?.id ?? null, counted: n }] })
       else await api.post("/stock/entries", { kind: "adjustment", locationId: from, date, direction: mode, reason: mode === "in" ? "found" : reason, note: note || null, lines: [line] })
-      toast.success(kind === "add" ? `${qty(n)} ${item!.unit} added` : kind === "move" ? "Stock moved" : "Stock corrected")
+      toast.success(kind === "add" ? `${qty(n)} ${item!.unit} added` : kind === "move" ? "Stock moved" : counting && n === here ? "Count saved: it matches the books" : "Stock corrected")
       onDone()
     } catch (e) {
       if (e instanceof ApiError) setErrors(e.fields)
@@ -160,7 +161,7 @@ export function StockDialog({ kind, item: given, onClose, onDone, locationId: fi
           )}
           {tracking === "batch" && !incoming && (
             <Field label="Batch" required={counting} hint={counting ? undefined : "Empty: the one expiring first"} error={errors.batchId ?? errors["lines.0.batchId"]}>
-              <NativeSelect value={batchId} onChange={(e) => setBatchId(e.target.value)} aria-label="Batch">
+              <NativeSelect value={chosenBatch?.id ?? ""} onChange={(e) => setBatchId(e.target.value)} aria-label="Batch">
                 {!counting && <option value="">Expiring first</option>}
                 {counting && <option value="">Choose a batch</option>}
                 {batches.map((b) => <option key={b.id} value={b.id}>{b.number} · {qty(b.quantity)} {item?.unit}{b.expiryDate ? ` · exp ${formatDate(b.expiryDate)}` : ""}{b.expired ? " · expired" : ""}</option>)}

@@ -117,6 +117,7 @@ router.post('/hr/payslips/:id/undo-payment', P('hr.payroll.approve'), validate(I
 router.delete('/hr/payslips/:id', P('hr.payroll.create'), validate(IdParam, 'params'), tx(async (req, res) => { await pay.removeSlip(req.ctx!, id(req)); res.status(204).end(); }));
 router.get('/hr/loans', P('hr.payroll.view'), validate(z.object({ employeeId: z.string().uuid().optional() }), 'query'), tx(async (req, res) => { res.json(await pay.listLoans(req.ctx!, (req.query as Q).employeeId)); }));
 router.post('/hr/loans', P('hr.payroll.create'), validate(pay.LoanInput), tx(async (req, res) => { res.status(201).json(await pay.createLoan(req.ctx!, req.body)); }));
+router.put('/hr/loans/:id', P('hr.payroll.create'), validate(IdParam, 'params'), validate(pay.LoanPatch), tx(async (req, res) => { res.json(await pay.updateLoan(req.ctx!, id(req), req.body)); }));
 router.post('/hr/loans/:id/status', P('hr.payroll.create'), validate(IdParam, 'params'), validate(z.object({ status: z.enum(['active', 'closed']) })), tx(async (req, res) => { res.json(await pay.closeLoan(req.ctx!, id(req), req.body.status)); }));
 router.delete('/hr/loans/:id', P('hr.payroll.create'), validate(IdParam, 'params'), tx(async (req, res) => { await pay.deleteLoan(req.ctx!, id(req)); res.status(204).end(); }));
 router.get('/hr/overtime', P('hr.payroll.view'), validate(Month.partial().extend({ employeeId: z.string().uuid().optional() }), 'query'), tx(async (req, res) => { const q = req.query as Q; res.json(await pay.listOvertime(req.ctx!, q.month, q.employeeId)); }));

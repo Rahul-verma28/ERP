@@ -18,7 +18,7 @@ import { PAYMENT_METHODS } from "@/lib/money"
 import { PaymentAccountField } from "@/components/finance/forms"
 import type { SalesDoc } from "@/lib/sales"
 import { cn } from "@/lib/utils"
-import { FileField } from "@/components/file-field"
+import { FileChip, FileField } from "@/components/file-field"
 
 // The one "Receive payment" form, on Payments Received, the invoice page and the customer page.
 // One payment can clear several bills; what is not put on a bill stays as the customer's advance.
@@ -33,6 +33,7 @@ export interface Receipt {
   method: string
   reference: string | null
   notes: string | null
+  attachmentUrl?: string | null
   contactId: string | null
   customer: string | null
   customerPhone?: string | null
@@ -351,6 +352,7 @@ export function ReceiptDialog({ id, onClose }: { id: string; onClose: () => void
               <div><dt className="text-xs text-muted-foreground">Amount</dt><dd className="text-lg font-semibold tabular-nums">{formatPaise(r.amountPaise)}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Paid by</dt><dd>{methodLabel(r.method)}{r.reference ? ` · ${r.reference}` : ""}</dd></div>
               {r.notes && <div className="col-span-2"><dt className="text-xs text-muted-foreground">Note</dt><dd>{r.notes}</dd></div>}
+              {r.attachmentUrl && <div className="col-span-2"><dt className="mb-1 text-xs text-muted-foreground">Proof</dt><dd><FileChip value={r.attachmentUrl} /></dd></div>}
               {r.reversed && <div className="col-span-2 rounded-xl bg-muted px-3 py-2">Reversed by {r.reversal?.number} on {formatDate(r.reversal!.paidOn)}</div>}
             </dl>
             <div>

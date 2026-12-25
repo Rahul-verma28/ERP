@@ -3,7 +3,8 @@
 import * as React from "react"
 import { useParams } from "next/navigation"
 import { toast } from "sonner"
-import { Building2, CheckCircle2, Clock, HandCoins, IndianRupee, Layers, MinusCircle, Pencil, PlusCircle, RotateCcw, Trash2, UserRound } from "lucide-react"
+import { Building2, CheckCircle2, Clock, ExternalLink, HandCoins, IndianRupee, Layers, MinusCircle, Pencil, PlusCircle, RotateCcw, Trash2, UserRound } from "lucide-react"
+import { openFile } from "@/lib/files"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ConfirmDialog, EmptyState, MoneyInput } from "@/components/common"
@@ -97,7 +98,7 @@ export default function SetSalaryPage() {
   const emp = useApi<Employee>(view ? `/hr/employees/${id}` : null)
   const loans = useApi<{ data: Loan[] }>(view ? `/hr/loans?employeeId=${id}` : null)
   const ots = useApi<{ data: OT[] }>(view ? `/hr/overtime?employeeId=${id}` : null)
-  const [open, setOpen] = React.useState<null | { t: "basic" } | { t: "item"; kind: Kind; index: number | null } | { t: "loan" } | { t: "ot"; ot: OT | null }>(null)
+  const [open, setOpen] = React.useState<null | { t: "basic" } | { t: "item"; kind: Kind; index: number | null } | { t: "loan"; loan?: Loan } | { t: "ot"; ot: OT | null }>(null)
   const [removing, setRemoving] = React.useState<null | { t: "item"; index: number } | { t: "loan"; loan: Loan } | { t: "ot"; ot: OT }>(null)
   if (!view) return <NoAccessPage title="Set salary" permission="hr.payroll.view" what="payroll" />
   if (emp.error) return <PageError error={emp.error} onRetry={() => void emp.reload()} />
@@ -189,6 +190,8 @@ export default function SetSalaryPage() {
                     <td className={`${td} text-right font-semibold tabular-nums`}>{formatPaise(l.leftPaise)}</td>
                     <td className={td}><Pill color={l.status === "active" ? "amber" : "emerald"} dot>{l.status === "active" ? "Being repaid" : l.leftPaise > 0 ? "Closed" : "Repaid"}</Pill></td>
                     {live && <td className={`${td} text-right`}><ActionMenu label={`More actions for ${l.title}`} items={[
+                      { label: "Edit", icon: Pencil, onClick: () => setOpen({ t: "loan", loan: l }) },
+                      l.documentUrl && { label: "Open agreement", icon: ExternalLink, onClick: () => void openFile(l.documentUrl) },
                       l.status === "active" ? { label: "Close (stop instalments)", icon: CheckCircle2, onClick: () => void loanStatus(l, "closed") } : l.leftPaise > 0 && { label: "Start instalments again", icon: RotateCcw, onClick: () => void loanStatus(l, "active") },
                       "-",
                       l.recoveredPaise === 0 && { label: "Delete", icon: Trash2, destructive: true, onClick: () => setRemoving({ t: "loan", loan: l }) },
@@ -223,7 +226,7 @@ export default function SetSalaryPage() {
 
       {open?.t === "basic" && <SalaryDialog employee={e} onClose={() => setOpen(null)} onSaved={done} />}
       {open?.t === "item" && <ItemDialog e={e} kind={open.kind} index={open.index} onClose={() => setOpen(null)} onSaved={done} />}
-      {open?.t === "loan" && <LoanDialog employeeId={e.id} onClose={() => setOpen(null)} onSaved={done} />}
+      {open?.t === "loan" && <LoanDialog loan={open.loan} employeeId={e.id} onClose={() => setOpen(null)} onSaved={done} />}
       {open?.t === "ot" && <OvertimeDialog ot={open.ot} employeeId={e.id} onClose={() => setOpen(null)} onSaved={done} />}
       <ConfirmDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} destructive
         title={removing?.t === "item" ? `Remove ${items[removing.index]?.name}?` : removing?.t === "loan" ? `Delete ${removing.loan.title}?` : "Delete this overtime?"}

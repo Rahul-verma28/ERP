@@ -229,7 +229,7 @@ export function DataStep({ complete, back, importKind, onImported }: StepProps &
               <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
                 <Upload /> Choose CSV file
               </Button>
-              <input ref={inputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} aria-label="CSV file" />
+              <input ref={inputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pick(f) }} aria-label="CSV file" />
               {fileError && <p className="text-sm text-destructive">{fileError}</p>}
             </div>
           )}

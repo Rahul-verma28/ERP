@@ -273,7 +273,8 @@ router.delete('/contacts/:id', validate(IdParam, 'params'), dynamicPermission('d
   const c = await loadInScope(req);
   const [invoices, receipts, deals] = await Promise.all([db().salesDocument.count({ where: { contactId: c.id } }), db().payment.count({ where: { contactId: c.id } }), db().deal.count({ where: { contactId: c.id } })]);
   const [bookings, tickets, bills] = await Promise.all([db().appointment.count({ where: { contactId: c.id } }), db().supportTicket.count({ where: { contactId: c.id } }), db().purchaseDocument.count({ where: { contactId: c.id } })]);
-  const docs = invoices + receipts + deals + bookings + tickets + bills;
+  const [tasks, projects, spent, income] = await Promise.all([db().task.count({ where: { contactId: c.id } }), db().taskProject.count({ where: { contactId: c.id } }), db().expense.count({ where: { contactId: c.id } }), db().income.count({ where: { contactId: c.id } })]);
+  const docs = invoices + receipts + deals + bookings + tickets + bills + tasks + projects + spent + income;
   if (docs) {
     // Customers with invoices or advances are kept for the records; they are deactivated instead
     await db().contact.update({ where: { id: c.id }, data: { isActive: false, version: { increment: 1 } } });

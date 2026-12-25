@@ -87,6 +87,24 @@ describe('direct bill', () => {
     });
   });
 
+  it('removes a supplier added by mistake, and keeps one with invoices', async () => {
+    await rolledBack(async () => {
+      const { ctx, supplier, fan } = await setup();
+      const wrong = await purchase.createSupplier(ctx, { name: 'Typed by mistake', stateCode: '09' });
+      await db().item.update({ where: { id: fan.id }, data: { preferredSupplierId: wrong.id } });
+      await purchase.deleteSupplier(ctx, wrong.id);
+      await expect(purchase.getSupplier(ctx, wrong.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+      expect((await db().item.findUniqueOrThrow({ where: { id: fan.id } })).preferredSupplierId).toBeNull();
+
+      const bill = await purchase.createPurchase(ctx, 'purchase_bill', { ...base, contactId: supplier.id, supplierRef: 'GW/900', supplierDate: today, lines: [{ itemId: fan.id, quantity: 1, unitPricePaise: 10_000, discountPaise: 0, gstRateBp: 1800 }] } as never);
+      await expect(purchase.deleteSupplier(ctx, supplier.id)).rejects.toMatchObject({ code: 'CONFLICT' });
+      expect(bill.status).toBe('unpaid');
+      // Money is still owed: they stay in the pay list
+      const v = (await purchase.getSupplier(ctx, supplier.id)).version;
+      await expect(purchase.updateSupplier(ctx, supplier.id, { isActive: false, version: v })).rejects.toMatchObject({ code: 'CONFLICT' });
+    });
+  });
+
   it('puts GST into stock cost on the composition scheme, and an unregistered supplier charges none', async () => {
     await rolledBack(async () => {
       const { ctx, supplier, fan } = await setup({ composition: true });

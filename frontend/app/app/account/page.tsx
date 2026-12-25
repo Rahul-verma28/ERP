@@ -250,7 +250,7 @@ function NameDialog({ account, onClose, onSaved }: { account: AccountOverview; o
           <FormError message={form.formError} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={form.submitting}>{form.submitting ? "Saving…" : "Save"}</Button>
+            <Button type="submit" disabled={form.submitting || squish(form.values.name) === account.profile.name}>{form.submitting ? "Saving…" : "Save"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -267,7 +267,13 @@ function ChangeContactDialog({ kind, account, onClose, onDone }: { kind: "email"
   const [sentTo, setSentTo] = React.useState("")
   const [errors, setErrors] = React.useState<Record<string, string | null>>({})
   const [busy, setBusy] = React.useState(false)
+  const [wait, setWait] = React.useState(0)
   const label = kind === "email" ? "email" : "mobile number"
+  React.useEffect(() => {
+    if (wait <= 0) return
+    const t = setTimeout(() => setWait(wait - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
 
   const check = () => {
     const e = {
@@ -278,7 +284,7 @@ function ChangeContactDialog({ kind, account, onClose, onDone }: { kind: "email"
     return !e.value && !e.password
   }
 
-  const send = async () => {
+  const send = async (again = false) => {
     if (!check()) return
     setBusy(true)
     try {
@@ -286,6 +292,9 @@ function ChangeContactDialog({ kind, account, onClose, onDone }: { kind: "email"
       setToken(out.changeToken)
       setSentTo(kind === "email" ? value.trim().toLowerCase() : `+91 ${cleanMobile(value)}`)
       setErrors({})
+      setCode("")
+      setWait(30)
+      if (again) toast.success(kind === "email" ? "A new code is on its way to that email." : "A new code is on its way by SMS.")
     } catch (e) {
       if (e instanceof ApiError && Object.keys(e.fields).length) setErrors({ value: e.fields.value ?? null, password: e.fields.password ?? null })
       else setErrors({ form: errorMessage(e) })
@@ -303,6 +312,12 @@ function ChangeContactDialog({ kind, account, onClose, onDone }: { kind: "email"
       await onDone()
       onClose()
     } catch (e) {
+      setCode("")
+      // The password check is good for ten minutes: after that the form starts again
+      if (e instanceof ApiError && e.code === "OTP_TOKEN_INVALID") {
+        setToken(null)
+        setPassword("")
+      }
       setErrors(e instanceof ApiError && e.code === "OTP_INVALID" ? { code: e.message } : { form: errorMessage(e) })
     } finally {
       setBusy(false)
@@ -339,6 +354,10 @@ function ChangeContactDialog({ kind, account, onClose, onDone }: { kind: "email"
               <span className="text-xs font-semibold">Code sent to {sentTo}</span>
               <OtpInput size="sm" value={code} onChange={setCode} onComplete={(c) => void confirm(c)} invalid={!!errors.code} />
               {errors.code && <p className="text-xs text-destructive">{errors.code}</p>}
+              <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                {wait > 0 ? <span>Send again in {wait}s</span> : <button type="button" disabled={busy} className="font-medium text-primary hover:underline" onClick={() => void send(true)}>Send a new code</button>}
+                <button type="button" disabled={busy} className="font-medium text-primary hover:underline" onClick={() => { setToken(null); setCode(""); setErrors({}) }}>Use a different {kind === "email" ? "email" : "number"}</button>
+              </p>
             </div>
           )}
           <FormError message={errors.form} />

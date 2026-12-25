@@ -77,7 +77,10 @@ function StockList() {
 
   const warehouses = (locations.data?.data ?? []).filter((l) => l.isActive)
   const filters: FilterDef[] = warehouses.length > 1 ? [{ key: "locationId", label: "Warehouse", options: warehouses.map((l) => ({ value: l.id, label: l.name })) }] : []
-  const more = can("inventory.receipt.create") ? [{ label: "Import stock from a file", href: "/app/m/inventory/import?kind=opening" }] : []
+  const more = [
+    ...(can("inventory.stock_count.create") ? [{ label: "Count all stock", href: "/app/m/inventory/import?kind=count" }] : []),
+    ...(can("inventory.receipt.create") ? [{ label: "Import stock from a file", href: "/app/m/inventory/import?kind=opening" }] : []),
+  ]
   const add = can("inventory.receipt.create") ? <Button onClick={() => setOpen({ kind: "add", row: null })}><Plus /> Add stock</Button> : undefined
 
   const target = open?.row ? { id: open.row.id, name: open.row.name, unit: open.row.unit, sku: open.row.sku, tracking: open.row.tracking, costPaise: open.row.averagePaise || null, warehouses: open.row.warehouses } : null

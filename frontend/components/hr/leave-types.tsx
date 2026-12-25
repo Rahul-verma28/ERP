@@ -87,6 +87,9 @@ export function LeaveTypes() {
   const edit = can("hr.setup.edit")
   const [version, setVersion] = React.useState(0)
   const [editing, setEditing] = React.useState<LeaveType | null>(null)
+  // On a phone the form sits above the list: bring it into view when a row is edited
+  const formBox = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => { if (editing) formBox.current?.scrollIntoView({ block: "nearest" }) }, [editing])
   const [deleting, setDeleting] = React.useState<LeaveType | null>(null)
   const reload = () => { setVersion((v) => v + 1); void look.reload() }
   async function toggle(t: LeaveType) {
@@ -102,7 +105,7 @@ export function LeaveTypes() {
   ]
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
-      {edit && <div className="xl:sticky xl:top-4"><LeaveTypeForm key={editing?.id ?? "new"} editing={editing} onDone={() => { setEditing(null); reload() }} /></div>}
+      {edit && <div ref={formBox} className="scroll-mt-20 xl:sticky xl:top-4"><LeaveTypeForm key={editing?.id ?? "new"} editing={editing} onDone={() => { setEditing(null); reload() }} /></div>}
       <DataList<LeaveType>
         id="hr-leave-types"
         load={localList(async () => (await api.get<{ data: LeaveType[] }>("/hr/leave-types")).data, (t, q) => `${t.name} ${t.code} ${t.description ?? ""}`.toLowerCase().includes(q), {

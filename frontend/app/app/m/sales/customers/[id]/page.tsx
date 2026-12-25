@@ -5,7 +5,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { BookOpen, Copy, FilePlus2, FileText, Globe, Handshake, IndianRupee, MessageCircle, MessageSquare, Pencil, Phone, Printer, Trash2 } from "lucide-react"
+import { ArchiveRestore, BookOpen, Copy, FilePlus2, FileText, Globe, Handshake, IndianRupee, MessageCircle, MessageSquare, Pencil, Phone, Printer, Trash2 } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ActionMenu, BackLink, DetailHeader, DetailList, Pill, Section, StatGrid, Tabs } from "@/components/page-parts"
@@ -136,6 +136,15 @@ function CustomerPage() {
   const limit = c?.creditLimitPaise ?? null
   const used = limit ? Math.round((Math.max(0, balance) / limit) * 100) : null
   const openingLocked = !!opening && opening.paidPaise > 0
+  const makeActive = async () => {
+    try {
+      await api.patch(`/contacts/${c!.id}`, { isActive: true, version: c!.version })
+      toast.success(`${c!.companyName || c!.name} is active again`)
+      refresh()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
   const refresh = () => { setVersion((v) => v + 1); void contact.reload() }
   const message = encodeURIComponent(`Statement from ${me?.tenant?.name}: ${balance < 0 ? `${formatPaise(-balance)} is in your favour` : `${formatPaise(balance)} is due`}. Thank you.`)
   const priceList = c?.priceListId ? priceLists.data?.data.find((p) => p.id === c.priceListId)?.name : null
@@ -176,7 +185,8 @@ function CustomerPage() {
                 !openingLocked && can("billing.invoice.approve") && { label: opening ? "Edit opening balance" : "Add opening balance", icon: BookOpen, onClick: () => setDialog("opening") },
                 opening && opening.paidPaise < opening.totalPaise && can("billing.payment.create") && { label: "Payment on opening balance", icon: IndianRupee, onClick: () => setDialog("opening-payment") },
                 "-",
-                can("crm.contact.delete") && { label: "Delete customer", icon: Trash2, destructive: true, onClick: () => setDialog("delete") },
+                !c.isActive && can("crm.contact.edit") && { label: "Make active", icon: ArchiveRestore, onClick: () => void makeActive() },
+                can("crm.contact.delete") && c.isActive && { label: "Delete customer", icon: Trash2, destructive: true, onClick: () => setDialog("delete") },
               ]} />
             </>}
           />

@@ -107,7 +107,7 @@ export function LogoUpload({ value, onChange, disabled }: { value: string; onCha
         </div>
         {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
-      <input ref={inputRef} type="file" accept={TYPES.join(",")} className="hidden" aria-label="Logo file" onChange={(e) => void take(e.target.files?.[0] ?? undefined)} />
+      <input ref={inputRef} type="file" accept={TYPES.join(",")} className="hidden" aria-label="Logo file" onChange={(e) => { void take(e.target.files?.[0] ?? undefined); e.target.value = "" }} />
     </div>
   )
 }

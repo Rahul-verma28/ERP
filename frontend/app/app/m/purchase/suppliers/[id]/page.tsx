@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
-import { AlarmClock, BookOpen, FilePlus2, FileText, IndianRupee, MessageCircle, Pencil, Phone, ShoppingCart, Undo2, Wallet } from "lucide-react"
+import { AlarmClock, Archive, ArchiveRestore, BookOpen, FilePlus2, FileText, IndianRupee, MessageCircle, Pencil, Phone, ShoppingCart, Undo2, Wallet } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { EmptyState, StatusBadge } from "@/components/common"
@@ -14,7 +14,8 @@ import { SupplierDialog } from "@/components/supplier-dialog"
 import { methodLabel } from "@/components/pay-supplier"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
-import { api } from "@/lib/api"
+import { toast } from "sonner"
+import { api, errorMessage } from "@/lib/api"
 import { formatDate, formatPaise, plural } from "@/lib/format"
 import { stateName } from "@contracts/validation"
 import { invoiceStatus, returnStatus, type Supplier } from "@/lib/purchase"
@@ -103,6 +104,15 @@ function SupplierPage() {
     { key: "amount", header: "Amount", align: "right", csv: (r) => r.amountPaise / 100, cell: (r) => money(r.amountPaise, cn("font-semibold", r.reversed && "text-muted-foreground line-through")) },
     { key: "status", header: "Status", csv: (r) => (r.reversed ? "Reversed" : "Paid"), cell: (r) => <Pill color={r.reversed ? "slate" : "emerald"}>{r.reversed ? "Reversed" : "Paid"}</Pill> },
   ]
+  const setActive = async (isActive: boolean) => {
+    try {
+      await api.patch(`/suppliers/${s.id}`, { isActive, version: s.version })
+      toast.success(`${name} is ${isActive ? "active again" : "inactive"}`)
+      void res.reload()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
   const docMatch = (r: Doc, q: string) => `${r.number} ${r.supplierRef ?? ""} ${r.sourceNumber ?? ""} ${r.items ?? ""}`.toLowerCase().includes(q)
 
   return (
@@ -122,6 +132,8 @@ function SupplierPage() {
             can("inventory.supplier.edit") && { label: "Edit supplier", icon: Pencil, onClick: () => setEditing(true) },
             canBill && { label: "Return goods", icon: Undo2, href: `/app/m/purchase/new?kind=purchase_return&supplier=${s.id}` },
             me?.tenant?.purchaseOrders && can("inventory.purchase_order.create") && { label: "New purchase order", icon: ShoppingCart, href: `/app/m/purchase/new?kind=purchase_order&supplier=${s.id}` },
+            "-",
+            can("inventory.supplier.edit") && (s.isActive ? { label: "Make inactive", icon: Archive, onClick: () => void setActive(false) } : { label: "Make active", icon: ArchiveRestore, onClick: () => void setActive(true) }),
           ]} />
         </>}
       />

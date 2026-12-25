@@ -15,7 +15,7 @@ import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
 import { downloadCsv, parseCsv } from "@/lib/csv"
-import { qty, type BatchRow, type StockEntry, type StockLocation } from "@/lib/inventory"
+import { qty, type BatchRow, type StockEntry, type StockLocation, type StockRow } from "@/lib/inventory"
 import { todayInIndia } from "@contracts/validation"
 import { PageLoading, NoAccessPage } from "@/components/page-states"
 
@@ -25,7 +25,7 @@ import { PageLoading, NoAccessPage } from "@/components/page-states"
 type Kind = "opening" | "count"
 const TEMPLATE: Record<Kind, (string | number)[][]> = {
   opening: [["Item", "Quantity", "Cost per unit", "Batch", "Expiry", "Serial numbers"], ["Ceiling fan", 20, 1450, "", "", ""], ["Cough syrup 100ml", 50, 62.5, "B2311", "2027-03-31", ""], ["Phone X1", 2, 9800, "", "", "IMEI001 IMEI002"]],
-  count: [["Item", "Batch", "Counted"], ["Ceiling fan", "", 18], ["Cough syrup 100ml", "B2311", 47]],
+  count: [["Item", "Batch", "Counted"]],
 }
 const MAX_ROWS = 2000
 
@@ -36,9 +36,9 @@ interface Row { n: number; ref: string; item: Item | null; quantity: number; rat
 function isoDate(v: string) {
   const s = v.trim()
   if (!s) return null
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
   const m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/)
-  return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : "bad"
+  const iso = m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : s
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && new Date(`${iso}T00:00:00Z`).toJSON()?.slice(0, 10) === iso ? iso : "bad"
 }
 
 function ImportStock() {
@@ -60,6 +60,9 @@ function ImportStock() {
   if (!locations.data) return <PageLoading />
 
   async function read(f: File) {
+    try { await readRows(f) } catch (err) { setRows(null); setFileError(errorMessage(err)) }
+  }
+  async function readRows(f: File) {
     setFileError(null)
     setRows(null)
     if (!/\.csv$/i.test(f.name)) return setFileError("Use a .csv file. In Excel: File › Save as › CSV (Comma delimited).")
@@ -68,16 +71,19 @@ function ImportStock() {
     if (body.length > MAX_ROWS) return setFileError(`This file has ${body.length} rows; import up to ${MAX_ROWS} at a time.`)
     const col = (name: string) => header.findIndex((h) => h.trim().toLowerCase() === name)
     const c = { item: col("item"), qty: col(kind === "count" ? "counted" : "quantity"), cost: col("cost per unit"), batch: col("batch"), expiry: col("expiry"), serials: col("serial numbers") }
-    if (c.item < 0 || c.qty < 0 || (kind === "opening" && c.cost < 0)) return setFileError(`Columns needed: ${TEMPLATE[kind][0].join(", ")}. Download the template to start from.`)
+    if (c.item < 0 || c.qty < 0 || (kind === "opening" && c.cost < 0)) return setFileError(`Columns needed: ${TEMPLATE[kind][0].join(", ")}. Download the ${kind === "count" ? "count sheet" : "template"} to start from.`)
     const refs = [...new Set(body.map((r) => (r[c.item] ?? "").trim()).filter(Boolean))]
     const matched = refs.length ? (await api.post<{ data: Record<string, Item | null> }>("/stock/import/resolve", { refs })).data : {}
     const batchCache = new Map<string, BatchRow[]>()
     const out: Row[] = []
+    const seen = new Map<string, number>()
     for (const [i, r] of body.entries()) {
       const ref = (r[c.item] ?? "").trim()
       const item = ref ? matched[ref] ?? null : null
-      const quantity = Number((r[c.qty] ?? "").replace(/,/g, ""))
-      const cost = c.cost >= 0 ? Number((r[c.cost] ?? "").replace(/[₹,\s]/g, "")) : NaN
+      // An empty cell is "not filled", never 0: a blank count must not wipe the item's stock
+      const num = (v: string | undefined) => { const s = (v ?? "").replace(/[₹,\s]/g, ""); return s ? Number(s) : NaN }
+      const quantity = num(r[c.qty])
+      const cost = c.cost >= 0 ? num(r[c.cost]) : NaN
       const batch = c.batch >= 0 ? (r[c.batch] ?? "").trim() : ""
       const expiry = c.expiry >= 0 ? isoDate(r[c.expiry] ?? "") : null
       const serials = c.serials >= 0 ? parseSerials(r[c.serials] ?? "") : []
@@ -85,6 +91,8 @@ function ImportStock() {
       let batchId: string | undefined
       if (!ref) problem = "No item"
       else if (!item) problem = "No item with this name, SKU or barcode"
+      else if (kind === "count" && !(r[c.qty] ?? "").trim()) problem = "Not counted: left as it is"
+      else if (kind === "count" && !(quantity >= 0)) problem = "The count must be a number, 0 or more"
       else if (!(quantity >= 0) || (kind === "opening" && !(quantity > 0))) problem = "Quantity must be a number above 0"
       else if (kind === "opening" && !(cost >= 0)) problem = "Cost must be a number"
       else if (expiry === "bad") problem = "Expiry must be like 2027-03-31 or 31-03-2027"
@@ -96,9 +104,38 @@ function ImportStock() {
         batchId = batchCache.get(item!.id)!.find((b) => b.number === batch)?.id
         if (!batchId) problem = `No stock in batch ${batch} here`
       }
+      if (!problem && kind === "count") {
+        const key = `${item!.id}|${batchId ?? ""}`
+        const first = out.find((o) => o.n === seen.get(key))
+        // Which of the two is right is not ours to guess, so neither is posted
+        if (first) problem = first.problem = `Rows ${first.n} and ${i + 2} are the same item: keep one with the full count`
+        else seen.set(key, i + 2)
+      }
       out.push({ n: i + 2, ref, item, quantity, ratePaise: cost >= 0 ? Math.round(cost * 100) : null, batch, expiry: expiry === "bad" ? null : expiry, serials, batchId, problem })
     }
     setRows(out)
+  }
+
+  /** The count sheet: every item of this warehouse, batch by batch, with an empty Counted column to fill */
+  async function countSheet() {
+    setBusy(true)
+    setFileError(null)
+    try {
+      const items = (await api.get<{ data: StockRow[] }>(`/stock?locationId=${at}`)).data.filter((i) => i.tracking !== "serial")
+      const lines: (string | number)[][] = []
+      for (const i of items) {
+        // Excel drops the zeros in front of an all-number code, so those go by name
+        const ref = i.sku && !/^[\d.]+$/.test(i.sku) ? i.sku : i.name
+        if (i.tracking !== "batch") { lines.push([ref, i.name, "", i.quantity, ""]); continue }
+        const batches = (await api.get<{ data: BatchRow[] }>(`/stock/items/${i.id}/batches?locationId=${at}&expired=true`)).data
+        for (const b of batches) lines.push([ref, i.name, b.number, b.quantity, ""])
+      }
+      downloadCsv("stock-count.csv", [["Item", "Name", "Batch", "In books", "Counted"], ...lines])
+    } catch (err) {
+      setFileError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
   }
 
   const good = (rows ?? []).filter((r) => !r.problem)
@@ -124,8 +161,8 @@ function ImportStock() {
 
   return (
     <>
-      <Link href="/app/m/inventory" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {kind === "count" ? "Stock count" : "Stock"}</Link>
-      <PageHeader title={kind === "count" ? "Import a stock count" : "Import opening stock"} description="Fill the template in Excel, save it as CSV, and upload it. Items match by SKU, barcode or exact name." />
+      <Link href="/app/m/inventory" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Stock</Link>
+      <PageHeader title={kind === "count" ? "Import a stock count" : "Import opening stock"} description={kind === "count" ? "Download the count sheet, fill Counted in Excel, save it as CSV and choose it here. Rows left empty change nothing." : "Fill the template in Excel, save it as CSV, and upload it. Items match by SKU, barcode or exact name."} />
       <Card>
         <CardContent className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
@@ -137,17 +174,17 @@ function ImportStock() {
               </Field>
             )}
             {kind === "opening" && <Field label="Opening date"><Input type="date" value={date} max={todayInIndia()} onChange={(e) => setDate(e.target.value)} /></Field>}
-            <Button variant="outline" onClick={() => downloadCsv(`${kind === "count" ? "stock-count" : "opening-stock"}-template.csv`, TEMPLATE[kind])}><Download /> Template</Button>
+            {kind === "count" ? <Button variant="outline" disabled={busy || !at} onClick={() => void countSheet()}><Download /> Download count sheet</Button> : <Button variant="outline" onClick={() => downloadCsv("opening-stock-template.csv", TEMPLATE.opening)}><Download /> Template</Button>}
           </div>
           <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed p-8 text-sm text-muted-foreground hover:bg-muted/50">
             <Upload className="size-5" />
             <span>Choose a .csv file</span>
-            <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} />
+            <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void read(f) }} />
           </label>
           <FormError message={fileError} />
           {rows && (
             <>
-              <p className="text-sm"><span className="font-medium">{good.length}</span> ready · <span className={bad.length ? "font-medium text-destructive" : ""}>{bad.length} to fix</span></p>
+              <p className="text-sm"><span className="font-medium">{good.length}</span> ready · <span className={bad.length ? "font-medium text-destructive" : ""}>{bad.length} left out</span></p>
               <div className="max-h-96 overflow-auto rounded-2xl border">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-card">
@@ -174,7 +211,7 @@ function ImportStock() {
                   </tbody>
                 </table>
               </div>
-              {bad.length > 0 && <p className="text-xs text-muted-foreground">Rows to fix are left out. Fix them in the file and import them again.</p>}
+              {bad.length > 0 && <p className="text-xs text-muted-foreground">{kind === "count" ? "These rows change nothing. Fix them in the file and choose it again if they should count." : "Rows with a problem are left out. Fix them in the file and choose it again."}</p>}
               <FormError message={error} />
               <div className="flex justify-end"><Button disabled={busy || !good.length} onClick={post}>{busy ? "Posting…" : `Post ${good.length} row${good.length === 1 ? "" : "s"}`}</Button></div>
             </>

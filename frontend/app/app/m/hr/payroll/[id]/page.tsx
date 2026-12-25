@@ -148,7 +148,7 @@ export default function PayrollRunPage() {
     { key: "employee", header: "Employee", hideable: false, sort: (p) => p.employee ?? "", csv: (p) => p.employee ?? "", cell: (p) => <span className="flex items-center gap-2.5"><Avatar name={p.employee ?? ""} className="size-8" /><span><Link href={`/app/m/hr/employees/${p.employeeId}`} onClick={(e) => e.stopPropagation()} className="block font-medium hover:underline">{p.employee}</Link><span className="font-mono text-xs text-muted-foreground">{p.employeeCode}</span></span></span> },
     { key: "days", header: "Days paid", align: "right", csv: (p) => p.payableDays, cell: (p) => <span className="tabular-nums">{p.payableDays}<span className="text-muted-foreground">/{p.daysInMonth}</span>{p.lopDays ? <span className="block text-xs text-destructive">{p.lopDays} LOP</span> : null}</span> },
     { key: "basic", header: "Basic", align: "right", csv: (p) => p.basicPaise / 100, cell: (p) => <span className="tabular-nums">{formatPaise(p.basicPaise)}</span> },
-    { key: "allow", header: "Allowances", align: "right", csv: (p) => (p.grossPaise - p.basicPaise) / 100, cell: (p) => <span className="tabular-nums">{formatPaise(p.grossPaise - p.basicPaise - sum(p.earnings, "overtime"))}</span> },
+    { key: "allow", header: "Allowances", align: "right", csv: (p) => (p.grossPaise - p.basicPaise - sum(p.earnings, "overtime")) / 100, cell: (p) => <span className="tabular-nums">{formatPaise(p.grossPaise - p.basicPaise - sum(p.earnings, "overtime"))}{sum(p.earnings, "overtime") > 0 && <span className="block text-xs text-muted-foreground">+ {formatPaise(sum(p.earnings, "overtime"))} overtime</span>}</span> },
     { key: "ot", header: "Overtime", align: "right", defaultHidden: true, csv: (p) => sum(p.earnings, "overtime") / 100, cell: (p) => <span className="tabular-nums">{formatPaise(sum(p.earnings, "overtime"))}</span> },
     { key: "gross", header: "Gross", align: "right", sort: (p) => p.grossPaise, csv: (p) => p.grossPaise / 100, cell: (p) => <span className="font-medium text-success tabular-nums ">{formatPaise(p.grossPaise)}</span> },
     { key: "pf", header: "PF + ESI + PT", align: "right", csv: (p) => (sum(p.deductions, "pf") + sum(p.deductions, "esi") + sum(p.deductions, "pt")) / 100, cell: (p) => <span className="text-danger tabular-nums ">{formatPaise(sum(p.deductions, "pf") + sum(p.deductions, "esi") + sum(p.deductions, "pt"))}</span> },
@@ -187,7 +187,7 @@ export default function PayrollRunPage() {
           <ActionMenu items={[
             run.status === "processed" && unpaid.length === slips.length && can("hr.payroll.approve") && { label: "Reopen to change", icon: Unlock, onClick: () => void act("reopen", "Payroll is a draft again") },
             "-",
-            run.paidPaise === 0 && can("hr.payroll.create") && { label: "Delete payroll", icon: Trash2, destructive: true, onClick: () => setConfirm({ title: "Delete this payroll?", description: "All its payslips go too.", label: "Delete payroll", destructive: true, run: async () => { await api.delete(`/hr/payroll/${run.id}`); router.push("/app/m/hr/payroll") } }) },
+            run.paidPaise === 0 && can("hr.payroll.create") && { label: "Delete payroll", icon: Trash2, destructive: true, onClick: () => setConfirm({ title: "Delete this payroll?", description: "All its payslips go too.", label: "Delete payroll", destructive: true, run: async () => { await api.delete(`/hr/payroll/${run.id}`); router.push("/app/m/hr/payroll"); return "left" } }) },
           ]} />
         </>}
       />
@@ -218,7 +218,7 @@ export default function PayrollRunPage() {
       {paying && <PayDialog run={run} slips={paying} onClose={() => setPaying(null)} onSaved={() => { setPaying(null); refresh() }} />}
       {adjusting && <AdjustDialog slip={adjusting} onClose={() => setAdjusting(null)} onSaved={() => { setAdjusting(null); refresh() }} />}
       <ConfirmDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)} destructive={confirm?.destructive} title={confirm?.title ?? ""} description={confirm?.description} confirmLabel={confirm?.label ?? "OK"}
-        onConfirm={async () => { try { await confirm!.run(); toast.success("Done"); refresh() } catch (e) { toast.error(errorMessage(e)) } }} />
+        onConfirm={async () => { try { const r = await confirm!.run(); toast.success("Done"); if (r !== "left") refresh() } catch (e) { toast.error(errorMessage(e)) } }} />
       <div className="grid gap-5 lg:grid-cols-[1fr_320px] print:hidden">
         <RecordHistory kind="payroll" id={run.id} refText={(run as unknown as { id: string; number?: string | null; createdAt?: string; updatedAt?: string }).number ?? null} created={{ at: (run as unknown as { id: string; number?: string | null; createdAt?: string; updatedAt?: string }).createdAt }} />
         <AboutCard id={run.id} createdAt={(run as unknown as { id: string; number?: string | null; createdAt?: string; updatedAt?: string }).createdAt} updatedAt={(run as unknown as { id: string; number?: string | null; createdAt?: string; updatedAt?: string }).updatedAt} className="h-fit" />

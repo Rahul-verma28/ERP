@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Prisma, type SalesDocKind, type SalesDocument } from '@prisma/client';
 import { db } from '../../kernel/db';
+import { rupees } from '../../kernel/money';
 import { AppError, notFound } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { randomToken } from '../../kernel/crypto';
@@ -331,7 +332,6 @@ export async function checkCreditLimit(contactId: string | null, addingPaise: bi
   if (withDefaults(tenant?.preferences).sales.creditLimit === 'allow') return;
   const owes = await customerOwes(contactId);
   if (owes + addingPaise <= contact.creditLimitPaise) return;
-  const rupees = (p: bigint) => `₹${(Number(p) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   throw new AppError('CONFLICT', `This takes the customer over their credit limit of ${rupees(contact.creditLimitPaise)}. They owe ${rupees(owes)}, and this bill adds ${rupees(addingPaise)}.`, { creditLimit: true });
 }
 
@@ -446,7 +446,7 @@ export async function recordPayment(ctx: TenantCtx, id: string, input: z.infer<t
   if (!['issued', 'partially_paid'].includes(doc.status)) throw new AppError('CONFLICT', 'Payments can only be recorded on issued, unpaid invoices.');
   const balance = doc.totalPaise - doc.paidPaise;
   if (BigInt(input.amountPaise) > balance) {
-    throw new AppError('VALIDATION_FAILED', `Amount is more than the balance due (₹${(Number(balance) / 100).toFixed(2)}).`, { fields: { amountPaise: 'More than balance due' } });
+    throw new AppError('VALIDATION_FAILED', `Amount is more than the balance due (${rupees(balance)}).`, { fields: { amountPaise: 'More than balance due' } });
   }
   const tenant = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { fyStartMonth: true } });
   const { number } = await allocateNumber(ctx.tenantId, 'receipt', tenant.fyStartMonth);
@@ -610,9 +610,9 @@ export async function useAdvance(ctx: TenantCtx, invoiceId: string, input: z.inf
   if (!advance || !usable) throw new AppError('VALIDATION_FAILED', "Choose an advance from this invoice's customer.", { fields: { paymentId: 'Not available' } });
   const left = advance.amountPaise - advance.adjustments.reduce((sum, a) => sum + a.amountPaise, 0n);
   const amount = BigInt(input.amountPaise);
-  if (amount > left) throw new AppError('VALIDATION_FAILED', `Only ₹${(Number(left) / 100).toFixed(2)} is left in this advance.`, { fields: { amountPaise: 'More than the advance left' } });
+  if (amount > left) throw new AppError('VALIDATION_FAILED', `Only ${rupees(left)} is left in this advance.`, { fields: { amountPaise: 'More than the advance left' } });
   const due = doc.totalPaise - doc.paidPaise;
-  if (amount > due) throw new AppError('VALIDATION_FAILED', `Amount is more than the balance due (₹${(Number(due) / 100).toFixed(2)}).`, { fields: { amountPaise: 'More than balance due' } });
+  if (amount > due) throw new AppError('VALIDATION_FAILED', `Amount is more than the balance due (${rupees(due)}).`, { fields: { amountPaise: 'More than balance due' } });
   const adjustment = await db().advanceAdjustment.create({ data: { tenantId: ctx.tenantId, paymentId: advance.id, documentId: doc.id, amountPaise: amount, createdBy: ctx.userId } });
   await setPaid(doc, doc.paidPaise + amount);
   await audit({ action: 'billing.advance.use', entity: 'advance_adjustment', entityId: adjustment.id, after: { advance: advance.number, invoice: doc.number, amountPaise: input.amountPaise } });
@@ -624,9 +624,9 @@ async function useCredit(ctx: TenantCtx, doc: SalesDocument, creditNoteId: strin
   const usable = note && note.kind === 'credit_note' && note.status === 'issued' && note.contactId === doc.contactId && !!doc.contactId && inScope(ctx, note, SCOPE_FIELDS);
   if (!note || !usable) throw new AppError('VALIDATION_FAILED', "Choose a credit note from this invoice's customer.", { fields: { paymentId: 'Not available' } });
   const left = note.totalPaise - note.paidPaise;
-  if (amount > left) throw new AppError('VALIDATION_FAILED', `Only ₹${(Number(left) / 100).toFixed(2)} is left on this credit note.`, { fields: { amountPaise: 'More than the credit left' } });
+  if (amount > left) throw new AppError('VALIDATION_FAILED', `Only ${rupees(left)} is left on this credit note.`, { fields: { amountPaise: 'More than the credit left' } });
   const due = doc.totalPaise - doc.paidPaise;
-  if (amount > due) throw new AppError('VALIDATION_FAILED', `Amount is more than the balance due (₹${(Number(due) / 100).toFixed(2)}).`, { fields: { amountPaise: 'More than balance due' } });
+  if (amount > due) throw new AppError('VALIDATION_FAILED', `Amount is more than the balance due (${rupees(due)}).`, { fields: { amountPaise: 'More than balance due' } });
   const adjustment = await db().advanceAdjustment.create({ data: { tenantId: ctx.tenantId, creditNoteId: note.id, documentId: doc.id, amountPaise: amount, createdBy: ctx.userId } });
   await setPaid(doc, doc.paidPaise + amount, doc.creditedPaise + amount);
   await setCreditUsed(note, note.paidPaise + amount);

@@ -95,9 +95,9 @@ function ReadBillDialog({ each, onClose }: { each: number | null; onClose: () =>
         >
           {busy ? <Loader2 className="size-6 animate-spin text-primary" /> : <FileUp className="size-6 text-primary" />}
           <span className="text-sm font-semibold">{stage === "upload" ? "Uploading…" : stage === "read" ? "Reading the bill… (about 5 seconds)" : file ? file.name : "Drop the bill here, or choose a file"}</span>
-          <span className="text-xs text-muted-foreground">Photo (JPG, PNG, WebP) or PDF · up to 8 MB · on a phone the camera opens</span>
+          <span className="text-xs text-muted-foreground">Photo (JPG, PNG, WebP) or PDF · up to 8 MB · on a phone you can take a photo</span>
         </button>
-        <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" className="hidden" onChange={(e) => choose(e.target.files?.[0])} />
+        <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={(e) => { choose(e.target.files?.[0]); e.target.value = "" }} />
         {problem && <p className="text-sm text-destructive">{problem}</p>}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>

@@ -304,7 +304,7 @@ export function TwoStepRow({ account, onChanged }: { account: AccountOverview; o
         )
       }
     >
-      <TurnOffDialog open={off} onClose={() => setOff(false)} onDone={onChanged} />
+      {off && <TurnOffDialog open onClose={() => setOff(false)} onDone={onChanged} />}
     </Row>
   )
 }
@@ -396,6 +396,7 @@ export function BackupCodesRow({ account, onChanged }: { account: AccountOvervie
             setAsking(false)
             setCodes(null)
             setError(null)
+            setPassword("")
           }
         }}
       >

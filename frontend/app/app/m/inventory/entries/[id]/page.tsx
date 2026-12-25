@@ -8,6 +8,7 @@ import { CancelTransferDialog } from "@/components/inventory/cancel-transfer"
 import { BackLink, DetailHeader, Pill, Section, StatGrid, Steps, type Step } from "@/components/page-parts"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { FileChip } from "@/components/file-field"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
@@ -65,6 +66,7 @@ export default function StockEntryPage({ params }: { params: Promise<{ id: strin
         { label: "Warehouse", value: e.toLocation ? `${e.location} → ${e.toLocation}` : e.location },
       ]} />
       {e.note && <Section title="Note"><p className="text-sm whitespace-pre-wrap">{e.note}</p></Section>}
+      {e.attachmentUrl && <Section title={e.kind === "adjustment" ? "Photo proof" : "Challan or bill"}><FileChip value={e.attachmentUrl} className="max-w-md" /></Section>}
       <Section title="Items" flush>
         <div className="overflow-x-auto px-5 py-2">
           <Table className="text-sm">

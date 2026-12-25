@@ -60,7 +60,13 @@ Legend: `[x]` done · `[~]` partly done · `[ ]` not started
 - Fixed, lost what was typed: message text in Settings > Notifications when a switch was saved with it; stock typed for one kind of entry going out with another; a checklist step or skill not yet added.
 - Fixed, blocked a normal case: a part payment from a bill (customer and supplier).
 - One open offer for each candidate. A broken link shows "Not found". Errors name the field. Saved mobiles show their 10 digits.
-- Not checked with real data: payroll runs, stock count, files uploaded in forms, sign-in changes (email, mobile, password, two-step).
+- [x] Payroll run worked out, adjusted, paid, undone and deleted for 9 people; a loan can now be edited (`PUT /hr/loans/:id`), its agreement opened, and overtime no longer counts twice in the payroll CSV.
+- [x] Stock count file: a blank Counted leaves the stock alone (it was read as 0); repeated items, text and wrong dates are refused; the count page is linked from Stock and gives a count sheet to fill.
+- [x] Saved proofs and bills can be opened again on receipts, supplier payments, purchases, stock entries, income and sales invoices; deleting an attached file asks first; a phone can pick a gallery photo or PDF of a bill.
+- [x] Suppliers can be deleted (`DELETE /suppliers/:id`, unused only) or made inactive (nothing owed either way); inactive customers can be made active again.
+- [x] Email, mobile, password and two-step changed end to end; the email and mobile box can send a new code or go back to change the address.
+- [x] Reversing a supplier payment from the bill asks first; amounts in server messages use Indian commas (`kernel/money.ts`).
+- Not checked by hand: counting items kept in batches (the demo has none), and the leave proof, appointment file, resume and employee photo boxes (same shared file box as the ones checked).
 
 **Screen check (23 Dec, every existing page, no new feature)**
 

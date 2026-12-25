@@ -130,5 +130,5 @@ export interface PurchaseDoc {
   createdAt: string
   lines: PurchaseLine[]
   children?: { id: string; kind: PurchaseKind; number: string; status: string; issueDate: string; totalPaise: number }[]
-  payments?: { id: string; number: string; amountPaise: number; method: string; reference: string | null; paidOn: string; reversesId: string | null; reversed: boolean }[]
+  payments?: { id: string; number: string; amountPaise: number; method: string; reference: string | null; paidOn: string; attachmentUrl?: string | null; reversesId: string | null; reversed: boolean }[]
 }

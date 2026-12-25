@@ -4,6 +4,7 @@ import * as React from "react"
 import { toast } from "sonner"
 import { ExternalLink, FileSpreadsheet, FileText, ImageIcon, Loader2, Paperclip, Trash2, Upload, UserRound, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { ConfirmDialog } from "@/components/common"
 import { errorMessage } from "@/lib/api"
 import { ACCEPT, attachFiles, checkFile, formatSize, LIMIT_TEXT, listFiles, removeFile, uploadFile, useFileLink, type FileKind, type FileScope, type UploadedFile } from "@/lib/files"
 import { cn } from "@/lib/utils"
@@ -222,10 +223,11 @@ export function AttachmentsField({
   const [saved, setSaved] = React.useState<UploadedFile[] | null>(entityId ? null : [])
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const [removing, setRemoving] = React.useState<UploadedFile | null>(null)
   React.useEffect(() => {
     if (!entityId) return
     let live = true
-    listFiles(entityType, entityId, { field, scope }).then((r) => live && setSaved(r.data)).catch(() => live && setSaved([]))
+    listFiles(entityType, entityId, { field, scope }).then((r) => live && setSaved(r.data)).catch(() => { if (live) { setSaved([]); setError("The files could not be loaded. Refresh the page to try again.") } })
     return () => {
       live = false
     }
@@ -243,7 +245,7 @@ export function AttachmentsField({
   async function pick(list: FileList | File[]) {
     const chosen = [...list].slice(0, Math.max(0, max - files.length))
     if (!chosen.length) return setError(`Up to ${max} files`)
-    setError(null)
+    setError([...list].length > chosen.length ? `Up to ${max} files: only the first ${chosen.length} of these ${chosen.length === 1 ? "was" : "were"} added` : null)
     setBusy(true)
     const added: UploadedFile[] = []
     for (const file of chosen) {
@@ -280,7 +282,7 @@ export function AttachmentsField({
       ) : (
         files.length > 0 && (
           <div className={cn("grid gap-2", kind === "image" ? "grid-cols-2 sm:grid-cols-3" : "")}>
-            {files.map((f) => <FileChip key={f.id} value={f.ref} onRemove={disabled ? undefined : () => void remove(f)} />)}
+            {files.map((f) => <FileChip key={f.id} value={f.ref} onRemove={disabled ? undefined : () => (entityId ? setRemoving(f) : void remove(f))} />)}
           </div>
         )
       )}
@@ -294,6 +296,7 @@ export function AttachmentsField({
         </button>
       )}
       {disabled && !files.length && <p className="text-sm text-muted-foreground">No files.</p>}
+      <ConfirmDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} destructive title={`Remove ${removing?.name}?`} description="The file is deleted for everyone and can't be brought back." confirmLabel="Remove file" onConfirm={() => remove(removing!)} />
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   )

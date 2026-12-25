@@ -69,6 +69,13 @@ describe('hr & payroll', () => {
       const paid = await pay.paySalaries(ctx, run.id, pay.PayInput.parse({ paidOn: '2026-10-01', accountId: bank.id }));
       expect(paid.status).toBe('paid');
 
+      // The instalment and the agreement can be put right after the money is given; the amount cannot
+      const loan = (await pay.listLoans(ctx, e.id)).data[0];
+      const fix = { title: loan.title, kind: loan.kind, startsMonth: '2026-10' };
+      expect((await pay.updateLoan(ctx, loan.id, pay.LoanPatch.parse({ ...fix, emiPaise: 50_000, reason: 'Asked for less' }))).emiPaise).toBe(50_000n);
+      await expect(pay.updateLoan(ctx, loan.id, pay.LoanPatch.parse({ ...fix, emiPaise: 400_000 }))).rejects.toThrow('more than the amount');
+      expect((await pay.listLoans(ctx, e.id)).data[0].leftPaise).toBe(200_000n);
+
       // The books stay balanced and the bank paid the net salary (and the advance)
       const tb = await books.trialBalance(ctx, { from: '2026-04-01', to: '2026-10-31' });
       expect(tb.debitPaise).toBe(tb.creditPaise);

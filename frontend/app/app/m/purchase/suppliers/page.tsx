@@ -4,13 +4,15 @@ import { ActionMenu, Pill } from "@/components/page-parts"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { AlarmClock, BookOpen, CalendarDays, Eye, FilePlus2, FileText, IndianRupee, Mail, MapPin, MessageCircle, Pencil, Phone, Plus, Receipt, Truck, Users } from "lucide-react"
+import { toast } from "sonner"
+import { AlarmClock, Archive, ArchiveRestore, BookOpen, CalendarDays, Eye, FilePlus2, FileText, IndianRupee, Mail, MapPin, MessageCircle, Pencil, Phone, Plus, Receipt, Trash2, Truck, Users } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { EmptyState } from "@/components/common"
+import { ConfirmDialog, EmptyState } from "@/components/common"
 import { DataList, type Column, type ViewPreset } from "@/components/data-list"
 import { SupplierDialog } from "@/components/supplier-dialog"
 import { SummaryCards } from "@/components/summary-cards"
 import { RecordView } from "@/components/record-view"
+import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { formatDate, formatPaise, initials, plural } from "@/lib/format"
 import { stateName } from "@contracts/validation"
@@ -36,7 +38,17 @@ export default function SuppliersPage() {
   const [adding, setAdding] = React.useState(false)
   const [editing, setEditing] = React.useState<Supplier | null>(null)
   const [viewing, setViewing] = React.useState<Supplier | null>(null)
+  const [deleting, setDeleting] = React.useState<Supplier | null>(null)
   const [version, setVersion] = React.useState(0)
+  const setActive = async (s: Supplier, isActive: boolean) => {
+    try {
+      await api.patch(`/suppliers/${s.id}`, { isActive, version: s.version })
+      toast.success(`${s.companyName || s.name} is ${isActive ? "active again" : "inactive"}`)
+      setVersion((n) => n + 1)
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
   const icon = buttonVariants({ variant: "ghost", size: "icon-sm" })
   if (!can("inventory.supplier.view")) return <NoAccessPage title="Suppliers" permission="inventory.supplier.view" />
   const canBill = can("inventory.supplier_bill.create")
@@ -77,6 +89,9 @@ export default function SuppliersPage() {
             can("inventory.supplier.edit") && { label: "Edit", icon: Pencil, onClick: () => setEditing(r) },
             r.phone && { label: "WhatsApp", icon: MessageCircle, onClick: () => window.open(whatsapp(r.phone!), "_blank", "noopener") },
             r.phone && { label: "Call", icon: Phone, href: `tel:${r.phone}` },
+            "-",
+            can("inventory.supplier.edit") && (r.isActive ? { label: "Make inactive", icon: Archive, onClick: () => void setActive(r, false) } : { label: "Make active", icon: ArchiveRestore, onClick: () => void setActive(r, true) }),
+            can("inventory.supplier.delete") && !r.billCount && { label: "Delete", icon: Trash2, destructive: true, onClick: () => setDeleting(r) },
           ]} />
         </span>
       ),
@@ -141,6 +156,23 @@ export default function SuppliersPage() {
         />
       )}
       <SupplierDialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)} supplier={editing ?? undefined} onSaved={() => { setEditing(null); setVersion((n) => n + 1) }} />
+      <ConfirmDialog
+        open={!!deleting}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        destructive
+        title={`Delete ${deleting?.companyName || deleting?.name}?`}
+        description="The supplier is removed for good. One with invoices or payments can't be deleted; make it inactive instead."
+        confirmLabel="Delete supplier"
+        onConfirm={async () => {
+          try {
+            await api.delete(`/suppliers/${deleting!.id}`)
+            toast.success("Supplier deleted")
+            setVersion((n) => n + 1)
+          } catch (e) {
+            toast.error(errorMessage(e))
+          }
+        }}
+      />
       <SupplierDialog open={adding} onOpenChange={setAdding} onSaved={(s) => router.push(`/app/m/purchase/suppliers/${s.id}`)} />
     </>
   )

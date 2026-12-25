@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { db } from '../../kernel/db';
+import { rupees } from '../../kernel/money';
 import { AppError, notFound } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { GST_RATES_BP, dateOnly, divRound, todayIST } from '../../kernel/gst';
@@ -239,7 +240,7 @@ export async function updateAccount(ctx: TenantCtx, id: string, input: z.infer<t
   if (input.isActive === false) {
     if (a.isDefault) throw new AppError('CONFLICT', 'Make another account the default before closing this one.');
     const bal = (await listAccounts(ctx)).find((x) => x.id === id)?.balancePaise ?? 0n;
-    if (bal !== 0n) throw new AppError('CONFLICT', `This account still has ₹${(Number(bal) / 100).toFixed(2)}. Move it to another account first.`);
+    if (bal !== 0n) throw new AppError('CONFLICT', `This account still has ${rupees(bal)}. Move it to another account first.`);
     const open = (await db().finAccount.count({ where: { tenantId: ctx.tenantId, isActive: true, kind: a.kind === 'cash' ? 'cash' : { not: 'cash' }, id: { not: id } } }));
     if (!open) throw new AppError('CONFLICT', a.kind === 'cash' ? 'Keep at least one cash account.' : 'Keep at least one bank account.');
   }
@@ -435,7 +436,7 @@ export async function createTransfer(ctx: TenantCtx, b: z.infer<typeof TransferI
   const src = accounts.find((a) => a.id === from)!;
   // Cash can't go below zero; a bank or card can (overdraft, credit)
   if (src.kind === 'cash' && src.balancePaise < BigInt(b.amountPaise + b.chargesPaise)) {
-    throw new AppError('VALIDATION_FAILED', `Only ₹${(Number(src.balancePaise) / 100).toFixed(2)} is in ${src.name}.`, { fields: { amountPaise: 'More than the cash in hand' } });
+    throw new AppError('VALIDATION_FAILED', `Only ${rupees(src.balancePaise)} is in ${src.name}.`, { fields: { amountPaise: 'More than the cash in hand' } });
   }
   const tenant = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { fyStartMonth: true } });
   const { number } = await allocateNumber(ctx.tenantId, 'fin_transfer', tenant.fyStartMonth, dateOnly(b.transferOn));

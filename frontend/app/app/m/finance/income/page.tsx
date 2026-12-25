@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { toast } from "sonner"
-import { Pencil, Plus, Trash2, TrendingUp, CalendarDays, PieChart, Wallet } from "lucide-react"
+import { ExternalLink, Pencil, Plus, Trash2, TrendingUp, CalendarDays, PieChart, Wallet } from "lucide-react"
 import { SummaryCards } from "@/components/summary-cards"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog, EmptyState } from "@/components/common"
@@ -10,6 +10,7 @@ import { DataList, remoteList, periodFilter, type Column } from "@/components/da
 import { ActionMenu } from "@/components/page-parts"
 import { FinanceTabs } from "@/components/finance/sub-tabs"
 import { IncomeDialog } from "@/components/finance/forms"
+import { openFile } from "@/lib/files"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useSharedApi } from "@/lib/use-api"
@@ -47,6 +48,7 @@ export default function IncomePage() {
           {can("finance.expense.edit") && <Button variant="ghost" size="icon-sm" title="Edit" aria-label={`Edit ${r.number}`} onClick={() => setEditing(r)}><Pencil /></Button>}
           <ActionMenu label={`More actions for ${r.number}`} items={[
             can("finance.expense.edit") && { label: "Edit", icon: Pencil, onClick: () => setEditing(r) },
+            r.attachmentUrl && { label: "Open proof", icon: ExternalLink, onClick: () => void openFile(r.attachmentUrl) },
             "-",
             can("finance.expense.delete") && { label: "Delete", icon: Trash2, destructive: true, onClick: () => setDeleting(r) },
           ]} />

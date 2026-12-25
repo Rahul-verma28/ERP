@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { db } from '../../kernel/db';
+import { rupees } from '../../kernel/money';
 import { AppError, notFound } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { dateOnly, todayIST } from '../../kernel/gst';
@@ -59,7 +60,7 @@ export async function paySuppliers(ctx: TenantCtx, input: PayInput) {
     const bill = open.get(a.documentId);
     if (!bill) throw new AppError('VALIDATION_FAILED', 'This invoice is not open for this supplier.', { fields: { [`allocations.${i}.amountPaise`]: 'Not open' } });
     if (BigInt(a.amountPaise) > bill.duePaise) {
-      const msg = `Only ₹${(Number(bill.duePaise) / 100).toFixed(2)} is due`;
+      const msg = `Only ${rupees(bill.duePaise)} is due`;
       throw new AppError('VALIDATION_FAILED', `${bill.supplierRef ?? bill.number}: ${msg.toLowerCase()}.`, { fields: { [`allocations.${i}.amountPaise`]: msg } });
     }
     if (paidOn < dateOnly(bill.date.toISOString().slice(0, 10))) throw new AppError('VALIDATION_FAILED', `A payment can't be dated before invoice ${bill.supplierRef ?? bill.number}.`, { fields: { paidOn: 'Before an invoice' } });
@@ -102,11 +103,11 @@ async function group(ctx: TenantCtx, rows: Row[]) {
   const reversed = new Map(reversals.map((r) => [r.reversesId!, r]));
   const billOf = new Map(bills.map((b) => [b.id, b]));
   const who = new Map(contacts.map((c) => [c.id, c]));
-  const out = new Map<string, { id: string; number: string; paidOn: Date; method: string; reference: string | null; contactId: string; supplier: string; supplierPhone: string | null; amountPaise: bigint; reversed: boolean; reversal: { number: string; paidOn: Date } | null; appliedTo: { id: string; paymentId: string; number: string | null; supplierRef: string | null; amountPaise: bigint }[] }>();
+  const out = new Map<string, { id: string; number: string; paidOn: Date; method: string; reference: string | null; attachmentUrl: string | null; contactId: string; supplier: string; supplierPhone: string | null; amountPaise: bigint; reversed: boolean; reversal: { number: string; paidOn: Date } | null; appliedTo: { id: string; paymentId: string; number: string | null; supplierRef: string | null; amountPaise: bigint }[] }>();
   for (const r of rows) {
     const key = `${r.contactId}|${r.number}`;
     const c = who.get(r.contactId);
-    const g = out.get(key) ?? { id: r.id, number: r.number, paidOn: r.paidOn, method: r.method, reference: r.reference, contactId: r.contactId, supplier: c?.companyName || c?.name || 'Supplier', supplierPhone: c?.phone ?? null, amountPaise: 0n, reversed: false, reversal: null, appliedTo: [] };
+    const g = out.get(key) ?? { id: r.id, number: r.number, paidOn: r.paidOn, method: r.method, reference: r.reference, attachmentUrl: r.attachmentUrl, contactId: r.contactId, supplier: c?.companyName || c?.name || 'Supplier', supplierPhone: c?.phone ?? null, amountPaise: 0n, reversed: false, reversal: null, appliedTo: [] };
     const b = billOf.get(r.documentId);
     g.amountPaise += r.amountPaise;
     g.appliedTo.push({ id: r.documentId, paymentId: r.id, number: b?.number ?? null, supplierRef: b?.supplierRef ?? null, amountPaise: r.amountPaise });

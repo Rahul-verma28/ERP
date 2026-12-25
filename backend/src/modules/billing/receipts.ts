@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { db } from '../../kernel/db';
+import { rupees } from '../../kernel/money';
 import { AppError, notFound } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { DateStr, inScope, scopeWhere, scopeSql } from '../../kernel/query';
@@ -55,8 +56,8 @@ export async function receivePayment(ctx: TenantCtx, input: ReceiveInput) {
     const field = { fields: { [`allocations.${i}.amountPaise`]: '' } };
     if (!bill) throw new AppError('VALIDATION_FAILED', "This bill is not open for this customer.", { fields: { [`allocations.${i}.amountPaise`]: 'Not open' } });
     if (BigInt(a.amountPaise) > bill.duePaise) {
-      field.fields[`allocations.${i}.amountPaise`] = `Only ₹${(Number(bill.duePaise) / 100).toFixed(2)} is due`;
-      throw new AppError('VALIDATION_FAILED', `${bill.number}: only ₹${(Number(bill.duePaise) / 100).toFixed(2)} is due.`, field);
+      field.fields[`allocations.${i}.amountPaise`] = `Only ${rupees(bill.duePaise)} is due`;
+      throw new AppError('VALIDATION_FAILED', `${bill.number}: only ${rupees(bill.duePaise)} is due.`, field);
     }
   });
   const { contactId, allocations, ...pay } = input;

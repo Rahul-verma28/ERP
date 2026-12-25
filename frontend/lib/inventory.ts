@@ -87,6 +87,8 @@ export interface StockEntry {
   reference: string | null
   reason: string | null
   note: string | null
+  /** Challan, bill or photo proof */
+  attachmentUrl?: string | null
   valuePaise: number
   createdAt: string
   receivedAt: string | null

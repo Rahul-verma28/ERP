@@ -119,7 +119,7 @@ export interface SalesDoc {
   sourceId: string | null
   cancelReason: string | null
   lines: DocLine[]
-  payments?: { id: string; number: string; amountPaise: number; method: string; reference: string | null; paidOn: string; reversesId: string | null }[]
+  payments?: { id: string; number: string; amountPaise: number; method: string; reference: string | null; paidOn: string; attachmentUrl?: string | null; reversesId: string | null }[]
   adjustments?: { id: string; amountPaise: number; reversesId: string | null; createdAt: string; payment: { number: string } | null; creditNote: { number: string; sourceId: string | null } | null }[]
   version: number
 }

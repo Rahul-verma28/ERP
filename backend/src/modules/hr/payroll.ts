@@ -481,6 +481,20 @@ export async function listLoans(ctx: TenantCtx, employeeId?: string) {
   return { data: out };
 }
 
+/** What can be put right after the money is given: the instalment, when it starts, the name, the reason and
+ *  the agreement. The amount, the date and the employee are in the books, so those need a delete. */
+export const LoanPatch = LoanInput.innerType().pick({ title: true, kind: true, emiPaise: true, startsMonth: true, reason: true, documentUrl: true });
+
+export async function updateLoan(ctx: TenantCtx, id: string, b: z.infer<typeof LoanPatch>) {
+  const l = await db().hrLoan.findFirst({ where: { id, tenantId: ctx.tenantId } });
+  if (!l) throw notFound('Loan');
+  if (BigInt(b.emiPaise) > l.amountPaise) throw new AppError('VALIDATION_FAILED', 'The instalment cannot be more than the amount.', { fields: { emiPaise: 'More than the amount' } });
+  if (b.startsMonth < iso(l.givenOn).slice(0, 7)) throw new AppError('VALIDATION_FAILED', 'Recovery starts in or after the month it is given.', { fields: { startsMonth: 'Before it was given' } });
+  const after = await db().hrLoan.update({ where: { id }, data: { ...b, emiPaise: BigInt(b.emiPaise) } });
+  await audit({ action: 'hr.loan.update', entity: 'hr_loan', entityId: id, before: { emiPaise: l.emiPaise, startsMonth: l.startsMonth, title: l.title }, after: { emiPaise: after.emiPaise, startsMonth: after.startsMonth, title: after.title } });
+  return after;
+}
+
 export async function closeLoan(ctx: TenantCtx, id: string, status: 'active' | 'closed') {
   const l = await db().hrLoan.findFirst({ where: { id, tenantId: ctx.tenantId } });
   if (!l) throw notFound('Loan');

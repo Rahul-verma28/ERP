@@ -31,6 +31,10 @@ router.get('/suppliers/:id', requirePermission('inventory.supplier.view'), valid
 router.patch('/suppliers/:id', requirePermission('inventory.supplier.edit'), validate(IdParam, 'params'), validate(purchase.SupplierPatch), tx(async (req, res) => {
   res.json(await purchase.updateSupplier(req.ctx!, String(req.params.id), req.body));
 }));
+router.delete('/suppliers/:id', requirePermission('inventory.supplier.delete'), validate(IdParam, 'params'), tx(async (req, res) => {
+  await purchase.deleteSupplier(req.ctx!, String(req.params.id));
+  res.status(204).end();
+}));
 router.get('/suppliers/:id/overview', requirePermission('inventory.supplier.view'), validate(IdParam, 'params'), validate(z.object({ from: DateStr.optional(), to: DateStr.optional() }), 'query'), tx(async (req, res) => {
   const q = req.query as { from?: string; to?: string };
   const ov = await lists.supplierOverview(req.ctx!, String(req.params.id), q);

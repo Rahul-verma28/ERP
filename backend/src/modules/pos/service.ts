@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { db } from '../../kernel/db';
 import { bundle, userNames, userPart, type Row } from '../../kernel/bundle';
+import { rupees } from '../../kernel/money';
 import { AppError, notFound } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { DateStr, Paise, assertVersion, scopeSql, scopeUsers } from '../../kernel/query';
@@ -335,7 +336,7 @@ export async function cashMove(ctx: TenantCtx, shiftId: string, b: z.infer<typeo
   const s = await workShift(ctx, shiftId);
   if (b.kind === 'out') {
     const now = await shiftSummary(ctx, shiftId);
-    if (BigInt(b.amountPaise) > now.cash.expectedPaise) throw new AppError('VALIDATION_FAILED', `Only ₹${(Number(now.cash.expectedPaise) / 100).toFixed(2)} should be in the drawer.`, { fields: { amountPaise: 'More than the cash in the drawer' } });
+    if (BigInt(b.amountPaise) > now.cash.expectedPaise) throw new AppError('VALIDATION_FAILED', `Only ${rupees(now.cash.expectedPaise)} should be in the drawer.`, { fields: { amountPaise: 'More than the cash in the drawer' } });
   }
   let expenseId: string | null = null;
   if (b.reason === 'expense' && (await moduleOn(ctx, 'finance'))) {
@@ -539,7 +540,7 @@ export async function returnSale(ctx: TenantCtx, b: z.infer<typeof ReturnInput>)
   if (back > 0n && b.refund !== 'credit') {
     if (b.refund === 'cash') {
       const now = await shiftSummary(ctx, s.id);
-      if (back > now.cash.expectedPaise) throw new AppError('VALIDATION_FAILED', `Only ₹${(Number(now.cash.expectedPaise) / 100).toFixed(2)} should be in the drawer. Pay back by UPI or card, or keep it as credit.`, { fields: { refund: 'Not enough cash in the drawer' } });
+      if (back > now.cash.expectedPaise) throw new AppError('VALIDATION_FAILED', `Only ${rupees(now.cash.expectedPaise)} should be in the drawer. Pay back by UPI or card, or keep it as credit.`, { fields: { refund: 'Not enough cash in the drawer' } });
     }
     await refundCreditNote(ctx, note.id, { amountPaise: Number(back), method: b.refund, reference: b.reference ?? null, accountId: b.refund === 'cash' ? s.counter.cashAccountId : s.counter.bankAccountId }, { posShiftId: s.id });
   }

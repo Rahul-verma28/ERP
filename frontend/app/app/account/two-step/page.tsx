@@ -193,7 +193,7 @@ function TwoStepSetup() {
         <div className={cardClass(4)}>
           {cap(4)}
           <p className={title}>Save backup codes</p>
-          <p className={p}>Each works once if you lose your phone. They won&apos;t be shown again.</p>
+          <p className={p}>{codes && !changing && <strong>Two-step is on. </strong>}Each works once if you lose your phone. They won&apos;t be shown again.</p>
           {codes ? (
             <BackupCodes codes={codes} account={me?.user.email} />
           ) : (
@@ -210,7 +210,7 @@ function TwoStepSetup() {
             I&apos;ve saved my backup codes
           </label>
           <Button type="button" className="mt-auto" disabled={step !== 4 || !saved} onClick={finish}>
-            {changing ? "Done" : "Turn on"}
+            Done
           </Button>
         </div>
       </div>

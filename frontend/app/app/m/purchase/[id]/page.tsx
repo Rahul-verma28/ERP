@@ -10,7 +10,8 @@ import { ActionMenu, BackLink, DetailHeader, Pill, StatGrid, Steps, type Step } 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ConfirmDialog, StatusBadge, statusWord } from "@/components/common"
-import { PaySupplierDialog, SupplierRefundDialog } from "@/components/pay-supplier"
+import { methodLabel, PaySupplierDialog, SupplierRefundDialog } from "@/components/pay-supplier"
+import { DocLink } from "@/components/record-view"
 import { api, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
@@ -34,6 +35,7 @@ export default function PurchaseDocPage() {
   const [paying, setPaying] = React.useState(false)
   const [refunding, setRefunding] = React.useState(false)
   const [cancelling, setCancelling] = React.useState(false)
+  const [reversing, setReversing] = React.useState<string | null>(null)
   const [deleting, setDeleting] = React.useState(false)
   const router = useRouter()
   if (res.error) return <PageError error={res.error} onRetry={() => void res.reload()} />
@@ -204,6 +206,7 @@ export default function PurchaseDocPage() {
             {doc.location && <p className="flex justify-between gap-3"><span className="text-muted-foreground">Warehouse</span><span>{doc.location.name}</span></p>}
             {doc.returnReason && <p className="flex justify-between gap-3"><span className="text-muted-foreground">Reason</span><span>{doc.returnReason}</span></p>}
             {doc.sourceNumber && doc.sourceId && <p className="flex justify-between gap-3"><span className="text-muted-foreground">Made from</span><Link className="font-mono text-primary hover:underline" href={`/app/m/purchase/${doc.sourceId}`}>{doc.sourceNumber}</Link></p>}
+            {doc.attachmentUrl && <p className="flex justify-between gap-3"><span className="text-muted-foreground">{isBill ? "Bill file" : "File"}</span><DocLink href={doc.attachmentUrl} /></p>}
             {doc.reverseCharge && <p className="font-medium">Reverse charge</p>}
           </section>
 
@@ -225,11 +228,12 @@ export default function PurchaseDocPage() {
                 <div key={p.id} className="flex items-center justify-between gap-2">
                   <span className={p.reversed || p.reversesId ? "text-muted-foreground" : ""}>
                     <span className="font-mono">{p.number}</span>
-                    <span className="block text-xs text-muted-foreground">{formatDate(p.paidOn)} · {p.method.toUpperCase()}{p.reference ? ` · ${p.reference}` : ""}{p.reversed ? " · reversed" : p.amountPaise < 0 && !p.reversesId ? " · refund from supplier" : ""}</span>
+                    <span className="block text-xs text-muted-foreground">{formatDate(p.paidOn)} · {methodLabel(p.method)}{p.reference ? ` · ${p.reference}` : ""}{p.reversed ? " · reversed" : p.amountPaise < 0 && !p.reversesId ? " · refund from supplier" : ""}</span>
+                    {p.attachmentUrl && !p.reversesId && <DocLink href={p.attachmentUrl} label="Proof" />}
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="tabular-nums">{formatPaise(p.amountPaise)}</span>
-                    {!p.reversesId && !p.reversed && can("inventory.supplier_bill.approve") && <button className="text-xs text-destructive hover:underline" onClick={() => act(() => api.post(`/supplier-payments/${p.id}/reverse`), "Payment reversed")}>Reverse</button>}
+                    {!p.reversesId && !p.reversed && can("inventory.supplier_bill.approve") && <button className="text-xs text-destructive hover:underline" onClick={() => setReversing(p.id)}>Reverse</button>}
                   </span>
                 </div>
               ))}
@@ -237,6 +241,15 @@ export default function PurchaseDocPage() {
           )}
         </aside>
       </div>
+      <ConfirmDialog
+        open={!!reversing}
+        onOpenChange={(o) => !o && setReversing(null)}
+        destructive
+        title={`Reverse ${doc.payments?.find((p) => p.id === reversing)?.number}?`}
+        description="It comes off this invoice and an opposite entry is added. The original stays on record."
+        confirmLabel="Reverse payment"
+        onConfirm={() => act(() => api.post(`/supplier-payments/${reversing}/reverse`), "Payment reversed")}
+      />
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}

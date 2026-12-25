@@ -17,7 +17,7 @@ import { formatDate, formatPaise } from "@/lib/format"
 import { PAYMENT_METHODS } from "@/lib/money"
 import { PaymentAccountField } from "@/components/finance/forms"
 import { cn } from "@/lib/utils"
-import { FileField } from "@/components/file-field"
+import { FileChip, FileField } from "@/components/file-field"
 
 // The one "Pay supplier" form, on Payments Made and the purchase invoice page. One payment can
 // clear several invoices of a supplier, all under one payment number. What is paid goes on invoices.
@@ -28,6 +28,7 @@ export interface SupplierPayment {
   paidOn: string
   method: string
   reference: string | null
+  attachmentUrl?: string | null
   contactId: string
   supplier: string
   supplierPhone: string | null
@@ -360,6 +361,7 @@ export function SupplierPaymentDialog({ id, onClose }: { id: string; onClose: ()
             <dl className="grid grid-cols-2 gap-3">
               <div><dt className="text-xs text-muted-foreground">Amount</dt><dd className="text-lg font-semibold tabular-nums">{formatPaise(p.amountPaise)}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Paid by</dt><dd>{methodLabel(p.method)}{p.reference ? ` · ${p.reference}` : ""}</dd></div>
+              {p.attachmentUrl && <div className="col-span-2"><dt className="mb-1 text-xs text-muted-foreground">Proof</dt><dd><FileChip value={p.attachmentUrl} /></dd></div>}
               {p.reversed && <div className="col-span-2 rounded-xl bg-muted px-3 py-2">Reversed by {p.reversal?.number} on {formatDate(p.reversal!.paidOn)}</div>}
             </dl>
             <div>

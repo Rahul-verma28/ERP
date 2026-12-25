@@ -24,6 +24,7 @@ import { ReceiveDialog } from "@/components/receive-payment"
 import { SalesDocView } from "@/components/sales-doc-view"
 import { EInvoiceButton, EInvoiceDialog, EwayBillButton, EwayBillDialog, useEInvoicing } from "@/components/gst-files"
 import type { ContactOption } from "@/components/pickers"
+import { DocLink } from "@/components/record-view"
 import { api, ApiError, errorMessage } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { useApi } from "@/lib/use-api"
@@ -662,6 +663,7 @@ export function SalesDocDetail({ kind, id }: { kind: Kind; id: string }) {
                           <span className="font-mono text-xs">{pm.number}</span>
                           {reversed && <Badge variant="outline" className="ml-2">Reversed</Badge>}
                           <span className="block text-xs text-muted-foreground">{formatDate(pm.paidOn)} · {pm.reversesId ? "Reversal" : PAYMENT_METHODS.find((m) => m.value === pm.method)?.label}{pm.reference ? ` · ${pm.reference}` : ""}</span>
+                          {pm.attachmentUrl && !pm.reversesId && <DocLink href={pm.attachmentUrl} label="Proof" />}
                         </span>
                         <span className="flex items-start gap-1">
                           <span className="font-medium tabular-nums">{formatPaise(pm.amountPaise)}</span>

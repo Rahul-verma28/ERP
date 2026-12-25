@@ -59,7 +59,7 @@ export function ImportDialog({ kind, onClose, onDone }: { kind: "customer" | "le
             <label className="grid cursor-pointer place-items-center gap-2 rounded-3xl border border-dashed p-8 text-center text-sm hover:bg-muted">
               <Upload className="size-5 text-muted-foreground" />
               {records ? <span><strong>{records.length}</strong> rows ready to import</span> : <span>Choose a .csv file</span>}
-              <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
+              <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onFile(f) }} />
             </label>
             {unknown.length > 0 && <p className="text-xs text-muted-foreground">Ignored columns: {unknown.join(", ")}</p>}
             <DialogFooter className="gap-2 sm:justify-between">

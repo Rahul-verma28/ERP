@@ -42,7 +42,7 @@ export function CustomerFiles({ path, headers, files, onChange, max = 5, classNa
 
   async function pick(list: FileList) {
     const chosen = [...list].slice(0, Math.max(0, max - files.length))
-    setError(null)
+    setError(list.length > chosen.length ? `Up to ${max} files: only the first ${chosen.length} of these ${chosen.length === 1 ? "was" : "were"} added` : null)
     setBusy(true)
     const added: CustomerFile[] = []
     for (const file of chosen) {

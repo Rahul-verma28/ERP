@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { postDocumentStock, reverseSource } from '../inventory/engine';
 import { db } from '../../kernel/db';
+import { rupees } from '../../kernel/money';
 import { AppError } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { randomToken } from '../../kernel/crypto';
@@ -125,7 +126,7 @@ export async function createCreditNote(ctx: TenantCtx, invoiceId: string, input:
     } else {
       if (!want.taxablePaise) throw refuse('Enter the amount to reduce');
       taxable = BigInt(want.taxablePaise);
-      if (taxable > left.taxablePaise) throw refuse(`Only ₹${(Number(left.taxablePaise) / 100).toFixed(2)} is left on this line`);
+      if (taxable > left.taxablePaise) throw refuse(`Only ${rupees(left.taxablePaise)} is left on this line`);
       quantity = '1.000';
       unitPrice = taxable;
       unit = 'adj';
@@ -209,7 +210,7 @@ export async function refundCreditNote(ctx: TenantCtx, id: string, input: z.infe
   notFuture(input.paidOn);
   const left = note.totalPaise - note.paidPaise;
   const amount = BigInt(input.amountPaise);
-  if (amount > left) throw new AppError('VALIDATION_FAILED', `Only ₹${(Number(left) / 100).toFixed(2)} is left on this credit note.`, { fields: { amountPaise: 'More than the credit left' } });
+  if (amount > left) throw new AppError('VALIDATION_FAILED', `Only ${rupees(left)} is left on this credit note.`, { fields: { amountPaise: 'More than the credit left' } });
   const tenant = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { fyStartMonth: true } });
   const { number } = await allocateNumber(ctx.tenantId, 'receipt', tenant.fyStartMonth);
   const payment = await db().payment.create({

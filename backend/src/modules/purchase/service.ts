@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Prisma, type Contact, type Item, type PurchaseDocument, type PurchaseDocumentLine } from '@prisma/client';
 import { db } from '../../kernel/db';
+import { rupees } from '../../kernel/money';
 import { AppError, notFound } from '../../kernel/errors';
 import type { TenantCtx } from '../../kernel/context';
 import { GST_RATES_BP, computeDocument, computeLine, dateOnly, divRound, todayIST } from '../../kernel/gst';
@@ -89,10 +90,29 @@ export async function updateSupplier(ctx: TenantCtx, id: string, input: z.infer<
   const c = await getSupplier(ctx, id);
   const { version, ...body } = input;
   if (c.version !== version) throw new AppError('CONFLICT', 'Someone else changed this supplier. Reload and try again.');
+  // Inactive suppliers leave the pay and bill pickers, so what is open with them is settled first
+  if (body.isActive === false && c.isActive && c.balancePaise !== 0n) {
+    throw new AppError('CONFLICT', c.balancePaise > 0n ? 'You still owe this supplier. Pay or return their invoices first.' : 'This supplier still owes you. Settle it first.');
+  }
   checkSupplierGstin({ gstin: body.gstin === undefined ? c.gstin : body.gstin, stateCode: body.stateCode === undefined ? c.stateCode : body.stateCode });
   await db().contact.update({ where: { id }, data: { ...body, address: body.address === null ? Prisma.JsonNull : body.address, version: { increment: 1 } } });
   await audit({ action: 'inventory.supplier.edit', entity: 'contact', entityId: id, after: body });
   return getSupplier(ctx, id);
+}
+
+/** Added by mistake: removed for good. One with invoices, payments or other records is kept, and made inactive instead. */
+export async function deleteSupplier(ctx: TenantCtx, id: string) {
+  const c = await getSupplier(ctx, id);
+  const where = { contactId: id };
+  const used = await Promise.all([
+    db().purchaseDocument.count({ where }), db().supplierPayment.count({ where }), db().expense.count({ where }), db().income.count({ where }),
+    db().task.count({ where }), db().taskProject.count({ where }), db().salesDocument.count({ where }), db().payment.count({ where }),
+  ]);
+  if (used.some(Boolean)) throw new AppError('CONFLICT', `${c.companyName || c.name} has invoices or payments, so the record is kept. Make it inactive instead.`);
+  await db().item.updateMany({ where: { tenantId: ctx.tenantId, preferredSupplierId: id }, data: { preferredSupplierId: null } });
+  await db().activity.deleteMany({ where });
+  await db().contact.delete({ where: { id } });
+  await audit({ action: 'inventory.supplier.delete', entity: 'contact', entityId: id, before: { name: c.name, gstin: c.gstin } });
 }
 
 // ---------------------------------------------------------------- documents
@@ -644,7 +664,7 @@ export async function refundFromSupplier(ctx: TenantCtx, billId: string, input: 
   const bill = await getPurchase(ctx, billId, 'purchase_bill');
   const owed = owes(bill) ? bill.paidPaise + bill.returnedPaise - bill.totalPaise : 0n;
   if (owed <= 0n) throw new AppError('CONFLICT', 'The supplier owes nothing on this invoice.');
-  if (BigInt(input.amountPaise) > owed) throw new AppError('VALIDATION_FAILED', `The supplier owes only ₹${(Number(owed) / 100).toFixed(2)} on this invoice.`, { fields: { amountPaise: 'More than they owe' } });
+  if (BigInt(input.amountPaise) > owed) throw new AppError('VALIDATION_FAILED', `The supplier owes only ${rupees(owed)} on this invoice.`, { fields: { amountPaise: 'More than they owe' } });
   const paidOn = checkDate(input.paidOn ?? todayIST(), 'paidOn');
   if (paidOn < bill.issueDate) throw new AppError('VALIDATION_FAILED', "A refund can't be dated before the invoice.", { fields: { paidOn: 'Before the invoice' } });
   const tenant = await db().tenant.findUniqueOrThrow({ where: { id: ctx.tenantId }, select: { fyStartMonth: true } });
@@ -669,7 +689,7 @@ export async function paySupplier(ctx: TenantCtx, billId: string, input: z.infer
   if (bill.status === 'draft') throw new AppError('CONFLICT', 'Post this invoice before paying it.');
   const due = bill.totalPaise - bill.paidPaise - bill.returnedPaise;
   if (BigInt(input.amountPaise) > due) {
-    throw new AppError('VALIDATION_FAILED', `Amount is more than the balance due (₹${(Number(due > 0n ? due : 0n) / 100).toFixed(2)}).`, { fields: { amountPaise: 'More than balance due' } });
+    throw new AppError('VALIDATION_FAILED', `Amount is more than the balance due (${rupees(due > 0n ? due : 0n)}).`, { fields: { amountPaise: 'More than balance due' } });
   }
   const paidOn = checkDate(input.paidOn ?? todayIST(), 'paidOn');
   if (paidOn < (bill.supplierDate ?? bill.issueDate)) throw new AppError('VALIDATION_FAILED', "A payment can't be dated before the bill.", { fields: { paidOn: 'Before the bill' } });
